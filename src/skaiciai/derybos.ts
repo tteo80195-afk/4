@@ -21,6 +21,7 @@ export interface Argumentas {
 }
 export interface Pasiulymas { argumentai: Argumentas[]; suma: Intervalas; pasiulymas: Eilute | null; /** Darbai kainuotų beveik tiek, kiek prašoma, arba daugiau: sumos nesiūlome */ perDaug: boolean; panasus: { vidurkis: number; skirtumasProc: number } | null }
 
+const JAU = 'Jau įskaičiuota į bendrą remontą, kurį nurodėte duomenyse, todėl antrą kartą neatimame.';
 const mediana = (x: number[]) => { const s = [...x].sort((a, b) => a - b), n = s.length >> 1; return s.length % 2 ? s[n] : (s[n - 1] + s[n]) / 2; };
 
 /**
@@ -45,7 +46,7 @@ export function kiekSiulyti(b: Bustas, ik: Ikainiai, siemet = new Date().getFull
     else if (klausiaApimties(p) && p.darbas && apimtis(b, p) === 'nezinau') { const e = darboEilute(p, ik); arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, tikslinti: [p], gali: { nuo: e.nuo, iki: e.iki }, kodelBe: NEZINIA, ikainiai: e.ikainiai, eilute: e }); }
     else if (klausiaApimties(p) && p.darbas && apimtis(b, p) !== 'smulku') { const e = darboEilute(p, ik, apimtis(b, p)); arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: { nuo: e.nuo, iki: e.iki }, ikainiai: e.ikainiai, eilute: e }); }
     else if (p.elementas && p.darbas && !ieina(p) && !APIMA[b.bukle]?.includes(p.elementas!)) { const e = darboEilute(p, ik); arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: { nuo: e.nuo, iki: e.iki }, ikainiai: e.ikainiai, eilute: e }); }
-    else if (p.elementas && suSamata.has(p.elementas)) arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: 'Įeina į sąmatą, kurią jau įrašėte tam pačiam darbui.', ikainiai: [] });
+    else if (p.elementas && suSamata.has(p.elementas)) arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: APIMA[b.bukle]?.includes(p.elementas) ? JAU : 'Įeina į sąmatą, kurią jau įrašėte tam pačiam darbui.', ikainiai: [] });
     // Danga keičiama visa, todėl smulki pralaida toje pačioje dangoje yra tas pats darbas.
     else if (klausiaApimties(p) && apimtis(b, p) === 'smulku' && !(p.elementas && blogi.some((x) => x !== p && !x.darbas && x.elementas === p.elementas && apimtis(b, x) === 'viskas'))) arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: 'Pažymėjote, kad darbas smulkus. Tokio darbo kainos neturime, todėl nieko neatimame.', ikainiai: [] });
     else if (p.elementas) pagalEl.set(p.elementas, [...(pagalEl.get(p.elementas) ?? []), p]);
@@ -60,7 +61,7 @@ export function kiekSiulyti(b: Bustas, ik: Ikainiai, siemet = new Date().getFull
     arg.push({
       id: el, tekstas: elementoPav(el), punktai, ikainiai: e?.ikainiai ?? [], eilute: jau ? undefined : e,
       verte: !e || jau ? null : { nuo: e.nuo, iki: e.iki },
-      kodelBe: jau ? 'Jau įskaičiuota į bendrą remontą, kurį nurodėte duomenyse, todėl antrą kartą neatimame.' : e ? undefined : 'Šiam būstui netaikoma.',
+      kodelBe: jau ? JAU : e ? undefined : 'Šiam būstui netaikoma.',
     });
   }
   arg.sort((x, y) => (y.verte?.iki ?? (y.gali ? 0 : -1)) - (x.verte?.iki ?? (x.gali ? 0 : -1)));
@@ -85,6 +86,7 @@ export function beSumos(b: Bustas, d: Pasiulymas): { pav: string; tekstas: strin
   const r = rizika(b), beKainos = 'Trūkumų radote, bet nė vieno kainos nežinome. Gavę sąmatas, įrašykite jas apžiūroje.';
   const seni = Object.entries(b.elementai).filter(([, v]) => v === 'sena').map(([k]) => elementoPav(k as Elementas).toLowerCase());
   if (!r.uztenka) return { pav: 'Suma bus po apžiūros', tekstas: `${nebaigta(r)} ${d.argumentai.length ? 'Kol kas rastų trūkumų kainos nežinome.' : 'Pažymėkite, ką radote, ir atsiras suma su įrodymais.'}` };
+  if (d.argumentai.length && d.argumentai.every((a) => a.kodelBe === JAU)) return { pav: 'Atskirai siūlyti nėra ko', tekstas: 'Rasti trūkumai jau įskaičiuoti į bendrą remontą, kurį nurodėte. Derėtis galima dėl viso remonto: parodykite meistro sąmatą.' };
   if (d.argumentai.length) return { pav: 'Sumos dar nėra', tekstas: beKainos };
   if (seni.length) return { pav: 'Sumos dar nėra', tekstas: `Apžiūroje trūkumų neradote, bet duomenyse pažymėjote, kad sena: ${seni.join(', ')}. Jei tai matyti ir vietoje, apžiūroje spauskite „Blogai“, ir atsiras suma.` };
   return { pav: 'Argumentų nuolaidai neradote', tekstas: 'Trūkumų su kaina apžiūroje nepažymėjote. Derėtis galima ir dėl kainos: palyginkite su panašiais skelbimais tame pačiame rajone.' };

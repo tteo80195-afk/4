@@ -81,7 +81,7 @@ export function Nuoma({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
         </section>
         <section class="blokas tarpai"><h2>Nuo kada pirkti apsimoka</h2>
           <p>{g === null ? `Net palankiu atveju per ${m(MAKS)} pirkimas nuomos nepralenkia.` : `${vl === null ? `Su vidurinėmis prielaidomis per ${m(MAKS)} nepralenkia.` : `Su vidurinėmis prielaidomis nuo ${vl} metų.`} ${bl === null ? 'Nepalankiu atveju gali ir niekada neapsimokėti.' : bl === vl ? '' : `Nepalankiu atveju tik nuo ${bl} metų.`}`}</p>
-          <p class="pilka">Pirkimo pradžiai reikia {intervalas({ nuo: p.prielaidos.palankus.pradzia, iki: p.prielaidos.blogas.pradzia })}: įnašas, išlaidos, remontas. Nuomininkas šiuos pinigus investuotų.</p>
+          <p class="pilka">Pirkimo pradžiai reikia {intervalas({ nuo: p.prielaidos.palankus.pradzia, iki: p.prielaidos.blogas.pradzia })}: įnašas, išlaidos, remontas{b.tipas === 'namas' ? ', sklypo darbai' : b.bendrijosSkola ? ', bendrijos skola' : ''}. Nuomininkas šiuos pinigus investuotų.</p>
           <a class="nuoroda" href="#/ikainiai/busto_augimas">Įkainiai ir šaltiniai</a>
         </section>
         <Prielaidos b={b} f={f} ik={ik} kas="nuoma" />

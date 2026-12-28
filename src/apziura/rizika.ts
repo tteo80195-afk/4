@@ -65,6 +65,7 @@ export function apziurosPoveikis(b: Bustas, ik: Ikainiai): { elementai: Partial<
     const s = b.apziura[p.id]?.samata, el = p.elementas;
     if (s && el && APIMA[b.bukle]?.includes(el)) continue; // jau yra bendrame remonte
     if (s && el && b.bukle === 'nezinoma' && !b.remontoSamata && APIMA.kapitalinis!.includes(el)) continue; // blogame gale jau yra, palankų pakelia remontas()
+    if (s && p.darbas && el && ieinaIDidesni(b, p, blogi) && blogi.some((x) => x !== p && !x.darbas && x.elementas === el && b.apziura[x.id]?.samata)) continue; // relė jau įeina į visos elektros sąmatą
     if (s) {
       papildomi.push({ id: `samata_${p.id}`, pav: p.radinys, vnt: '€', nuo: s, iki: s, formule: 'jūsų įrašyta meistro sąmata', zingsniai: [{ pav: 'Iš apžiūros', reiksme: p.klausimas }], ikainiai: [] });
       if (el && !p.darbas) sum.add(el); // sąmata pakeičia mūsų ruožą

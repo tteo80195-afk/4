@@ -64,7 +64,7 @@ function bustas(y: unknown, yraNuotrauka: (id: string, bustas: string) => boolea
   b.bukle = is(x.bukle, ['naujas', 'tvarkingas', 'kosmetinis', 'vidutinis', 'kapitalinis', 'daline', 'nezinoma'], 'nezinoma');
   b.renovuotas = is(x.renovuotas, TAIP, 'nezinoma'); b.renovacijaPlanuojama = is(x.renovacijaPlanuojama, TAIP, 'nezinoma'); b.gyvens = is(x.gyvens, TAIP, 'nezinoma');
   b.notaras = is(x.notaras, ['per_puse', 'pirkejas'], 'pirkejas');
-  b.dalis = tx(x.dalis, 12); b.uzbaigta = is(x.uzbaigta, TAIP, 'nezinoma'); b.rusys = is(x.rusys, TAIP, 'nezinoma');
+  b.dalis = tx(x.dalis, 90); b.uzbaigta = is(x.uzbaigta, TAIP, 'nezinoma'); b.rusys = is(x.rusys, TAIP, 'nezinoma');
   b.vanduo = is(x.vanduo, ['miesto', 'grezinys', 'sulinys', 'nezinoma'], 'nezinoma'); b.nuoteku = is(x.nuoteku, ['miesto', 'valymo', 'septikas', 'duobe', 'nezinoma'], 'nezinoma');
   b.matavimai = is(x.matavimai, ['kadastriniai', 'preliminarus', 'nezinoma'], 'nezinoma'); b.kelias = is(x.kelias, ['bendras', 'servitutas', 'privatus', 'nezinoma'], 'nezinoma');
   b.apziurosTipas = is(x.apziurosTipas, ['blokinis', 'murinis', 'karkasinis', 'medinis', 'naujas', ''], '') || null;

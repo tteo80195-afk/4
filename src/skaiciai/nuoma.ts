@@ -64,7 +64,7 @@ export function nuomosPalyginimas(b: Bustas, f: Finansai, ik: Ikainiai, tk: Tikr
     const dr = ik[b.tipas === 'namas' ? 'draudimas_namas' : 'draudimas_butas'][galas];
     return kas + dr;
   };
-  const pradzia = (galas: 'nuo' | 'iki') => (f.suPaskola ? pg.pradinis : pg.kaina) + tk.pirkimas[galas] + tk.remontas[galas] + (tk.sklypas?.[galas] ?? 0) + (b.bendrijosSkola ?? 0); // skola yra vienkartinė, ne kasmetinė
+  const pradzia = (galas: 'nuo' | 'iki') => (f.suPaskola ? pg.pradinis : pg.kaina) + tk.pirkimas[galas] + tk.remontas[galas] + (tk.sklypas?.[galas] ?? 0) + (tk.laikotarpis[10].eilutes.eilutes.find((e) => e.id === 'skola')?.[galas] ?? 0); // skola yra vienkartinė, ne kasmetinė
   // Pirkimui palankus: nuoma brangi ir brangsta, būstas brangsta, palūkanos mažos, kitur uždirbtumėte mažai.
   const palankus: NuomosPrielaidos = {
     nuoma: n.iki, nuomosAug: ik.nuomos_augimas.iki, bustoAug: ik.busto_augimas.iki, graza: ik.kapitalo_graza.nuo, proc: pg.proc.nuo,

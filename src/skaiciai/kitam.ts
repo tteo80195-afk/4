@@ -38,6 +38,19 @@ export function skaitytiZinute(t: string, kiek: number): { atsake: Atsake[]; nea
     for (const m of f.matchAll(new RegExp(SAR, 'g'))) for (const d of m[2].matchAll(/(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?/g)) for (let n = +d[1]; n <= +(d[2] ?? d[1]); n++) if (tinka(n)) { if (r.has(n)) { r.delete(n); neaisku.add(n); } else if (!neaisku.has(n)) r.set(n, { nr: n, atsakymas: ZODIS.find(([z]) => z.test(m[1]))![1], pastaba: '' }); }
     return { atsake: [...r.values()].sort((a, b) => a.nr - b.nr), neaisku: [...neaisku].sort((a, b) => a - b) };
   }
+  // „Gerai: 1, 2, 3. Blogai: 4 dėmė“: žodis su dvitaškiu eina prieš sąrašą, o pastaba lieka prie paskutinio numerio.
+  const DALIS = new RegExp(String.raw`(?:^|[.;\n])\s*(?:viskas\s+)?(${Z})\s*:?\s*(\d{1,2}(?:\s*(?:[,;]|\bir\b|[-–])\s*\d{1,2}(?!\d))*)(?!\d)`, 'g'), dalys = [...f.matchAll(DALIS)];
+  if (dalys.length && new RegExp(String.raw`^\s*(?:viskas\s+)?${Z}\s*(?::|\d{1,2}\s*[,;]\s*\d)`).test(f)) {
+    const r = new Map<number, Atsake>();
+    dalys.forEach((m, i) => {
+      const po = m.index + m[0].length, galas = dalys[i + 1]?.index ?? t.length, nr: number[] = [], ats = ZODIS.find(([z]) => z.test(m[1]))![1];
+      for (const d of m[2].matchAll(/(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?/g)) for (let n = +d[1]; n <= +(d[2] ?? d[1]); n++) if (tinka(n)) nr.push(n);
+      const pastaba = t.slice(po, galas).replace(/^[\s,;:.\-–(]+|[\s,;(]+$/g, '').slice(0, 500), liek = f.slice(po, galas), abejotina = ats === 'gerai' && TRUKUMAS.test(beNeiginiu(liek));
+      nr.forEach((n, k) => { if (r.has(n) || neaisku.has(n) || abejotina) { r.delete(n); neaisku.add(n); } else r.set(n, { nr: n, atsakymas: ats, pastaba: k === nr.length - 1 ? pastaba : '' }); });
+      for (const x of liek.matchAll(/(?<![\d.,])\d{1,2}(?![\d.,]*\d|\s*(?:mm|cm|m|m2|kg|vnt|val|min|proc|eur|a|metu|%|€))/g)) if (tinka(+x[0]) && !r.has(+x[0])) neaisku.add(+x[0]);
+    });
+    return { atsake: [...r.values()].sort((a, b) => a.nr - b.nr), neaisku: [...neaisku].filter((n) => !r.has(n)).sort((a, b) => a - b) };
+  }
   // „Gerai 1, blogai 2“: žodis prieš numerį. Skaitome tik tada, kai taip parašyta visa žinutė.
   if (new RegExp(String.raw`^\s*${Z}\s+\d{1,2}\s*(?:[,;.\n]|\s${Z}|$)`).test(f) && !/^\s*\d/.test(f)) {
     const e = f.split(/[,;\n]|\.(?=\s|$)/).map((x) => x.trim()).filter(Boolean), m = e.map((x) => x.match(new RegExp(String.raw`^(${Z})\s+(\d{1,2})$`)));

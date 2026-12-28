@@ -60,11 +60,12 @@ function dviKainos(f: string, kitos: number[]): { tik: number; kartu: number; ku
 const beAteities = (f: string) => f.replace(/\b(?:planuojam\w*|reikes|reiks|turesite|teks|projekte\s+numatyt\w*)\b[^.;,\n]{0,70}/g, (x) => x.replace(/[^\n]/g, ' '));
 
 /** Ilgi tarpai ir ženklų eilės šablonus sulėtina iki minučių, o prasmės neturi. */
-const suspausti = (x: string) => x.slice(0, 20000).replace(/\r/g, '').replace(/[^\S\n]{4,}/g, '   ').replace(/[^\S\n]*\n\s*\n\s*/g, '\n\n').replace(/\S{61,}/g, (y) => y.slice(0, 60));
+const suspausti = (x: string) => x.slice(0, 20000).replace(/\r/g, '').replace(/[^\S\n]{4,}/g, '   ').replace(/[^\S\n]*\n\s*\n\s*/g, '\n\n').replace(/\S{61,}/g, (y) => y.replace(/;/g, '; ').replace(/\S{61,}/g, (z) => z.slice(0, 60)));
 /** „Gręžinio nėra“, „matavimai neatlikti“, „bus pakeisti“: žodis yra, o daikto dar ne. */
+// Tik toje pačioje eilutėje ir sakinyje: „Rūsio nėra“ virš „Gręžinys“ gręžinio nepaneigia.
 const neigta = (f: string, m: { 0: string; index: number }) => /\b(?:nera|nebuvo|niekada|bus|neatlikt\w*|neiregistr\w*)\b/.test(m[0])
-  || /\b(?:nera|neturi\w*|nebuvo|truksta|be)\s+(?:\w+\s+)?$/.test(f.slice(Math.max(0, m.index - 30), m.index))
-  || /^\s*(?:dar\s+|siuo\s+metu\s+|kol\s+kas\s+)?(?:nera|nebuvo|neatlikt|neiregistr|neiform|nepadaryt|nepriv|nepajung|bus|reiketu|reikia|planuoj|numat)\w*/.test(f.slice(m.index + m[0].length, m.index + m[0].length + 45));
+  || /\b(?:nera|neturi\w*|nebuvo|truksta|be)[^\S\n]+(?:\w+[^\S\n]+)?$/.test(f.slice(Math.max(0, m.index - 30), m.index))
+  || (!/[.;\n]\s*$/.test(m[0]) && /^[^\S\n]*(?:dar[^\S\n]+|siuo[^\S\n]+metu[^\S\n]+|kol[^\S\n]+kas[^\S\n]+)?(?:nera|nebuvo|ne[^\S\n]+vis|neatlikt|neiregistr|neiform|nepadaryt|nepriv|nepajung|bus|reiketu|reikia|planuoj|numat)\w*/.test(f.slice(m.index + m[0].length, m.index + m[0].length + 45)));
 const teigiama = (r: RegExp, f: string): RegExpExecArray | null => ([...f.matchAll(new RegExp(r.source, 'g'))] as RegExpExecArray[]).find((m) => !neigta(f, m)) ?? null;
 
 /** „Garažas mūrinis“, „ūkinis pastatas (akmens mūro)“ nėra būsto sienos. */
@@ -417,7 +418,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const sg = signalai(f, cit).filter((x) => !(x.id === 'pirmas' && tipas === 'namas'));
   // 10 % galioja tik antstolių varžytynėms: kiti aukcionai turi savo taisykles.
   const auk = sg.find((x) => x.id === 'aukcionas'), prad = radimai.find((x) => x.laukas === 'kaina')?.reiksme;
-  if (auk && /\bantstol/.test(f)) auk.tekstas = `Antstolio varžytynės: dalyvio mokestis paprastai ${NUMATYTIEJI.varzytyniu_mokestis.nuo} % pradinės kainos${typeof prad === 'number' ? `, čia apie ${euraiTiksliai((prad * NUMATYTIEJI.varzytyniu_mokestis.nuo) / 100)}` : ''}. Kaina gali kilti, o bute gali likti gyventojų.`;
+  if (auk && /\bantstol\w*(?!\w*\s+(?:arest|aprib|nera))/.test(f)) auk.tekstas = `Antstolio varžytynės: dalyvio mokestis paprastai ${NUMATYTIEJI.varzytyniu_mokestis.nuo} % pradinės kainos${typeof prad === 'number' ? `, čia apie ${euraiTiksliai((prad * NUMATYTIEJI.varzytyniu_mokestis.nuo) / 100)}` : ''}. Kaina gali kilti, o bute gali likti gyventojų.`;
   const zyme = (id: string, m: RegExpExecArray | undefined | null, tekstas: string, svoris: 1 | 2 | 3) => { if (m) sg.push({ id, tekstas, svoris, citata: c(m) }); };
   zyme('kaina_nuo', kand.find((x) => x.nuo)?.m, 'Kaina nurodyta „nuo“: jūsų būstas gali kainuoti daugiau.', 2);
   if (!dvi_) zyme('kaina_atskirai', kitos.find((m) => !/\b(?:ieina|iskaiciuot|iskaitant|imtinai|verte)\w*[^.;\n]{0,40}$/.test(pries(m.index, 60)) && /parkavim|garaz|sandeliuk|stovejim|aikstel/.test(pries(m.index, 60) + po(m.index, 60))), 'Ši suma mokama atskirai, į kainą jos neįtraukėme.', 2);
