@@ -59,7 +59,7 @@ export function Derybos({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine;
     <div class="stulpeliai du">
       <div class="krastas">
         <section class="rezultatas">
-          <h1 class="kas" style="font:600 17px/1.3 Barlow">Kiek siūlyti</h1>
+          <h1 class="kas" style="font:600 17px/1.3 Barlow">{d.pasiulymas && !stop.length && !s.riz.uztenka ? 'Kiek siūlyti, jei daugiau nieko nerasite' : 'Kiek siūlyti'}</h1>
           {stop.length > 0 ? <><p class="didelis zodziai">Kainos dar nesiūlykite</p><p>{stop.map((a, i) => (i ? a.tekstas.toLowerCase() : a.tekstas)).join(', ')}: kol {stop.every((a) => a.punktai.every(dokumentinis)) ? 'dokumentai nesutvarkyti' : 'specialistas neapžiūrėjo'}, tikros sumos niekas nežino. Avanso nemokėkite.</p>
             {d.suma.iki > 0 && <p class="maza pilka">Kiti rasti trūkumai kainuotų {ikiArba(d.suma)}. Tai dar ne pasiūlymas: minėtų dalykų kainos šioje sumoje nėra.</p>}</>
             : d.pasiulymas ? <><Skaicius e={d.pasiulymas} klase="didelis" /><p>Prašo {euraiTiksliai(b.kaina!)}. Rasti trūkumai kainuotų {ikiArba(d.suma)}.{neaisku > 0 && ' Kitų radinių apimtis dar neaiški, todėl čia jų nėra: atsakykite prie argumentų.'}</p>{!s.riz.uztenka && <p class="maza pilka">{nebaigta(s.riz)}</p>}</>

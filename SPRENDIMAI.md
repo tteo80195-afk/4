@@ -103,7 +103,11 @@
 - **Mažesnė ruožo suma nėra pažadas.** Po rezultatu ir prieš siūlymą rodome iki penkių sąlygų, kada ji teisinga, ir kiek kainuotų, jei ne.
 - **Naujas butas:** dalinė apdaila arba namui ne daugiau kaip dveji metai. Defektų į pirkėjo išlaidas nedėjome, nes juos taiso statytojas. Parkavimą ir sandėliuką skaičiuojame tik pasakius, kad pirksite: nežinomus parodome kaip neįtrauktus. Parkavimo ruožą turime tik Vilniui, sandėliuko kainos nerado niekur.
 - **Garantija** 5, 10 ir 20 metų skaičiuojama nuo darbų perdavimo užsakovui, ne nuo jūsų pirkimo (Civilinio kodekso 6.698 str.). Treji metai yra tik statytojo finansinis užtikrinimas (Statybos įstatymo 41 str.).
-- **Nuorodoje nėra:** pavadinimo ir gatvės (jei nepažymėta), pajamų, santaupų, pastabų, nuotraukų, skelbimo teksto. Pavojaus ženklai keliauja vardais, kad gavėjui nuosprendis nesušvelnėtų. Įnašas ir paskolos sąlygos yra, nes be jų sumos nesutaptų.
+- **Viena taisyklė visiems ekranams.** Derybos, žinutė pardavėjui, repeticija ir PDF siūlomą sumą ima tik per nuosprendį (`leistina`). Jei sakinys sako „nesiūlykite“, sumos nėra niekur.
+- **Pavojingam radiniui sąmatos neužtenka.** Reikia dar pažymėti, kad specialistas raštu patvirtino, jog sutvarkius bus saugu. Programa to rašto netikrina.
+- **Pardavėjo atsakymas** „taip, areštuota“ palieka stabdį, „panaikinta“ jį nuima tik turint registro išrašą ir vis tiek primena. Žodžius suprantame apytiksliai.
+- **Banko vertinimas** yra viršutinė riba, trūkumų iš jo antrą kartą neatimame, nes vertintojas būstą matė. Jei riba mažesnė nei 35 % kainos, sumos nesakome.
+- **Nuorodoje nėra:** pavadinimo ir gatvės (jei nepažymėta), pajamų, santaupų, pastabų, nuotraukų, skelbimo teksto. Pavojaus ženklai keliauja vardais, kad gavėjui nuosprendis nesušvelnėtų. Įnašas ir paskolos sąlygos yra, nes be jų sumos nesutaptų. Siunčiame ir tai, kurie pavojai jau išsiaiškinti, bet ne pačius atsakymus.
 - **Kainos istorija:** taisymas per 10 minučių laikomas tikslinimu, vėlesnis – pasikeitusia kaina. Rodome 14 dienų.
 
 ## Abejonės, kurias verta patikrinti žmogui
