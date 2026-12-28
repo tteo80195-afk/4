@@ -12,7 +12,7 @@ export type Rezimas = 'butini' | 'visi' | 'likusios';
 const sarasas = (b: Bustas, r: Rezimas) => punktaiBustui(b).filter((p) => r !== 'butini' || p.butina);
 const vietu = (n: number) => `${n} ${linksnis(n, 'vieta', 'vietos', 'vietų')}`;
 
-function rasyti(b: Bustas, id: string, p: Partial<Radinys>) {
+export function rasyti(b: Bustas, id: string, p: Partial<Radinys>) {
   keistiBusta(b.id, (x) => ({ apziura: { ...x.apziura, [id]: { ...x.apziura[id], ...p } } }));
 }
 
@@ -24,7 +24,8 @@ function Nuotrauka({ id, trinti }: { id: string; trinti: () => void }) {
   </>;
 }
 
-export function Irodymai({ b, p }: { b: Bustas; p: Punktas }) {
+/** Meistras rašo savo sąmatą, pirkėjas perrašo gautą. */
+export function Irodymai({ b, p, meistro }: { b: Bustas; p: Pick<Punktas, 'id'> & Partial<Punktas>; meistro?: boolean }) {
   const r = b.apziura[p.id] ?? {}, f = useRef<HTMLInputElement>(null), g = useRef<HTMLInputElement>(null), [dirba, nust] = useState(false);
   const deti = async (el: HTMLInputElement) => {
     if (!el.files?.length) return;
@@ -38,8 +39,8 @@ export function Irodymai({ b, p }: { b: Bustas; p: Punktas }) {
       <input ref={g} type="file" accept="image/*" multiple class="tik-skaitytuvui" tabIndex={-1} aria-label="Pridėti iš galerijos" onChange={(e) => deti(e.currentTarget)} />
       <div class="foto-eile"><button class="myg" disabled={dirba} onClick={() => f.current?.click()}><Ikona v="foto" /> {dirba ? 'Saugoma…' : 'Nufotografuoti'}</button><button class="myg" disabled={dirba} onClick={() => g.current?.click()}>Iš galerijos</button></div>
       {!!r.nuotraukos?.length && <div class="nuotraukos">{r.nuotraukos.map((n) => <Nuotrauka key={n} id={n} trinti={() => trintiNuotrauka(b.id, p.id, n)} />)}</div>}
-      <div class="laukas"><label for={`p-${p.id}`}>Pastaba</label><textarea id={`p-${p.id}`} style="min-height:76px" maxLength={500} value={r.pastaba ?? ''} placeholder="Pvz., virš lango dėmė, savininkas sako, kad sena" onInput={(e) => rasyti(b, p.id, { pastaba: e.currentTarget.value })} /></div>
-      {r.atsakymas === 'blogai' && <SkLaukas key={`s-${p.id}`} pav="Meistro sąmata, jei jau turite" vnt="€" v={r.samata ?? null} keisti={(samata) => rasyti(b, p.id, { samata })} pagalba={p.darbas || (p.elementas && p.svoris < 3) ? 'Kol jos nėra, imame rinkos kainų ruožą.' : 'Patikimos kainos neturime, todėl be sąmatos į sumą neskaičiuosime.'} />}
+      <div class="laukas"><label for={`p-${p.id}`}>Pastaba</label><textarea id={`p-${p.id}`} style="min-height:76px" maxLength={500} value={r.pastaba ?? ''} placeholder={meistro ? 'Pvz., drėgmė 60 cm nuo grindų, šiaurinis kampas' : 'Pvz., virš lango dėmė, savininkas sako, kad sena'} onInput={(e) => rasyti(b, p.id, { pastaba: e.currentTarget.value })} /></div>
+      {r.atsakymas === 'blogai' && (meistro ? <SkLaukas key={`s-${p.id}`} pav="Jūsų sąmata, jei turite" vnt="€" v={r.samata ?? null} keisti={(samata) => rasyti(b, p.id, { samata })} pagalba="Klientas matys ją ataskaitoje." /> : <SkLaukas key={`s-${p.id}`} pav="Meistro sąmata, jei jau turite" vnt="€" v={r.samata ?? null} keisti={(samata) => rasyti(b, p.id, { samata })} pagalba={p.darbas || (p.elementas && p.svoris! < 3) ? 'Kol jos nėra, imame rinkos kainų ruožą.' : 'Patikimos kainos neturime, todėl be sąmatos į sumą neskaičiuosime.'} />)}
     </div>
   );
 }

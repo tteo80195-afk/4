@@ -82,6 +82,6 @@ export async function pdf(a: Ataskaita, p: Priemones): Promise<jsPDF> {
     }
   }
   const n = d.getNumberOfPages();
-  for (let i = 1; i <= n; i++) { d.setPage(i); linija(284); sr(8.5, 'normal', PILKA); d.text(ATS, K, 289); d.text(`${i} iš ${n}`, K + W, 289, { align: 'right' }); }
+  for (let i = 1; i <= n; i++) { d.setPage(i); linija(284); sr(8.5, 'normal', PILKA); d.text(ATS, K, 289); if (a.parenge) d.text(lauzyti(a.parenge, W)[0], K, 281.5); d.text(`${i} iš ${n}`, K + W, 289, { align: 'right' }); }
   return d;
 }

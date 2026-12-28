@@ -23,7 +23,13 @@ export interface Radinys {
   samata?: number | null;
   /** Ar taisyti smulkmeną, ar keisti viską; be atsakymo laikome, kad nežinia */
   apimtis?: Apimtis;
+  /** Meistro nustatyta svarba; be jos galioja sąrašo svoris */
+  svarba?: 1 | 2 | 3;
 }
+
+/** Meistro apžiūra klientui: tokiam būstui kainos, paskolos ir derybų nėra. */
+export interface Uzsakymas { klientas: string; data: string; isvada: string; /** Radiniai, kurių mūsų sąraše nėra; atsakymai laikomi apžiūroje tuo pačiu raktu */ savi: { id: string; pav: string }[] }
+export interface Meistras { vardas: string; kontaktai: string; kvalifikacija: string }
 
 export interface Bustas {
   id: string;
@@ -90,6 +96,7 @@ export interface Bustas {
   nuoma: number | null;
   /** Po pirkimo: perdavimo diena, padaryti darbai ir skaitiklių rodmenys */
   po: { data: string | null; atlikta: Record<string, boolean>; rodmenys: Record<string, string> } | null;
+  uzsakymas: Uzsakymas | null;
 }
 
 export interface Finansai {

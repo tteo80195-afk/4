@@ -25,8 +25,10 @@ import { Kopija } from './ekranai/Kopija';
 import { Nuoma } from './ekranai/Nuoma';
 import { Palyginti } from './ekranai/Palyginti';
 import { Klausimai } from './ekranai/Klausimai';
+import { KlientoAtaskaita, Meistras, MeistroApziura } from './ekranai/Meistras';
 
 const MENIU: [string, string][] = [['kaina', 'Kaina'], ['paskola', 'Paskola'], ['apziura', 'Apžiūra'], ['klausimai', 'Klausimai'], ['derybos', 'Kiek siūlyti'], ['repeticija', 'Derybų repeticija'], ['po', 'Po pirkimo'], ['nuoma', 'Pirkti ar nuomotis'], ['ataskaita', 'PDF ataskaita'], ['duomenys', 'Duomenys'], ['daugiau', 'Daugiau']];
+const MEISTRO: typeof MENIU = [['apziura', 'Apžiūra'], ['ataskaita', 'Ataskaita'], ['daugiau', 'Daugiau']];
 const TELEFONE = ['kaina', 'paskola', 'apziura', 'klausimai', 'daugiau'];
 
 let laukia: (() => void) | null = null, perpiesti = () => {};
@@ -54,11 +56,13 @@ function Programa() {
   else if (a === 'greitai') vidus = <Greitai f={s.finansai} ik={s.ik} />;
   else if (a === 'ikainiai') vidus = <Ikainiai ik={s.ik} rodyti={id} />;
   else if (a === 'palyginti') vidus = <Palyginti />;
+  else if (a === 'meistras') vidus = <Meistras />;
   else if (a === 'dviese') vidus = <Dviese />;
   else if (a === 'kopija') vidus = <Kopija />;
   else if (a === 'b' && !b) vidus = <div class="tarpai"><h1>Tokio būsto nėra</h1><p>Gal jį ištrynėte arba atidarėte nuorodą kitame įrenginyje.</p><a class="myg" href="#/">Mano būstai</a></div>;
   else if (b) {
-    if (ek === 'tekstas') vidus = <Naujas id={b.id} />;
+    if (b.uzsakymas) { meniu = true; vidus = ek === 'ataskaita' ? <KlientoAtaskaita key={b.id} b={b} /> : ek === 'daugiau' ? <Daugiau b={b} /> : <MeistroApziura key={b.id} b={b} />; }
+    else if (ek === 'tekstas') vidus = <Naujas id={b.id} />;
     else if (ek === 'vedlys') vidus = <Vedlys key={p2} b={b} rezimas={(p1 === 'visi' || p1 === 'likusios' ? p1 : 'butini') as Rezimas} id={p2} />;
     else {
       meniu = true;
@@ -75,18 +79,18 @@ function Programa() {
       }
     }
   } else vidus = <Pradzia />;
-  const dabar = ek ?? 'kaina';
+  const dabar = b?.uzsakymas && !['ataskaita', 'daugiau'].includes(ek) ? 'apziura' : ek ?? 'kaina';
   // Telefone kiti įrankiai yra „Daugiau“ viduje, todėl ten pažymime jį.
-  const aktyvus = (k: string) => (dabar === k ? 'page' : k === 'daugiau' && !TELEFONE.includes(dabar) ? 'true' : undefined);
+  const aktyvus = (k: string) => (dabar === k ? 'page' : k === 'daugiau' && !b?.uzsakymas && !TELEFONE.includes(dabar) ? 'true' : undefined);
   return (
     <div class="karkasas">
       <header class="virsus"><div>
-        {a ? <a class="atgal" href={ek === 'tekstas' ? `#/b/${id}/duomenys` : ek === 'vedlys' ? `#/b/${id}/apziura` : '#/'}><Ikona v="atgal" d={20} />{ek === 'tekstas' ? 'Duomenys' : ek === 'vedlys' ? 'Apžiūra' : 'Būstai'}</a> : null}
+        {a ? <a class="atgal" href={ek === 'tekstas' ? `#/b/${id}/duomenys` : ek === 'vedlys' ? `#/b/${id}/apziura` : b?.uzsakymas ? '#/meistras' : '#/'}><Ikona v="atgal" d={20} />{ek === 'tekstas' ? 'Duomenys' : ek === 'vedlys' ? 'Apžiūra' : b?.uzsakymas ? 'Apžiūros' : !b && !s.bustai.length ? 'Pradžia' : 'Būstai'}</a> : null}
         <span class="vardas">{b ? vardas(b) : a ? '' : 'Ar verta pirkti?'}</span>
         <nav aria-label="Pagrindinis"><a href="#/">Būstai</a><a href="#/palyginti">Palyginti</a><a href="#/dviese">Dviese</a><a href="#/ikainiai">Įkainiai</a><a href="#/kopija">Kopija</a></nav>
       </div></header>
       <div class={`turinys ${meniu ? 'su-meniu' : 'be-meniu'}`}>
-        {meniu && <nav class="meniu" aria-label="Būsto dalys"><ul>{MENIU.map(([k, p]) => <li class={TELEFONE.includes(k) ? '' : 'tik-placiai'}><a href={`#/b/${id}/${k}`} aria-current={aktyvus(k)}><Ikona v={k} d={22} /><span>{p}</span></a></li>)}</ul></nav>}
+        {meniu && <nav class="meniu" aria-label="Būsto dalys"><ul class={b!.uzsakymas ? 'trumpas' : ''}>{(b!.uzsakymas ? MEISTRO : MENIU).map(([k, p]) => <li class={TELEFONE.includes(k) || b!.uzsakymas ? '' : 'tik-placiai'}><a href={`#/b/${id}/${k}`} aria-current={aktyvus(k)}><Ikona v={k} d={22} /><span>{p}</span></a></li>)}</ul></nav>}
         <main>{ek !== 'vedlys' && <Atnaujinimas />}{s.klaida && <p class="pastaba blogai" role="alert">{s.klaida} <button class="nuoroda" onClick={uzdarytiKlaida}>Supratau</button></p>}{vidus}</main>
       </div>
       <PaaiskinimoVieta ik={s.ik} /><PranesimoVieta />

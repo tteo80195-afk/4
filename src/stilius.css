@@ -326,3 +326,25 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
 .porai li { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 40px; padding: 5px 0; line-height: 1.25; } .porai .zyma { white-space: normal; text-align: right; }
 .taip-ne { display: inline-flex; gap: 6px; flex: none; } .taip-ne button { min-width: 48px; min-height: 44px; border: 1.5px solid var(--pilka); border-radius: 8px; background: none; font: inherit; color: inherit; cursor: pointer; } .taip-ne [aria-pressed='true'] { background: var(--rasalas); color: #fff; border-color: var(--rasalas); }
 .luzis { font: 600 24px/1.25 var(--sf); } .slankiklis { width: 100%; height: 48px; margin: 0; accent-color: var(--rasalas); }
+
+/* Pradžia: vienas kelias, kiti tylesni */
+.pradzia { max-width: 620px; margin: 0 auto; display: grid; gap: 16px; }
+.pradzia .didelis { text-decoration: none; }
+.myg.didysis { min-height: 64px; font-size: 21px; }
+.centre { text-align: center; }
+.kiti { display: grid; margin-top: 4px; }
+.kiti > * { display: flex; align-items: center; min-height: 48px; padding: 6px 0; background: none; border: 0; border-bottom: 1px solid var(--linija); text-align: left; text-decoration: none; }
+.kiti > *::after { content: ''; width: 8px; height: 8px; border: solid var(--pilka); border-width: 2px 2px 0 0; transform: rotate(45deg); margin: 0 6px 0 auto; flex: none; }
+.kiti > *:hover { text-decoration: underline; }
+/* Meistro apžiūra */
+.meniu ul.trumpas { grid-template-columns: repeat(3, 1fr); }
+.m-vieta { padding-top: 4px; padding-bottom: 4px; }
+.m-vieta > h2 button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; background: none; border: 0; padding: 0; font: inherit; text-align: left; }
+.m-vieta > h2 .maza { font: 400 15px/1.3 Barlow, sans-serif; white-space: nowrap; }
+.m-vieta > h2 + * { margin-top: 0; }
+.m-vieta > .myg { margin: 14px 0; }
+.m-eil { padding: 14px 0; border-top: 1px solid var(--linija); }
+.m-eil > .trys { margin-top: 10px; }
+.m-eil .ats { min-height: 52px; font-size: 17px; }
+.m-rad { margin-top: 12px; padding: 14px; background: var(--svelni); border-radius: var(--r); }
+.m-apziura > .m-vieta + .m-vieta { margin-top: 10px; }

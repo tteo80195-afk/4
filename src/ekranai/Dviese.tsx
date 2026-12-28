@@ -50,7 +50,7 @@ export function Dviese() {
 
   const sk = palygintiPora(p), dideli = sk.filter((x) => x.dydis === 2), mazi = sk.filter((x) => x.dydis === 1), sut = sk.filter((x) => !x.dydis && x.a !== 'nesvarbu'), r0 = z[0].riba, r1 = z[1].riba;
   const eil = (x: Skirtumas) => <li key={x.k.id}><b>{x.k.pav}</b><p class="maza">{pav(0)}: {SV[x.a].toLowerCase()} · {pav(1)}: {SV[x.b].toLowerCase()}</p><p class="kalba">{x.k.klausimas}</p></li>;
-  const tinka = bustai.filter((b) => !truksta(b).length);
+  const tinka = bustai.filter((b) => !b.uzsakymas && !truksta(b).length);
   return (
     <div class="krastas-tarpai"><h1 ref={h} tabIndex={-1} class="tik-skaitytuvui">Kur nesutampate</h1>
       <div class="stulpeliai du lygus"><div class="krastas">

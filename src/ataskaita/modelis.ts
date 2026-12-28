@@ -23,7 +23,7 @@ export type Blokas =
   | { t: 'lentele'; antraste: string[]; eil: string[][]; suma?: string[] }
   | { t: 'radinys'; pav: string; zyma: string; tekstas: string; nuotraukos: string[]; samata?: string }
   | { t: 'saltinis'; pav: string; tekstas: string; nuorodos: string[] };
-export interface Ataskaita { antraste: string; po: string; data: string; blokai: Blokas[] }
+export interface Ataskaita { antraste: string; po: string; data: string; blokai: Blokas[]; /** Kas parengė: rašoma kiekvieno lapo apačioje */ parenge?: string }
 
 const TIPO = { faktas: 'oficialus dydis', apklausa: 'rinkos kaina', prielaida: 'prielaida', savas: 'jūsų įrašyta' } as const;
 const saltinis = (i: Ikainis): Blokas => ({ t: 'saltinis', pav: `${i.pavadinimas}: ${intervalasTiksliai(i, i.vienetas)}`, tekstas: `${TIPO[i.tipas]}, tikrinta ${i.patikrinta}`, nuorodos: i.saltiniai });

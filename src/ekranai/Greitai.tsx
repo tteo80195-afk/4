@@ -9,24 +9,24 @@ import { TIPAS } from '../ui/zodynas';
 const BUKLES: [Bustas['bukle'], string][] = [['naujas', 'Nauja'], ['tvarkingas', 'Tvarkinga'], ['kosmetinis', 'Kosmetinis'], ['kapitalinis', 'Kapitalinis'], ['daline', 'Dalinė apdaila'], ['nezinoma', 'Nežinau']];
 const TUSCIA: Greiti = { tipas: 'butas', kaina: null, plotas: null, laikas: 'nezinau', bukle: 'nezinoma' };
 // Išeinant pasižiūrėti šaltinių ir grįžus įrašyti laukai lieka.
-let juodrastis = TUSCIA;
+let juodrastis = TUSCIA, juodrKaina: number | null = null;
 
 /** Penki laukai žmogui, stovinčiam prie skelbimo. Atsakymas atsiranda iš karto ir siaurėja su kiekvienu paspaudimu. */
 export function Greitai({ f, ik }: { f: Finansai; ik: Ikainiai }) {
-  const [g, nustG] = useState(juodrastis), [metai, nustM] = useState<number | null>(null), r = useRef<HTMLFormElement>(null), siemet = new Date().getFullYear();
+  const [g, nustG] = useState(juodrastis), [ivesta, nustI] = useState(juodrKaina), [metai, nustM] = useState<number | null>(null), r = useRef<HTMLFormElement>(null), siemet = new Date().getFullYear();
   const k = (p: Partial<Greiti>) => nustG((x) => (juodrastis = { ...x, ...p }));
   const ivestys = () => [...r.current!.querySelectorAll<HTMLInputElement>('input[inputmode]')];
   useEffect(() => { if (!g.kaina) ivestys()[0]?.focus({ preventScroll: true }); }, []);
   const a = greitasAtsakymas(g, f, ik), blogiMetai = metai !== null && (metai < 1500 || metai > siemet + 5);
   const kKlaida = g.kaina !== null && g.kaina < 3000 ? 'Ar nepraleidote nulių?' : null, pKlaida = g.plotas !== null && (g.plotas < 5 || g.plotas > 2000) ? 'Plotas būna nuo 5 iki 2 000 m².' : null;
   const pilna = a && !kKlaida && !pKlaida;
-  const irasyti = () => { const id = pridetiBusta(naujasBustas({ tipas: g.tipas, kaina: g.kaina, plotas: g.plotas, bukle: g.bukle, metai: blogiMetai ? null : metai })); juodrastis = TUSCIA; location.hash = `#/b/${id}/kaina`; };
+  const irasyti = () => { const id = pridetiBusta(naujasBustas({ tipas: g.tipas, kaina: g.kaina, plotas: g.plotas, bukle: g.bukle, metai: blogiMetai ? null : metai })); juodrastis = TUSCIA; juodrKaina = null; location.hash = `#/b/${id}/kaina`; };
   return (
     <div class="stulpeliai du greitai">
       <form ref={r} class="blokas forma" onSubmit={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key !== 'Enter' || !(e.target as HTMLElement).matches('input[inputmode]')) return; e.preventDefault(); const v = ivestys(), n = v[v.indexOf(e.target as HTMLInputElement) + 1]; n ? n.focus() : (e.target as HTMLElement).blur(); }}>
-        <h1>Greitas atsakymas</h1>
+        <div><h1>Greitas atsakymas</h1><p class="maza"><a href="#/naujas">Turite skelbimo tekstą? Įklijuokite jį</a></p></div>
         <div class="pora">
-          <SkLaukas pav="Kaina" vnt="tūkst. €" v={g.kaina === null ? null : g.kaina / 1000} keisti={(n) => k({ kaina: isTukst(n) })} pvz="89" pagalba={g.kaina ? euraiTiksliai(g.kaina) : 'Užtenka 89'} klaida={kKlaida} />
+          <SkLaukas pav="Kaina" vnt="€" v={ivesta} keisti={(n) => { nustI((juodrKaina = n)); k({ kaina: isTukst(n) }); }} pvz="89 000" pagalba={ivesta && g.kaina !== ivesta ? <>Skaičiuojame <b>{euraiTiksliai(g.kaina!)}</b></> : ivesta ? undefined : 'Užtenka rašyti 89'} klaida={kKlaida} />
           <SkLaukas pav="Plotas" vnt="m²" v={g.plotas} keisti={(plotas) => k({ plotas })} pvz="51" klaida={pKlaida} />
         </div>
         <Pasirinkimas pav="Ką parduoda" v={g.tipas} keisti={(tipas) => k({ tipas })} is={TIPAS} />

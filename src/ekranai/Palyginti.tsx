@@ -12,7 +12,7 @@ import { isKartoEilute, laikotarpioEilute, menesioEilute } from './Kaina';
 type L = 0 | 10 | 20;
 const eil = (s: Suvestine, l: L): Eilute => (l === 0 ? isKartoEilute(s) : laikotarpioEilute(s, l));
 export function Palyginti() {
-  const { bustai, finansai, ik } = useSaugykla(), tinka = bustai.filter((b) => !truksta(b).length);
+  const { bustai: visi, finansai, ik } = useSaugykla(), bustai = visi.filter((b) => !b.uzsakymas), tinka = bustai.filter((b) => !truksta(b).length);
   const [l, nustL] = useState<L>(10), [pas, nustP] = useState<string[]>(() => tinka.slice(0, 5).map((b) => b.id));
   const x = tinka.filter((b) => pas.includes(b.id)).map((b) => { const s = suvestine(b, finansai, ik); return { b, s, n: neaiskumai(b, s), e: [0, 10, 20].map((k) => eil(s, k as L)) }; });
   if (tinka.length < 2) return <div class="tarpai"><h1>Palyginimas</h1><p>Palyginimui reikia bent dviejų būstų su kaina, plotu ir tipu. Dabar {tinka.length === 1 ? 'yra vienas' : 'jų nėra'}.</p><div class="eile"><a class="myg pagr" href="#/naujas">Pridėti būstą</a></div></div>;
