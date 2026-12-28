@@ -1,6 +1,6 @@
 # EIGA
 
-Atnaujinta: 2026-12-28, 17:19 (Vilnius)
+Atnaujinta: 2026-12-28, 17:45 (Vilnius)
 
 ## Veikia ir patikrinta
 | Vadovo užduotis | Būsena | Kaip tikrinta |
@@ -51,6 +51,10 @@ Atnaujinta: 2026-12-28, 17:19 (Vilnius)
 | 44. Ženklai kito žmogaus žinutėje | PATIKRINTI | `9c64f46`: visos jūsų žinutės testuose (`testai/kitam44.test.ts`); „viskas gerai“ be numerių įrašoma tik patvirtinus |
 | 45. Darbo dienos per šventes | PATIKRINTI | `9c64f46`: 2026-12-28 → 2027-01-05; Velykos 8 metams (`testai/sventes.test.ts`) |
 | 46. Ataskaita netvirtina, ko niekas nematė | PATIKRINTI | `9c64f46`: „Kuo gali grėsti: …“ vietoj tvirtinimo; `testai/ataskaitos-tekstai.test.ts` |
+| 47. Greito atsakymo langelis | PATIKRINTI | `e2d2f89`: po kainos ir ploto langelis užima 15 % (390×844), 14 % (412×915) ir 16 % (360×640) ekrano; visi būklės, metų ir tipo mygtukai paspausti po vieną kiekviename dydyje |
+| 48. Patikros po paskutinio pakeitimo | PATIKRINTI | `d97287a`: `visos.sh` tris kartus iš eilės (17:39–17:43), kiekvieną kartą 242 patikros, blogai 0 |
+| 49. Be žodžio „drąsiai“ | PATIKRINTI | `e2d2f89`: `src` jo nėra |
+| 33. Galutinė patikra | PATIKRINTI | visi testai, trys naršyklės, `ar-verta-pirkti.html` iš paskutinio kodo, `npm run viena` jo nekeičia; README, kaip atsidaryti; neveikiančių sąrašas apačioje |
 
 ## Naudotojo sąrašai (16:15, 16:55, 17:02)
 - **A. Vienas sakinys viršuje.** Kiekvieno būsto ekranas prasideda nuosprendžiu iš jo paties duomenų: „Kainos dar nesiūlykite“, „Dar negaliu pasakyti, ar kaina gera“, „Siūlykite ne daugiau kaip …“ ir panašiai. Po juo yra priežastis ir ką dar sužinoti. Pavojingas radinys, areštas, dalis ar neužbaigta statyba visada stabdo kainą. Žodžių „pirkite“ ir „nepirkite“ nėra.
@@ -58,6 +62,14 @@ Atnaujinta: 2026-12-28, 17:19 (Vilnius)
 - **Iš kur skaičiai.** Po suma parašyta, kiek įkainių oficialūs, kiek rinkos, kiek mūsų prielaidos.
 - **B. Naujos statybos butas.** Kaina su įrengimu, virtuve, parkavimu ir sandėliuku, defektų sąrašas perdavimo aktui, garantijos, klausimai statytojui. Iš skelbimo teksto atpažįsta priedus, jų kainas ir baigtumą.
 - **C. Nuoroda šeimai.** Nusiųsta nuoroda atidaryta kitoje švarioje naršyklėje: sumos sutampa Chromium, Firefox ir WebKit, adreso nuorodoje nėra. Tikras telefono dalinimosi langas nebandytas.
+- **D. Atsitiktiniai būstai.** 5 001 sugalvotas būstas perėjo greitą atsakymą, pilną skaičiavimą, nuosprendį, derybas, repeticiją, nuomą, ataskaitą ir 90 dienų planą: NaN, neigiamų sumų, apverstų ruožų ir prieštaravimų 0. Iš 9 būstų padaryta po tris tikrus PDF ir perskaityta. Pirmi paleidimai rado klaidų, jos pataisytos: siūloma suma viršydavo prašomą, apverstas nuomos paaiškinimo ruožas, skirtingas apvalinimas sakinyje ir derybose. „Galite siūlyti“ pasiekė 527 būstai, „nesiūlykite“ arba „nepasirašykite“ – 2 741.
+- **E. Nepriklausomas skeptikas.** Trys ratai, 28 atvejai, kai sakinys ar kitas ekranas būtų pakenkęs pirkėjui. Visi uždaryti, liko viena reta formuluotė („Ar ne areštuotas? Taip.“), kurios skaitytuvas nepagauna. Svarbiausi:
+  - sakinys sakė „nesiūlykite“, o derybų ekranas, repeticija ir PDF vis tiek rodė sumą. Dabar suma visur ateina iš vienos vietos;
+  - pardavėjo „arešto nėra, bet hipoteka yra“ nuimdavo stabdį. Dabar nuima tik žmogaus pasirinkimas „Išspręsta“ ir registro išrašas;
+  - „Butas be remonto, areštuotas“ skelbime nebuvo laikoma įspėjimu;
+  - trupančiam balkonui užteko sąmatos arba, atvirkščiai, žmogus likdavo be išeities. Dabar reikia raštiško specialisto patvirtinimo;
+  - jei po įmokos neliktų iš ko gyventi, siūlyti nebeleidžia;
+  - siūloma suma dėl apvalinimo galėjo viršyti prašomą (129 900 € → 130 000 €).
 - **Kelių dienų žmogus.** Pradžioje „Ką daryti šiandien“: pasikeitusi kaina, seniai žiūrėtas būstas, kitas žingsnis.
 - **Pavyzdinė meistro ataskaita.** `pavyzdziai/meistro-ataskaita.pdf`, išgalvotas butas, piešiniai vietoj nuotraukų.
 
@@ -95,7 +107,7 @@ Atskiras tikrintojas perėjo namo kelią, repeticiją, „Dviese“, greitą re�
 - „Dviese“: gavus kodą nebuvo kaip išsiųsti savo.
 - „Namo renovuoti nesiruošia“ buvo suprasta kaip planuojama renovacija (`85539d7`).
 
-885 testai (`npx vitest run`) praeina. `irankiai/visos.sh`: Chromium 100 patikrų, Firefox ir WebKit po 71, blogai 0. Į jas įeina 15 patikrų stovint bute kiekvienoje naršyklėje ir 27 vieno namo sumų sutikrinimai Chromium.
+900 testai (`npx vitest run`) praeina. `irankiai/visos.sh`: Chromium 100 patikrų, Firefox ir WebKit po 71, blogai 0, trys paleidimai iš eilės. Į jas įeina 15 patikrų stovint bute kiekvienoje naršyklėje ir 27 vieno namo sumų sutikrinimai Chromium.
 
 Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lėtesnis procesorius, pirmas vaizdas po 1,8 s, 197 KB. axe pažeidimų nėra, puslapis neslenka į šoną nuo 320 px pločio.
 
