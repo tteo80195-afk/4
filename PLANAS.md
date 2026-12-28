@@ -53,3 +53,12 @@ Būsto pirkėjo patikra Lietuvoje. TypeScript PWA, veikia be interneto, duomenys
 - [x] C. Po pirkimo: 90 dienų planas ir remonto eiliškumas
 - [x] D. Jautrumo testas vienu sakiniu
 - [x] E. Greitas režimas: 5 laukai, iki 12 paspaudimų
+
+## 8 etapas: naudotojo nauja kartelė (2026-12-28, 15:30)
+- [x] 1. Pradžioje vienas kelias; 5 vaidmenys, 10 pataisytų vietų (`VAIDMENYS.md`)
+- [x] 2. Vienas namas iki galo, sumos visur vienodos
+- [x] 3. Įkainių auditas (`AUDITAS.md`) ir prielaidų įtaka ekrane
+- [x] 4. `VERSLAS.md`
+- [x] 5. Inspektoriaus ataskaita klientui
+- [x] Vadovo 22–28 užduotys
+- [ ] Bandymas su tikrais žmonėmis: programa to padaryti negali

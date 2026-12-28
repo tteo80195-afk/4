@@ -52,9 +52,9 @@ export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
           <TekstoLaukas pav="Jei perkate dalį" v={b.dalis} keisti={(dalis) => k({ dalis })} pvz="1/2" /></div>
         <Pasirinkimas pav="Vanduo" v={b.vanduo} keisti={(vanduo) => k({ vanduo })} is={VANDUO} />
         <Pasirinkimas pav="Nuotekos" v={b.nuoteku} keisti={(nuoteku) => k({ nuoteku })} is={NUOTEKOS} />
-        <Pasirinkimas pav="Sklypo matavimai" v={b.matavimai} keisti={(matavimai) => k({ matavimai })} is={MATAVIMAI} pagalba="Parašyta registro išraše prie sklypo." />
-        <Pasirinkimas pav="Kaip privažiuojate" v={b.kelias} keisti={(kelias) => k({ kelias })} is={KELIAS} />
-        <Pasirinkimas pav="Ar registre baigtumas 100 %?" v={b.uzbaigta} keisti={(uzbaigta) => k({ uzbaigta })} is={TAIP} />
+        <Pasirinkimas pav="Sklypo matavimai" v={b.matavimai} keisti={(matavimai) => k({ matavimai })} is={MATAVIMAI} pagalba="Kadastriniai yra tikslūs, preliminarūs tik apytiksliai. Parašyta registro išraše prie sklypo." />
+        <Pasirinkimas pav="Kaip privažiuojate" v={b.kelias} keisti={(kelias) => k({ kelias })} is={KELIAS} pagalba="Servitutas yra registre įrašyta teisė važiuoti per svetimą žemę." />
+        <Pasirinkimas pav="Ar registre baigtumas 100 %?" v={b.uzbaigta} keisti={(uzbaigta) => k({ uzbaigta })} is={TAIP} pagalba="100 % reiškia, kad statyba oficialiai užbaigta. Parašyta registro išraše." />
         <Pasirinkimas pav="Ar yra rūsys?" v={b.rusys} keisti={(rusys) => k({ rusys })} is={TAIP} />
         {b.dalis && <p class="pastaba pilnas">Plotą ir sklypą rašykite tik savo dalies. Perkant dalį kiti savininkai vieną mėnesį turi pirmumo teisę pirkti ta pačia kaina. Naudojimosi tvarka jus saugo tik tada, kai ji patvirtinta notaro ir įregistruota.</p>}
         {b.kelias === 'privatus' && <p class="pastaba blogai pilnas">Be įregistruoto servituto kelio savininkas gali neleisti važiuoti. Avanso nemokėkite, kol teisė privažiuoti neįregistruota.</p>}

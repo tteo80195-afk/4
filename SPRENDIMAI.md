@@ -57,6 +57,15 @@
 - **Didelio buto nuoma.** Šaltinyje daugiausia trys kambariai. Didesniam butui viršutinę ribą keliame iki 4 % kainos per metus (ta pati prielaida `nuomos_graza`).
 - **Mikrorajonas be miesto**: miesto nespėjame, tik pasiūlome, kur toks rajonas yra.
 
+- **Naujo namo šiluma 35–60 kWh/m².** Vadovo pavyzdžiai skaičiuoti su 40–67. Testuose formulę tikriname su vadovo ruožu, o programoje imame auditą (šilumos tiekėjų asociacija). Todėl B02 ir B03 šildymas programoje šiek tiek mažesnis nei vadovo lentelėje.
+- **Septikas ir duobė atskirai.** Septikas tuštinamas 1–2, duobė be nutekėjimo 6–12 kartų per metus. Abu dažniai yra prielaida, paremta viena įmone.
+- **Savininko žodis.** „Keista 2019 m.“ keitimą iš kainos išima, bet klausimuose ir PDF lieka „savininko žodžiais, parodykite sąskaitą“. Be metų nieko nekeičiame. Jei patys pamatėte blogai, tai svarbiau už žodžius.
+- **Vedlys neklausia du kartus.** Einama prie kitos neatsakytos vietos į priekį, praleistos primenamos pabaigoje, o ne grąžinama automatiškai: kitaip „Praleisti“ suktųsi ratu.
+- **Žinutė broliui vietoj bendros nuorodos.** Serverio nėra, todėl kitas žmogus gauna klausimus žinute ir atsako „1 gerai, 2 blogai“. Atsakymą įklijuojate patys.
+- **„Dviese“ biudžetas** yra savi pinigai be paskolos: su jais lyginame įnašą, pirkimo išlaidas ir remontą.
+- **Meistro ataskaitoje mūsų kainų nėra**, tik jo paties sąmatos. Kitaip atrodytų, kad jas patvirtino meistras.
+- **Marža** per auditą antrą kartą nepatikrinta, palikome ankstesnę.
+
 ## Ką radome, bet palikome
 - Energinė klasė „Nežinau“ spėjama pagal statybos metus.
 - Būklės „Nežinau“ palankus galas lieka mažas: to reikalauja vadovo kontrolinis pavyzdys.

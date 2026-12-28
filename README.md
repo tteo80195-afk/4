@@ -1,6 +1,6 @@
 # Ar verta pirkti?
 
-Būsto pirkėjo patikra Lietuvoje: tikroji kaina per 10 ir 20 metų, paskola, apžiūros vedlys telefone, klausimai pardavėjui, kiek siūlyti, derybų repeticija, palyginimas, rinkimasis dviese, nuoma prieš pirkimą, pirmos 90 dienų po pirkimo ir PDF ataskaita. Veikia be interneto, duomenys lieka įrenginyje.
+Būsto pirkėjo patikra Lietuvoje: tikroji kaina per 10 ir 20 metų, paskola, apžiūros vedlys telefone, klausimai pardavėjui, kiek siūlyti, derybų repeticija, palyginimas, rinkimasis dviese, nuoma prieš pirkimą, pirmos 90 dienų po pirkimo ir PDF ataskaita. Meistrui: apžiūra klientui su jo vardu ir nuotraukomis. Veikia be interneto, duomenys lieka įrenginyje.
 
 **Tai ne turto vertinimas ir ne finansinė konsultacija.**
 
@@ -30,6 +30,8 @@ npx vite build && node irankiai/patikra.mjs
 sh irankiai/visos.sh patikros-tmp
 node irankiai/nuotraukos.mjs nuotraukos-tmp
 npm run viena && node irankiai/viena-patikra.mjs
+node irankiai/vienas-namas.mjs namas-tmp
+node irankiai/stovint.mjs stovint-tmp
 ```
 
 `npm run build` sukuria aplanką `dist`: tai paprasti failai, tinka bet kuriam HTTPS serveriui. PDF testams reikia `pdftotext`, naršyklės patikroms Playwright. `visos.sh` tikrina ir Firefox bei WebKit, jei `PW_KITOS` rodo į jų aplanką.
@@ -41,3 +43,4 @@ npm run viena && node irankiai/viena-patikra.mjs
 - `src/apziura`: apžiūros punktai, piešiniai, rizika, klausimai
 - `src/ataskaita`: vienas turinys ekranui ir PDF
 - `EIGA.md` kas padaryta ir kas ne, `SPRENDIMAI.md` kodėl taip, `PLANAS.md` planas
+- `VAIDMENYS.md` kur užstrigo penki žmonės, `AUDITAS.md` įkainių patikra, `VERSLAS.md` kas mokėtų

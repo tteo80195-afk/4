@@ -1,6 +1,6 @@
 # EIGA
 
-Atnaujinta: 2026-12-28, 15:22 (Vilnius)
+Atnaujinta: 2026-12-28, 16:05 (Vilnius)
 
 ## Veikia ir patikrinta
 | Vadovo užduotis | Būsena | Kaip tikrinta |
@@ -27,10 +27,25 @@ Atnaujinta: 2026-12-28, 15:22 (Vilnius)
 | 19. Skaitytuvo smulkmenos | PATIKRINTI | `8a6de4a`: visi 5 tekstai ir jų variantai testuose |
 | 20. Viena rinkmena | PATIKRINTI | `8a6de4a`: per `file://` Chromium, Firefox ir WebKit pavyzdys, apžiūra, PDF, eksportas; užklausų į tinklą 0 |
 | 21. EIGA.md tvarka | PATIKRINTI | žymekliai pakeisti skaičiais, sutampa su `npx vitest run` |
+| 22. Gulsčias telefonas | PATIKRINTI | `40cc54c`: 844x390 ir 740x360, visi trumpos apžiūros klausimai: klausimas ir 4 mygtukai matosi be slinkimo ir nesikerta; atidarius „Blogai“ mygtukai lieka (trys naršyklės) |
+| 23. Pardavėjas veda savo tvarka | PATIKRINTI | `40cc54c`: iki vonios 2 paspaudimai; atvirkščia tvarka atsakyti 11 iš 11, nė vienas du kartus; perkrovus tas pats kambarys; pabaigoje „Kieme liko 2 vietos“ |
+| 24. Banko mokestis iki 0,5 % | PATIKRINTI | `40cc54c`: B01–B03 sutampa su perskaičiuotais pavyzdžiais |
+| 25. Dvi kainos skelbime | PATIKRINTI | `40cc54c`: „Ką perkate?“, su garažu objektų 2; jūsų tekstas ir dar du testuose |
+| 26. Patarimų šaltiniai | PATIKRINTI | `40cc54c`: 9 punktai su nuoroda, kiti „Bendra praktika, be šaltinio“; apžiūroje ir PDF. e-seimas.lrs.lt nuorodos programa atverti negalėjo (403), patikrinkite ranka |
+| 27. Savininko žodis | PATIKRINTI | `40cc54c`: 1979 m. blokinis, elektra keista 2019: eilutė dingsta, klausimuose prašoma dokumentų. Be metų ruožas nesikeičia |
+| 28. Pranešimas vedlyje | PATIKRINTI | `40cc54c`: rodomas virš piešinio, neuždengia nė vieno mygtuko, dingsta palietus |
+
+## Naudotojo kartelė 1–5 (15:30)
+- **1. Paprastumas.** Pradžioje vienas geltonas mygtukas, kiti keliai mažesni. Penki vaidmenys, jų užstrigimai ir 10 pataisytų vietų: `VAIDMENYS.md`. Vaidino programa, ne žmonės, todėl „per 5 sekundes“ dar nepatikrinta.
+- **2. Vienas namas iki galo.** Sugalvotas 1978 m. mūrinis namas (85 000 €, 110 m², septikas, šulinys) pereina greitą atsakymą, apžiūrą, derybas, repeticiją, paskolą, nuomą, 90 dienų planą ir PDF. `irankiai/vienas-namas.mjs` sutikrina sumas ekrane ir PDF, `testai/vienas-namas.test.ts` palygina su paskaičiuotomis ranka. Neatitikimų dabar nėra. Rasta ir pataisyta: PDF trūko mėnesio sumos ir savų pinigų, septiko ir duobės kaina buvo ta pati.
+- **3. Įkainių auditas.** `AUDITAS.md`: 11 įkainių pakeista (du iš jų pagal vadovo radinį), vienas naujas, marža antrą kartą nepatikrinta. Programoje „Kiek čia mūsų prielaidų“ rodo eurais, kiek kiekviena prielaida keičia būtent šio būsto rezultatą.
+- **4. Kas iš to.** `VERSLAS.md`: kas mokėtų, trys kainų variantai, bandymas su 5 žmonėmis. Su tikrais žmonėmis dar nekalbėta.
+- **5. Inspektoriaus režimas.** „Apžiūriu būstus klientams“: be kainos ir ploto, meistro vardas, nuotraukos, savi radiniai ir sąmatos, išvada, PDF klientui. Tikras meistras nebandė.
 
 ## Naudotojo kartelė A–F (13:50)
 - **A. Nuosavas namas.** Duomenyse sklypas, perkama dalis, vanduo, nuotekos, matavimai, kelias, užbaigimas, rūsys. Kainoje atskiras skyrius „Namas ir sklypas“, kasmet nuotekų priežiūra ir kaminkrėtys. Apžiūroje pamatai, nuogrinda, rūsys, kaminas, vanduo, nuotekos, ribos, kelias, servitutai, registras: kiekvienas su piešiniu. Visas kelias nuo skelbimo iki PDF pereitas naršyklėje.
 - **B. Skelbimai.** Rezultatai pirmą kartą, dar nieko netaisius: savas 40 rinkinys 97,1 %, nematyti 20 skelbimų 93,0 % (tai mažiau už 95 % tikslą), kito autoriaus 30 skelbimų 96,0 %. Ketvirtas 30 skelbimų rinkinys 91,4 %, penktas 91,7 %, šeštas 92,5 %: 95 % tikslo su visai nematytais tekstais nepasiekėme. Neteisingos kainos nebuvo nė vienos, abejotinus laukus programa klausia. Pataisius visi rinkiniai 100 %, bet tai jau matyti tekstai, todėl tikėkitės tokio lygio kaip pirmą kartą.
+- **Septintas skelbimų rinkinys (30 tekstų)**: pirmu bandymu 96,4 %, po pataisymų 97,4 %, neteisingų kainų 0.
 - **C. Kas siaurina ruožą.** Trys klausimai su suma, atsakoma čia pat.
 - **D. Pastato tipas.** Penki piešiniai prie lauko „Sienos“, pasirinkus tipas įrašomas.
 - **E. Naršyklės.** Chromium, Firefox ir WebKit: klaidų ir eigos patikros (nuotraukos, PDF, saugykla, darbas be interneto) kiekvienoje.
@@ -53,7 +68,7 @@ Atskiras tikrintojas perėjo namo kelią, repeticiją, „Dviese“, greitą re�
 - „Dviese“: gavus kodą nebuvo kaip išsiųsti savo.
 - „Namo renovuoti nesiruošia“ buvo suprasta kaip planuojama renovacija (`85539d7`).
 
-350 testų (`npx vitest run`) ir 50 patikrų Chromium, po 48 Firefox ir WebKit (`irankiai/visos.sh`) praeina.
+399 testai (`npx vitest run`) ir 56 patikros Chromium, po 54 Firefox ir WebKit (`irankiai/visos.sh`) praeina. Dar 15 patikrų stovint bute (`irankiai/stovint.mjs`) visose trijose.
 
 Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lėtesnis procesorius, pirmas vaizdas po 1,5 s, 175 KB. axe pažeidimų nėra, puslapis neslenka į šoną nuo 320 px pločio.
 
