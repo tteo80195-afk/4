@@ -2,6 +2,7 @@ export type Tipas = 'butas' | 'namas';
 export type Sienos = 'blokinis' | 'murinis' | 'monolitinis' | 'karkasinis' | 'medinis' | 'nezinoma';
 export type Sildymas = 'centrinis' | 'dujos' | 'elektra' | 'siurblys' | 'kietas' | 'nezinoma';
 export type Klase = 'A++' | 'A+' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'nezinoma';
+export type Priedas = 'virtuve' | 'parkavimas' | 'sandeliukas';
 export type Bukle = 'naujas' | 'tvarkingas' | 'kosmetinis' | 'vidutinis' | 'kapitalinis' | 'daline' | 'nezinoma';
 export type Taip = 'taip' | 'ne' | 'nezinoma';
 export type Vanduo = 'miesto' | 'grezinys' | 'sulinys' | 'nezinoma';
@@ -100,6 +101,11 @@ export interface Bustas {
   /** Panašių būstų kainos už m², kurias žmogus surado pats */
   panasus: number[];
   nuoma: number | null;
+  /** Naujas butas: kas įeina į kainą, o ką dar pirksite; suma, jei statytojas ją pasakė */
+  priedai: Partial<Record<Priedas, { kas: 'yra' | 'reikia' | 'nereikia'; suma: number | null }>>;
+  /** Ankstesnė prašoma kaina ir kada ji pasikeitė; nuo kada galioja dabartinė */
+  buvusiKaina: { kaina: number; data: number } | null;
+  kainaNuo: number | null;
   /** Po pirkimo: perdavimo diena, padaryti darbai ir skaitiklių rodmenys */
   po: { data: string | null; atlikta: Record<string, boolean>; rodmenys: Record<string, string> } | null;
   uzsakymas: Uzsakymas | null;

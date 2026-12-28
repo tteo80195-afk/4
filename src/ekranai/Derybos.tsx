@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import type { Bustas } from '../tipai';
+import type { Bustas, Ikainiai } from '../tipai';
 import { apvalinti, euraiTiksliai, eurai, ikiArba, intervalas, skaicius } from '../skaiciai/formatas';
 import type { Suvestine } from '../skaiciai/viskas';
 import { beSumos, type Argumentas, type Pasiulymas } from '../skaiciai/derybos';
@@ -7,6 +7,7 @@ import { nebaigta } from '../apziura/rizika';
 import { dokumentinis } from '../apziura/punktai';
 import { keistiBusta } from '../duomenys/saugykla';
 import { useNuotrauka } from '../duomenys/nuotraukos';
+import { TiesaTikJei } from './Nuosprendis';
 import { Atsakomybe, Ikona, kopijuoti, Skaicius, SkLaukas } from '../ui/komponentai';
 
 const Mini = ({ id }: { id: string }) => { const u = useNuotrauka(id); return u ? <img src={u} alt="Radinio nuotrauka" style="width:88px;height:88px;object-fit:cover;border-radius:8px" /> : null; };
@@ -46,7 +47,7 @@ function Arg({ b, a }: { b: Bustas; a: Argumentas }) {
   );
 }
 
-export function Derybos({ b, s }: { b: Bustas; s: Suvestine }) {
+export function Derybos({ b, s, ik }: { b: Bustas; s: Suvestine; ik: Ikainiai }) {
   const d = s.siulyti, stop = reikiaSpecialisto(d);
   const [sava, nust] = useState<number | null>(null), [m2, nustM2] = useState<number | null>(null), [nr, nustNr] = useState(0);
   const neaisku = tikslintini(d).length, be = beSumos(b, d);
@@ -64,6 +65,7 @@ export function Derybos({ b, s }: { b: Bustas; s: Suvestine }) {
             : neaisku ? <><p class="didelis zodziai">Pirma patikslinkite</p><p>Trūkumų radote, bet nežinia, ar tai smulkmenos, ar reikės viską keisti. Atsakykite prie kiekvieno argumento, ir atsiras suma. Žinutėje pardavėjui kol kas tik klausimai.</p></>
             : <><p class="didelis zodziai">{be.pav}</p><p>{be.tekstas}</p>{s.riz.patikrinta === 0 && <p class="maza pilka">Remontas pagal duomenis gali kainuoti {intervalas(s.tk.remontas)}, bet pardavėjui tai dar ne argumentas.</p>}</>}
         </section>
+        {!d.argumentai.some((a) => a.verte) || d.pasiulymas ? <TiesaTikJei b={b} s={s} ik={ik} pav="Prieš siūlydami pasitikrinkite, ar" /> : null}
         <section class="blokas"><h2>Argumentai</h2>
           {d.argumentai.length ? d.argumentai.map((a) => <Arg key={a.id} b={b} a={a} />) : <p class="pilka">Argumentai atsiranda iš apžiūros: kiekvienas „Blogai“ su žinoma taisymo kaina.</p>}
           <a class="myg plotis" style="margin-top:14px" href={`#/b/${b.id}/apziura`}>{s.riz.patikrinta ? 'Papildyti apžiūrą' : 'Pradėti apžiūrą'}</a>

@@ -3,6 +3,7 @@ import type { Bustas, Finansai, Ikainiai } from '../tipai';
 import { keistiFinansus, naujasBustas, pridetiBusta } from '../duomenys/saugykla';
 import { euraiTiksliai, intervalas, skaicius } from '../skaiciai/formatas';
 import { greitasAtsakymas, isTukst, LAIKAI, type Greiti } from '../skaiciai/greitas';
+import { IsKur } from './Nuosprendis';
 import { Atsakomybe, Pasirinkimas, Rulete, Skaicius, SkLaukas, TekstoLaukas } from '../ui/komponentai';
 import { TIPAS } from '../ui/zodynas';
 
@@ -39,6 +40,7 @@ export function Greitai({ f, ik }: { f: Finansai; ik: Ikainiai }) {
           <Skaicius e={a.viso} klase="didelis" />
           <dl class="du-sk"><div><dt>Per mėnesį{f.suPaskola ? ' su paskola' : ' be paskolos'}</dt><dd><Skaicius e={a.menuo}>{intervalas(a.menuo)}</Skaicius></dd></div><div><dt>Savų pinigų sandoriui</dt><dd><Skaicius e={a.savi} /></dd></div></dl>
           <button class="nuoroda" onClick={() => keistiFinansus({ suPaskola: !f.suPaskola })}>{f.suPaskola ? 'Perkate už savo pinigus?' : 'Perkate su paskola?'}</button>
+          <IsKur ids={a.ikainiai} ik={ik} />
         </section>
         <section class="blokas g-apacia">
           {a.testas && !a.testas.telpa && <p class="pastaba blogai">Bankas tiek neduotų: įmokos būtų {skaicius(a.testas.dalis)} % pajamų, o riba {a.testas.riba} %.</p>}

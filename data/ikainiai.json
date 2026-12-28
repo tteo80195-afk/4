@@ -1906,6 +1906,40 @@
    "pastaba": "Šaltinis, viena įmonė, rašo „kas kelias savaites ar kas kelis mėnesius“. Imame kas mėnesį ar du: priklauso nuo žmonių ir talpos. Paprašykite kvitų.",
    "skaityta": "visas puslapis",
    "auditas": "2026-12-28"
+  },
+  "virtuve": {
+   "grupe": "remontas",
+   "pavadinimas": "Virtuvės baldai su technika",
+   "nuo": 3500,
+   "iki": 10000,
+   "vienetas": "€",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://www.paslauguabc.lt/baldu-gamyba-pagal-uzsakyma-kaina/",
+    "https://voke3.com/patarimai/kiek-kainuoja-virtuves-baldai-pagal-uzsakyma-lietuvoje-ir-kas-lemia-ju-kaina/"
+   ],
+   "pastaba": "4 metrų virtuvė pagal užsakymą su montavimu (2 000–6 500 € pagal miestą) ir technika be šaldytuvo (1 500–3 500 €); sudėjome patys. Prabangi gali kainuoti 15 000 € ir daugiau.",
+   "patikrinta": "2026-12-28",
+   "skaityta": "visas puslapis",
+   "prielaida": false,
+   "auditas": "2026-12-28"
+  },
+  "parkavimas_vilnius": {
+   "grupe": "pirkimas",
+   "pavadinimas": "Parkavimo vieta naujame name Vilniuje",
+   "nuo": 9000,
+   "iki": 40000,
+   "vienetas": "€",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://www.lrt.lt/naujienos/verslas/4/3020072/kainos-atbaido-nora-pirkti-uz-parkavimo-vieta-ir-keliasdesimt-tukstanciu",
+    "https://www.bonava.lt/apie-mus/naujienos/2026/9/parkavimo-vietos-vilniuje-brangsta-taiau-paklausa-ilieka-didel"
+   ],
+   "pastaba": "Miegamajame rajone kieme nuo 9 000 €, po žeme iki 20 000 €, centre 25 000–40 000 €. Prašomos kainos, ne sandorių. Kituose miestuose patikimo ruožo neradome.",
+   "patikrinta": "2026-12-28",
+   "skaityta": "visas puslapis",
+   "prielaida": false,
+   "auditas": "2026-12-28"
   }
  }
 }

@@ -4,6 +4,8 @@ import { euraiTiksliai, intervalas } from '../skaiciai/formatas';
 import { truksta } from '../skaiciai/kaina';
 import { suvestine } from '../skaiciai/viskas';
 import { Atsakomybe, Rulete } from '../ui/komponentai';
+import { kainosPokytis, siandien } from '../skaiciai/siandien';
+import { nuosprendis } from '../skaiciai/nuosprendis';
 import { trumpai, vardas } from '../ui/zodynas';
 
 export const PAVYZDYS: Partial<Bustas> = {
@@ -26,16 +28,19 @@ export function Pradzia() {
         <a class="myg gelt plotis didysis" href="#/greitai">Greitas atsakymas</a>
         <p class="pilka centre">5 laukai, viena minutė. Nemokamai, be registracijos.</p>
         <nav class="kiti" aria-label="Kiti keliai"><a href="#/naujas">Turiu skelbimo tekstą</a><button onClick={pavyzdys}>Pažiūrėti pavyzdį</button><a href="#/meistras">{klientams ? 'Mano apžiūros klientams' : 'Apžiūriu būstus klientams'}</a><a href="#/dviese">Renkamės dviese</a><a href="#/kopija">Įkelti atsarginę kopiją</a></nav>
-        <Atsakomybe papildomai="Duomenys lieka jūsų įrenginyje." />
+        <Atsakomybe papildomai="Programa nieko neparduoda, o duomenys lieka jūsų įrenginyje." />
       </div>
     );
   }
+  const darbai = siandien(bustai, finansai, ik);
   return (
     <div class="krastas-tarpai">
       <div class="eile" style="justify-content:space-between"><h1>Mano būstai</h1><div class="eile greta"><a class="myg gelt" href="#/greitai">Greitas atsakymas</a><a class="myg" href="#/naujas">Įklijuoti skelbimą</a></div></div>
+      {darbai.length > 0 && bustai.length > 1 && <section class="blokas"><h2>Ką daryti šiandien</h2>
+        <ul class="svarbu">{darbai.map((d) => <li key={d.id}><span><b>{vardas(bustai.find((b) => b.id === d.bustas)!)}</b><br />{d.tekstas}</span><a class="myg" href={d.nuoroda}>{d.mygtukas}</a></li>)}</ul></section>}
       <div class="bustai">
         {bustai.map((b) => {
-          const s = truksta(b).length ? null : suvestine(b, finansai, ik);
+          const s = truksta(b).length ? null : suvestine(b, finansai, ik), pok = kainosPokytis(b);
           return (
             <a class="bustas-k" href={`#/b/${b.id}/${s ? 'kaina' : 'duomenys'}`}>
               <h2>{vardas(b)}</h2>
@@ -43,6 +48,8 @@ export function Pradzia() {
               {s ? <>
                 <p class="tikroji sk">{intervalas(s.tk.isKarto)}</p>
                 <p class="maza">tikroji pirkimo kaina, skelbime {euraiTiksliai(b.kaina!)}</p>
+                {pok && <p style="margin-top:8px"><b class={pok.nukrito ? 'krito' : ''}>{pok.tekstas}</b></p>}
+                <p class="maza" style="margin-top:8px">{nuosprendis(b, finansai, ik, s).tekstas}</p>
                 {s.riz.patikrinta > 0 && <p style="margin-top:8px"><span class={`zyma ${s.riz.spalva}`}>{s.riz.pav}</span></p>}
               </> : <p style="margin-top:10px">Trūksta duomenų: {truksta(b).join(', ')}.</p>}
             </a>

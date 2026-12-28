@@ -375,3 +375,15 @@ body:has(.vedlys) .pranesimas { bottom: auto; top: calc(124px + env(safe-area-in
 }
 .vedlys .savininkas .laukas { scroll-margin-bottom: 236px; }
 @media (max-height: 500px) and (orientation: landscape) { .vedlys .savininkas .laukas { scroll-margin-bottom: 16px; } }
+
+/* Nuosprendis ir jo sąlygos */
+.nuosprendis { margin: 0 0 16px; padding: 0 0 14px; border-bottom: 1px solid var(--linija); }
+.nuosprendis .sakinio { font: 600 25px/1.2 var(--sf); margin: 0 0 6px; }
+.nuosprendis ol { margin: 6px 0 0; padding-left: 22px; }
+.nuosprendis li { padding: 5px 0; line-height: 1.35; }
+.nuosprendis li a { display: inline-block; min-height: 24px; }
+.salygos { list-style: none; margin: 8px 0 0; padding: 0; }
+.salygos li { padding: 9px 0; border-top: 1px solid var(--linija); line-height: 1.35; }
+.salygos b { display: block; font-weight: 600; }
+.iskur { margin-top: 12px; }
+.krito { color: var(--gerai-t, #1c6b3c); }

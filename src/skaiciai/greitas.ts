@@ -1,6 +1,7 @@
 import type { Bustas, Eilute, Finansai, Ikainiai, Intervalas } from '../tipai';
 import { naujasBustas } from '../duomenys/saugykla';
 import { euraiTiksliai, intervalas, tikslus } from './formatas';
+import { naudotiIkainiai } from './nuosprendis';
 import { siaurinimai } from './siaurina';
 import { suvestine } from './viskas';
 
@@ -31,7 +32,7 @@ export function greitasAtsakymas(g: Greiti, f: Finansai, ik: Ikainiai, siemet = 
     menuo: eil('g_menuo', 'Mėnesio išlaidos', men, 'paskolos įmoka + būsto mokesčiai', [{ pav: 'Paskolos įmoka', reiksme: intervalas(imoka) }, { pav: 'Šildymas ir kiti mokesčiai', reiksme: intervalas(busto) }], [...new Set(s.flatMap((x) => [...x.imoka.ikainiai, ...x.busto.ikainiai]))], '€/mėn.', 'Žiemą šildymo sąskaita bus kelis kartus didesnė už metų vidurkį.'),
     savi: eil('g_savi', 'Savų pinigų sandoriui', { nuo: savi + pirkimas.nuo, iki: savi + pirkimas.iki }, f.suPaskola ? 'įnašas + pirkimo išlaidos' : 'visa kaina + pirkimo išlaidos', [{ pav: f.suPaskola ? 'Įnašas' : 'Kaina', reiksme: euraiTiksliai(savi) }, ...(f.suPaskola && pg.pradinisNumatytas ? [{ pav: 'Mažiausias banko leidžiamas įnašas', reiksme: `${tikslus(pg.minProc)} %` }] : []), { pav: 'Pirkimo išlaidos', reiksme: intervalas(pirkimas) }], ids('pirkimas'), '€', 'Remontas čia neįskaičiuotas: jam pinigų reikės papildomai.'),
     remontas: eil('g_remontas', 'Remontas', remontas, 'eilučių suma', [...new Map(s.flatMap((x) => x.tk.remontas.eilutes).map((e) => [e.id, e.pav]))].map(([id, pav]) => ({ pav, reiksme: intervalas(apimti(s.map((x) => x.tk.remontas.eilutes.find((y) => y.id === id) ?? { nuo: 0, iki: 0 }))) })), ids('remontas')),
-    testas: s[0].testas,
+    testas: s[0].testas, ikainiai: s.flatMap(naudotiIkainiai),
     klausti: [...(g.laikas === 'nezinau' ? ['Kelintais metais pastatytas namas?'] : []), ...siaurinimai(b[0], f, ik, siemet).filter((x) => !['marza', 'bukle', 'remontas'].includes(x.id)).map((x) => x.klausimas)].slice(0, 3),
   };
 }

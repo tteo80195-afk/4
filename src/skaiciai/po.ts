@@ -1,6 +1,7 @@
 import type { Bustas, Eilute, Finansai, Ikainiai, Intervalas } from '../tipai';
 import { PUNKTAI } from '../apziura/punktai';
 import { intervalas } from './formatas';
+import { naujasButas } from './kaina';
 import type { Suvestine } from './viskas';
 
 /** Pirmos 90 dienų po sandorio. Terminai iš teisės aktų ir įmonių sąlygų; kur jų nėra, rašome „patarimas“. */
@@ -15,6 +16,7 @@ export const NUORODOS = {
   registras: 'https://www.infolex.lt/ta/822929:str2', deklaravimas: 'https://www.infolex.lt/ta/80368:str4', deklaruoti: 'https://www.infolex.lt/ta/80368:str9', civilinis: 'https://www.infolex.lt/ta/12755',
   kreditas: 'https://www.infolex.lt/ta/388794', vanduo: 'https://www.infolex.lt/ta/41326:str31', nuotekos: 'https://www.infolex.lt/ta/41326:str23', renovacija: 'https://www.infolex.lt/ta/38847:str6', kaupimas: 'https://www.infolex.lt/ta/18140:str4.82',
   nt: 'https://www.infolex.lt/ta/10082:str12', zeme: 'https://www.infolex.lt/ta/70527:str12', kaminas: 'https://www.tv3.lt/naujiena/naujienos/pareigunai-jau-eina-per-gyventoju-namus-stai-ka-tikrina-n1578558', darbai: 'https://www.infolex.lt/ta/77961',
+  garantija: 'https://www.infolex.lt/ta/12755:str6.698', defektai: 'https://www.infolex.lt/ta/12755:str6.327', vystytojas: 'https://www.infolex.lt/ta/77961:str41', administratorius: 'https://www.infolex.lt/ta/18140:str4.84',
 } as const;
 
 const D = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); }, S = (d: Date) => d.toISOString().slice(0, 10);
@@ -32,6 +34,10 @@ export function poPlanas(b: Bustas, f: Finansai, ik: Ikainiai, sandoris: string)
   const U = (id: string, data: string, pav: string, kaip: string, kita: Partial<Uzduotis> = {}) => u.push({ id, data, diena: dienuTarp(sandoris, data), pav, kaip, ...kita });
 
   U('rodmenys', sandoris, 'Užrašyti skaitiklių rodmenis', 'Surašykite juos su pardavėju ir abu pasirašykite. Be tokio akto tiekėjas gali skaičiuoti nuo senų rodmenų.', { saltinis: NUORODOS.elektra });
+  const naujas = naujasButas(b);
+  if (naujas) U('defektai', sandoris, 'Surašyti defektus į perdavimo aktą', 'Prie kiekvieno įrašykite vietą, nuotrauką ir datą, iki kada statytojas sutvarkys. Akto su tuščia defektų vieta nepasirašykite, kol neapėjote viso buto.', { saltinis: NUORODOS.defektai, nuoroda: ['Apžiūros sąrašas', `#/b/${b.id}/apziura`] });
+  if (naujas) U('garantija', plius(sandoris, 14), 'Gauti garantijos dokumentus', 'Garantija galioja 5 metus, paslėptoms dalims 10, tyčia paslėptiems defektams 20. Ji skaičiuojama nuo dienos, kai statybininkai darbus perdavė statytojui, todėl paprašykite tos datos raštu.', { saltinis: NUORODOS.garantija });
+  if (naujas) U('uztikrinimas', plius(sandoris, 14), 'Gauti statytojo užtikrinimo dokumentą', 'Jis dengia per pirmus 3 metus rastų defektų taisymą, jei statytojas bankrutuotų. Tai ne garantijos trukmė.', { saltinis: NUORODOS.vystytojas });
   U('raktai', sandoris, 'Suskaičiuoti raktus, kodus ir pultelius', `Įrašykite juos į perdavimo aktą kartu su tuo, kas ${namas ? 'name' : 'bute'} lieka. Matomus trūkumus taip pat įrašykite.`);
   U('draudimas', sandoris, 'Apdrausti būstą', f.suPaskola ? 'Bankas gali reikalauti draudimo, bet draudiką renkatės jūs, jei apsauga ne prastesnė. Nuo kada jis turi galioti, žiūrėkite paskolos sutartyje.' : 'Jei pereina pardavėjo polisas, draudikui praneškite raštu iš karto. Kitu atveju sudarykite savo.', { saltinis: f.suPaskola ? NUORODOS.kreditas : NUORODOS.civilinis, metams: true,
     eilute: { id: 'po_draudimas', pav: 'Būsto draudimas per metus', vnt: '€', nuo: dr.nuo, iki: dr.iki, formule: 'viena suma per metus', zingsniai: [], ikainiai: [namas ? 'draudimas_namas' : 'draudimas_butas'] } });
@@ -41,9 +47,10 @@ export function poPlanas(b: Bustas, f: Finansai, ik: Ikainiai, sandoris: string)
   U('registras', pliusDarbo(sandoris, 5), 'Patikrinti registro išrašą', 'Prašymą pateikia notaras, sprendimas per 5 darbo dienas. Patikrinkite savininką, dalis ir ar neliko žymos, kad kaina nesumokėta.', { saltinis: NUORODOS.registras });
   if (miestoV) U('vanduo', plius(sandoris, 7), 'Persirašyti vandens sutartį', `Paprastai reikia nuosavybės dokumento ir rodmenų akto.${namas && b.vanduo === 'nezinoma' ? ' Jei vanduo iš gręžinio ar šulinio, šį darbą praleiskite.' : ''}`, { saltinis: NUORODOS.vanduo });
   if (centrinis) U('siluma', plius(sandoris, 7), 'Pranešti šilumos tiekėjui', 'Nusiųskite prašymą ir registro išrašą, kad sąskaitos ateitų jūsų vardu.');
-  if (!namas) U('bendrija', plius(sandoris, 7), 'Prisistatyti bendrijai ar administratoriui', b.renovImoka || b.renovuotas === 'taip' || b.renovacijaPlanuojama === 'taip' ? 'Paklauskite, kiek liko mokėti už renovaciją. Skolas iki sandorio moka pardavėjas, būsimos įmokos jau jūsų.' : 'Paprašykite pažymos apie skolas ir sukauptas lėšas. Kaupiamosios lėšos pereina jums kartu su butu.', { saltinis: b.renovImoka || b.renovuotas === 'taip' || b.renovacijaPlanuojama === 'taip' ? NUORODOS.renovacija : NUORODOS.kaupimas });
+  if (!namas && naujas) U('bendrija', plius(sandoris, 7), 'Sužinoti, kas prižiūri namą', 'Naujame name bendrijos dar gali nebūti: jei savininkai jos neįsteigia, savivaldybė skiria administratorių. Paklauskite, kas dabar siunčia sąskaitas ir ar kaupiami pinigai remontui.', { saltinis: NUORODOS.administratorius });
+  else if (!namas) U('bendrija', plius(sandoris, 7), 'Prisistatyti bendrijai ar administratoriui', b.renovImoka || b.renovuotas === 'taip' || b.renovacijaPlanuojama === 'taip' ? 'Paklauskite, kiek liko mokėti už renovaciją. Skolas iki sandorio moka pardavėjas, būsimos įmokos jau jūsų.' : 'Paprašykite pažymos apie skolas ir sukauptas lėšas. Kaupiamosios lėšos pereina jums kartu su butu.', { saltinis: b.renovImoka || b.renovuotas === 'taip' || b.renovacijaPlanuojama === 'taip' ? NUORODOS.renovacija : NUORODOS.kaupimas });
   U('atliekos', plius(sandoris, 14), 'Pasitikrinti atliekų mokestį', 'Tvarka kiekvienoje savivaldybėje kita. Vilniuje pranešti nereikia: naujam savininkui skaičiuojama nuo kito mėnesio.', { saltinis: 'https://vasa.lt/duk/' });
-  U('trukumai', plius(sandoris, 14), 'Apeiti būstą dar kartą', 'Radę paslėptą trūkumą, parašykite pardavėjui iš karto ir pridėkite nuotraukų. Reikalauti galima ne ilgiau kaip 2 metus nuo perdavimo.', { saltinis: NUORODOS.civilinis, nuoroda: ['Apžiūros sąrašas', `#/b/${b.id}/apziura`] });
+  U('trukumai', plius(sandoris, 14), 'Apeiti būstą dar kartą', naujas ? 'Radę naują defektą, parašykite statytojui iš karto ir pridėkite nuotraukų: per ilgai laukę galite netekti teisės reikalauti.' : 'Radę paslėptą trūkumą, parašykite pardavėjui iš karto ir pridėkite nuotraukų. Reikalauti galima ne ilgiau kaip 2 metus nuo perdavimo.', { saltinis: naujas ? NUORODOS.defektai : NUORODOS.civilinis, nuoroda: ['Apžiūros sąrašas', `#/b/${b.id}/apziura`] });
   if (namas && b.nuoteku !== 'miesto') U('nuotekos', plius(sandoris, 14), 'Sudaryti nuotekų išvežimo ar priežiūros sutartį', 'Išvežimo sąskaitas saugokite 3 metus. Jei nuotekos valomos kieme ir išleidžiamos į žemę ar vandenį, kasmet reikia tyrimo.', { saltinis: NUORODOS.nuotekos });
   if (namas && (b.vanduo === 'grezinys' || b.vanduo === 'sulinys')) U('vandens_tyrimas', plius(sandoris, 21), 'Ištirti geriamą vandenį', 'Jei to nepadarėte prieš pirkdami, padarykite dabar. Tai mūsų patarimas, ne reikalavimas.', { eilute: { id: 'po_vanduo', pav: ik.vandens_tyrimas.pavadinimas, vnt: '€', nuo: ik.vandens_tyrimas.nuo, iki: ik.vandens_tyrimas.iki, formule: 'viena suma už tyrimą', zingsniai: [], ikainiai: ['vandens_tyrimas'] } });
   if (b.gyvens !== 'ne') U('deklaracija', pliusMenuo(sandoris), 'Deklaruoti gyvenamąją vietą', `Terminas yra vienas mėnuo.${namas && b.uzbaigta === 'ne' ? ' Namas registre nebaigtas, todėl pirma savivaldybėje pasiteiraukite, ar galima.' : ''} Nuo deklaravimo priklauso ir mažesnis nekilnojamojo turto mokestis.`, { saltinis: NUORODOS.deklaravimas });

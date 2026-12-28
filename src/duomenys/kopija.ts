@@ -64,6 +64,8 @@ function bustas(y: unknown, yraNuotrauka: (id: string, bustas: string) => boolea
   b.bukle = is(x.bukle, ['naujas', 'tvarkingas', 'kosmetinis', 'vidutinis', 'kapitalinis', 'daline', 'nezinoma'], 'nezinoma');
   b.renovuotas = is(x.renovuotas, TAIP, 'nezinoma'); b.renovacijaPlanuojama = is(x.renovacijaPlanuojama, TAIP, 'nezinoma'); b.gyvens = is(x.gyvens, TAIP, 'nezinoma');
   b.notaras = is(x.notaras, ['per_puse', 'pirkejas'], 'pirkejas');
+  { const k = obj(x.buvusiKaina), v = sk(k.kaina), d = sk(k.data ? Number(k.data) / 1000 : null); b.buvusiKaina = v && d ? { kaina: v, data: Number(k.data) } : null; const n = Number(x.kainaNuo); b.kainaNuo = n > 0 && n < 1e14 ? n : null; }
+  for (const p of ['virtuve', 'parkavimas', 'sandeliukas'] as const) { const y = obj(obj(x.priedai)[p]); if (['yra', 'reikia', 'nereikia'].includes(y.kas as string)) b.priedai[p] = { kas: y.kas as 'yra', suma: sk(y.suma) }; }
   b.dalis = tx(x.dalis, 90); b.uzbaigta = is(x.uzbaigta, TAIP, 'nezinoma'); b.rusys = is(x.rusys, TAIP, 'nezinoma');
   b.vanduo = is(x.vanduo, ['miesto', 'grezinys', 'sulinys', 'nezinoma'], 'nezinoma'); b.nuoteku = is(x.nuoteku, ['miesto', 'valymo', 'septikas', 'duobe', 'nezinoma'], 'nezinoma');
   b.matavimai = is(x.matavimai, ['kadastriniai', 'preliminarus', 'nezinoma'], 'nezinoma'); b.kelias = is(x.kelias, ['bendras', 'servitutas', 'privatus', 'nezinoma'], 'nezinoma');

@@ -6,6 +6,8 @@ import { kasPlatina, saviSandoriui, type Suvestine } from '../skaiciai/viskas';
 import { keistiIkaini } from '../duomenys/saugykla';
 import type { Ikainiai, Intervalas } from '../tipai';
 import { priesSprendziant } from '../skaiciai/svarbiausia';
+import { naudotiIkainiai, nuosprendis } from '../skaiciai/nuosprendis';
+import { IsKur, Nuosprendis, TiesaTikJei } from './Nuosprendis';
 import { Atsakyti, Siaurinti } from './Siaurinti';
 import { Jautrumas } from './Jautrumas';
 import { Prielaidos } from './Prielaidos';
@@ -49,6 +51,7 @@ export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
     <div class="stulpeliai du">
       <div class="krastas">
         <section class="rezultatas">
+          <Nuosprendis v={nuosprendis(b, f, ik, s)} />
           <h1 class="kas" style="font:600 17px/1.3 Barlow">Tikroji pirkimo kaina</h1>
           <Skaicius e={isKartoEilute(s)} klase="didelis" />
           <p class="maza">Tai {intervalas(pokytis)} daugiau nei skelbime.{plat.length > 0 && <> Daugiausia lemia {plat.map((e, i) => <>{e.pav.toLowerCase()}: <span class="nl"><Skaicius e={e}>{intervalas(e)}</Skaicius>{i < plat.length - 1 ? ',' : '.'}</span>{i < plat.length - 1 && ' ir '}</>)}</>}</p>
@@ -57,8 +60,10 @@ export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
           {svarbu.length > 0 && <><h2 class="pries">Prieš sprendžiant</h2>
             <ul class="svarbu">{svarbu.map((x) => <li key={x.id} class={x.svoris === 3 ? 'stop' : ''}><span>{x.tekstas}</span>{x.nuoroda ? <a class="myg" href={x.nuoroda}>{x.mygtukas}</a> : <button class="myg" onClick={() => nustAtid(x.id)}>{x.mygtukas}</button>}</li>)}</ul></>}
           <Rulete kaina={tk.kaina} i={tk.isKarto} />
+          <IsKur ids={naudotiIkainiai(s)} ik={ik} />
           {klaus && <Atsakyti key={klaus.id} b={b} s={klaus} uzdaryti={() => nustAtid(null)} />}
         </section>
+        <TiesaTikJei b={b} s={s} ik={ik} />
         <Siaurinti b={b} f={f} ik={ik} />
         <section class="blokas"><h2>Pirkimo išlaidos</h2><Saskaita grupe={tk.pirkimas} viso="Iš viso" /></section>
         <section class="blokas"><h2>Remontas</h2><Saskaita grupe={tk.remontas} viso="Iš viso" />

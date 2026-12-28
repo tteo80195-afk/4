@@ -1,6 +1,6 @@
 import type { Bustas } from '../tipai';
 import { isnarstyti } from '../skaiciai/skelbimas';
-import { renovacijaGalima } from '../skaiciai/kaina';
+import { naujasButas, PRIEDAI, renovacijaGalima } from '../skaiciai/kaina';
 import { BE_DEGIMO, numatytasTipas } from './punktai';
 import { rizika } from './rizika';
 import { zodziai } from '../skaiciai/savininkas';
@@ -27,7 +27,7 @@ export function klausimai(b: Bustas): Klausimas[] {
   const P = 'Apie pinigus';
   if (!b.sildymasMetams) d(P, 'saskaitos', 'Ar galite atsiųsti praėjusios žiemos (lapkričio–kovo) šildymo sąskaitas?', 'Tai tiksliau už energinę klasę.');
   if (b.tipas === 'butas') {
-    if (b.bendrijosMokestis === null) d(P, 'mokestis', 'Kiek per mėnesį mokate bendrijai ar administratoriui, įskaitant kaupimą?');
+    if (b.bendrijosMokestis === null && !naujasButas(b)) d(P, 'mokestis', 'Kiek per mėnesį mokate bendrijai ar administratoriui, įskaitant kaupimą?');
     if (!b.metai || b.metai < 1993) d(P, 'planas', 'Ar namas turi patvirtintą ilgalaikį darbų planą ir kokia nustatyta jo techninė būklė?', 'Be plano prastos būklės name kaupiamoji įmoka dauginama iš 2–4.');
     if (b.bendrijosSkola === null) d(P, 'skola', 'Ar namas ir butas neturi skolų bendrijai, ar bendrija turi paskolų?');
     if (b.renovuotas === 'taip' && !b.renovMetai) d(P, 'renov_liko', 'Kokia renovacijos įmoka per mėnesį ir kiek metų liko mokėti?', 'Įmokas po pirkimo mokėsite jūs.');
@@ -38,7 +38,13 @@ export function klausimai(b: Bustas): Klausimas[] {
   const N = 'Apie pastatą';
   if (!b.metai) d(N, 'metai', 'Kelintais metais pastatytas namas?');
   if (b.bukle === 'nezinoma') d(N, 'remontas', 'Kada ir kas remontuota, ar turite sąskaitas?');
-  if (t === 'naujas') {
+  if (naujasButas(b)) {
+    d(N, 'ieina', `Kas įeina į kainą: ${PRIEDAI.filter(([id]) => !b.priedai[id]).map(([, x]) => x.toLowerCase()).join(', ') || 'kokia tiksliai apdaila'}, ir kiek kainuotų atskirai?`, 'Tai gali pridėti dešimtis tūkstančių eurų.');
+    d(N, 'uzbaigtas', 'Ar viso namo baigtumas registre jau 100 %?', 'Nuo 2024 m. naujame daugiabutyje pirkti galima tik užbaigus statybą. Buto apdaila gali būti ir dalinė.');
+    d(N, 'garantija', 'Kurią dieną statybininkai perdavė namą statytojui ir kas taiso defektus?', 'Nuo tos dienos skaičiuojama garantija: 5 metai, paslėptoms dalims 10, tyčia paslėptiems defektams 20.');
+    d(N, 'uztikrinimas', 'Ar duosite dokumentą, kas taisys defektus, jei įmonė bankrutuos?', 'Statytojas jį privalo duoti. Jis dengia per pirmus 3 metus rastus defektus.');
+    d(N, 'administratorius', 'Kas dabar prižiūri namą ir kiek per mėnesį mokėsiu?', 'Bendrijos naujame name dar gali nebūti.');
+  } else if (t === 'naujas') {
     d(N, 'garantija', 'Iki kada galioja statinio garantija ir kas taiso defektus?', 'Statytojas atsako už paslėptus darbus ilgiau nei už matomus.');
     d(N, 'apdaila', 'Kas tiksliai įeina į kainą: apdaila, parkavimas, sandėliukas, rekuperatorius?');
   }
@@ -87,7 +93,7 @@ export function dokumentai(b: Bustas): Dokumentas[] {
   if (t === 'naujas' || t === 'karkasinis') d.push(
     { id: 'leidimas', pav: 'Statybos leidimas ir statybos užbaigimo dokumentas', ko: 'Ar statyba teisėtai baigta, ar registre baigtumas 100 %. Leidimą pagal adresą galite rasti patys sistemoje „Infostatyba“.', kas: 'Pardavėjas arba infostatyba.lt.' },
     { id: 'sandarumas_d', pav: 'Sandarumo bandymo protokolas', ko: 'Ar rezultatas atitinka deklaruotą energinę klasę.', kas: 'Pardavėjas arba statytojas.' });
-  if (t === 'naujas') d.push({ id: 'perdavimas', pav: 'Perdavimo–priėmimo aktas', ko: 'Visus trūkumus surašykite prieš pasirašydami.', kas: 'Statytojas.' });
+  if (t === 'naujas') d.push({ id: 'perdavimas', pav: 'Perdavimo–priėmimo aktas', ko: 'Visus trūkumus surašykite prieš pasirašydami: vieta, nuotrauka ir iki kada sutvarkys.', kas: 'Statytojas.' });
   if (t === 'medinis') d.push({ id: 'paveldas', pav: 'Kultūros vertybių registro patikra', ko: 'Ar pastatas ir vietovė nesaugomi.', kas: 'Patikrinkite patys: kvr.kpd.lt.' });
   if ((nam && !BE_DEGIMO.has(b.sildymas)) || t === 'medinis') d.push({ id: 'kaminas_d', pav: 'Kaminkrėčio ir šildymo įrenginio priežiūros aktai', ko: 'Paskutinio valymo ir patikros data.', kas: 'Pardavėjas.' });
   d.push(

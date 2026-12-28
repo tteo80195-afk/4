@@ -76,7 +76,7 @@ function Programa() {
       else if (truksta(b).length) vidus = <div class="blokas tarpai"><h1>Dar trūksta duomenų</h1><p>Įrašykite: {truksta(b).join(' ir ')}. Tada bus galima skaičiuoti.</p><a class="myg pagr" href={`#/b/${b.id}/duomenys`}>Įrašyti duomenis</a></div>;
       else {
         const sv = suvestine(b, s.finansai, s.ik);
-        vidus = ek === 'paskola' ? <Paskola s={sv} f={s.finansai} ik={s.ik} /> : ek === 'derybos' ? <Derybos key={b.id} b={b} s={sv} /> : ek === 'po' ? <Po b={b} f={s.finansai} ik={s.ik} s={sv} /> : ek === 'repeticija' ? <Repeticija key={b.id} b={b} f={s.finansai} s={sv} /> : ek === 'nuoma' ? <Nuoma b={b} f={s.finansai} s={sv} ik={s.ik} />
+        vidus = ek === 'paskola' ? <Paskola s={sv} f={s.finansai} ik={s.ik} /> : ek === 'derybos' ? <Derybos key={b.id} b={b} s={sv} ik={s.ik} /> : ek === 'po' ? <Po b={b} f={s.finansai} ik={s.ik} s={sv} /> : ek === 'repeticija' ? <Repeticija key={b.id} b={b} f={s.finansai} s={sv} /> : ek === 'nuoma' ? <Nuoma b={b} f={s.finansai} s={sv} ik={s.ik} />
           : ek === 'ataskaita' ? <Ataskaita b={b} f={s.finansai} s={sv} ik={s.ik} /> : <Kaina key={b.id} b={b} f={s.finansai} s={sv} ik={s.ik} />;
       }
     }
