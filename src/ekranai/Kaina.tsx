@@ -5,7 +5,8 @@ import type { Metai } from '../skaiciai/kaina';
 import type { Suvestine } from '../skaiciai/viskas';
 import { keistiIkaini } from '../duomenys/saugykla';
 import type { Ikainiai, Intervalas } from '../tipai';
-import { Siaurinti } from './Siaurinti';
+import { priesSprendziant } from '../skaiciai/svarbiausia';
+import { Atsakyti, Siaurinti } from './Siaurinti';
 import { Atsakomybe, Perjungiklis, Rulete, Saskaita, Skaicius, SkLaukas } from '../ui/komponentai';
 
 export const isKartoEilute = (s: Suvestine): Eilute => ({
@@ -22,6 +23,11 @@ export const laikotarpioEilute = (s: Suvestine, n: Metai): Eilute => {
   };
 };
 
+export const menesioEilute = (s: Suvestine): Eilute => ({
+  id: 'menuo', pav: 'Mėnesio išlaidos', vnt: '€/mėn.', nuo: s.imoka.nuo + s.busto.nuo, iki: s.imoka.iki + s.busto.iki, formule: 'paskolos įmoka + būsto mokesčiai',
+  zingsniai: [{ pav: s.imoka.pav, reiksme: intervalas(s.imoka) }, { pav: s.busto.pav, reiksme: intervalas(s.busto) }], ikainiai: [...s.imoka.ikainiai, ...s.busto.ikainiai],
+});
+
 function Brangimas({ g }: { g: Intervalas }) {
   const [a, nustA] = useState<number | null>(g.nuo), [z, nustZ] = useState<number | null>(g.iki);
   useEffect(() => { nustA(g.nuo); nustZ(g.iki); }, [g.nuo, g.iki]);
@@ -35,7 +41,7 @@ export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
   const { tk } = s, P = b.plotas!;
   const kiek = (x: number) => x - tk.kaina;
   const pokytis = { nuo: kiek(tk.isKarto.nuo), iki: kiek(tk.isKarto.iki) };
-  const platus = tk.isKarto.iki - tk.isKarto.nuo > tk.kaina * 0.25;
+  const svarbu = priesSprendziant(b, f, ik, s), [atid, nustAtid] = useState<string | null>(null), klaus = svarbu.find((x) => x.id === atid)?.siaurinti;
   const g = ik.kainu_augimas;
   return (
     <div class="stulpeliai du">
@@ -43,11 +49,14 @@ export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
         <section class="rezultatas">
           <h1 class="kas" style="font:600 17px/1.3 Barlow">Tikroji pirkimo kaina</h1>
           <Skaicius e={isKartoEilute(s)} klase="didelis" />
-          <p>Tai {intervalas(pokytis)} daugiau, nei parašyta skelbime.</p>
+          <p class="maza">Tai {intervalas(pokytis)} daugiau, nei parašyta skelbime.</p>
+          <dl class="du-sk"><div><dt>Per 10 metų</dt><dd><Skaicius e={laikotarpioEilute(s, 10)} /></dd></div><div><dt>Per mėnesį</dt><dd><Skaicius e={menesioEilute(s)}>{intervalas(menesioEilute(s))}</Skaicius></dd></div></dl>
+          {svarbu.length > 0 && <><h2 class="pries">Prieš sprendžiant</h2>
+            <ul class="svarbu">{svarbu.map((x) => <li key={x.id} class={x.svoris === 3 ? 'stop' : ''}><span>{x.tekstas}</span>{x.nuoroda ? <a class="myg" href={x.nuoroda}>{x.mygtukas}</a> : <button class="myg" onClick={() => nustAtid(x.id)}>{x.mygtukas}</button>}</li>)}</ul></>}
           <Rulete kaina={tk.kaina} i={tk.isKarto} />
+          {klaus && <Atsakyti key={klaus.id} b={b} s={klaus} uzdaryti={() => nustAtid(null)} />}
         </section>
         <Siaurinti b={b} f={f} ik={ik} />
-        {platus && !s.riz.patikrinta && <p class="pastaba">Dalį atsakymų rasite patys: <a href={`#/b/${b.id}/apziura`}>atlikite apžiūrą</a>.</p>}
         <section class="blokas"><h2>Pirkimo išlaidos</h2><Saskaita grupe={tk.pirkimas} viso="Iš viso" /></section>
         <section class="blokas"><h2>Remontas</h2><Saskaita grupe={tk.remontas} viso="Iš viso" />
           {s.ap.beKainos.length > 0 && <p class="pastaba blogai">Neįskaičiuota, nes kainos nežinome: {s.ap.beKainos.map((p) => p.radinys.toLowerCase()).join(', ')}. Gavę meistro sąmatą, įrašykite ją <a href={`#/b/${b.id}/apziura`}>apžiūroje</a>.</p>}

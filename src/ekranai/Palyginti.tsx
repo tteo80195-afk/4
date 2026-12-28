@@ -7,15 +7,10 @@ import { suvestine, type Suvestine } from '../skaiciai/viskas';
 import { useSaugykla } from '../duomenys/saugykla';
 import { Atsakomybe, Perjungiklis, Skaicius } from '../ui/komponentai';
 import { trumpai, vardas } from '../ui/zodynas';
-import { isKartoEilute, laikotarpioEilute } from './Kaina';
+import { isKartoEilute, laikotarpioEilute, menesioEilute } from './Kaina';
 
 type L = 0 | 10 | 20;
 const eil = (s: Suvestine, l: L): Eilute => (l === 0 ? isKartoEilute(s) : laikotarpioEilute(s, l));
-export const menesioEilute = (s: Suvestine): Eilute => ({
-  id: 'menuo', pav: 'Mėnesio išlaidos', vnt: '€/mėn.', nuo: s.imoka.nuo + s.busto.nuo, iki: s.imoka.iki + s.busto.iki, formule: 'paskolos įmoka + būsto mokesčiai',
-  zingsniai: [{ pav: s.imoka.pav, reiksme: intervalas(s.imoka) }, { pav: s.busto.pav, reiksme: intervalas(s.busto) }], ikainiai: [...s.imoka.ikainiai, ...s.busto.ikainiai],
-});
-
 export function Palyginti() {
   const { bustai, finansai, ik } = useSaugykla(), tinka = bustai.filter((b) => !truksta(b).length);
   const [l, nustL] = useState<L>(10), [pas, nustP] = useState<string[]>(() => tinka.slice(0, 5).map((b) => b.id));
@@ -44,7 +39,9 @@ export function Palyginti() {
               <ul class="tarpai">{[isv.pigiausias!, ...isv.persidengia].filter((i) => x[i].n.length).map((i) => <li><b>{vardas(x[i].b)}.</b> Išsiaiškinkite: {x[i].n.slice(0, 3).join(', ')}.</li>)}</ul></>}
           <div class="ruozai">{x.map((q, i) => <div><div class="eile" style="justify-content:space-between;gap:4px 12px"><b>{vardas(q.b)}</b><span class="sk">{intervalas(r[i])}</span></div><div class="takas"><i style={{ left: px(r[i].nuo), right: `calc(100% - ${px(r[i].iki)})` }} /></div></div>)}</div>
         </section>
-        <section class="blokas"><h2>Greta</h2><div class="slenka"><table class="palyg"><thead><tr><td></td>{x.map((q) => <th scope="col"><a href={`#/b/${q.b.id}/kaina`}>{vardas(q.b)}</a><br /><span class="maza pilka" style="font-weight:400">{trumpai(q.b)}</span></th>)}</tr></thead>
+        <section class="blokas"><h2>Greta</h2>
+          <div class="po-viena">{eilutes.map(([p, f]) => <div><h3>{p}</h3><dl>{x.map((q) => <div><dt><a href={`#/b/${q.b.id}/kaina`}>{vardas(q.b)}</a></dt><dd class="sk">{f(q)}</dd></div>)}</dl></div>)}</div>
+          <div class="slenka tik-placiai"><table class="palyg"><thead><tr><td></td>{x.map((q) => <th scope="col"><a href={`#/b/${q.b.id}/kaina`}>{vardas(q.b)}</a><br /><span class="maza pilka" style="font-weight:400">{trumpai(q.b)}</span></th>)}</tr></thead>
           <tbody>{eilutes.map(([p, f]) => <tr><th scope="row">{p}</th>{x.map((q) => <td class="sk">{f(q)}</td>)}</tr>)}</tbody></table></div></section>
       </>}
       {tinka.length < bustai.length && <p class="pilka">{bustai.length - tinka.length} {linksnis(bustai.length - tinka.length, 'būstas nelyginamas', 'būstai nelyginami', 'būstų nelyginama')}, nes trūksta kainos arba ploto.</p>}

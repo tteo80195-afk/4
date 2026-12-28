@@ -7,7 +7,7 @@ import { ATSAKOMYBE, Lapas, pranesti, SkLaukas } from '../ui/komponentai';
 
 export const siaures = (s: Siaurinimas) => (apvalinti(s.nuo) === apvalinti(s.iki) || s.nuo <= 0 ? `${s.nuo <= 0 && apvalinti(s.nuo) !== apvalinti(s.iki) ? 'iki ' : ''}${eurai(s.iki)}` : intervalas(s));
 
-function Atsakyti({ b, s, uzdaryti }: { b: Bustas; s: Siaurinimas; uzdaryti: () => void }) {
+export function Atsakyti({ b, s, uzdaryti }: { b: Bustas; s: Siaurinimas; uzdaryti: () => void }) {
   const [n, nust] = useState<number | null>(null);
   const irasyti = (p: Pokytis) => {
     if (p.bustas || p.radinys) keistiBusta(b.id, (x) => { const { apziura } = pritaikyti(x, {} as Finansai, p).b; return { ...p.bustas, apziura }; });

@@ -105,7 +105,7 @@ const SCENOS: Record<Piesinys, { vaizdas: ComponentChildren; vietos: Record<stri
   },
   vanduo: {
     vaizdas: <><path d="M0 0H360V78H0z" fill="#eef4f6" stroke="none" /><path d="M0 78H360V200H0z" fill="#c9b79d" stroke="none" />{l('M0 78H360')}<path d="M0 158H360V200H0z" fill="#8fb9cf" stroke="none" opacity=".8" />{r(66, 44, 64, 128, '#dfe5e2')}{[66, 88, 110, 132].map((y) => l(`M66 ${y}H130`))}<path d="M69 148H127V171H69z" fill="#3f87b0" stroke="none" />
-      {l('M74 44V14M122 44V14')}<path d="M62 16 98 0l36 16z" fill="#8c6f63" />{l('M74 24h48M98 24v84', plona)}<path d="M90 108h16l-2 16H92z" fill="#9ca6a2" />{r(246, 60, 44, 18, '#9ca6a2')}{r(262, 78, 12, 122, '#e4e8e6')}{r(259, 150, 18, 34, '#69736f')}{l('M290 70h40V20h30', { 'stroke-width': 5, stroke: '#2f78a5' })}<g font-size="14" stroke="none" fill={L}><text x="140" y="72">šulinys</text><text x="184" y="72">gręžinys</text></g></>,
+      {l('M74 44V14M122 44V14')}<path d="M62 16 98 0l36 16z" fill="#8c6f63" />{l('M74 24h48M98 24v84', plona)}<path d="M90 108h16l-2 16H92z" fill="#9ca6a2" />{r(246, 60, 44, 18, '#9ca6a2')}{r(262, 78, 12, 122, '#e4e8e6')}{r(259, 150, 18, 34, '#69736f')}{l('M290 70h40V20h30', { 'stroke-width': 5, stroke: '#2f78a5' })}<g font-size="14" stroke="none" fill={L}><text x="140" y="70">šulinys</text><text x="240" y="50">gręžinys</text></g></>,
     vietos: { sulinys: [98, 150, 30], grezinys: [268, 70, 24] },
   },
   nuotekos: {
@@ -126,13 +126,13 @@ const SCENOS: Record<Piesinys, { vaizdas: ComponentChildren; vietos: Record<stri
   },
   kelias: {
     vaizdas: <><path d="M0 0H360V200H0z" fill="#dce6d5" stroke="none" /><path d="M0 164H360V200H0z" fill="#aab1ad" />{l('M0 182H360', { stroke: '#fff', 'stroke-dasharray': '16 12', 'stroke-width': 3 })}<path d="M60 88H300V164H60z" fill="#f3e6d3" /><path d="M60 8H300V88H60z" fill="#eaf1e4" /><path d="M206 88h36v76h-36z" fill="#ffc627" opacity=".55" stroke="none" />{l('M206 88v76M242 88v76', { 'stroke-dasharray': '7 5' })}{l('M224 156V100M216 110l8-11 8 11', { 'stroke-width': 4 })}{r(100, 22, 66, 44, '#e6b9a6')}{l('M100 22l33 22 33-22M133 44v22', plona)}{r(84, 108, 56, 40, '#cfd4d1')}
-      <g font-size="14" stroke="none" fill={L}><text x="172" y="50">jūsų sklypas</text><text x="146" y="132">kaimyno</text></g>{l('M12 34 348 14', { 'stroke-width': 1.6 })}{l('M30 16v38M20 22h20M330 2v32M320 8h20', { 'stroke-width': 3 })}</>,
+      <g font-size="14" stroke="none" fill={L}><text x="172" y="50">jūsų sklypas</text><text x="68" y="104">kaimyno sklypas</text></g>{l('M12 34 348 14', { 'stroke-width': 1.6 })}{l('M30 16v38M20 22h20M330 2v32M320 8h20', { 'stroke-width': 3 })}</>,
     vietos: { ivaziavimas: [224, 128, 30], linija: [262, 20, 20] },
   },
   registras: {
     vaizdas: <><path d="M0 0H360V200H0z" fill="#e8ebe9" stroke="none" />{r(22, 10, 176, 180, '#fff')}<g font-size="14" stroke="none" fill={L}><text x="34" y="34" font-weight="700">Registro išrašas</text><text x="34" y="66">Paskirtis: gyvenamoji</text><text x="34" y="96">Baigtumas: 82 %</text><text x="34" y="126">Sienos: plytos</text></g>{l('M34 42h152M34 74h152M34 104h152M34 134h152', { 'stroke-width': 1, stroke: '#aab4b0' })}{l('M34 152h120M34 166h96', { 'stroke-width': 1, stroke: '#aab4b0' })}
       {r(222, 40, 118, 120, '#fff')}<path d="M238 78h58v64h-58z" fill="#e6b9a6" /><path d="M296 100h32v42h-32z" fill="none" stroke="#b02a1c" stroke-width="3" stroke-dasharray="6 5" />{l('M267 78v64M238 110h58', plona)}<g font-size="14" stroke="none" fill={L}><text x="232" y="60">Planas</text></g></>,
-    vietos: { baigtumas: [122, 92, 30], priestatas: [312, 121, 26] },
+    vietos: { baigtumas: [122, 92, 24], priestatas: [312, 121, 26] },
   },
   sklypas: {
     vaizdas: <><path d="M0 0H360V200H0z" fill="#dce6d5" stroke="none" /><path d="M0 158H360V200H0z" fill="#aab1ad" />{l('M0 179H360', { stroke: '#fff', 'stroke-dasharray': '16 12', 'stroke-width': 3 })}<path d="M78 24H238V150H78z" fill="#eaf1e4" stroke-dasharray="7 5" />{l('M70 18H246V150', { 'stroke-width': 3, stroke: '#8a6d5b' })}{r(112, 46, 76, 58, '#e6b9a6')}{l('M112 46l38 29 38-29M150 75v29M112 104l38-29 38 29', plona)}{r(194, 108, 30, 50, '#cfd4d1')}{r(199, 122, 20, 32, '#4d6f8a', { rx: 5 })}

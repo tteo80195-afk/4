@@ -266,3 +266,21 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
 .klausimelis { border: 0; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
 .klausimelis:last-child { margin-bottom: 0; }
 .klausimelis legend { font-weight: 600; padding: 0 0 4px; }
+.du-sk { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--linija); }
+.du-sk dt { font-size: 15px; color: var(--pilka); }
+.du-sk dd { margin: 0; font: 600 21px/1.25 var(--sf); }
+.pries { font-size: 21px; margin: 14px 0 2px; }
+.svarbu { list-style: none; margin: 0; padding: 0; }
+.svarbu li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0 7px 12px; border-top: 1px solid var(--linija); line-height: 1.3; box-shadow: inset 4px 0 0 var(--rulete); }
+.svarbu li.stop { box-shadow: inset 4px 0 0 var(--blogai, #b02a1c); }
+.svarbu .myg { flex: none; min-height: 44px; padding: 8px 14px; }
+/* Palyginimas: siaurame ekrane kiekvienai eilutei būstai vienas po kitu, plačiame lentelė */
+.po-viena { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.po-viena h3 { font-size: 17px; margin: 0; padding-bottom: 4px; border-bottom: 2px solid var(--rasalas); }
+.po-viena dl { margin: 0; }
+.po-viena dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; padding: 8px 0; border-bottom: 1px solid var(--linija); }
+.po-viena dt { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.po-viena dd { margin: 0 0 0 auto; max-width: 100%; text-align: right; white-space: normal; }
+.po-viena dt a { display: inline-block; padding: 3px 0; }
+.tik-placiai { display: none; }
+@media (min-width: 900px) { .po-viena { display: none; } .tik-placiai { display: block; } }
