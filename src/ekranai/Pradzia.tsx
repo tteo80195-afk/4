@@ -21,6 +21,7 @@ export function Pradzia() {
           <h1>Kiek iš tikrųjų kainuos būstas, kurį žiūrite?</h1>
           <p>Skelbime matote tik kainą. Čia pamatysite ją kartu su notaru, remontu, šildymu ir palūkanomis, o apžiūroje telefonas pasakys, kur žiūrėti.</p>
           <div class="eile"><a class="myg pagr" href="#/naujas">Pridėti būstą</a><button class="myg" onClick={pavyzdys}>Pažiūrėti pavyzdį</button></div>
+          <p><a href="#/kopija">Turite atsarginę kopiją? Įkelkite ją.</a></p>
         </div>
         <div class="blokas tarpai">
           <h2>Ką gausite</h2>
@@ -55,6 +56,7 @@ export function Pradzia() {
           );
         })}
       </div>
+      <p class="eile" style="gap:6px 24px"><a class="nuoroda" href="#/ikainiai">Įkainiai ir šaltiniai</a><a class="nuoroda" href="#/kopija">Atsarginė kopija</a></p>
       <Atsakomybe />
     </div>
   );

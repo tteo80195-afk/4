@@ -1,6 +1,7 @@
-import type { Bustas, Finansai, Ikainiai, Intervalas } from '../tipai';
+import type { Bustas, Eilute, Finansai, Ikainiai, Intervalas } from '../tipai';
 import { likutis, pagrindas, pirmaImoka, linijinis } from './paskola';
 import { MIESTAI, miestas } from './ikainiai';
+import { eurai, intervalas, intervalasTiksliai, tikslus } from './formatas';
 import { bendrija, renovacija, sildymasMetams, type TikrojiKaina } from './kaina';
 
 export interface NuomosMetai { metai: number; pirkti: number; nuomotis: number }
@@ -72,4 +73,37 @@ export function nuomosPalyginimas(b: Bustas, f: Finansai, ik: Ikainiai, tk: Tikr
   const vid = Object.fromEntries((Object.keys(palankus) as (keyof NuomosPrielaidos)[]).map((k) => [k, (palankus[k] + blogas[k]) / 2])) as unknown as NuomosPrielaidos;
   const sk = (p: NuomosPrielaidos) => nuomaPriesPirkima(pg.kaina, pg.suma, men, f.budas, p, metai);
   return { palankus: sk(palankus), vidutinis: sk(vid), blogas: sk(blogas), prielaidos: { palankus, vidutinis: vid, blogas }, sildymas: sildymasMetams(b, ik), pagrindas: pg };
+}
+
+export type NuomosPalyginimas = ReturnType<typeof nuomosPalyginimas>;
+
+export function nuomosEilute(b: Bustas, ik: Ikainiai): Eilute {
+  const n = nuomosKaina(b, ik), m = miestas(b.vieta), sav = !!b.nuoma, lent = !sav && !!m && b.tipas === 'butas';
+  return {
+    id: 'nuoma', pav: 'Panašaus būsto nuoma', vnt: '€/mėn.', ...n,
+    formule: sav ? 'jūsų įrašyta suma' : lent ? 'buto nuoma pagal miestą ir kambarių skaičių' : 'būsto kaina × metinė nuomos dalis ÷ 12',
+    zingsniai: sav ? [] : lent ? [{ pav: 'Miestas', reiksme: m! }, { pav: 'Kambariai', reiksme: b.kambariai ? String(b.kambariai) : 'nenurodyta, imame 2' }] : [{ pav: 'Kaina', reiksme: eurai(b.kaina ?? 0) }, { pav: 'Metinė nuoma', reiksme: `${intervalasTiksliai(ik.nuomos_graza, '')} % kainos` }],
+    ikainiai: sav || lent ? [] : ['nuomos_graza'],
+    pastaba: lent ? `Šaltinis: ${MIESTAI.saltinis}, ${MIESTAI.data}. Pigiausi ir brangiausi rajonai skiriasi, todėl geriau įrašykite nuomą, kurią mokėtumėte iš tikrųjų.` : undefined,
+  };
+}
+
+/** Kiek turto daugiau turėtų pirkęs nei nuomojęsis po n metų. Neigiama: geriau nuomotis. */
+export function skirtumoEilute(p: NuomosPalyginimas, n: number): Eilute {
+  const d = (k: 'palankus' | 'vidutinis' | 'blogas') => { const e = p[k].eile[n - 1]; return e.pirkti - e.nuomotis; };
+  const pr = p.prielaidos, a = [d('palankus'), d('blogas')], po = (k: keyof NuomosPrielaidos, v = ' %') => `${tikslus(pr.palankus[k], 1)} / ${tikslus(pr.blogas[k], 1)}${v}`;
+  return {
+    id: `skirtumas${n}`, pav: `Pirkus, palyginti su nuoma, po ${n} metų`, vnt: '€', nuo: Math.min(...a), iki: Math.max(...a),
+    formule: 'pirkusiojo turtas − nuomininko turtas',
+    zingsniai: [
+      { pav: 'Turtas pirkus', reiksme: intervalas({ nuo: p.blogas.eile[n - 1].pirkti, iki: p.palankus.eile[n - 1].pirkti }) },
+      { pav: 'Turtas nuomojantis (palankiai pirkimui / nepalankiai)', reiksme: `${eurai(p.palankus.eile[n - 1].nuomotis)} / ${eurai(p.blogas.eile[n - 1].nuomotis)}` },
+      { pav: 'Nuoma dabar', reiksme: `${eurai(pr.palankus.nuoma)} / ${eurai(pr.blogas.nuoma)}` },
+      { pav: 'Nuoma brangsta per metus', reiksme: po('nuomosAug') }, { pav: 'Būstas brangsta per metus', reiksme: po('bustoAug') },
+      { pav: 'Nuomininkas investuodamas uždirba per metus', reiksme: po('graza') }, { pav: 'Paskolos palūkanos', reiksme: po('proc') },
+      { pav: 'Pradžiai reikia', reiksme: `${eurai(pr.palankus.pradzia)} / ${eurai(pr.blogas.pradzia)}` },
+    ],
+    ikainiai: ['nuomos_augimas', 'busto_augimas', 'kapitalo_graza', 'pardavimo_islaidos'],
+    pastaba: 'Laikome, kad abu kas mėnesį išleidžia vienodai: kas moka mažiau, skirtumą investuoja. Nuomininkas investuoja ir pinigus, kurių neišleido įnašui, išlaidoms bei remontui. Šildymą abu moka vienodai, todėl jo nėra.',
+  };
 }

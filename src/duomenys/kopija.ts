@@ -1,0 +1,124 @@
+import type { Bustas, Finansai, Radinys } from '../tipai';
+import { PUNKTAI } from '../apziura/punktai';
+import { NUMATYTIEJI, suSavais } from '../skaiciai/ikainiai';
+import { truksta } from '../skaiciai/kaina';
+import { suvestine } from '../skaiciai/viskas';
+import { irasytiVisa, visi, type Nuotrauka } from './db';
+import { dabar, ikelti, naujasBustas, naujasId, TUSCI_FINANSAI, type Savi } from './saugykla';
+
+export const PROGRAMA = 'ar-verta-pirkti', VERSIJA = 1;
+interface FNuotrauka { id: string; bustas: string; punktas: string; laikas: number; tipas: string; duomenys: string }
+export interface Kopija { bustai: Bustas[]; nuotraukos: Nuotrauka[]; finansai: Finansai | null; savi: Savi | null }
+
+const iTeksta = (d: ArrayBuffer) => { const u = new Uint8Array(d); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+const isTeksto = (s: string) => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; };
+
+/** Visos eilutės nuo–iki nesuapvalintos, kad skaičiavimą būtų galima patikrinti kitur. */
+export function rezultatai(b: Bustas, f: Finansai, savi: Savi) {
+  if (truksta(b).length) return null;
+  const ik = suSavais(savi), s = suvestine(b, f, ik), e = (x: { id: string; pav: string; nuo: number; iki: number }) => ({ id: x.id, pav: x.pav, nuo: x.nuo, iki: x.iki });
+  const laik = (n: 10 | 20) => ({ eilutes: s.tk.laikotarpis[n].eilutes.eilutes.map(e), viso: s.tk.laikotarpis[n].viso });
+  return {
+    pirkimas: s.tk.pirkimas.eilutes.map(e), remontas: s.tk.remontas.eilutes.map(e), tikrojiPirkimoKaina: s.tk.isKarto, per10: laik(10), per20: laik(20),
+    imoka: e(s.imoka), bustoMenuo: e(s.busto), nuolaida: s.siulyti.suma, siulyti: s.siulyti.pasiulymas ? { nuo: s.siulyti.pasiulymas.nuo, iki: s.siulyti.pasiulymas.iki } : null,
+  };
+}
+
+/** Vieno būsto failas gali keliauti kitam žmogui, todėl pajamų ir kitų skolų į jį nededame. */
+export async function eksportas(id?: string): Promise<string> {
+  const { bustai, finansai, savi } = dabar(), b = id ? bustai.filter((x) => x.id === id) : bustai, ids = new Set(b.map((x) => x.id));
+  const n = (await visi<Nuotrauka>('nuotraukos')).filter((x) => ids.has(x.bustas));
+  const f = id ? { ...finansai, pajamos: null, kitosImokos: null, gyvenimas: null, asmenys: TUSCI_FINANSAI.asmenys } : finansai;
+  return JSON.stringify({
+    programa: PROGRAMA, versija: VERSIJA, sukurta: new Date().toISOString(), apimtis: id ? 'vienas' : 'visi',
+    pastaba: 'Tai ne turto vertinimas ir ne finansinė konsultacija.', bustai: b, finansai: f, savi,
+    rezultatai: Object.fromEntries(b.map((x) => [x.id, rezultatai(x, finansai, savi)])), ikainiai: suSavais(savi),
+    nuotraukos: n.map((x): FNuotrauka => ({ ...x, duomenys: iTeksta(x.duomenys) })),
+  }, null, 1);
+}
+
+export class KopijosKlaida extends Error {}
+type Obj = Record<string, unknown>;
+const obj = (x: unknown): Obj => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Obj) : {});
+const sk = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 && x < 1e10 ? x : null);
+const tx = (x: unknown, n: number) => (typeof x === 'string' ? x.slice(0, n) : '');
+const ID = /^[\w-]{1,64}$/;
+const is = <T extends string>(x: unknown, s: readonly T[], k: T): T => (s.includes(x as T) ? (x as T) : k);
+const TAIP = ['taip', 'ne', 'nezinoma'] as const, ELEM = ['langai', 'elektra', 'vamzdynai', 'vonia', 'stogas', 'katilas', 'fasadas', 'nuotekos'] as const;
+const SK_LAUKAI = ['kaina', 'plotas', 'metai', 'kambariai', 'aukstas', 'aukstu', 'renovImoka', 'renovMetai', 'bendrijosSkola', 'bendrijosMokestis', 'sildymasMetams', 'kwhM2', 'objektai', 'vertinimas', 'nuoma'] as const;
+
+/** Iš svetimo failo imame tik pažįstamus laukus ir leistinas reikšmes. */
+function bustas(y: unknown, yraNuotrauka: (id: string) => boolean): Bustas | null {
+  const x = obj(y);
+  if (typeof x.id !== 'string' || !ID.test(x.id)) return null;
+  const b = naujasBustas({ id: x.id, sukurta: sk(x.sukurta) ?? (Number(x.sukurta) || Date.now()), pakeista: Number(x.pakeista) || Date.now() });
+  for (const k of SK_LAUKAI) b[k] = sk(x[k]);
+  b.pavadinimas = tx(x.pavadinimas, 90); b.vieta = tx(x.vieta, 90); b.skelbimas = tx(x.skelbimas, 20000);
+  b.tipas = is(x.tipas, ['butas', 'namas'], 'butas');
+  b.sienos = is(x.sienos, ['blokinis', 'murinis', 'monolitinis', 'karkasinis', 'medinis', 'nezinoma'], 'nezinoma');
+  b.sildymas = is(x.sildymas, ['centrinis', 'dujos', 'elektra', 'siurblys', 'kietas', 'nezinoma'], 'nezinoma');
+  b.klase = is(x.klase, ['A++', 'A+', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'nezinoma'], 'nezinoma');
+  b.bukle = is(x.bukle, ['naujas', 'tvarkingas', 'kosmetinis', 'vidutinis', 'kapitalinis', 'daline', 'nezinoma'], 'nezinoma');
+  b.renovuotas = is(x.renovuotas, TAIP, 'nezinoma'); b.renovacijaPlanuojama = is(x.renovacijaPlanuojama, TAIP, 'nezinoma');
+  b.notaras = is(x.notaras, ['per_puse', 'pirkejas'], 'pirkejas');
+  b.apziurosTipas = is(x.apziurosTipas, ['blokinis', 'murinis', 'karkasinis', 'medinis', 'naujas', ''], '') || null;
+  b.panasus = Array.isArray(x.panasus) ? x.panasus.map(sk).filter((n): n is number => !!n).slice(0, 20) : [];
+  const el = obj(x.elementai);
+  for (const k of ELEM) if (['pakeista', 'sena', 'nezinoma'].includes(el[k] as string)) b.elementai[k] = el[k] as never;
+  const ap = obj(x.apziura);
+  for (const { id } of PUNKTAI) {
+    const r = obj(ap[id]), n: Radinys = {};
+    if (['gerai', 'blogai', 'nematau'].includes(r.atsakymas as string)) n.atsakymas = r.atsakymas as Radinys['atsakymas'];
+    if (tx(r.pastaba, 500)) n.pastaba = tx(r.pastaba, 500);
+    if (sk(r.samata) !== null) n.samata = sk(r.samata);
+    if (Array.isArray(r.nuotraukos)) n.nuotraukos = r.nuotraukos.filter((i): i is string => typeof i === 'string' && yraNuotrauka(i));
+    if (Object.keys(n).length) b.apziura[id] = n;
+  }
+  const v = obj(x.apziurosVieta);
+  if (PUNKTAI.some((p) => p.id === v.id)) b.apziurosVieta = { rezimas: is(v.rezimas, ['butini', 'visi'], 'butini'), id: v.id as string };
+  for (const [k, w] of Object.entries(obj(x.klausimai)).slice(0, 300)) if (ID.test(k) && k !== '__proto__') b.klausimai[k] = { gauta: obj(w).gauta === true, atsakymas: tx(obj(w).atsakymas, 300) };
+  return b;
+}
+
+export function perskaityti(tekstas: string): Kopija {
+  if (!tekstas.trim()) throw new KopijosKlaida('Failas tuščias. Pasirinkite kitą atsarginę kopiją.');
+  let x: Obj;
+  try { x = JSON.parse(tekstas); } catch { throw new KopijosKlaida('Failas sugadintas arba ne iki galo atsisiųstas. Atsisiųskite kopiją iš naujo.'); }
+  if (!x || obj(x).programa !== PROGRAMA) throw new KopijosKlaida('Tai ne „Ar verta pirkti?“ kopija. Jos vardas prasideda „ar-verta-pirkti“.');
+  if (typeof x.versija !== 'number' || !Array.isArray(x.bustai)) throw new KopijosKlaida('Kopija sugadinta: joje nėra būstų sąrašo.');
+  if (x.versija > VERSIJA) throw new KopijosKlaida('Kopija padaryta naujesne programos versija. Atnaujinkite programą ir bandykite dar kartą.');
+  const nuotraukos: Nuotrauka[] = [];
+  for (const y of Array.isArray(x.nuotraukos) ? x.nuotraukos : []) {
+    const n = obj(y);
+    if (typeof n.id !== 'string' || !ID.test(n.id) || typeof n.bustas !== 'string' || typeof n.duomenys !== 'string') continue;
+    try { nuotraukos.push({ id: n.id, bustas: n.bustas, punktas: tx(n.punktas, 64), laikas: sk(n.laikas) ?? Date.now(), tipas: is(n.tipas, ['image/jpeg', 'image/png', 'image/webp'], 'image/jpeg'), duomenys: isTeksto(n.duomenys) }); } catch { throw new KopijosKlaida('Kopijoje sugadinta nuotrauka. Atsisiųskite kopiją iš naujo.'); }
+  }
+  const ids = new Set(nuotraukos.map((n) => n.id));
+  const bustai = x.bustai.map((b) => bustas(b, (i) => ids.has(i)));
+  if (bustai.some((b) => !b)) throw new KopijosKlaida('Kopija sugadinta: vieno būsto duomenų perskaityti nepavyko.');
+  let finansai: Finansai | null = null, savi: Savi | null = null;
+  if (x.finansai) {
+    const f = obj(x.finansai), n = (k: string) => sk(f[k]);
+    finansai = {
+      pradinis: n('pradinis'), terminas: Math.min(30, Math.max(1, n('terminas') ?? 30)), euribor: n('euribor'), marza: n('marza'), budas: is(f.budas, ['anuitetas', 'linijinis'], 'anuitetas'), eile: is(f.eile, ['pirmas', 'turi', 'antra'], 'pirmas'),
+      pajamos: n('pajamos'), kitosImokos: n('kitosImokos'), gyvenimas: n('gyvenimas'), asmenys: Math.min(12, Math.max(1, n('asmenys') ?? 2)), suPaskola: f.suPaskola !== false, metai: Math.min(25, Math.max(1, n('metai') ?? 10)),
+    };
+  }
+  if (x.savi) { savi = {}; const s = obj(x.savi); for (const k of Object.keys(NUMATYTIEJI)) { const v = obj(s[k]), a = sk(v.nuo), z = sk(v.iki); if (a !== null && z !== null && a <= z) savi[k] = { nuo: a, iki: z }; } }
+  return { bustai: bustai as Bustas[], nuotraukos, finansai, savi };
+}
+
+/** Įrašo vienu veiksmu. `esami`: ką daryti su būstais, kurie čia jau yra. */
+export async function importuoti(k: Kopija, esami: 'keisti' | 'palikti', suFinansais: boolean) {
+  const yra = new Set(dabar().bustai.map((b) => b.id)), b = k.bustai.filter((x) => esami === 'keisti' || !yra.has(x.id)), ids = new Set(b.map((x) => x.id));
+  const senos = (await visi<Nuotrauka>('nuotraukos')), trinti = senos.filter((n) => ids.has(n.bustas)).map((n) => n.id);
+  // Jei tokia nuotraukos žyma jau priklauso kitam būstui, duodame naują.
+  const svetimos = new Set(senos.filter((n) => !ids.has(n.bustas)).map((n) => n.id)), kita = new Map<string, string>();
+  const nuotraukos = k.nuotraukos.filter((n) => ids.has(n.bustas)).map((n) => { if (!svetimos.has(n.id)) return n; const id = naujasId(); kita.set(n.id, id); return { ...n, id }; });
+  if (kita.size) for (const x of b) for (const r of Object.values(x.apziura)) if (r.nuotraukos) r.nuotraukos = r.nuotraukos.map((i) => kita.get(i) ?? i);
+  // Vieno būsto faile pajamų nėra: savų neištriname.
+  const d = dabar().finansai, f = k.finansai && { ...k.finansai, pajamos: k.finansai.pajamos ?? d.pajamos, kitosImokos: k.finansai.kitosImokos ?? d.kitosImokos, gyvenimas: k.finansai.gyvenimas ?? d.gyvenimas };
+  await irasytiVisa(b, nuotraukos, suFinansais ? [...(f ? [['finansai', f] as [string, unknown]] : []), ...(k.savi ? [['savi', k.savi] as [string, unknown]] : [])] : [], trinti);
+  await ikelti();
+  return b.length;
+}

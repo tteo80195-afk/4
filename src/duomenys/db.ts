@@ -30,4 +30,14 @@ export const visi = <T>(s: Saugykla) => veiksmas<T[]>(s, 'readonly', (o) => o.ge
 export const deti = (s: Saugykla, v: unknown, k?: string) => veiksmas(s, 'readwrite', (o) => (k === undefined ? o.put(v) : o.put(v, k)));
 export const trinti = (s: Saugykla, k: string) => veiksmas(s, 'readwrite', (o) => o.delete(k));
 
+/** Importas viena operacija: arba įrašoma viskas, arba nieko. */
+export async function irasytiVisa(bustai: { id: string }[], nuotraukos: Nuotrauka[], kita: [string, unknown][], trintiNuotraukas: string[]) {
+  const t = (await db()).transaction(['bustai', 'nuotraukos', 'kita'], 'readwrite');
+  for (const id of trintiNuotraukas) t.objectStore('nuotraukos').delete(id);
+  for (const b of bustai) t.objectStore('bustai').put(b);
+  for (const n of nuotraukos) t.objectStore('nuotraukos').put(n);
+  for (const [k, v] of kita) t.objectStore('kita').put(v, k);
+  return new Promise<void>((gerai, blogai) => { t.oncomplete = () => gerai(); t.onerror = t.onabort = () => blogai(t.error); });
+}
+
 export interface Nuotrauka { id: string; bustas: string; punktas: string; laikas: number; tipas: string; duomenys: ArrayBuffer }

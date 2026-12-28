@@ -1,0 +1,89 @@
+import type { Bustas, Eilute, Finansai, Grupe, Ikainiai, Ikainis } from '../tipai';
+import { dokumentai, klausimai } from '../apziura/klausimai';
+import { numatytasTipas, TIPAI, VIETOS } from '../apziura/punktai';
+import { euraiTiksliai, eurai, apvalinti, intervalas, intervalasTiksliai, skaicius } from '../skaiciai/formatas';
+import { IKAINIU_DATA } from '../skaiciai/ikainiai';
+import { nuomosEilute, nuomosPalyginimas, skirtumoEilute } from '../skaiciai/nuoma';
+import { neaiskumai } from '../skaiciai/palyginimas';
+import type { Suvestine } from '../skaiciai/viskas';
+import { nuomosIsvada, MAKS } from '../ekranai/Nuoma';
+import { BUKLE, KLASE, pavad, SIENOS, SILDYMAS, trumpai, vardas } from '../ui/zodynas';
+
+export type Kam = 'seimai' | 'meistrui';
+export type Blokas =
+  | { t: 'skyrius' | 'pastraipa' | 'svarbu' | 'maza'; tekstas: string }
+  | { t: 'didelis'; pav: string; tekstas: string }
+  | { t: 'sarasas'; is: string[]; langeliai?: boolean }
+  | { t: 'poros'; is: [string, string][] }
+  | { t: 'lentele'; antraste: string[]; eil: string[][]; suma?: string[] }
+  | { t: 'radinys'; pav: string; zyma: string; tekstas: string; nuotraukos: string[]; samata?: string }
+  | { t: 'saltinis'; pav: string; tekstas: string; nuorodos: string[] };
+export interface Ataskaita { antraste: string; po: string; data: string; blokai: Blokas[] }
+
+const TIPO = { faktas: 'oficialus dydis', apklausa: 'rinkos kaina', prielaida: 'prielaida', savas: 'jūsų įrašyta' } as const;
+const saltinis = (i: Ikainis): Blokas => ({ t: 'saltinis', pav: `${i.pavadinimas}: ${intervalasTiksliai(i, i.vienetas)}`, tekstas: `${TIPO[i.tipas]}, tikrinta ${i.patikrinta}`, nuorodos: i.saltiniai });
+
+/** Vienas turinys ir peržiūrai ekrane, ir PDF: skaičiai negali išsiskirti. */
+export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, kam: Kam, suPajamomis: boolean): Ataskaita {
+  const a: Blokas[] = [], panaudoti = new Set<string>();
+  const sk = (t: string) => a.push({ t: 'skyrius', tekstas: t });
+  const e = (x: Eilute) => { x.ikainiai.forEach((i) => panaudoti.add(i)); const n = apvalinti(x.nuo), k = apvalinti(x.iki); return [x.pav, skaicius(n), skaicius(k)]; };
+  const lent = (g: Grupe, viso: string): Blokas => ({ t: 'lentele', antraste: ['Eurais', 'palankiai', 'blogai'], eil: g.eilutes.map(e), suma: [viso, skaicius(apvalinti(g.nuo)), skaicius(apvalinti(g.iki))] });
+  const radiniai = () => {
+    for (const p of s.riz.blogi) {
+      const r = b.apziura[p.id];
+      a.push({ t: 'radinys', pav: p.radinys, zyma: kam === 'meistrui' ? VIETOS.find((v) => v.id === p.vieta)!.pav : p.svoris === 3 ? 'reikia specialisto' : p.svoris === 2 ? 'kainuos' : 'žinoti',
+        tekstas: [r.pastaba ? `Pastaba: ${r.pastaba}` : '', kam === 'seimai' ? p.blogai : ''].filter(Boolean).join('\n'), nuotraukos: r.nuotraukos ?? [], samata: r.samata ? euraiTiksliai(r.samata) : undefined });
+    }
+  };
+  const bendra: [string, string][] = [
+    ['Pastatas', TIPAI.find((x) => x.id === numatytasTipas(b))!.pav], ['Statybos metai', b.metai ? String(b.metai) : 'nežinoma'], ['Plotas', `${skaicius(b.plotas!, b.plotas! % 1 ? 1 : 0)} m²`],
+    ['Sienos', pavad(SIENOS, b.sienos)], ['Šildymas', pavad(SILDYMAS, b.sildymas)], ['Būklė pagal duomenis', pavad(BUKLE, b.bukle)],
+  ];
+  if (kam === 'meistrui') {
+    a.push({ t: 'poros', is: bendra });
+    sk('Ką radome per apžiūrą');
+    if (s.riz.blogi.length) { a.push({ t: 'pastraipa', tekstas: 'Prašome įvertinti kiekvieną darbą atskirai: medžiagos, darbas, per kiek laiko.' }); radiniai(); } else a.push({ t: 'pastraipa', tekstas: s.riz.patikrinta ? 'Trūkumų nepažymėta.' : 'Apžiūra dar neatlikta.' });
+    if (s.riz.nematyti.length) { sk('Ko nepavyko pamatyti'); a.push({ t: 'pastraipa', tekstas: 'Jei galite, patikrinkite atvykę.' }, { t: 'sarasas', is: s.riz.nematyti.map((p) => p.klausimas), langeliai: true }); }
+    sk('Meistro išvada');
+    a.push({ t: 'lentele', antraste: ['Darbas', 'nuo, €', 'iki, €'], eil: [...s.riz.blogi.map((p) => [p.radinys, '', '']), ['', '', ''], ['', '', '']], suma: ['Iš viso', '', ''] }, { t: 'maza', tekstas: 'Pastabos, data, parašas:' });
+  } else {
+    a.push({ t: 'didelis', pav: 'Tikroji pirkimo kaina', tekstas: intervalas(s.tk.isKarto) }, { t: 'pastraipa', tekstas: `Skelbime ${euraiTiksliai(b.kaina!)}. Į tikrąją kainą įeina pirkimo išlaidos ir remontas. Mažesnis skaičius: viskas, ko nežinome, tvarkinga. Didesnis: viską reikia keisti.` });
+    a.push({ t: 'poros', is: [...bendra, ['Energinė klasė', pavad(KLASE, b.klase)]] });
+    sk('Pirkimo išlaidos'); a.push(lent(s.tk.pirkimas, 'Iš viso'));
+    sk('Remontas'); a.push(lent(s.tk.remontas, 'Iš viso'));
+    if (s.ap.beKainos.length) a.push({ t: 'svarbu', tekstas: `Neįskaičiuota, nes kainos nežinome: ${s.ap.beKainos.map((p) => p.radinys.toLowerCase()).join(', ')}.` });
+    sk('Gyvenimas jame');
+    const l10 = s.tk.laikotarpis[10], l20 = s.tk.laikotarpis[20];
+    const v = (x: { nuo: number; iki: number }) => intervalas(x, '').trim();
+    const eil20 = l20.eilutes.eilutes;
+    [...l10.eilutes.eilutes, ...eil20].forEach((x) => x.ikainiai.forEach((i) => panaudoti.add(i)));
+    a.push({ t: 'lentele', antraste: ['Eurais', '10 metų', '20 metų'], eil: l10.eilutes.eilutes.map((x, i) => [x.pav.replace(/ per 10 metų/, ''), v(x), eil20[i] ? v(eil20[i]) : '']), suma: ['Viskas kartu su pirkimu', v(l10.viso), v(l20.viso)] });
+    if (s.tk.rizika) { e(s.tk.rizika); a.push({ t: 'pastraipa', tekstas: `Neįskaičiuota rizika: jei namą būtų nuspręsta renovuoti, įmoka būtų ${intervalas(s.tk.rizika, s.tk.rizika.vnt)}` }); }
+    if (f.suPaskola && s.pg.suma > 0) {
+      sk('Paskola'); e(s.imoka); e(s.busto);
+      const p: [string, string][] = [['Paskolos suma', euraiTiksliai(s.pg.suma)], ['Pradinis įnašas', euraiTiksliai(s.pg.pradinis)], ['Terminas', `${f.terminas} metų`], ['Įmoka per mėnesį', intervalas(s.imoka)], ['Šildymas ir mokesčiai per mėnesį', intervalas(s.busto)]];
+      if (suPajamomis && f.pajamos) {
+        p.push(['Pajamos per mėnesį', euraiTiksliai(f.pajamos)]);
+        if (s.lieka) { e(s.lieka); p.push([s.lieka.pav, intervalas(s.lieka)]); }
+        if (s.testas) { panaudoti.add('dsti'); panaudoti.add('dsti_norma'); p.push(['Banko testas', s.testas.telpa ? `telpa: ${skaicius(s.testas.dalis)} % pajamų, riba ${s.testas.riba} %` : `netelpa: ${skaicius(s.testas.dalis)} % pajamų, riba ${s.testas.riba} %`]); }
+      }
+      a.push({ t: 'poros', is: p });
+    }
+    sk('Apžiūra'); a.push({ t: 'pastraipa', tekstas: `${s.riz.pav}. ${s.riz.kodel} Pamatyta ${s.riz.patikrinta} iš ${s.riz.viso} vietų.` }); radiniai();
+    const d = s.siulyti; sk('Kiek siūlyti');
+    d.argumentai.forEach((x) => x.verte && x.ikainiai.forEach((i) => panaudoti.add(i)));
+    a.push(d.pasiulymas ? { t: 'didelis', pav: 'Prašoma kaina be rastų trūkumų taisymo', tekstas: intervalas(d.pasiulymas) } : { t: 'pastraipa', tekstas: 'Pagrindo nuolaidai nėra: apžiūroje nepažymėta trūkumų su žinoma kaina.' });
+    if (d.pasiulymas) a.push({ t: 'lentele', antraste: ['Argumentas, eurais', 'palankiai', 'blogai'], eil: d.argumentai.filter((x) => x.verte).map((x) => [x.tekstas, skaicius(apvalinti(x.verte!.nuo)), skaicius(apvalinti(x.verte!.iki))]), suma: ['Iš viso', skaicius(apvalinti(d.suma.nuo)), skaicius(apvalinti(d.suma.iki))] });
+    const np = nuomosPalyginimas(b, f, ik, s.tk, MAKS), n = Math.min(MAKS, Math.max(1, f.metai)), sr = skirtumoEilute(np, n);
+    e(sr); e(nuomosEilute(b, ik));
+    sk('Pirkti ar nuomotis'); a.push({ t: 'pastraipa', tekstas: `${nuomosIsvada(np, n)} Pirkus turto būtų ${sr.nuo < 0 && sr.iki > 0 ? `nuo ${eurai(-sr.nuo)} mažiau iki ${eurai(sr.iki)} daugiau` : sr.nuo >= 0 ? `${intervalas(sr)} daugiau` : `${intervalas({ nuo: -sr.iki, iki: -sr.nuo })} mažiau`}. Panašaus būsto nuoma ${intervalas(nuomosEilute(b, ik))} per mėnesį.` });
+    const nz = neaiskumai(b, s); if (nz.length) { sk('Dar neaišku'); a.push({ t: 'sarasas', is: nz }); }
+    const kl = klausimai(b); sk('Klausimai pardavėjui');
+    a.push({ t: 'sarasas', langeliai: true, is: kl.map((x) => x.tekstas + (b.klausimai[x.id]?.atsakymas ? ` Atsakė: ${b.klausimai[x.id].atsakymas}` : '')) });
+    sk('Dokumentai'); a.push({ t: 'sarasas', langeliai: true, is: dokumentai(b).map((x) => `${x.pav}. ${x.kas}`) });
+    sk('Iš kur skaičiai'); a.push({ t: 'maza', tekstas: `Įkainių lentelė ${IKAINIU_DATA}. „Prielaida“ reiškia, kad šaltinio neturime.` });
+    [...panaudoti].filter((i) => ik[i]).forEach((i) => a.push(saltinis(ik[i])));
+  }
+  return { antraste: vardas(b), po: [kam === 'meistrui' ? 'Užduotis meistrui' : 'Būsto patikra', trumpai(b), b.pavadinimas && b.vieta].filter(Boolean).join(' · '), data: new Date().toLocaleDateString('sv'), blokai: a };
+}

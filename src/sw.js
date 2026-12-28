@@ -12,7 +12,7 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith(caches.open(TALPYKLA).then(async (c) => {
-    const rasta = await c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true });
+    const rasta = await c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true, ignoreVary: true });
     return rasta || fetch(e.request);
   }));
 });

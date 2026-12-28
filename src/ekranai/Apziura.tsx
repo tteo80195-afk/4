@@ -118,7 +118,7 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
           </div>)}
         </section>}
         {riz.nematyti.length > 0 && <section class="blokas"><h2>Nepavyko pamatyti</h2><p class="pilka">Tai nereiškia „gerai“. Įtraukėme į klausimus pardavėjui.</p>
-          <ul class="tarpai" style="margin-top:12px">{riz.nematyti.map((p) => <li><a href={`#/b/${b.id}/vedlys/visi/${p.id}`}>{p.radinys}</a></li>)}</ul></section>}
+          <ul class="tarpai" style="margin-top:12px">{riz.nematyti.map((p) => <li><a href={`#/b/${b.id}/vedlys/visi/${p.id}`}>{p.klausimas}</a></li>)}</ul></section>}
       </div>
       <div class="krastas">
         <section class="blokas tarpai">

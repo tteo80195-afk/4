@@ -33,6 +33,8 @@ function beInterneto(): Plugin {
 
 export default defineConfig({
   base: './',
+  // jsPDF šių dalių prašo tik HTML ir SVG piešimui, kurio nenaudojame.
+  resolve: { alias: Object.fromEntries(['html2canvas', 'dompurify', 'canvg'].map((m) => [m, new URL('./src/ataskaita/nenaudojama.ts', import.meta.url).pathname])) },
   plugins: [preact({ prefreshEnabled: false, devToolsEnabled: false }), beInterneto()],
   build: { target: 'es2022', chunkSizeWarningLimit: 700 },
   test: { include: ['testai/**/*.test.ts'] },
