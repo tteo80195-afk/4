@@ -1,4 +1,5 @@
 import type { Bustas, Eilute, Elementas, ElementoBusena, Grupe, Ikainiai, Intervalas } from '../tipai';
+import { PUNKTAI } from '../apziura/punktai';
 import { miestas } from './ikainiai';
 import { euraiTiksliai, intervalas, intervalasTiksliai, tikslus } from './formatas';
 
@@ -165,7 +166,7 @@ function reikesKeisti(b: Bustas, el: Elementas, ik: Ikainiai, siemet: number, bu
   if ((el === 'vanduo' && b.vanduo === 'miesto') || (el === 'nuotekos' && b.nuoteku === 'miesto')) return false;
   if (busena === 'sena' || busena === 'gali') return true;
   // Šulinys ir septikas gali netikti nepriklausomai nuo namo amžiaus.
-  if ((el === 'vanduo' && b.vanduo === 'sulinys') || (el === 'nuotekos' && b.nuoteku === 'septikas')) return true;
+  if ((el === 'vanduo' && b.vanduo !== 'grezinys') || (el === 'nuotekos' && b.nuoteku !== 'valymo')) return true;
   // Šiltinimas yra pasirinkimas, o ne būtinas darbas, kol niekas nepasakė, kad sienos blogos: rodome prie „gali prisidėti“.
   if (el === 'fasadas') return false;
   // Naujesnis už trumpiausią tarnavimo laiką ir nėra ženklų, kad blogas: išlaidų nenumatome.
@@ -211,7 +212,8 @@ export function remontas(b: Bustas, ik: Ikainiai, siemet: number, radiniai: Part
   const apima = APIMA[b.bukle] ?? [];
   // Būklė nenurodyta: blogas galas jau yra kapitalinis remontas su elektra, vamzdžiais ir vonia. Atskirai jų nededame, tik pakeliame palankų galą, jei žinome, kad seni.
   const viduje = b.bukle === 'nezinoma' ? APIMA.kapitalinis! : [];
-  const seni = viduje.filter((el) => elementoBusena(b, el, radiniai) === 'sena'), priedas = seni.reduce((a, el) => a + elementoKaina(el, b, ik).v.nuo, 0);
+  const sam = (el: Elementas) => PUNKTAI.reduce((a, p) => a + (p.elementas === el && b.apziura[p.id]?.atsakymas === 'blogai' ? b.apziura[p.id].samata ?? 0 : 0), 0);
+  const seni = viduje.filter((el) => sam(el) || elementoBusena(b, el, radiniai) === 'sena'), priedas = seni.reduce((a, el) => a + (sam(el) || elementoKaina(el, b, ik).v.nuo), 0);
   const m2 = ikId ? ik[ikId] : { nuo: ik.remontas_tvarkingas.nuo, iki: ik.remontas_kapitalinis.iki };
   if (b.remontoSamata) {
     e.push({ id: 'bukle', pav, vnt: '€', nuo: b.remontoSamata, iki: b.remontoSamata, formule: 'jūsų įrašyta meistro sąmata', zingsniai: [], ikainiai: [], pastaba: apima.length ? `Elektros, vamzdžių ar vonios, jei jie įeina į tokį remontą, atskirai neskaičiuojame.` : undefined });
@@ -304,9 +306,11 @@ function sklypoIslaidos(b: Bustas, ik: Ikainiai): Eilute[] {
     zingsniai: [{ pav: 'Matavimai dabar', reiksme: b.matavimai === 'preliminarus' ? 'preliminarūs, tikslių dar reikės' : 'nežinoma: palankiu atveju jau kadastriniai' }],
     pastaba: 'Mieste be tikslių ribų koordinačių sklypo parduoti negalima, kaime ir soduose tai tik patariama. Sutarkite, kad matavimus apmokėtų pardavėjas.',
   });
-  if (b.uzbaigta !== 'taip') e.push({
-    id: 'uzbaigimas', pav: 'Statybos užbaigimo dokumentai', vnt: '€', nuo: b.uzbaigta === 'ne' ? su.nuo : 0, iki: su.iki, formule: 'viena suma už dokumentus', ikainiai: ['statybos_uzbaigimas'],
-    zingsniai: [{ pav: 'Ar registre baigta', reiksme: b.uzbaigta === 'ne' ? 'ne' : 'nežinoma: palankiu atveju baigtumas 100 %' }], pastaba: 'Tik dokumentai. Likusių darbų kainos neturime: paprašykite meistro sąmatos. Bankas neužbaigtam namui dažnai prašo didesnio įnašo.',
+  // Apžiūroje matytas registro išrašas svarbesnis už „nežinau“, o įrašyta sąmata pakeičia mūsų ruožą.
+  const ap = b.apziura.uzbaigimas_n, baigta = ap?.atsakymas === 'blogai' ? 'ne' : ap?.atsakymas === 'gerai' && b.uzbaigta === 'nezinoma' ? 'taip' : b.uzbaigta;
+  if (baigta !== 'taip' && !(ap?.atsakymas === 'blogai' && ap.samata)) e.push({
+    id: 'uzbaigimas', pav: 'Statybos užbaigimo dokumentai', vnt: '€', nuo: baigta === 'ne' ? su.nuo : 0, iki: su.iki, formule: 'viena suma už dokumentus', ikainiai: ['statybos_uzbaigimas'],
+    zingsniai: [{ pav: 'Ar registre baigta', reiksme: baigta === 'ne' ? 'ne' : 'nežinoma: palankiu atveju baigtumas 100 %' }], pastaba: 'Tik dokumentai. Likusių darbų kainos neturime: paprašykite meistro sąmatos. Bankas neužbaigtam namui dažnai prašo didesnio įnašo.',
   });
   const k: [string, boolean][] = [['namo_patikra', true], ['geodezininkas', true], ['vandens_tyrimas', b.vanduo !== 'miesto'], ['kaminkretys', b.sildymas === 'kietas' || b.sildymas === 'nezinoma']], yra = k.filter(([, x]) => x).map(([id]) => id);
   e.push({

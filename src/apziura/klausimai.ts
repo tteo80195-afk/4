@@ -1,7 +1,7 @@
 import type { Bustas } from '../tipai';
 import { isnarstyti } from '../skaiciai/skelbimas';
 import { renovacijaGalima } from '../skaiciai/kaina';
-import { numatytasTipas } from './punktai';
+import { BE_DEGIMO, numatytasTipas } from './punktai';
 import { rizika } from './rizika';
 
 export interface Klausimas { id: string; tekstas: string; kodel?: string; grupe: string }
@@ -47,13 +47,13 @@ export function klausimai(b: Bustas): Klausimas[] {
   }
   if (b.tipas === 'namas') {
     if (b.vanduo === 'nezinoma' || b.nuoteku === 'nezinoma') d(N, 'vanduo', 'Iš kur vanduo ir kur teka nuotekos, ar prijungta prie miesto tinklų?');
-    if (b.vanduo === 'grezinys' || b.vanduo === 'sulinys') d(N, 'vandens_t', b.vanduo === 'grezinys' ? 'Koks gręžinio gylis, ar jis registruotas ir ar turite vandens tyrimą?' : 'Ar šulinys vasarą neišdžiūsta ir kada tirtas vanduo?', 'Neregistruotą gręžinį gali tekti įteisinti arba panaikinti.');
-    if (b.nuoteku === 'septikas') d(N, 'septikas', 'Kiek kartų per metus tuštinate septiką ir ar turite sutartį bei kvitus?', 'Kvitus privaloma saugoti trejus metus.');
-    if (b.nuoteku === 'valymo') d(N, 'valymas', 'Kas prižiūri valymo įrenginį ir kada paskutinį kartą tirtos nuotekos?', 'Į aplinką leidžiamas nuotekas reikia ištirti kasmet.');
+    if ((b.vanduo === 'grezinys' || b.vanduo === 'sulinys') && !rasta.has('vanduo_s')) d(N, 'vandens_t', b.vanduo === 'grezinys' ? 'Koks gręžinio gylis, ar jis registruotas ir ar turite vandens tyrimą?' : 'Ar šulinys vasarą neišdžiūsta ir kada tirtas vanduo?', 'Neregistruotą gręžinį gali tekti įteisinti arba panaikinti.');
+    if (b.nuoteku === 'septikas' && !rasta.has('nuotekos')) d(N, 'septikas', 'Kiek kartų per metus tuštinate septiką ir ar turite sutartį bei kvitus?', 'Kvitus privaloma saugoti trejus metus.');
+    if (b.nuoteku === 'valymo' && !rasta.has('nuotekos')) d(N, 'valymas', 'Kas prižiūri valymo įrenginį ir kada paskutinį kartą tirtos nuotekos?', 'Į aplinką leidžiamas nuotekas reikia ištirti kasmet.');
     if (b.vanduo !== 'miesto' || b.nuoteku !== 'miesto') d(N, 'tinklai_g', 'Ar miesto tinklai atvesti iki sklypo ir ar gavote pranešimą prisijungti?', 'Jei jūsų nuotekos neatitinka reikalavimų, prisijungti reikės per 9 mėnesius nuo pranešimo.');
     if (b.kelias !== 'bendras' && !rasta.has('kelias_t')) d(N, 'kelias', 'Kam priklauso privažiavimas, ar servitutas įregistruotas ir kas valo kelią žiemą?');
-    if (b.matavimai !== 'kadastriniai') d(N, 'matavimai', 'Ar sklypo matavimai kadastriniai, o jei ne, ar atliksite juos savo lėšomis iki sandorio?', 'Mieste be tikslių ribų koordinačių parduoti negalima.');
-    if (b.uzbaigta !== 'taip') d(N, 'uzbaigta', 'Ar namas, garažas ir kiti pastatai registre baigti 100 %?');
+    if (b.matavimai !== 'kadastriniai' && !rasta.has('ribos')) d(N, 'matavimai', 'Ar sklypo matavimai kadastriniai, o jei ne, ar atliksite juos savo lėšomis iki sandorio?', 'Mieste be tikslių ribų koordinačių parduoti negalima.');
+    if (b.uzbaigta !== 'taip' && !rasta.has('uzbaigimas_n')) d(N, 'uzbaigta', 'Ar namas, garažas ir kiti pastatai registre baigti 100 %?');
     if (b.rusys !== 'ne' && !rasta.has('rusys')) d(N, 'rusys_v', 'Ar rūsyje pavasarį būna vandens?');
     if (b.dalis) d(N, 'dalis_plotas', 'Ar nurodytas plotas ir sklypas yra tik jūsų dalies, ar viso namo?', 'Skaičiuojame pagal jūsų dalies plotą.');
     if (b.dalis) d('Apie sandorį', 'dalis_t', 'Ar yra notaro patvirtinta ir įregistruota naudojimosi tvarka?', 'Kitaip naujas savininkas ja pasikliauti negali.');
@@ -85,7 +85,7 @@ export function dokumentai(b: Bustas): Dokumentas[] {
     { id: 'sandarumas_d', pav: 'Sandarumo bandymo protokolas', ko: 'Ar rezultatas atitinka deklaruotą energinę klasę.', kas: 'Pardavėjas arba statytojas.' });
   if (t === 'naujas') d.push({ id: 'perdavimas', pav: 'Perdavimo–priėmimo aktas', ko: 'Visus trūkumus surašykite prieš pasirašydami.', kas: 'Statytojas.' });
   if (t === 'medinis') d.push({ id: 'paveldas', pav: 'Kultūros vertybių registro patikra', ko: 'Ar pastatas ar vietovė nesaugoma.', kas: 'Patikrinkite patys: kvr.kpd.lt.' });
-  if (nam || t === 'medinis') d.push({ id: 'kaminas_d', pav: 'Kaminkrėčio ir šildymo įrenginio priežiūros aktai', ko: 'Paskutinio valymo ir patikros data.', kas: 'Pardavėjas.' });
+  if ((nam && !BE_DEGIMO.has(b.sildymas)) || t === 'medinis') d.push({ id: 'kaminas_d', pav: 'Kaminkrėčio ir šildymo įrenginio priežiūros aktai', ko: 'Paskutinio valymo ir patikros data.', kas: 'Pardavėjas.' });
   d.push(
     { id: 'bankas_d', pav: 'Pardavėjo banko sutikimas, jei registre yra hipoteka', ko: 'Skolos likutis ir tvarka, kaip hipoteka bus nuimta.', kas: 'Pardavėjo bankas.' },
     { id: 'seima_d', pav: 'Sutuoktinio sutikimas, kartais ir teismo leidimas', ko: 'Teismo leidimo gali reikėti, jei tai šeimos būstas ir yra nepilnamečių vaikų. Notaro klauskite iš anksto.', kas: 'Pardavėjas, teismas.' },

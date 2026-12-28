@@ -20,9 +20,11 @@ export function rizika(b: Bustas): Rizika {
   const p = punktaiBustui(b), at = (x: Punktas) => b.apziura[x.id]?.atsakymas;
   const pagal = (a: string | undefined) => p.filter((x) => at(x) === a).sort((c, d) => d.svoris - c.svoris);
   const matyta = (x: Punktas) => at(x) === 'gerai' || at(x) === 'blogai';
-  const blogi = pagal('blogai'), but = p.filter((x) => x.butina);
+  // Duomenyse parašyta, kad servituto nėra: tai tas pats radinys, nors apžiūroje dar neatsakyta.
+  const isDuomenu = p.filter((x) => x.id === 'kelias_t' && b.kelias === 'privatus' && !['gerai', 'blogai'].includes(at(x)!));
+  const blogi = [...isDuomenu, ...pagal('blogai')], but = p.filter((x) => x.butina);
   const r = {
-    blogi, nematyti: pagal('nematau'), neatsakyti: pagal(undefined), viso: p.length, patikrinta: p.filter(matyta).length,
+    blogi, nematyti: pagal('nematau').filter((x) => !isDuomenu.includes(x)), neatsakyti: pagal(undefined).filter((x) => !isDuomenu.includes(x)), viso: p.length, patikrinta: p.filter(matyta).length,
     butinu: but.length, butinuPatikrinta: but.filter(matyta).length,
   };
   const rimti = blogi.filter((x) => x.svoris === 3), taskai = blogi.reduce((a, x) => a + (klausiaApimties(x) && apimtis(b, x) === 'smulku' ? 1 : x.svoris), 0);
@@ -42,6 +44,7 @@ export function apziurosPoveikis(b: Bustas, ik: Ikainiai): { elementai: Partial<
   for (const p of blogi) {
     const s = b.apziura[p.id]?.samata, el = p.elementas;
     if (s && el && APIMA[b.bukle]?.includes(el)) continue; // jau yra bendrame remonte
+    if (s && el && b.bukle === 'nezinoma' && APIMA.kapitalinis!.includes(el)) continue; // blogame gale jau yra, palankų pakelia remontas()
     if (s) {
       papildomi.push({ id: `samata_${p.id}`, pav: p.radinys, vnt: '€', nuo: s, iki: s, formule: 'jūsų įrašyta meistro sąmata', zingsniai: [{ pav: 'Iš apžiūros', reiksme: p.klausimas }], ikainiai: [] });
       if (el && !p.darbas) sum.add(el); // sąmata pakeičia mūsų ruožą
@@ -51,7 +54,7 @@ export function apziurosPoveikis(b: Bustas, ik: Ikainiai): { elementai: Partial<
       const a = apimtis(b, p);
       if (a === 'smulku') beKainos.push(p);
       else if (a === 'viskas') elementai[el] = 'sena';
-      else elementai[el] ??= 'gali';
+      else elementai[el] ??= b.elementai[el] === 'sena' ? 'sena' : 'gali'; // radinys negali atpiginti to, ką pats pavadinote senu
     } else beKainos.push(p);
   }
   for (const el of sum) elementai[el] = 'pakeista';

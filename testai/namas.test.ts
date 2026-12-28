@@ -6,6 +6,8 @@ import { siaurinimai } from '../src/skaiciai/siaurina';
 import { punktaiBustui } from '../src/apziura/punktai';
 import { dokumentai, klausimai } from '../src/apziura/klausimai';
 import { isnarstyti } from '../src/skaiciai/skelbimas';
+import { priesSprendziant } from '../src/skaiciai/svarbiausia';
+import { reikiaSpecialisto } from '../src/ekranai/Derybos';
 import type { Bustas } from '../src/tipai';
 
 const n = (p: Partial<Bustas> = {}) => naujasBustas({ tipas: 'namas', kaina: 98000, plotas: 120, metai: 1984, aukstu: 2, sienos: 'murinis', sildymas: 'kietas', bukle: 'tvarkingas', ...p });
@@ -52,5 +54,35 @@ describe('Namo kelias', () => {
   });
   it('tarp klausimų, kurie siaurina ruožą, yra ir namo', () => {
     const s = siaurinimai(n(), TUSCI_FINANSAI, ik, 2026).map((x) => x.id); expect(s).toEqual(expect.arrayContaining(['nuoteku', 'vandens', 'uzbaigta', 'matavimai']));
+  });
+});
+
+describe('Namo kelio tikrintojo radiniai', () => {
+  const viso = (b: Bustas) => S(b).tk.isKarto, blogai = (id: string, r = {}) => ({ [id]: { atsakymas: 'blogai' as const, ...r } });
+  it.each([['stogas', 'stogas_lauke'], ['elektra', 'skydelis'], ['katilas', 'katilas'], ['vonia', 'plyteles'], ['vanduo', 'vanduo_s'], ['nuotekos', 'nuotekos']])('%s „sena“: radinys apžiūroje palankaus galo nemažina', (el, id) => {
+    const a = n({ metai: 1975, elementai: { [el]: 'sena' } }); expect(viso({ ...a, apziura: blogai(id) }).nuo).toBeGreaterThanOrEqual(viso(a).nuo);
+  });
+  it('„Nežinau“ apima ir šulinį su septiku, net naujame name', () => {
+    for (const p of [{ metai: 2020 }, { metai: 2025, bukle: 'naujas' as const }]) for (const x of [{ vanduo: 'sulinys', nuoteku: 'septikas' }, { vanduo: 'grezinys', nuoteku: 'valymo' }, { vanduo: 'miesto', nuoteku: 'miesto' }] as const) {
+      const ne = viso(n(p)), t = viso(n({ ...p, ...x })); expect(ne.iki).toBeGreaterThanOrEqual(t.iki); expect(ne.nuo).toBeLessThanOrEqual(t.nuo);
+    }
+  });
+  it('nėra servituto: Kaina, derybos ir apžiūra sako tą patį', () => {
+    const b = n({ kelias: 'privatus', apziura: blogai('stogas_lauke', { apimtis: 'viskas' }) }); expect(reikiaSpecialisto(S(b).siulyti).map((a) => a.id)).toContain('kelias_t'); expect(S(b).riz.lygis).toBe('didele');
+    expect(priesSprendziant(b, TUSCI_FINANSAI, ik, S(b), 2026).filter((x) => /servitut/i.test(x.tekstas))).toHaveLength(1);
+  });
+  it('užbaigimo sąmata pakeičia ruožą, o apžiūros „Blogai“ svarbiau už tai, ko nežinome', () => {
+    const e = eil(n({ uzbaigta: 'ne', apziura: blogai('uzbaigimas_n', { samata: 2500 }) })); expect(e.uzbaigimas).toBeUndefined(); expect(JSON.stringify(S(n({ uzbaigta: 'ne', apziura: blogai('uzbaigimas_n', { samata: 2500 }) })).tk)).toContain('2500');
+    expect(eil(n({ apziura: blogai('uzbaigimas_n') })).uzbaigimas).toEqual([900, 3000]); expect(eil(n({ uzbaigta: 'taip', apziura: blogai('uzbaigimas_n') })).uzbaigimas).toEqual([900, 3000]);
+  });
+  it('būklė nežinoma: vonios sąmata pakelia tik palankų galą', () => {
+    const a = n({ bukle: 'nezinoma' }), c = { ...a, apziura: blogai('plyteles', { samata: 5000 }) }; expect(viso(c).iki).toBeCloseTo(viso(a).iki); expect(viso(c).nuo).toBeCloseTo(viso(a).nuo + 5000);
+  });
+  it('elektra šildomam namui neklausiame apie katilinės orą, o namui – apie butą ir liftą', () => {
+    expect(punktaiBustui(n({ sildymas: 'elektra' })).map((p) => p.id)).not.toContain('kamino_oras');
+    for (const t of ['blokinis', 'murinis', 'karkasinis', 'medinis', 'naujas'] as const) for (const p of punktaiBustui(n({ apziurosTipas: t }))) expect(`${p.klausimas} ${p.kaip} ${p.klausti}`, p.id).not.toMatch(/\bbut(as|e|o|u|ui)\b|lift/i);
+  });
+  it('klausimai nesikartoja, kai tas pats rasta apžiūroje', () => {
+    const k = klausimai(n({ vanduo: 'sulinys', nuoteku: 'septikas', apziura: { ...blogai('nuotekos'), ...blogai('vanduo_s'), ...blogai('ribos'), ...blogai('uzbaigimas_n') } })).map((x) => x.id); for (const id of ['vandens_t', 'septikas', 'matavimai', 'uzbaigta']) expect(k).not.toContain(id);
   });
 });

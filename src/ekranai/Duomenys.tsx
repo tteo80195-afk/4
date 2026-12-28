@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { Bustas, Elementas } from '../tipai';
 import { keistiBusta, trintiBusta } from '../duomenys/saugykla';
 import { elementaiPagalTipa, elementoPav } from '../skaiciai/kaina';
@@ -6,7 +6,8 @@ import { Pasirinkimas, SkLaukas, TekstoLaukas } from '../ui/komponentai';
 import { TipoVadovas } from '../apziura/TipoVadovas';
 import { BUKLE, KELIAS, KLASE, MATAVIMAI, NUOTEKOS, SIENOS, VANDUO, SILDYMAS, TAIP, TIPAS, vardas } from '../ui/zodynas';
 
-export function Duomenys({ b }: { b: Bustas }) {
+export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
+  useEffect(() => { if (eiti) document.getElementById(`d-${eiti}`)?.scrollIntoView({ block: 'start' }); }, [eiti]);
   const k = (p: Partial<Bustas>) => keistiBusta(b.id, p);
   const siemet = new Date().getFullYear();
   const gerai = !!b.kaina && !!b.plotas;
@@ -40,7 +41,7 @@ export function Duomenys({ b }: { b: Bustas }) {
         {b.tipas === 'butas' && senas && b.renovuotas !== 'taip' && <Pasirinkimas pav="Ar butų savininkai jau nubalsavo už renovaciją?" v={b.renovacijaPlanuojama} keisti={(renovacijaPlanuojama) => k({ renovacijaPlanuojama })} is={TAIP} />}
       </div>
       {b.tipas === 'namas' && <div class="blokas forma placiai">
-        <h2 class="pilnas">Sklypas ir inžinerija</h2>
+        <h2 class="pilnas" id="d-namas" style="scroll-margin-top:80px">Sklypas ir inžinerija</h2>
         <div class="pora"><SkLaukas pav="Sklypas" vnt="a" v={b.sklypas} keisti={(sklypas) => k({ sklypas })} pvz="8" />
           <TekstoLaukas pav="Jei perkate dalį" v={b.dalis} keisti={(dalis) => k({ dalis })} pvz="1/2" /></div>
         <Pasirinkimas pav="Vanduo" v={b.vanduo} keisti={(vanduo) => k({ vanduo })} is={VANDUO} />
@@ -55,7 +56,7 @@ export function Duomenys({ b }: { b: Bustas }) {
       <details class="blokas" open={atv.el}>
         <summary>Kas jau pakeista (susiaurina remonto ruožą)</summary>
         <div class="forma placiai" style="margin-top:12px">
-          {elementaiPagalTipa(b.tipas).map((e: Elementas) => <Pasirinkimas pav={elementoPav(e)} v={b.elementai[e] ?? 'nezinoma'} keisti={(v) => k({ elementai: { ...b.elementai, [e]: v } })} is={[['pakeista', 'Tvarkinga'], ['sena', 'Sena'], ['nezinoma', 'Nežinau']]} />)}
+          {elementaiPagalTipa(b.tipas).filter((e) => !(e === 'vanduo' && b.vanduo === 'miesto') && !(e === 'nuotekos' && b.nuoteku === 'miesto') && !(e === 'katilas' && b.sildymas === 'centrinis')).map((e: Elementas) => <Pasirinkimas pav={elementoPav(e)} v={b.elementai[e] ?? 'nezinoma'} keisti={(v) => k({ elementai: { ...b.elementai, [e]: v } })} is={[['pakeista', 'Tvarkinga'], ['sena', 'Sena'], ['nezinoma', 'Nežinau']]} />)}
         </div>
       </details>
       <details class="blokas" open={atv.sumos}>

@@ -57,7 +57,7 @@ function Programa() {
       if (ek === 'daugiau') vidus = <Daugiau b={b} />;
       else if (ek === 'klausimai') vidus = <Klausimai b={b} />;
       else if (ek === 'apziura') vidus = <Apziura b={b} riz={rizika(b)} />;
-      else if (ek === 'duomenys') vidus = <Duomenys key={b.id} b={b} />;
+      else if (ek === 'duomenys') vidus = <Duomenys key={b.id} b={b} eiti={p1} />;
       // Ne forma: kitaip įrašius pirmą skaitmenį ekranas peršoktų į rezultatą.
       else if (truksta(b).length) vidus = <div class="blokas tarpai"><h1>Dar trūksta duomenų</h1><p>Įrašykite: {truksta(b).join(' ir ')}. Tada bus galima skaičiuoti.</p><a class="myg pagr" href={`#/b/${b.id}/duomenys`}>Įrašyti duomenis</a></div>;
       else {

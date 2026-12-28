@@ -80,7 +80,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     }
     sk('Apžiūra'); a.push({ t: 'pastraipa', tekstas: `${s.riz.pav}. ${s.riz.kodel} Pamatyta ${s.riz.patikrinta} iš ${s.riz.viso} vietų.` }); radiniai();
     const d = s.siulyti, stop = reikiaSpecialisto(d); sk('Kiek siūlyti');
-    if (stop.length) a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: 'Kainos dar nesiūlykite' }, { t: 'svarbu', tekstas: `Pirma specialistas, tada kaina: ${stop.map((x) => x.tekstas.toLowerCase()).join(', ')}. kol jis neapžiūrėjo, tikros sumos niekas nežino.` });
+    if (stop.length) a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: 'Kainos dar nesiūlykite' }, { t: 'svarbu', tekstas: `Pirma specialistas, tada kaina: ${stop.map((x) => x.tekstas.toLowerCase()).join(', ')}. Kol jis neapžiūrėjo, tikros sumos niekas nežino.` });
     d.argumentai.forEach((x) => x.verte && x.ikainiai.forEach((i) => panaudoti.add(i)));
     if (!stop.length) a.push(d.pasiulymas ? { t: 'didelis', pav: 'Prašoma kaina be rastų trūkumų taisymo', tekstas: intervalas(d.pasiulymas) } : { t: 'pastraipa', tekstas: 'Pagrindo nuolaidai nėra: apžiūroje nepažymėta trūkumų su žinoma kaina.' });
     if (stop.length && d.pasiulymas) a.push({ t: 'pastraipa', tekstas: 'Kitų rastų trūkumų taisymas. Tai dar ne pasiūlymas: brangiausio dalyko šioje sumoje nėra.' });
