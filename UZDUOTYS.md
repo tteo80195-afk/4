@@ -5,7 +5,7 @@ ir savo eigą rašo į EIGA.md savo šakoje. Duomenys su šaltiniais: aplankas `
 Būsenos: NEATLIKTA · DAROMA · PATIKRINTI (Code sako, kad baigė) · ATLIKTA (patikrinau pats) · GRĄŽINTA (rasta klaida).
 Būseną ATLIKTA rašau tik aš, po savo patikros.
 
-Atnaujinta: 2026-12-28 17:27 (Vilnius), tarpinė patikra. Tikrintos Code versijos 55ee2d4 ir e5548c4
+Atnaujinta: 2026-12-28 17:44 (Vilnius), baigiamoji patikra. Tikrinta Code versija 4dcc536 (švari kopija, viskas nuo nulio)
 
 ## Bendros taisyklės (galioja visoms užduotims)
 - Kiekvienas skaičius rodomas intervalu nuo–iki, su šaltiniu ir data; jei šaltinio nėra, matoma žyma „prielaida“.
@@ -221,7 +221,7 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Kodėl svarbu:** per 4 ratus programa išaugo kelis kartus. Paskutinę pusvalandį nauja funkcija pavojingesnė už jos nebuvimą.
 **Ką padaryti:** iki 17:30: visi testai ir trijų naršyklių patikros; `ar-verta-pirkti.html` iš paskutinio kodo; EIGA.md skaičiai (dabar rašoma 399 testai, o paleidus – 452); README, kaip atsidaryti; sąžiningas neveikiančių ar neišbandytų dalykų sąrašas.
 **Kaip tikrinsiu:** 17:38 paimsiu paskutinę versiją ir paleisiu viską nuo nulio; `npm run viena` failo nepakeičia.
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – 900 testų, 20 iš 20 būstų, `npm run viena` failo nekeičia, README yra; išimtis – `stovint` (48)
 
 ## 34. „0 € nuolaidos“ po vieno atsakymo „Gerai“
 **Kodėl svarbu:** 1975 m. butas, vedlyje vienas „Gerai“, tada „Kiek siūlyti“: dideliu šriftu „0 € nuolaidos … pagrindo prašyti nuolaidos programa nemato“. Tuo pat metu apžiūra sako „Dar per anksti spręsti“, o remontas skaičiuojamas 500–23 000 €. Žmogus gali nesiderėti dėl vieno paspaudimo. Tas pats matant 6 iš 11.
@@ -308,19 +308,40 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Kodėl svarbu:** tai pirmas mygtukas programoje. 390×844 telefone įrašius kainą ir plotą, apatinis langelis (559–844 px) uždengia VISUS būklės mygtukus. 360×640 – pusę ekrano: nuo „Butas / Namas“ iki galo. Bandant spausti „Kosmetinis“ atsidaro skaičiaus paaiškinimas. Priežastis – į lipnų langelį pridėta „Suskaičiuota iš 17 įkainių…“.
 **Ką padaryti:** lipniame langelyje palikti tik antraštę, ruožą ir vieną eilutę po juo. Šaltinių eilutę, „Perkate už savo pinigus?“ perkelti į paprastą bloką žemiau. Kai ekranas žemesnis nei 700 px, langelis dar mažesnis arba nelipnus.
 **Kaip tikrinsiu:** 390×844 ir 412×915 po kainos ir ploto būklės mygtukų pirma eilė neuždengta; 360×640 langelis ne aukštesnis nei 30 % ekrano ir kiekvieną mygtuką galima nuslinkti į matomą vietą.
-**Svarba:** 1 (būtina, pirma visų) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina, pirma visų) · **Būsena:** ATLIKTA – 390×844 ir 412×915 neuždengta nieko; 360×640 langelis 105 px (16 %), mygtukus galima nuslinkti
 
 ## 48. Patikros nebuvo paleistos po paskutinių pakeitimų
 **Rasta:** EIGA.md rašo „Chromium 100 patikrų, blogai 0“, o mano paleistas `visos.sh` su 55ee2d4: `klaidos` sustoja ties „greitas režimas“ (47 užduotis, kiekvieną kartą), `stovint` sustojo 2 kartus iš 3 (po Escape dialogas dar atidarytas, patikra jau spaudžia `.kambarys`).
 **Ką padaryti:** 47 pataisyti programoje, ne testą. `stovint` – palaukti, kol dialogas užsidarys. Po paskutinio pakeitimo paleisti `visos.sh` tris kartus iš eilės ir tik tada rašyti į EIGA.md.
 **Kaip tikrinsiu:** 17:38 paleisiu pats, blogai 0.
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** GRĄŽINTA – `klaidos`, `patikra`, `vienas-namas` praeina 2 iš 2, bet `stovint` pas mane sustojo 2 iš 2 (laukiant, kol užsidarys `dialog[open]`, `stovint.mjs:25`). Programoje langas užsidarė 56 iš 56 kartų, todėl tai patikros, ne programos bėda. Tikėtina, kad Escape paspaudžiamas dar neatsidarius langui: prieš Escape laukti `dialog[open]`
 
 ## 49. Nuosprendis: be žodžio „drąsiai“
 **Kodėl svarbu:** nuosprendis man patinka: atsargus ir su priežastimi. Bet „Galite drąsiai siūlyti“ skamba kaip patikinimas, o mes – ne finansinė konsultacija.
 **Ką padaryti:** visur tik „Galite siūlyti“.
 **Kaip tikrinsiu:** žodžio „drąsiai“ `src` nėra.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA
+
+## 50. Išbandyti tikrame telefone
+**Kodėl svarbu:** viskas tikrinta tik kompiuteryje su telefono dydžio langu. iPhone „Failai“ .html gali atidaryti tik kaip peržiūrą.
+**Ką padaryti:** savininkas atidaro failą savo telefone, pereina vedlį ir įrašo, kas netiko. Code pataiso.
+**Kaip tikrinsiu:** bent vienas Android ir vienas iPhone: nuo skelbimo iki PDF, nuotrauka, perkrovus duomenys lieka.
+**Svarba:** 1 · **Būsena:** NEATLIKTA (reikia savininko)
+
+## 51. Adresas internete (HTTPS)
+**Kodėl svarbu:** be jo neveikia nuoroda šeimai ir diegimas į telefoną. Skelbti be savininko sprendimo negalima.
+**Kaip tikrinsiu:** po savininko „taip“: atsidaro telefone, veikia išjungus internetą, nuoroda atsidaro kitame telefone.
+**Svarba:** 1 · **Būsena:** NEATLIKTA (reikia savininko sprendimo)
+
+## 52. Trijų tikrų pirkėjų bandymas
+**Kodėl svarbu:** ar žmogus per minutę supranta atsakymą ir juo tiki, joks testas nepasakys.
+**Kaip tikrinsiu:** trys žmonės be pagalbos nuo skelbimo iki „kiek siūlyti“; užrašyta, kur sustojo.
+**Svarba:** 1 · **Būsena:** NEATLIKTA (reikia savininko)
+
+## 53. Specialisto peržiūra
+**Ką padaryti:** statybų specialistas perskaito apžiūros patarimus ir remonto ruožus, notaras ar teisininkas – dokumentų, varžytynių ir nuomininkų sakinius. Dalis patarimų dabar be šaltinio.
+**Kaip tikrinsiu:** pastabos įrašytos į AUDITAS.md.
+**Svarba:** 2 · **Būsena:** NEATLIKTA (reikia savininko)
 
 ---
 ## Vadovo sprendimai
