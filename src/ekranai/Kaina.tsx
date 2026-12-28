@@ -76,7 +76,7 @@ export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
         <section class="blokas">
           <h2>Viskas kartu per {n} metų</h2>
           <p style="font:600 36px/1.15 var(--sf)"><Skaicius e={laikotarpioEilute(s, n)} /></p>
-          <p class="pilka">{b.tipas === 'namas' ? 'Pirkimas, remontas, sklypas, šildymas, priežiūra ir palūkanos.' : 'Pirkimas, remontas, šildymas, bendrija ir palūkanos.'} Būstas po to lieka jūsų.</p>
+          <p class="pilka">{b.tipas === 'namas' ? `Pirkimas, remontas, sklypas, šildymas${f.suPaskola ? ', priežiūra ir palūkanos' : ' ir priežiūra'}.` : `Pirkimas, remontas, šildymas${f.suPaskola ? ', bendrija ir palūkanos' : ' ir bendrija'}.`} Būstas po to lieka jūsų.</p>
         </section>
         <Jautrumas b={b} f={f} s={s} ik={ik} />
         <section class="blokas"><h2>Dar gali prisidėti</h2><p class="maza pilka">Į sumą viršuje neįtraukta: priklauso nuo jūsų sprendimų ir nuo to, kiek kas dar tarnaus.</p><Saskaita grupe={tk.galimos[n]} viso="Iš viso" /></section>

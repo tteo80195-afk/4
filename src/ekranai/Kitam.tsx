@@ -3,7 +3,7 @@ import type { Bustas } from '../tipai';
 import { PUNKTAI } from '../apziura/punktai';
 import { keistiBusta } from '../duomenys/saugykla';
 import { linksnis } from '../skaiciai/formatas';
-import { kitamPunktai, skaitytiAtsakyma, zinuteKitam } from '../skaiciai/kitam';
+import { kitamPunktai, skaitytiZinute, zinuteKitam } from '../skaiciai/kitam';
 import { Atsakomybe, kopijuoti, pranesti } from '../ui/komponentai';
 
 const ATS = { gerai: ['Gerai', 'gerai'], blogai: ['Blogai', 'blogai'], nematau: ['Nematė', ''] } as const;
@@ -12,9 +12,9 @@ export function Kitam({ b }: { b: Bustas }) {
   const [t, nust] = useState(''), dabar = kitamPunktai(b);
   // Atsakymo numeriai galioja tam sąrašui, kuris buvo išsiųstas, net jei vėliau pasikeitė būsto duomenys.
   const siusti = b.siusta?.flatMap((id) => PUNKTAI.find((p) => p.id === id) ?? []), p = siusti?.length ? siusti : dabar;
-  const zinute = zinuteKitam(b, dabar), r = skaitytiAtsakyma(t, p.length), liko = p.length - r.length, yra = r.filter((x) => b.apziura[p[x.nr - 1].id]?.atsakymas).length;
+  const zinute = zinuteKitam(b, dabar), { atsake: r, neaisku } = skaitytiZinute(t, p.length), liko = p.length - r.length, yra = r.filter((x) => b.apziura[p[x.nr - 1].id]?.atsakymas).length;
   const irasyti = () => {
-    keistiBusta(b.id, (x) => ({ apziura: { ...x.apziura, ...Object.fromEntries(r.map((a) => { const id = p[a.nr - 1].id, s = x.apziura[id]; return [id, { ...s, atsakymas: a.atsakymas, ...(a.pastaba && { pastaba: a.pastaba }) }]; })) } }));
+    keistiBusta(b.id, (x) => ({ apziura: { ...x.apziura, ...Object.fromEntries(r.map((a) => { const id = p[a.nr - 1].id, s = x.apziura[id]; return [id, { ...s, atsakymas: a.atsakymas, pastaba: a.pastaba || (s?.atsakymas === a.atsakymas ? s.pastaba : undefined) }]; })) } }));
     pranesti(`Įrašyta: ${r.length} ${linksnis(r.length, 'atsakymas', 'atsakymai', 'atsakymų')}.`); location.hash = `#/b/${b.id}/apziura`;
   };
   return (
@@ -25,7 +25,8 @@ export function Kitam({ b }: { b: Bustas }) {
         <details><summary>Pažiūrėti žinutę</summary><p class="tekstas-ziniutei">{zinute}</p></details></section></div>
       <div class="krastas"><section class="blokas tarpai"><h2>Gavote atsakymą?</h2>
         <div class="laukas"><label for="atsakymas">Įklijuokite jį čia</label><textarea id="atsakymas" value={t} onInput={(e) => nust(e.currentTarget.value)} placeholder="Pvz., 1 gerai, 2 blogai dėmė kampe, 3 nemačiau" /></div>
-        {t.trim().length > 2 && !r.length && <p class="pastaba blogai">Atsakymų neatpažinome. Prie numerio turi būti žodis „gerai“, „blogai“ arba „nemačiau“.</p>}
+        {neaisku.length > 0 && <div class="pastaba blogai"><p><b>Nesupratome, ar gerai, ar blogai:</b></p><ul>{neaisku.map((n) => <li key={n}>{n}. {p[n - 1].klausimas}</li>)}</ul><p>Pataisykite tekste arba perklauskite.</p></div>}
+        {t.trim().length > 2 && !r.length && !neaisku.length && <p class="pastaba blogai">Atsakymų neatpažinome. Prie numerio turi būti žodis „gerai“, „blogai“ arba „nemačiau“.</p>}
         {r.length > 0 && <><ul class="nesutarimai">{r.map((a) => <li key={a.nr}><div class="eile" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><span>{a.nr}. {p[a.nr - 1].klausimas}</span><span class={`zyma ${ATS[a.atsakymas][1]}`}>{ATS[a.atsakymas][0]}</span></div>{a.pastaba && <p class="maza pilka">{a.pastaba}</p>}</li>)}</ul>
           {liko > 0 && <p class="maza pilka">Be atsakymo liko {liko}. Tas vietas paliksime nepatikrintas.</p>}
           {yra > 0 && <p class="pastaba">{yra} {linksnis(yra, 'vieta jau turi atsakymą, jis bus pakeistas', 'vietos jau turi atsakymus, jie bus pakeisti', 'vietų jau turi atsakymus, jie bus pakeisti')}.</p>}

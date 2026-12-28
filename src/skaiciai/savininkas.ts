@@ -20,13 +20,23 @@ export function savininkoBusena(el: Elementas, z: SavininkoZodis, b: Bustas, ik:
   const a = siemet - m;
   return a >= t.iki ? 'sena' : z.keista === 'taip' && a < t.nuo ? 'pakeista' : 'nezinoma';
 }
-/** Ranka duomenyse įrašytos būsenos nenaikiname, kol savininko žodis nieko nepasako. */
+/** Ranka duomenyse įrašyta būsena lieka, kol savininko žodis nieko nepasako, ir grįžta, kai žodis atšaukiamas. */
 export function irasytiZodi(b: Bustas, el: Elementas, z: SavininkoZodis | null, ik: Ikainiai, siemet?: number): Partial<Bustas> {
   const savininkas = { ...b.savininkas }, elementai = { ...b.elementai };
-  if (z) savininkas[el] = z; else delete savininkas[el];
+  const z0 = b.savininkas?.[el], buvo = z0 ? z0.buvo ?? null : b.elementai[el] ?? null;
+  if (z) savininkas[el] = { ...z, buvo }; else delete savininkas[el];
   const s = z ? savininkoBusena(el, z, b, ik, siemet) : 'nezinoma';
-  if (s !== 'nezinoma') elementai[el] = s; else if (b.savininkas?.[el]) delete elementai[el];
+  if (s !== 'nezinoma') elementai[el] = s; else if (buvo) elementai[el] = buvo; else delete elementai[el];
   return { savininkas, elementai };
+}
+/** Pataisius statybos metus, „nekeista“ reiškia kitą amžių. Ranka pakeistų būsenų neliečiame. */
+export function poMetuPakeitimo(senas: Bustas, b: Bustas, ik: Ikainiai, siemet?: number): Bustas {
+  if (senas.metai === b.metai || !b.savininkas) return b;
+  for (const [el, z] of Object.entries(b.savininkas) as [Elementas, SavininkoZodis][]) {
+    const s = savininkoBusena(el, z, senas, ik, siemet), dabar = s === 'nezinoma' ? z.buvo ?? undefined : s;
+    if (z.keista === 'ne' && b.elementai[el] === dabar) b = { ...b, ...irasytiZodi(b, el, z, ik, siemet) };
+  }
+  return b;
 }
 const G: Partial<Record<Elementas, string>> = { elektra: 'keisti', vamzdynai: 'keisti', langai: 'keisti', vonia: 'remontuota', stogas: 'keista', katilas: 'keistas' };
 /** „elektros laidai keisti 2019 m.“ */

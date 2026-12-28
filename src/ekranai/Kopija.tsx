@@ -15,8 +15,8 @@ export async function atsisiustiKopija(id?: string, pav = 'visi') {
 }
 
 export function Kopija() {
-  const { bustai } = useSaugykla(), f = useRef<HTMLInputElement>(null);
-  const [k, nust] = useState<K | null>(null), [kl, nustKl] = useState(''), [fin, nustFin] = useState(!bustai.length);
+  const { bustai, meistras } = useSaugykla(), f = useRef<HTMLInputElement>(null);
+  const [k, nust] = useState<K | null>(null), [kl, nustKl] = useState(''), [fin, nustFin] = useState(!bustai.length && !meistras.vardas);
   const jau = k ? k.bustai.filter((b) => bustai.some((x) => x.id === b.id)) : [];
   const skaityti = async (x: File | undefined) => {
     if (!x) return;
@@ -42,7 +42,7 @@ export function Kopija() {
         <button class="myg plotis" onClick={() => f.current?.click()}>Pasirinkti failą</button>
         {kl && <p class="pastaba blogai" role="alert">{kl}</p>}
         {k && <div class="pastaba tarpai"><p><b>Faile {bustu(k.bustai.length)}{k.nuotraukos.length > 0 && `, ${k.nuotraukos.length} ${linksnis(k.nuotraukos.length, 'nuotrauka', 'nuotraukos', 'nuotraukų')}`}.</b> {k.bustai.map(vardas).join(', ')}</p>
-          {(k.finansai || k.savi) && <label class="varnele"><input type="checkbox" checked={fin} onChange={(e) => nustFin(e.currentTarget.checked)} /><span>Pakeisti ir paskolos duomenis, poros atsakymus bei savus įkainius tais, kurie faile</span></label>}
+          {(k.finansai || k.savi || (k.meistras && meistras.vardas)) && <label class="varnele"><input type="checkbox" checked={fin} onChange={(e) => nustFin(e.currentTarget.checked)} /><span>Pakeisti ir paskolos duomenis, poros atsakymus{k.meistras && meistras.vardas ? `, meistro vardą (${meistras.vardas} → ${k.meistras.vardas})` : ''} bei savus įkainius tais, kurie faile</span></label>}
           {jau.length > 0 && <p>{jau.length === k.bustai.length ? 'Visi jie čia jau yra. Jei failą gavote atgal iš kito žmogaus, imkite iš failo: jo apžiūra pakeis jūsiškę.' : `Čia jau yra: ${jau.map(vardas).join(', ')}.`}</p>}
           <div class="eile">{jau.length ? <><button class="myg pagr" onClick={() => deti('keisti')}>Imti iš failo</button><button class="myg" onClick={() => deti('palikti')}>Palikti savo, pridėti tik naujus</button></> : <button class="myg pagr" onClick={() => deti('keisti')}>Įkelti</button>}<button class="nuoroda" onClick={() => nust(null)}>Atšaukti</button></div>
         </div>}

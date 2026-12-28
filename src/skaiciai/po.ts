@@ -25,7 +25,6 @@ export function pliusMenuo(s: string) { const [y, m, d] = s.split('-').map(Numbe
 /** Darbo dienos be savaitgalių. Švenčių neskaičiuojame, todėl per šventes gali užtrukti ilgiau. */
 export function pliusDarbo(s: string, n: number) { let x = s; while (n > 0) { x = plius(x, 1); const w = D(x).getUTCDay(); if (w && w < 6) n--; } return x; }
 /** Artimiausia tokia metų diena po datos, jei turtas jau buvo nupirktas prieš tai. */
-const kita = (s: string, md: string) => { const y = +s.slice(0, 4), x = `${y}-${md}`; return x > s ? x : `${y + 1}-${md}`; };
 
 export function poPlanas(b: Bustas, f: Finansai, ik: Ikainiai, sandoris: string): PoPlanas {
   const namas = b.tipas === 'namas', dujos = b.sildymas === 'dujos', centrinis = b.sildymas === 'centrinis', dr = ik[namas ? 'draudimas_namas' : 'draudimas_butas'];
@@ -52,7 +51,7 @@ export function poPlanas(b: Bustas, f: Finansai, ik: Ikainiai, sandoris: string)
   if (namas || b.sildymas === 'kietas') U('dumai', plius(sandoris, 1), 'Patikrinti dūmų jutiklius', 'Bent vienas privalomas kiekviename aukšte. Kur yra katilas ar krosnis, pridėkite ir smalkių jutiklį: tai patarimas.', { saltinis: NUORODOS.kaminas });
   if (b.sildymas === 'kietas') U('kaminas', plius(sandoris, 30), 'Išvalyti kaminą', 'Valoma prieš šildymo sezoną ir jo metu bent kas 3 mėnesius.', { saltinis: NUORODOS.kaminas, metams: true, eilute: { id: 'po_kaminas', pav: ik.kaminkretys.pavadinimas, vnt: '€', nuo: ik.kaminkretys.nuo, iki: ik.kaminkretys.iki, formule: 'viena suma', zingsniai: [], ikainiai: ['kaminkretys'] } });
   U('biudzetas', plius(sandoris, 90), 'Palyginti tikras sąskaitas su planu', 'Įrašykite tikrą šildymo sumą, kai ją žinosite. Tada mėnesio ruožas taps siauresnis.', { nuoroda: ['Įrašyti', `#/b/${b.id}/duomenys`] });
-  const nt = kita(sandoris, '03-15');
+  const nt = `${+sandoris.slice(0, 4) + 1}-03-15`; // už metus, kuriais jau esate savininkas
   U('nt', nt, 'Nekilnojamojo turto mokestis', `Mokama iki kovo 15 d. už praėjusius metus, deklaraciją parengia VMI. ${b.gyvens === 'ne' ? 'Jei čia nedeklaruojate gyvenamosios vietos, lengvata pagrindiniam būstui netaikoma.' : 'Jei čia deklaruojate gyvenamąją vietą, bent 450 000 € vertės neapmokestinama.'}`, { saltinis: NUORODOS.nt });
   if (namas) U('zeme', `${+sandoris.slice(0, 4) + (sandoris.slice(5) > '06-30' ? 1 : 0)}-11-15`, 'Žemės mokestis', 'Moka tas, kam žemė priklausė birželio 30 d. Sumokėti reikia iki lapkričio 15 d.', { saltinis: NUORODOS.zeme });
 

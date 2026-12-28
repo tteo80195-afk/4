@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { ApziurosTipas, Bustas, Meistras as M, Uzsakymas } from '../tipai';
-import { TIPAI, VIETOS } from '../apziura/punktai';
+import { numatytasTipas, TIPAI, VIETOS } from '../apziura/punktai';
 import { klientoAtaskaita, kRadiniai, meistroPunktai } from '../ataskaita/klientui';
 import { keistiBusta, keistiMeistra, naujasBustas, naujasId, pridetiBusta, useSaugykla } from '../duomenys/saugykla';
 import { trintiNuotrauka } from '../duomenys/nuotraukos';
@@ -79,6 +79,10 @@ export function MeistroApziura({ b }: { b: Bustas }) {
         {u.savi.map((s) => <div class="tarpai m-rad" key={s.id}><TekstoLaukas pav="Kas negerai" v={s.pav} keisti={(pav) => uzs(b, { savi: u.savi.map((y) => (y.id === s.id ? { ...y, pav } : y)) })} pvz="Pvz., nesandarus balkono lietvamzdis" /><Svarba b={b} id={s.id} v={b.apziura[s.id]?.svarba ?? 2} /><Irodymai b={b} p={s} meistro /><button type="button" class="nuoroda" onClick={() => salinti(s.id)}>Pašalinti šį radinį</button></div>)}
         <button type="button" class="myg plotis" onClick={prideti}>Pridėti savo radinį</button>
       </section>
+      <details class="blokas"><summary>Pasirinkote ne tą pastatą?</summary><div class="forma" style="margin-top:12px">
+        <Pasirinkimas pav="Ką apžiūrite" v={b.tipas} keisti={(tipas) => keistiBusta(b.id, { tipas, ...(tipas === 'namas' && b.apziurosTipas === 'blokinis' && { apziurosTipas: 'murinis' as const }) })} is={TIPAS} />
+        <Pasirinkimas pav="Koks pastatas" v={numatytasTipas(b)} keisti={(apziurosTipas) => keistiBusta(b.id, { apziurosTipas })} is={TIPAI.filter((t) => b.tipas === 'butas' || t.id !== 'blokinis').map((t) => [t.id, t.pav] as const)} />
+        <p class="maza pilka">Atsakymai lieka, pasikeičia tik klausimų sąrašas.</p></div></details>
       <a class="myg gelt plotis m-baigti" href={`#/b/${b.id}/ataskaita`}>Ataskaita klientui ({trukumu(n)})</a>
       <Atsakomybe papildomai={APIE} />
     </div>
@@ -87,17 +91,18 @@ export function MeistroApziura({ b }: { b: Bustas }) {
 
 export function KlientoAtaskaita({ b }: { b: Bustas }) {
   const { meistras } = useSaugykla(), u = b.uzsakymas!, be = u.savi.filter((s) => !s.pav.trim()).length;
-  const [keisti, nustK] = useState(!meistras.vardas), a = useMemo(() => klientoAtaskaita(b, meistras), [b, meistras]);
+  const [keisti, nustK] = useState(!meistras.vardas.trim()), a = useMemo(() => klientoAtaskaita(b, meistras), [b, meistras]);
   return (
     <div class="krastas-tarpai" style="max-width:820px">
       <h1>Ataskaita klientui</h1>
-      {!meistras.vardas && <p class="pastaba">Įrašykite savo vardą: be jo ataskaita bus nepasirašyta.</p>}
-      {be > 0 && <p class="pastaba">{be === 1 ? 'Vienas jūsų radinys' : `Jūsų radiniai (${be})`} be pavadinimo, todėl ataskaitoje jo nėra. <a href={`#/b/${b.id}/apziura`}>Pavadinti</a></p>}
+      {!meistras.vardas.trim() && <p class="pastaba">Įrašykite savo vardą: be jo ataskaita bus nepasirašyta.</p>}
+      {be > 0 && <p class="pastaba">{be === 1 ? 'Vienas jūsų radinys' : `Jūsų radiniai (${be})`} be pavadinimo, todėl ataskaitoje {be === 1 ? 'jo' : 'jų'} nėra. <a href={`#/b/${b.id}/apziura`}>Pavadinti</a></p>}
       <section class="blokas forma">
         <div class="laukas"><label for="isvada">Jūsų išvada klientui</label><textarea id="isvada" maxLength={3000} style="min-height:110px" value={u.isvada} placeholder="Keliais sakiniais: kas svarbiausia ir ką daryti pirmiausia" onInput={(e) => uzs(b, { isvada: e.currentTarget.value })} /></div>
         <TekstoLaukas pav="Klientas" v={u.klientas} keisti={(klientas) => uzs(b, { klientas })} />
         <TekstoLaukas pav="Adresas" v={b.vieta} keisti={(vieta) => keistiBusta(b.id, { vieta })} />
-        <div class="pora"><SkLaukas pav="Statybos metai" vnt="m." po={0} v={b.metai} keisti={(metai) => keistiBusta(b.id, { metai })} /><SkLaukas pav="Plotas" vnt="m²" v={b.plotas} keisti={(plotas) => keistiBusta(b.id, { plotas })} /></div>
+        <div class="laukas"><label for="ap-data">Apžiūros data</label><div class="ivestis"><input id="ap-data" type="date" value={u.data} min="2000-01-01" max="2100-12-31" onInput={(e) => { const d = e.currentTarget.value; if (/^20\d\d-\d\d-\d\d$/.test(d)) uzs(b, { data: d }); }} /></div></div>
+        <div class="pora"><SkLaukas pav="Statybos metai" vnt="m." po={0} v={b.metai} klaida={b.metai && (b.metai < 1700 || b.metai > new Date().getFullYear() + 5) ? 'Patikrinkite metus.' : null} keisti={(metai) => keistiBusta(b.id, { metai })} /><SkLaukas pav="Plotas" vnt="m²" v={b.plotas} keisti={(plotas) => keistiBusta(b.id, { plotas })} /></div>
         {keisti ? <Apie m={meistras} /> : <button class="nuoroda" onClick={() => nustK(true)}>Pasirašo: {meistras.vardas}. Pakeisti</button>}
       </section>
       <PdfMygtukai a={a} failoVardas={`apziura-${u.data}.pdf`} />

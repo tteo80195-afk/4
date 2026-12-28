@@ -25,7 +25,7 @@ export function repeticija(b: Bustas, f: Finansai, s: Suvestine): Scena[] {
   /** Ko dar nežinome, kai sumos nėra. */
   const klausimas = neaisku[0]?.tikslinti![0].klausti ?? 'Ar galite parodyti registro išrašą ir paskutines šildymo sąskaitas?';
   const pat = stop.length ? { tekstas: popierius ? 'Pirma reikia dokumentų. Sužinoję, kiek kainuos sutvarkyti, įrašykite sumą: atsakymai pasikeis.' : 'Pirma reikia specialisto išvados. Gavę sąmatą, įrašykite ją: atsakymai pasikeis.', mygtukas: 'Apžiūra', nuoroda: `${u}/apziura` }
-    : neaisku.length ? { tekstas: `Neaišku, ar smulkmena, ar viską keisti: ${sujungti(neaisku.slice(0, 2).map(radinys))}. Atsakius čia atsiras suma.`, mygtukas: 'Patikslinti', nuoroda: `${u}/derybos` }
+    : neaisku.length ? { tekstas: `Neaišku, ar smulkmena, ar viską keisti: ${sujungti(neaisku.slice(0, 2).map(radinys))}. ${suSuma.length ? 'Atsakius suma bus tikslesnė.' : 'Atsakius čia atsiras suma.'}`, mygtukas: 'Patikslinti', nuoroda: `${u}/derybos` }
     : !suSuma.length ? { tekstas: s.riz.patikrinta ? 'Apžiūroje sumos vertų trūkumų neradote, todėl atsakymai remiasi klausimais.' : 'Apžiūros dar nedarėte. Po jos čia bus jūsų radiniai ir sumos.', mygtukas: 'Apžiūra', nuoroda: `${u}/apziura` } : undefined;
   const A = (id: string, poveikis: Poveikis, tekstas: string, kodel: string, reakcija: string): Atsakymas => ({ id, poveikis, tekstas, kodel, reakcija });
   const sutinka = (id: string, tekstas: string) => A(id, 'rizika', tekstas, suSuma.length ? `Taip dovanojate ${visa}: tiek kainuotų jūsų rasti darbai. Grįžti prie jų jau nebeišeis.` : 'Sutikus su visa kaina, derėtis nebėra dėl ko, o dalies dalykų dar nežinote.', 'Puiku, tada sutarta.');

@@ -7,6 +7,20 @@ export interface Priemones { sriftai: [string, string]; nuotrauka: (id: string) 
 const b64 = (d: ArrayBuffer) => { const u = new Uint8Array(d); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
 export const iBase64 = b64;
 
+const PAKAITALAI: Record<string, string> = { '≈': '~', '≤': '<=', '≥': '>=', '≠': '!=', '№': 'Nr.', '‰': ' promil.', '→': '->', '←': '<-', '½': '1/2', '¼': '1/4', '¾': '3/4', '‑': '-', '‐': '-', '‒': '–', '✓': '+', '✔': '+', '✗': 'x', '′': "'", '″': '"', '‘': "'", '‚': ',' };
+const KIRILICA: Record<string, string> = Object.fromEntries('а:a б:b в:v г:g д:d е:e ё:io ж:ž з:z и:i й:j к:k л:l м:m н:n о:o п:p р:r с:s т:t у:u ф:f х:ch ц:c ч:č ш:š щ:šč ъ: ы:y ь: э:e ю:iu я:ia і:i ї:ji є:je ґ:g ў:u'.split(' ').map((x) => x.split(':') as [string, string]));
+/** Ko šrifte nėra, pakeičiame artimiausiu; ko pakeisti nemokame, rodome „?“, kad niekas nedingtų tyliai. */
+export function pakeistiZenklus(s: string, yra: (c: string) => boolean): string {
+  let r = '';
+  for (const c of s.normalize('NFC').replace(/[\u00a0\u2000-\u200a\u202f\t]/g, ' ')) {
+    if (c === '\n' || c === ' ' || yra(c)) { r += c; continue; }
+    if (/[\p{Cc}\p{Cf}\p{Mn}\ufe0f]/u.test(c)) continue;
+    const k = KIRILICA[c.toLowerCase()], be = c.normalize('NFD').replace(/\p{Mn}/gu, '');
+    r += PAKAITALAI[c] ?? (k !== undefined ? (c === c.toLowerCase() ? k : k.charAt(0).toUpperCase() + k.slice(1)) : be !== c && [...be].every(yra) ? be : '?');
+  }
+  return r;
+}
+
 export async function pdf(a: Ataskaita, p: Priemones): Promise<jsPDF> {
   const { jsPDF: PDF } = await import('jspdf');
   const d = new PDF({ unit: 'mm', format: 'a4', compress: true });
@@ -16,7 +30,10 @@ export async function pdf(a: Ataskaita, p: Priemones): Promise<jsPDF> {
   let y = 20;
   const R = '#171a1c', PILKA = '#5b6461', LIN = '#d3d8d5';
   const sr = (dydis: number, st: 'normal' | 'bold' = 'normal', sp = R) => { d.setFont('Barlow', st); d.setFontSize(dydis); d.setTextColor(sp); };
-  const svarus = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ').replace(/[^\u0020-\u017e\u2010-\u203a€−²³\n]/g, '');
+  // jsPDF ties ženklu, kurio šrifte nėra, nutraukia visą eilutę, todėl kiekvieną ženklą patikriname pačiame šrifte.
+  d.setFont('Barlow', 'normal');
+  const gl = (d.getFont() as unknown as { metadata: { characterToGlyph: (k: number) => number } }).metadata, yra = (c: string) => gl.characterToGlyph(c.codePointAt(0)!) > 0;
+  const svarus = (s: string) => pakeistiZenklus(s, yra);
   /** Laužymas žodžiais; nedalomi tarpai lieka nedalomi. */
   const lauzyti = (s: string, w: number) => s.split('\n').flatMap((e) => {
     const eil: string[] = []; let dab = '';

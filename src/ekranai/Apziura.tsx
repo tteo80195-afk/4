@@ -32,7 +32,7 @@ export function Irodymai({ b, p, meistro }: { b: Bustas; p: Pick<Punktas, 'id'> 
   const deti = async (el: HTMLInputElement) => {
     if (!el.files?.length) return;
     nust(true);
-    try { await pridetiNuotraukas(b.id, p.id, el.files); } catch { pranesti('Nepavyko išsaugoti nuotraukos. Gal baigėsi vieta telefone?'); }
+    try { const n = await pridetiNuotraukas(b.id, p.id, el.files); if (n) pranesti(n === 1 ? 'Vieno failo perskaityti nepavyko. Kitos nuotraukos įdėtos.' : `Nepavyko perskaityti ${n} failų.`); } catch { pranesti('Nepavyko išsaugoti nuotraukos. Gal baigėsi vieta telefone?'); }
     nust(false); el.value = '';
   };
   return (
@@ -64,14 +64,14 @@ function ApimtiesKlausimas({ b, p }: { b: Bustas; p: Punktas }) {
 /** Pardavėjas kalba, kol einate: jo žodis susiaurina ruožą, bet lieka žodžiu, kol nėra sąskaitos. */
 function SavininkoZodis({ b, el }: { b: Bustas; el: Elementas }) {
   const z = b.savininkas?.[el], { ik } = useSaugykla(), k = KEISTA[el]!, rasyk = (x: typeof z) => keistiBusta(b.id, (y) => irasytiZodi(y, el, x ?? null, ik));
-  const s = z && savininkoBusena(el, z, b, ik), r = useRef<HTMLDivElement>(null);
+  const s = z && savininkoBusena(el, z, b, ik), r = useRef<HTMLDivElement>(null), blogai = sarasas(b, 'visi').some((p) => p.elementas === el && b.apziura[p.id]?.atsakymas === 'blogai');
   // Metų laukas atsiranda po atsakymų juosta, todėl pakeliame jį ir iškart leidžiame rašyti.
   const metai = () => setTimeout(() => { const i = r.current?.querySelector('input'); i?.focus({ preventScroll: true }); i?.closest('.laukas')?.scrollIntoView({ block: 'nearest' }); }, 40);
   return (
     <div ref={r} class="savininkas" role="group" aria-label={k.klausimas}>
       <p><b>{k.klausimas}</b> <span class="maza pilka">Ką sako savininkas</span></p>
       <div class="trys">{([['taip', 'Taip'], ['ne', 'Ne'], ['nezino', 'Nežino']] as const).map(([v, t]) => <button class="myg" aria-pressed={z?.keista === v} onClick={() => { if (v === 'taip' && z?.keista !== v) metai(); rasyk(z?.keista === v ? undefined : { keista: v, metai: v === 'taip' ? z?.metai ?? null : null }); }}>{t}</button>)}</div>
-      {z?.keista === 'taip' && <SkLaukas pav="Kelintais metais" vnt="m." po={0} v={z.metai ?? null} keisti={(metai) => rasyk({ keista: 'taip', metai })} pvz="2019" pagalba={s === 'pakeista' ? 'Keitimo į kainą nedėsime. Paprašykite sąskaitos: tai tik žodžiai.' : s === 'sena' ? 'Tiek metų jau daug: keitimas lieka kainoje.' : 'Įrašius metus kaina pasitikslins.'} />}
+      {z?.keista === 'taip' && <SkLaukas pav="Kelintais metais" vnt="m." po={0} v={z.metai ?? null} keisti={(metai) => rasyk({ keista: 'taip', metai })} pvz="2019" pagalba={s === 'sena' ? 'Tiek metų jau daug: keitimas lieka kainoje.' : s === 'pakeista' && b.elementai[el] === 'pakeista' && blogai !== true && !['kapitalinis', 'nezinoma'].includes(b.bukle) ? 'Keitimo į kainą nedėsime. Paprašykite sąskaitos: tai tik žodžiai.' : z.metai ? 'Paprašykite sąskaitos: kol jos nėra, tai tik žodžiai.' : 'Įrašius metus kaina gali pasitikslinti.'} />}
     </div>
   );
 }
@@ -104,6 +104,7 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
   const p = s[i], r = b.apziura[p.id] ?? {}, v = VIETOS.find((x) => x.id === p.vieta)!;
   const nauja = i === 0 || s[i - 1].vieta !== p.vieta;
   const eiti = (n: number) => {
+    clearTimeout(laikas.current); // „Atgal“ iškart po „Gerai“ neturi permesti į priekį
     const k = s[n];
     keistiBusta(b.id, { apziurosVieta: k ? { rezimas, id: k.id } : null });
     location.replace(k ? `#/b/${b.id}/vedlys/${rezimas}/${k.id}` : `#/b/${b.id}/apziura`);
@@ -111,6 +112,7 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
   /** Pardavėjas veda savo tvarka, todėl einame prie kitos neatsakytos vietos: atsakytos antrą kartą neklausiame, praleistos primenamos pabaigoje. */
   const toliau = () => eiti(s.findIndex((x, k) => k > i && !b.apziura[x.id]?.atsakymas));
   const yraKitas = s.some((x, k) => k > i && !b.apziura[x.id]?.atsakymas), [renkasi, nustRenkasi] = useState(false);
+  useEffect(() => () => clearTimeout(laikas.current), []);
   const klausimas = useRef<HTMLHeadingElement>(null), blogai = useRef<HTMLDivElement>(null);
   useEffect(() => klausimas.current?.focus({ preventScroll: true }), [p.id]);
   const atsakyti = (a: Atsakymas) => {

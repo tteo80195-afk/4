@@ -4,7 +4,9 @@ from fontTools.ttLib import TTFont
 from fontTools.merge import Merger
 from fontTools import subset
 B = 'node_modules/@fontsource'
-Z = ''.join(chr(c) for c in range(32, 127)) + 'ĄČĘĖĮŠŲŪŽąčęėįšųūž„“”–—…€²³°×÷±≈≤≥·•−§№’ äöüõåÄÖÜÕÅ'
+EKR = ''.join(chr(c) for c in range(32, 127)) + 'ĄČĘĖĮŠŲŪŽąčęėįšųūž„“”–—…€²³°×÷±≈≤≥·•−§№’ äöüõåÄÖÜÕÅ'
+# Visa Latin-1 ir Latin Extended-A: lenkiškos, latviškos ir kitos pavardės ataskaitoje negali dingti. Tik PDF failui: ekrane jas parodo telefono šriftas.
+Z = ''.join(chr(c) for c in [*range(32, 127), *range(160, 384)]) + '„“”‘’‚–—…€·•−≈≤≥≠‰™№→\u202f'
 SALT = [('barlow', 400), ('barlow', 600), ('barlow-condensed', 600)]
 for seima, svoris in SALT:
     t = tempfile.mkdtemp(); f = []
@@ -21,5 +23,6 @@ for seima, svoris in SALT:
     os.makedirs('public/sriftai', exist_ok=True)
     m.flavor = None
     if seima == 'barlow': m.save(n + '.ttf')
+    e = subset.Subsetter(o); e.populate(text=EKR); e.subset(m)
     m.flavor = 'woff2'; m.save(n + '.woff2')
     print(n, 'trūksta:', truksta)

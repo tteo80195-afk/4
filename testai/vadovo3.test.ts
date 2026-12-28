@@ -16,7 +16,7 @@ describe('25. Dvi kainos skelbime', () => {
     ['Parduodamas butas ir garažas kartu už 87 000, atskirai butas 79 000, garažas 9 000. Plotas 52 m².', 79000, 87000],
     ['2 kambarių butas Kaune. Kaina be parkavimo vietos 125 000 Eur, su parkavimo vieta 134 000 Eur.', 125000, 134000],
     ['Butas 50 kv.m, kaina 65k, kartu su sandėliuku 68k.', 65000, 68000],
-  ])('%s', (t, tik, kartu) => { const x = kaina(t); expect(x.v).toBeUndefined(); expect(x.q!.klausimas).toBe('Ką perkate?'); expect(x.q!.variantai.map((y) => [y.reiksme, y.dar?.objektai])).toEqual([[tik, undefined], [kartu, 2]]); expect(x.z).not.toContain('kaina_atskirai'); });
+  ])('%s', (t, tik, kartu) => { const x = kaina(t); expect(x.v).toBeUndefined(); expect(x.q!.klausimas).toBe('Ką perkate?'); expect(x.q!.variantai.map((y) => [y.reiksme, y.dar?.objektai])).toEqual([[tik, null], [kartu, 2]]); expect(x.z).not.toContain('kaina_atskirai'); });
   it('viena kaina lieka viena', () => { expect(kaina('Butas su garažu 87 000 €.').v).toBe(87000); expect(kaina('Butas su garažu, kaina sumažinta nuo 95 000 iki 89 000 €').v).toBe(89000); const x = kaina('Parduodamas butas 79 000 €. Garažas parduodamas atskirai, 9 000 €'); expect(x.v).toBe(79000); expect(x.z).toContain('kaina_atskirai'); });
 });
 

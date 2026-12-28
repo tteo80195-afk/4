@@ -28,7 +28,7 @@ export interface Radinys {
 }
 
 /** Ką apie elementą vietoje pasakė savininkas: tai žodžiai, o ne įrodymas */
-export interface SavininkoZodis { keista: 'taip' | 'ne' | 'nezino'; metai?: number | null }
+export interface SavininkoZodis { keista: 'taip' | 'ne' | 'nezino'; metai?: number | null; /** Kas duomenyse buvo įrašyta ranka iki savininko žodžio: atšaukus grąžiname */ buvo?: ElementoBusena | null }
 
 /** Meistro apžiūra klientui: tokiam būstui kainos, paskolos ir derybų nėra. */
 export interface Uzsakymas { klientas: string; data: string; isvada: string; /** Radiniai, kurių mūsų sąraše nėra; atsakymai laikomi apžiūroje tuo pačiu raktu */ savi: { id: string; pav: string }[] }

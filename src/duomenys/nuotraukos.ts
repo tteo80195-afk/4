@@ -17,12 +17,17 @@ export async function sumazinti(f: Blob): Promise<ArrayBuffer> {
   return b.arrayBuffer();
 }
 
-export async function pridetiNuotraukas(bustas: string, punktas: string, failai: Iterable<File>) {
-  for (const f of failai) {
-    const n: Nuotrauka = { id: naujasId(), bustas, punktas, laikas: Date.now(), tipas: 'image/jpeg', duomenys: await sumazinti(f) };
+/** Grąžina, kiek failų perskaityti nepavyko: dėl vieno blogo kiti nedingsta. */
+export async function pridetiNuotraukas(bustas: string, punktas: string, failai: Iterable<File>): Promise<number> {
+  let blogi = 0;
+  for (const f of [...failai]) {
+    const duomenys = await sumazinti(f).catch(() => null);
+    if (!duomenys) { blogi++; continue; }
+    const n: Nuotrauka = { id: naujasId(), bustas, punktas, laikas: Date.now(), tipas: 'image/jpeg', duomenys };
     await deti('nuotraukos', n);
     keistiBusta(bustas, (b) => ({ apziura: { ...b.apziura, [punktas]: { ...b.apziura[punktas], nuotraukos: [...(b.apziura[punktas]?.nuotraukos ?? []), n.id] } } }));
   }
+  return blogi;
 }
 export async function trintiNuotrauka(bustas: string, punktas: string, id: string) {
   keistiBusta(bustas, (b) => ({ apziura: { ...b.apziura, [punktas]: { ...b.apziura[punktas], nuotraukos: (b.apziura[punktas]?.nuotraukos ?? []).filter((x) => x !== id) } } }));

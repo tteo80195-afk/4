@@ -41,11 +41,11 @@ function beKitu(f: string, t: string): string {
 
 /** „Butas ir garažas kartu už 87 000, atskirai butas 79 000“: dvi teisingos kainos, tik už skirtingą pirkinį. */
 function dviKainos(f: string, kitos: number[]): { tik: number; kartu: number; kuo: string; i: number; g: number } | null {
-  const PR = '(garaz|parkavim|parking|sandeliuk|stovejim|aikstel)\\w*(?:\\s+viet\\w*)?', UZ = '\\s*(?:kartu\\s*)?(?:uz|kaina|kainuoja|kainuotu|-|:)?\\s*', KN = '(\\d{2,3}(?:[ .]\\d{3})(?![\\d])|\\d{5,6}(?!\\d)|\\d{2,3}(?:[.,]\\d)?(?=\\s*(?:k\\b|tukst|t\\b)))\\s*(k\\b|tukst\\w*|t\\b)?(?!\\s*(?:m2|kv|km))';
+  const PRB = '(?:garaz|parkavim|parking|sandeliuk|stovejim|aikstel)\\w*(?:\\s+viet\\w*)?', PR = `(garaz|parkavim|parking|sandeliuk|stovejim|aikstel)\\w*(?:\\s+viet\\w*)?(?:\\s*(?:\\bir\\b|\\+|,)\\s*${PRB})*`, UZ = '\\s*(?:kartu\\s*)?(?:uz|kaina|kainuoja|kainuotu|-|:)?\\s*', KN = '(\\d{2,3}(?:[ .]\\d{3})(?![\\d])|\\d{5,6}(?!\\d)|\\d{2,3}(?:[.,]\\d)?(?=\\s*(?:k\\b|tukst|t\\b)))\\s*(k\\b|tukst\\w*|t\\b)?(?!\\s*(?:m2|kv|km))';
   const rasti = (r: string[]) => { for (const x of r) for (const m of f.matchAll(new RegExp(x, 'g'))) { const k = m.length - 2, v = Math.round(skaiciuoti(m[k]) * (m[k + 1] ? 1000 : 1)); if (v >= 10000) return { v, i: m.index!, g: m.index! + m[0].trimEnd().length, kuo: k > 1 ? m[1] : undefined }; } return null; };
-  const kartu = rasti([`\\b(?:but|nam)\\w*\\s+(?:ir|su|kartu\\s+su|\\+)\\s+(?:\\w+\\s+)?${PR}${UZ}${KN}`, `(?<!\\bbe )\\bsu\\s+(?:\\w+\\s+)?${PR}${UZ}${KN}`, `\\bkartu\\s*(?:uz|-|:)?\\s*${KN}`]);
+  const kartu = rasti([`\\b(?:but|nam)\\w*\\s*(?:\\bir\\b|\\bsu\\b|\\bkartu\\s+su\\b|\\+)\\s*(?:\\w+\\s+)?${PR}${UZ}${KN}`, `(?<!\\bbe )\\bsu\\s+(?:[a-z]+\\s+){0,3}?${PR}${UZ}${KN}`, `\\bkartu\\s*(?:uz|-|:)?\\s*${KN}`]);
   if (!kartu) return null;
-  const t = rasti([`\\b(?:atskirai|tik|vien|pats)\\s+(?:pat[is]\\w*\\s+)?(?:but|nam)\\w*${UZ}${KN}`, `\\bbe\\s+(?:\\w+\\s+)?${PR}${UZ}${KN}`, `\\b(?:but|nam)(?:as|a|o)\\s*(?:atskirai\\s*)?(?:uz|kaina|-|:)?\\s*${KN}`]);
+  const t = rasti([`\\b(?:atskirai|tik|vien|pats)\\s+(?:pat[is]\\w*\\s+)?(?:but|nam)\\w*${UZ}${KN}`, `\\bbe\\s+(?:\\w+\\s+)?${PR}${UZ}${KN}`, `\\b(?:jei|jeigu)\\s+${PR}\\s+ne\\w+${UZ}${KN}`, `\\b(?:but|nam)(?:as|a|o)\\s*(?:atskirai\\s*)?(?:uz|kaina|-|:)?\\s*${KN}`]);
   const liko = [...new Set(kitos)].filter((v) => v !== kartu.v), tik = t?.v ?? (liko.length === 1 ? liko[0] : null);
   if (!tik || tik >= kartu.v || kartu.v > tik * 1.6) return null;
   const kuo = kartu.kuo ?? /garaz|parkavim|parking|sandeliuk|stovejim|aikstel/.exec(f)?.[0] ?? '';
@@ -78,15 +78,15 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   else if (nm || (nv && !poros.length)) { tipas = 'namas'; deti('tipas', 'Tipas', 'namas', 'Namas', c((nm ?? nv)!)); }
 
   // ---------- Kaina ----------
-  const neKaina = new RegExp(String.raw`^\s*(?:\/|uz|per)\s*(?:1\s*)?(?:m2|kv|a\b|ar[au]|men|met)`), KITKAM = /(?:parkavim|parking|papildom|(?<!\b(?:su|be) (?:\w+ )?)garaz|aikstel|sandeliuk|avans|rankpinig|rezervac|(?<!\bis)nuom|skol|saskait|stovejim|paskol|likut|kainav|investuot|priemok|imok|komis|vertint|samat|virtuves? bald)\w*(?![^.;\n]*\bkain)[^.;\n]{0,45}$/;
+  const neKaina = new RegExp(String.raw`^\s*(?:\/|uz|per)\s*(?:1\s*)?(?:m2|kv|a\b|ar[au]|men|met)`), KITKAM = /(?:(?<!\b(?:su|be) (?:[a-z]+ ){0,4}|\+ ?)(?:garaz|parkavim|parking|aikstel|sandeliuk|stovejim)|papildom|param[ao]|kompensac|subsid|dotac|finansuo|lengvat|avans|rankpinig|rezervac|(?<!\bis)nuom|skol|saskait|paskol|likut|kainav|investuot|priemok|imok|komis|vertint|samat|virtuves? bald)\w*(?![^.;\n]*(?:\bkain|\b(?:butas|buta|butui|namas|nama)\s*(?:uz\s*)?[:\-]?\s*$))[^.;\n]{0,45}$/;
   const kv: (Vieta & { sena: boolean; dabar: boolean; nuo: boolean })[] = [];
   const kaina = (m: RegExpExecArray, sk: string, kart: string | undefined) => {
     if (/^\d{2,3}(?:,\d{3})+$/.test(sk)) sk = sk.replace(/,/g, ''); // „€134,000“
     const v = Math.round(skaiciuoti(sk) * (kart ? (kart.startsWith('m') ? 1e6 : 1000) : 1)), i = m.index, g = i + m[0].length;
     if (v < 3000 || v > 5e6 || neKaina.test(po(g)) || kv.some((x) => i < x.g && g > x.i)) return;
     const p = pries(i, 60);
-    if (KITKAM.test(p) || /(?:garaz|parkavim|sandeliuk|stovejim|aikstel|viet)(?:o|io|os|es)\s+(?:viet\w*\s+)?(?:kain\w*\s*[:\-]?\s*)?$/.test(p) || /^[ \t]*(?:uz|-|\(|\+)?[ \t]*(?:parkavim|garaz|sandeliuk)|^[ \t]*(?:papildom|atskirai)/.test(po(g))) { kitos.push(m); return; }
-    kv.push({ v, i, g, m, sena: /^\s*(?:→|➡|⇒|[-=]+>)/.test(po(g)) || /(?:sen(?:a|oji)|pradine|pirmine)\s+kaina\s*[:\-]?\s*$/.test(p) || /(?:\bbuv(?:o|us\w*)|ankstesn\w*|sen(?:a|oji)\s+kaina|(?:pradin|pirmin)e\s+kaina|(?:sumazin|nupigin|nuleist)\w*\s+nuo)[^\d.;\n]{0,15}$/.test(p), dabar: /(?:dabar|nauj(?:a|oji)\s+kaina|\bnaujoji|akcij\w*|\biki)[^\d.;\n]{0,15}$/.test(p), nuo: /\bnuo\s*$/.test(p) || /\bnuo\s+[\d ]/.test(m[0]) });
+    if (KITKAM.test(p) || /(?:garaz|parkavim|sandeliuk|stovejim|aikstel|viet)(?:o|io|os|es)\s+(?:viet\w*\s+)?kain\w*\s*[:\-]?\s*$/.test(p) || /^[ \t]*(?:uz|-|\(|\+)?[ \t]*(?:parkavim|garaz|sandeliuk)|^[ \t]*(?:papildom|atskirai)/.test(po(g))) { kitos.push(m); return; }
+    kv.push({ v, i, g, m, sena: /^\s*(?:→|➡|⇒|[-=]+>)/.test(po(g)) || /(?:sen(?:a|oji)|pradine|pirmine)\s+kaina\s*[:\-]?\s*$/.test(p) || /(?:\bbuv(?:o|us\w*)|ankstesn\w*|sen(?:a|oji)\s+kaina|(?:pradin|pirmin)e\s+kaina|(?:sumazin|nupigin|nuleist)\w*\s+nuo)[^\d.;\n]{0,15}$/.test(p), dabar: /(?:dabar|nauj(?:a|oji)\s+kaina|\bnaujoji|akcij\w*)[^\d.;\n]{0,15}$/.test(p) || /(?:(?:sumazin|nupigin|nuleist|atpigin|krito|mazinam)\w*[^.;\n]*|\bnuo\s[^.;\n]*)\biki[^\d.;\n]{0,15}$/.test(p), nuo: /\bnuo\s*$/.test(p) || /\bnuo\s+[\d ]/.test(m[0]) });
   };
   const kitos: RegExpExecArray[] = [];
   for (const m of visi(String.raw`(?<![\d.,])(${SK})\s*${KART}?\s*${EUR}`)) kaina(m, m[1], m[2]);
@@ -106,7 +106,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const m2k = visi(String.raw`(?<![\d.,])(${SK})\s*${EUR}\s*(?:\/|uz|per)\s*(?:1\s*)?(?:m2|kv)`)[0];
   const suKuo = (x: Vieta) => { const m = /\bsu\s+(?:\w+\s+)?(?:garaz|sandel|parking|parkavim|baldais|rus|vieta|aikstel)\w*(?=[^.;,\d\n]{0,14}$)/.exec(pries(x.i, 40)); return m ? ` ${cit(x.i - Math.min(40, x.i) + m.index, x.i - Math.min(40, x.i) + m.index + m[0].length)}` : ''; };
   const dvi_ = dviKainos(f, kand.some((x) => x.dabar) ? [] : kand.map((x) => x.v));
-  if (dvi_) klausti('kaina', 'Kaina', 'Ką perkate?', [{ pav: `Tik ${tipas === 'namas' ? 'namą' : 'butą'}, ${e(dvi_.tik)}`, reiksme: dvi_.tik }, { pav: `Kartu su ${dvi_.kuo}, ${e(dvi_.kartu)}`, reiksme: dvi_.kartu, dar: { objektai: tipas === 'namas' ? 3 : 2 } }], cit(dvi_.i, dvi_.g));
+  if (dvi_) klausti('kaina', 'Kaina', 'Ką perkate?', [{ pav: `Tik ${tipas === 'namas' ? 'namą' : 'butą'}, ${e(dvi_.tik)}`, reiksme: dvi_.tik, dar: { objektai: null } }, { pav: `Kartu su ${dvi_.kuo}, ${e(dvi_.kartu)}`, reiksme: dvi_.kartu, dar: { objektai: tipas === 'namas' ? 3 : 2 } }, ...kand.filter((x) => x.v !== dvi_.tik && x.v !== dvi_.kartu).slice(0, 2).map((x) => ({ pav: `Kita kaina skelbime, ${e(x.v)}`, reiksme: x.v }))], cit(dvi_.i, dvi_.g));
   else if (kand.length === 1 && pvm && !pvmAiskus) { const v = kand[0].v; klausti('kaina', 'Kaina', 'Ar prie kainos reikia pridėti PVM?', [{ pav: `Taip, mokėčiau ${e(Math.round(v * 1.21))}`, reiksme: Math.round(v * 1.21) }, { pav: `Ne, galutinė kaina ${e(v)}`, reiksme: v }], cit(kand[0].i, Math.max(kand[0].g, pvm.index + pvm[0].length))); }
   else if (kand.length === 1) deti('kaina', 'Kaina', kand[0].v, e(kand[0].v), cit(kand[0].i, kand[0].g));
   else if (kand.length > 1) klausti('kaina', 'Kaina', 'Skelbime kelios kainos. Kurią imti?', kand.slice(0, 4).map((x) => ({ pav: `${e(x.v)}${suKuo(x)}`, reiksme: x.v })), kand.slice(0, 3).map((x) => cit(x.i, x.g)).join('“ ir „'));
@@ -379,7 +379,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const sg = signalai(f, cit).filter((x) => !(x.id === 'pirmas' && tipas === 'namas'));
   const zyme = (id: string, m: RegExpExecArray | undefined | null, tekstas: string, svoris: 1 | 2 | 3) => { if (m) sg.push({ id, tekstas, svoris, citata: c(m) }); };
   zyme('kaina_nuo', kand.find((x) => x.nuo)?.m, 'Kaina nurodyta „nuo“: jūsų būstas gali kainuoti daugiau.', 2);
-  if (!dvi_) zyme('kaina_atskirai', kitos.find((m) => /parkavim|garaz|sandeliuk|stovejim|aikstel/.test(pries(m.index, 60) + po(m.index, 60))), 'Ši suma mokama atskirai, į kainą jos neįtraukėme.', 2);
+  if (!dvi_) zyme('kaina_atskirai', kitos.find((m) => !/\b(?:ieina|iskaiciuot|iskaitant|imtinai|verte)\w*[^.;\n]{0,40}$/.test(pries(m.index, 60)) && /parkavim|garaz|sandeliuk|stovejim|aikstel/.test(pries(m.index, 60) + po(m.index, 60))), 'Ši suma mokama atskirai, į kainą jos neįtraukėme.', 2);
   zyme('kaina_mazinta', kv.find((x) => x.sena)?.m ?? yra(/\bkain\w*\s+(?:sumazin|nupigin|nuleist)\w*|\b(?:sumazint|nupigint)\w*\s+kain\w*/), 'Kaina jau mažinta. Paklauskite, kiek laiko skelbiama: tai argumentas derybose.', 1);
   // Nuomos skelbimo kaina būtų mėnesio nuoma, o ne pirkimo kaina.
   const nuoma = yra(/\b(?:is)?nuomoj(?:am|u|a)\w*|\bnuomai\b/);

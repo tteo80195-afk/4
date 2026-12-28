@@ -17,7 +17,7 @@ function B({ b }: { b: Blokas }) {
   switch (b.t) {
     case 'skyrius': return <h2>{b.tekstas}</h2>;
     case 'didelis': return <div><p class="pilka">{b.pav}</p><p class="dyd sk">{b.tekstas}</p></div>;
-    case 'pastraipa': return <p>{b.tekstas}</p>;
+    case 'pastraipa': return <p style="white-space:pre-line">{b.tekstas}</p>;
     case 'maza': return <p class="maza pilka">{b.tekstas}</p>;
     case 'svarbu': return <p class="pastaba blogai">{b.tekstas}</p>;
     case 'sarasas': return <ul class={b.langeliai ? 'langeliai' : 'taskai'}>{b.is.map((x) => <li>{x}</li>)}</ul>;

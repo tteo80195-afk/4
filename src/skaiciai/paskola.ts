@@ -45,6 +45,8 @@ export interface PaskolosPagrindas {
   minProc: number;
   suma: number;
   menesiu: number;
+  /** Banko vertinimas mažesnis už kainą: skirtumą taip pat mokate patys */
+  vertinimasMazesnis: boolean;
   /** Mažiausias įnašas eurais */
   minimalus: number;
   /** Metinės palūkanos dabar; laikome, kad jos nesikeičia visą laikotarpį */
@@ -62,7 +64,7 @@ export function pagrindas(b: Bustas, f: Finansai, ik: Ikainiai): PaskolosPagrind
   const e = f.euribor !== null ? { nuo: f.euribor, iki: f.euribor } : ik.euribor6_siandien;
   const m = f.marza !== null ? { nuo: f.marza, iki: f.marza } : ik.marza;
   return {
-    kaina, pradinis, pradinisNumatytas: numatytas, minProc, minimalus, suma: f.suPaskola ? kaina - pradinis : 0,
+    kaina, pradinis, pradinisNumatytas: numatytas, minProc, minimalus, vertinimasMazesnis: riba < kaina, suma: f.suPaskola ? kaina - pradinis : 0,
     menesiu: Math.round(f.terminas * 12), proc: { nuo: e.nuo + m.nuo, iki: e.iki + m.iki },
   };
 }

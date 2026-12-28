@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Bustas, Finansai, Ikainiai, Meistras } from '../tipai';
 import { naujaPora, skaitytiPora, type Pora } from '../skaiciai/pora';
 import { suSavais } from '../skaiciai/ikainiai';
+import { poMetuPakeitimo } from '../skaiciai/savininkas';
 import { deti, gauti, trinti, visi, type Nuotrauka } from './db';
 
 export type Savi = Record<string, { nuo: number; iki: number }>;
@@ -61,7 +62,7 @@ export function pridetiBusta(x: Bustas) {
 export function keistiBusta(id: string, p: Partial<Bustas> | ((x: Bustas) => Partial<Bustas>)) {
   const s = b.bustai.find((x) => x.id === id);
   if (!s) return;
-  const n = { ...s, ...(typeof p === 'function' ? p(s) : p), pakeista: Date.now() };
+  const n = poMetuPakeitimo(s, { ...s, ...(typeof p === 'function' ? p(s) : p), pakeista: Date.now() }, suSavais(b.savi));
   keisti({ bustai: b.bustai.map((x) => (x.id === id ? n : x)) });
   rasyti(deti('bustai', n));
 }
