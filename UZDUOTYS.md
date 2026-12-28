@@ -5,7 +5,7 @@ ir savo eigą rašo į EIGA.md savo šakoje. Duomenys su šaltiniais: aplankas `
 Būsenos: NEATLIKTA · DAROMA · PATIKRINTI (Code sako, kad baigė) · ATLIKTA (patikrinau pats) · GRĄŽINTA (rasta klaida).
 Būseną ATLIKTA rašau tik aš, po savo patikros.
 
-Atnaujinta: 2026-12-28 17:01 (Vilnius), po 5 rato. Tikrinta Code versija 2cc1e80
+Atnaujinta: 2026-12-28 17:04 (Vilnius), po 5 rato. Tikrinta Code versija f2fa1ab
 
 ## Bendros taisyklės (galioja visoms užduotims)
 - Kiekvienas skaičius rodomas intervalu nuo–iki, su šaltiniu ir data; jei šaltinio nėra, matoma žyma „prielaida“.
@@ -282,9 +282,32 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Kaip tikrinsiu:** 2015 m. karkasinis su šilumos siurbliu ir 1975 m. blokinis.
 **Svarba:** 3 · **Būsena:** NEATLIKTA
 
+## 46. Ataskaita tvirtina tai, ko niekas nematė
+**Kodėl svarbu:** meistras prie siūlių paspaudė tik „Blogai“, o jo vardu pasirašytame PDF klientui atsirado „Pro siūles eina vanduo ir šaltis, kampuose auga pelėsis“. Kampų jis netikrino. Už tokį sakinį meistras atsako, o pardavėjas pagrįstai supyks.
+**Ką padaryti:**
+1. PDF ir ekrane prieš paruoštą sakinį rašyti „Kuo gali grėsti:“ ir vartoti sąlyginę formą. Atskirai rodyti tai, ką žmogus pats parašė pastaboje.
+2. Perrašyti sakinius, kurie dabar yra teiginiai apie šį būstą: `siules`, `cokolis`, `apatinis_tasas`, `kinivarpos`, `pamatas`, `balkonas`, `lietvamzdziai`, `naujas_fasadas`, `laiptines_lubos`, `karstas_vanduo`, `po_plautuve`, `kampai`, `siules_viduje`, `sandarumas`, `rusys`, `ribos`. Pvz.: „Pro nesandarias siūles gali patekti vanduo ir šaltis, kampuose gali atsirasti pelėsis.“
+3. `siena_isgriauta`: „Neįteisintas perplanavimas“ → „Planas neatitinka tikrovės“. Ar neįteisinta, parodo tik dokumentai. Tą patį patikrinti žinutėje pardavėjui.
+**Kaip tikrinsiu:** pažymėsiu „Blogai“ visuose punktuose ir perskaitysiu abu PDF bei žinutę: nė vieno teiginio, kurio iš „Blogai“ neišplaukia. „Patikrinta 2 vietos“ → „Patikrintos 2 vietos“.
+**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+
+## 44. Kito žmogaus žinutė: 👍, 👎, „+“, „-“ ir „viskas gerai“
+**Kodėl svarbu:** taip atsako dauguma žmonių telefonu. Dabar „1 👍 2 👎 3 👍“, „1)+ 2)-“ ir „Viskas gerai“ neduoda nė vieno atsakymo.
+**Kas jau gerai:** iš 11 mano žinučių nė vienas atsakymas nesuprastas priešingai, abejotini grąžinami rankai. Šito nesugadinti.
+**Ką padaryti:** 👍 ✅ + = gerai; 👎 ❌ - = blogai (minusas tik iškart po numerio ir be teksto, kitaip „2 - gerai“ virstų blogu); ❓ ? = nemačiau. „Viskas gerai“ be jokių numerių – paklausti „Pažymėti visas N vietų gerai?“, pačiam nežymėti.
+**Kaip tikrinsiu:** šios žinutės ir „1 - gerai, 2 - blogai“, „1-3 👍 4 👎“, „viskas gerai, tik 6 blogai“ (6 blogai, kitų nežymi be klausimo).
+**Svarba:** 3 (tik po 40 ir 41) · **Būsena:** NEATLIKTA
+
+## 45. „Po pirkimo“: darbo dienos per šventes
+**Rasta:** nuo gruodžio 28 d. „5 darbo dienos“ rodo sausio 4 d., o su sausio 1 d. išeina sausio 5 d.
+**Ką padaryti:** praleisti valstybines šventes (fiksuotas datas ir Velykas) arba prie datos rašyti „ne anksčiau kaip“.
+**Kaip tikrinsiu:** 2026-12-28 → 2027-01-05; 2027-06-21 → 2027-06-29 (birželio 24 d. šventė).
+**Svarba:** 3 · **Būsena:** NEATLIKTA
+
 ---
 ## Vadovo sprendimai
-- 2026-12-28 (5 ratas): eiliškumas iki 17:30 – 40, 41, tada 42, 43 ir 33. Jei 40 nespėjama patikimai, geriau palikti ir sąžiningai įrašyti į „neveikia“, nei įkelti pusę.
+- 2026-12-28 17:05: išbandžiau „Greitą atsakymą“, „Dviese“ (du žmonės iki galo), meistro režimą su PDF, repeticiją, „Po pirkimo“ ir kito žmogaus žinutes (versija f2fa1ab): lūžių nėra, siūloma suma teisinga (59 000 − 6 250 → 52 500 €). Radiniai – 44, 45 ir 46.
+- 2026-12-28 (5 ratas): eiliškumas iki 17:30 – 40, 41, 46, tada 42, 43 ir 33; 44 ir 45 tik jei lieka laiko. Jei 40 nespėjama patikimai, geriau palikti ir sąžiningai įrašyti į „neveikia“, nei įkelti pusę.
 - 2026-12-28 (5 ratas): 1 272 pavienių radinių deriniai (5 pastatų tipai × vieta × apimtis × sąmata) – prieštaravimų tarp rizikos ir derybų nerasta.
 - 2026-12-28 (5 ratas): naujas medinis namas (nuo 2014 m.) šildomas kaip naujas – pritariu. Seną ir naują versiją palyginau su 3 000 atsitiktinių būstų: 2 965 sutampa iki euro, kiti 35 skiriasi tik dėl šio pataisymo.
 - 2026-12-28 (5 ratas): nuomos ribą perskaičiavau atskirai: 268, 190 ir 576 € – sutampa. Kaupiamosios įmokos dauginimą patvirtinu: Aplinkos ministerijos puslapį perskaičiau pats, galima išbraukti iš „Ko nepavyko patikrinti“.
