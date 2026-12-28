@@ -36,6 +36,16 @@ describe('Kiek siūlyti', () => {
     const sp = specialistoZinute(b, d); expect(sp).toContain('balkon'); expect(sp).not.toMatch(/€/);
   });
 });
+describe('Apžiūra svarbiau už skelbimą', () => {
+  it('„naujai įrengtas“, bet skydelis blogas: elektra patenka ir į kainą, ir į derybas', () => {
+    const s = S(B({ bukle: 'naujas', apziura: { skydelis: { atsakymas: 'blogai' } } }));
+    expect(s.tk.remontas.eilutes.find((e) => e.id === 'elektra')!.nuo).toBeCloseTo(51 * ik.elektra_m2.nuo); expect(s.siulyti.suma.nuo).toBeCloseTo(51 * ik.elektra_m2.nuo);
+  });
+  it('kapitalinis remontas elektrą jau apima: antrą kartą neskaičiuojama', () => {
+    const s = S(B({ bukle: 'kapitalinis', apziura: { skydelis: { atsakymas: 'blogai' } } }));
+    expect(s.tk.remontas.eilutes.some((e) => e.id === 'elektra')).toBe(false); expect(s.siulyti.suma.iki).toBe(0);
+  });
+});
 describe('Nuoma prieš pirkimą', () => {
   it('nepalankus atvejis visada ne geresnis už palankų, o ilgiau gyvenant skirtumas matomas', () => {
     const b = B(), p = nuomosPalyginimas(b, TUSCI_FINANSAI, ik, S(b).tk, 25);

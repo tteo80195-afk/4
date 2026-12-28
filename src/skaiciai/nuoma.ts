@@ -63,11 +63,11 @@ export function nuomosPalyginimas(b: Bustas, f: Finansai, ik: Ikainiai, tk: Tikr
   const pradzia = (galas: 'nuo' | 'iki') => (f.suPaskola ? pg.pradinis : pg.kaina) + tk.pirkimas[galas] + tk.remontas[galas];
   // Pirkimui palankus: nuoma brangi ir brangsta, būstas brangsta, palūkanos mažos, kitur uždirbtumėte mažai.
   const palankus: NuomosPrielaidos = {
-    nuoma: n.iki, nuomosAug: ik.nuomos_augimas.iki, bustoAug: ik.busto_augimas.iki, graza: ik.kapitalo_graza.nuo, proc: pg.procIlgas.nuo,
+    nuoma: n.iki, nuomosAug: ik.nuomos_augimas.iki, bustoAug: ik.busto_augimas.iki, graza: ik.kapitalo_graza.nuo, proc: pg.proc.nuo,
     pradzia: pradzia('nuo'), savininko: savin('nuo'), pardavimas: ik.pardavimo_islaidos.nuo,
   };
   const blogas: NuomosPrielaidos = {
-    nuoma: n.nuo, nuomosAug: ik.nuomos_augimas.nuo, bustoAug: ik.busto_augimas.nuo, graza: ik.kapitalo_graza.iki, proc: pg.procIlgas.iki,
+    nuoma: n.nuo, nuomosAug: ik.nuomos_augimas.nuo, bustoAug: ik.busto_augimas.nuo, graza: ik.kapitalo_graza.iki, proc: pg.proc.iki,
     pradzia: pradzia('iki'), savininko: savin('iki'), pardavimas: ik.pardavimo_islaidos.iki,
   };
   const vid = Object.fromEntries((Object.keys(palankus) as (keyof NuomosPrielaidos)[]).map((k) => [k, (palankus[k] + blogas[k]) / 2])) as unknown as NuomosPrielaidos;

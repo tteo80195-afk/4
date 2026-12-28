@@ -17,7 +17,7 @@ const isTeksto = (s: string) => { const t = atob(s), u = new Uint8Array(t.length
 export function rezultatai(b: Bustas, f: Finansai, savi: Savi) {
   if (truksta(b).length) return null;
   const ik = suSavais(savi), s = suvestine(b, f, ik), e = (x: { id: string; pav: string; nuo: number; iki: number }) => ({ id: x.id, pav: x.pav, nuo: x.nuo, iki: x.iki });
-  const laik = (n: 10 | 20) => ({ eilutes: s.tk.laikotarpis[n].eilutes.eilutes.map(e), viso: s.tk.laikotarpis[n].viso });
+  const laik = (n: 10 | 20) => ({ eilutes: s.tk.laikotarpis[n].eilutes.eilutes.map(e), viso: s.tk.laikotarpis[n].viso, neitraukta: s.tk.galimos[n].eilutes.map(e) });
   return {
     pirkimas: s.tk.pirkimas.eilutes.map(e), remontas: s.tk.remontas.eilutes.map(e), tikrojiPirkimoKaina: s.tk.isKarto, per10: laik(10), per20: laik(20),
     imoka: e(s.imoka), bustoMenuo: e(s.busto), nuolaida: s.siulyti.suma, siulyti: s.siulyti.pasiulymas ? { nuo: s.siulyti.pasiulymas.nuo, iki: s.siulyti.pasiulymas.iki } : null,
@@ -100,7 +100,7 @@ export function perskaityti(tekstas: string): Kopija {
   if (x.finansai) {
     const f = obj(x.finansai), n = (k: string) => sk(f[k]);
     finansai = {
-      pradinis: n('pradinis'), terminas: Math.min(30, Math.max(1, n('terminas') ?? 30)), euribor: n('euribor'), marza: n('marza'), budas: is(f.budas, ['anuitetas', 'linijinis'], 'anuitetas'), eile: is(f.eile, ['pirmas', 'turi', 'antra'], 'pirmas'),
+      pradinis: n('pradinis'), terminas: Math.min(30, Math.max(1, n('terminas') ?? 30)), euribor: n('euribor'), marza: n('marza'), budas: is(f.budas, ['anuitetas', 'linijinis'], 'anuitetas'), eile: is(f.eile, ['pirmas', 'turi', 'antra'], 'pirmas'), jaunaSeima: f.jaunaSeima === true,
       pajamos: n('pajamos'), kitosImokos: n('kitosImokos'), gyvenimas: n('gyvenimas'), asmenys: Math.min(12, Math.max(1, n('asmenys') ?? 2)), suPaskola: f.suPaskola !== false, metai: Math.min(25, Math.max(1, n('metai') ?? 10)),
     };
   }

@@ -60,6 +60,9 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     const eil20 = l20.eilutes.eilutes;
     [...l10.eilutes.eilutes, ...eil20].forEach((x) => x.ikainiai.forEach((i) => panaudoti.add(i)));
     a.push({ t: 'lentele', antraste: ['Eurais', '10 metų', '20 metų'], eil: l10.eilutes.eilutes.map((x, i) => [x.pav.replace(/ per 10 metų/, ''), v(x), eil20[i] ? v(eil20[i]) : '']), suma: ['Viskas kartu su pirkimu', v(l10.viso), v(l20.viso)] });
+    const g10 = s.tk.galimos[10].eilutes, g20 = s.tk.galimos[20];
+    g20.eilutes.forEach((x) => x.ikainiai.forEach((i) => panaudoti.add(i)));
+    a.push({ t: 'pastraipa', tekstas: 'Dar gali prisidėti, bet į sumas neįtraukta:' }, { t: 'lentele', antraste: ['Eurais', '10 metų', '20 metų'], eil: g20.eilutes.map((x) => { const y = g10.find((z) => z.id === x.id); return [x.pav.replace(/ per 20 metų/, ''), y ? v(y) : '0', v(x)]; }), suma: ['Iš viso', v(s.tk.galimos[10]), v(g20)] });
     if (s.tk.rizika) { e(s.tk.rizika); a.push({ t: 'pastraipa', tekstas: `Neįskaičiuota rizika: jei namą būtų nuspręsta renovuoti, įmoka būtų ${intervalas(s.tk.rizika, s.tk.rizika.vnt)}` }); }
     if (f.suPaskola && s.pg.suma > 0) {
       sk('Paskola'); e(s.imoka); e(s.busto);

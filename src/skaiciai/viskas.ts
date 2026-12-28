@@ -8,7 +8,7 @@ import { kiekSiulyti } from './derybos';
 export function suvestine(b: Bustas, f: Finansai, ik: Ikainiai, siemet = new Date().getFullYear()) {
   const pg = pagrindas(b, f, ik);
   const ap = apziurosPoveikis(b);
-  const tk = tikrojiKaina(b, ik, siemet, pg.suma, ap.elementai, ap.papildomi, (n) => palukanuEilute(pg, f, n));
+  const tk = tikrojiKaina(b, ik, siemet, pg.suma, ap.elementai, ap.papildomi, (n) => palukanuEilute(pg, f, n), f.jaunaSeima && f.eile === 'pirmas');
   const riz = rizika(b);
   const imoka = imokosEilute(pg, f.budas, 0, f);
   const busto = bustoMenuo(b, ik, sildymasMetams(b, ik));

@@ -53,7 +53,8 @@ export function Kaina({ b, s, ik }: { b: Bustas; s: Suvestine; ik: Ikainiai }) {
           <p style="font:600 36px/1.15 var(--sf)"><Skaicius e={laikotarpioEilute(s, n)} /></p>
           <p class="pilka">Pirkimas, remontas, šildymas, bendrija ir palūkanos. Būstas po to lieka jūsų.</p>
         </section>
-        {tk.rizika && <section class="blokas"><h2>Į sumą neįtraukta rizika</h2><p>Namas senas ir nerenovuotas. {tk.rizika.pav}, įmoka būtų <Skaicius e={tk.rizika} />, o šildymas atpigtų.</p></section>}
+        <section class="blokas"><h2>Dar gali prisidėti</h2><p class="maza pilka">Į sumą viršuje neįtraukta: priklauso nuo jūsų sprendimų ir nuo to, kiek kas dar tarnaus.</p><Saskaita grupe={tk.galimos[n]} viso="Iš viso" /></section>
+        {tk.rizika && <section class="blokas"><h2>Jei namą renovuotų</h2><p>Į sumą neįtraukta. Namas senas ir nerenovuotas. {tk.rizika.pav}, įmoka būtų <Skaicius e={tk.rizika} />, o šildymas atpigtų.</p></section>}
         <section class="blokas tarpai">
           <h2>Skelbimo kaina už m²</h2>
           <p><Skaicius e={{ id: 'm2', pav: 'Kaina už m²', vnt: '€/m²', nuo: tk.kaina / P, iki: tk.kaina / P, formule: 'skelbimo kaina ÷ plotas', zingsniai: [{ pav: 'Kaina', reiksme: euraiTiksliai(tk.kaina) }, { pav: 'Plotas', reiksme: `${tikslus(P)} m²` }], ikainiai: [] }}>{skaicius(tk.kaina / P)} €/m²</Skaicius>. Su remontu ir išlaidomis <Skaicius e={{ ...isKartoEilute(s), pav: 'Tikroji kaina už m²', vnt: '€/m²', nuo: tk.isKarto.nuo / P, iki: tk.isKarto.iki / P, formule: 'tikroji pirkimo kaina ÷ plotas' }} />.</p>

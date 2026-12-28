@@ -7,7 +7,7 @@ export type Savi = Record<string, { nuo: number; iki: number }>;
 interface Busena { ikelta: boolean; klaida: string | null; bustai: Bustas[]; finansai: Finansai; savi: Savi }
 
 export const TUSCI_FINANSAI: Finansai = {
-  pradinis: null, terminas: 30, euribor: null, marza: null, budas: 'anuitetas', eile: 'pirmas', pajamos: null,
+  pradinis: null, terminas: 30, euribor: null, marza: null, budas: 'anuitetas', eile: 'pirmas', jaunaSeima: false, pajamos: null,
   kitosImokos: null, gyvenimas: null, asmenys: 2, suPaskola: true, metai: 10,
 };
 

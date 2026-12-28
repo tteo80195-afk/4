@@ -37,7 +37,8 @@ const procentas = (sumaEur: number, pr: Intervalas, min: Intervalas, maks: Inter
   iki: riboti((sumaEur * pr.iki) / 100, min.iki, maks.iki),
 });
 
-export function pirkimoIslaidos(b: Bustas, ik: Ikainiai, paskola: number): Grupe {
+/** `jauna`: jauna šeima įkeičia pirmą būstą, tada iki 120 000 € vertės notarui už hipoteką nemoka. */
+export function pirkimoIslaidos(b: Bustas, ik: Ikainiai, paskola: number, jauna = false): Grupe {
   const K = b.kaina ?? 0, V = b.vertinimas ?? K;
   const e: Eilute[] = [];
   const dalis = b.notaras === 'per_puse' ? 0.5 : 1;
@@ -55,7 +56,6 @@ export function pirkimoIslaidos(b: Bustas, ik: Ikainiai, paskola: number): Grupe
   });
   const viena = (id: string, pav: string, ikId: string, pastaba?: string) =>
     e.push({ id, pav, vnt: '€', nuo: ik[ikId].nuo, iki: ik[ikId].iki, formule: 'viena suma pagal įkainį', zingsniai: [], ikainiai: [ikId], pastaba });
-  viena('notaras_projektas', 'Notaras: projektas ir perdavimo aktas', 'notaras_projektas');
   const ob = b.objektai ?? (b.tipas === 'namas' ? 2 : 1), rc = ik.rc_nuosavybe, pr = ik.notaras_prasymas;
   e.push({
     id: 'registras', pav: 'Nuosavybės įregistravimas', vnt: '€', nuo: rc.nuo * ob + pr.nuo, iki: rc.iki * ob + pr.iki,
@@ -66,13 +66,14 @@ export function pirkimoIslaidos(b: Bustas, ik: Ikainiai, paskola: number): Grupe
   });
   if (paskola > 0) {
     const maksId = V <= 220000 ? 'notaras_hipoteka_maks' : 'notaras_hipoteka_maks_brangus', hr = ik.rc_hipoteka;
-    const h = procentas(V, ik.notaras_hipoteka, ik.notaras_hipoteka_min, ik[maksId]);
+    const nemoka = jauna && V <= 120000;
+    const h = nemoka ? { nuo: 0, iki: 0 } : procentas(V, ik.notaras_hipoteka, ik.notaras_hipoteka_min, ik[maksId]);
     e.push({
       id: 'hipoteka', pav: 'Hipoteka: notaras ir registras', vnt: '€', nuo: h.nuo + hr.nuo, iki: h.iki + hr.iki,
       formule: 'įkeičiamo būsto vertė × procentas (nustatytose ribose) + hipotekos įregistravimas',
-      zingsniai: [{ pav: 'Būsto vertė', reiksme: euraiTiksliai(V) }, { pav: 'Notarui', reiksme: intervalas(h) }],
+      zingsniai: [{ pav: 'Būsto vertė', reiksme: euraiTiksliai(V) }, { pav: 'Notarui', reiksme: nemoka ? '0 €, nes jauna šeima perka pirmą būstą' : intervalas(h) }],
       ikainiai: ['notaras_hipoteka', 'notaras_hipoteka_min', maksId, 'rc_hipoteka'],
-      pastaba: 'Skaičiuojama nuo būsto vertės, ne nuo paskolos. Jauna šeima, įkeičianti pirmą būstą iki 120 000 €, notarui už hipoteką nemoka.',
+      pastaba: 'Skaičiuojama nuo būsto vertės, ne nuo paskolos. Jauna šeima, įkeičianti pirmą būstą iki 120 000 €, notarui už hipoteką nemoka: pažymėkite tai prie savo pinigų.',
     });
     const bp = ik.banko_mokestis, bmin = ik.banko_mokestis_min;
     e.push({
@@ -83,7 +84,6 @@ export function pirkimoIslaidos(b: Bustas, ik: Ikainiai, paskola: number): Grupe
       ikainiai: ['banko_mokestis', 'banko_mokestis_min'], pastaba: 'Dėl šio mokesčio su banku verta derėtis: per akcijas jo kartais netaiko.',
     });
     viena('vertinimas', 'Turto vertinimas bankui', b.tipas === 'namas' ? 'vertinimas_namas' : 'vertinimas_butas');
-    viena('draudimas', 'Būsto draudimas pirmiems metams', b.tipas === 'namas' ? 'draudimas_namas' : 'draudimas_butas', 'Bankas reikalauja drausti įkeistą būstą.');
   }
   return grupe('pirkimas', 'Pirkimo išlaidos', e);
 }
@@ -104,7 +104,6 @@ export const APIMA: Partial<Record<Bustas['bukle'], Elementas[]>> = {
   kapitalinis: ['elektra', 'vamzdynai', 'vonia'],
   daline: ['elektra', 'vamzdynai', 'vonia'],
   vidutinis: ['vonia'],
-  naujas: ['elektra', 'vamzdynai', 'vonia'],
 };
 
 /** Būsena: ką parodė apžiūra, svarbiau už tai, ko nežinome iš skelbimo. */
@@ -113,6 +112,46 @@ export function elementoBusena(b: Bustas, el: Elementas, radiniai: Partial<Recor
   if (r) return r;
   const f = b.elementai[el] ?? 'nezinoma';
   return f;
+}
+
+/** Vieno elemento keitimo kaina visam būstui. */
+function elementoKaina(el: Elementas, b: Bustas, ik: Ikainiai): { v: Intervalas; formule: string; z: Eilute['zingsniai']; ids: string[]; pastaba?: string } {
+  const P = b.plotas ?? 0, plotoZ = { pav: 'Plotas', reiksme: `${tikslus(P)} m²` };
+  const x = (id: string) => ik[id];
+  switch (el) {
+    case 'langai': {
+      const d = x('langu_plotas'), k = x('langai');
+      return {
+        v: { nuo: ((P * d.nuo) / 100) * k.nuo, iki: ((P * d.iki) / 100) * k.iki }, formule: 'plotas × langų dalis × lango m² kaina',
+        z: [plotoZ, { pav: 'Langų plotas', reiksme: intervalasTiksliai({ nuo: (P * d.nuo) / 100, iki: (P * d.iki) / 100 }, 'm²', 1) }], ids: ['langu_plotas', 'langai'],
+      };
+    }
+    case 'elektra': return { v: { nuo: P * x('elektra_m2').nuo, iki: P * x('elektra_m2').iki }, formule: 'plotas × kaina už m²', z: [plotoZ], ids: ['elektra_m2'] };
+    case 'vamzdynai': return { v: x('vamzdynai'), formule: 'viena suma būstui', z: [], ids: ['vamzdynai'] };
+    case 'vonia': return { v: x('vonia'), formule: 'viena suma vienam vonios kambariui', z: [], ids: ['vonia'] };
+    case 'nuotekos': return { v: x('nuotekos'), formule: 'viena suma sklypui', z: [], ids: ['nuotekos'], pastaba: 'Jei prijungta prie miesto tinklų, pažymėkite „tvarkinga“: suma dings.' };
+    case 'stogas': {
+      const a = Math.max(1, b.aukstu ?? 1), kf = x('stogo_koef'), k = x('stogas_m2');
+      const s = { nuo: (P / a) * kf.nuo, iki: (P / a) * kf.iki };
+      return {
+        v: { nuo: s.nuo * k.nuo, iki: s.iki * k.iki }, formule: 'plotas ÷ aukštų skaičius × stogo koeficientas × kaina už m²',
+        z: [plotoZ, { pav: 'Aukštų', reiksme: b.aukstu ? String(a) : '1 (nenurodyta)' }, { pav: 'Stogo plotas', reiksme: intervalasTiksliai(s, 'm²', 0) }], ids: ['stogo_koef', 'stogas_m2'], pastaba: 'Be gegnių ir šiltinimo. Šiferyje gali būti asbesto: jį šalina tik licencijuoti vežėjai.',
+      };
+    }
+    case 'fasadas': {
+      const kf = x('fasado_koef'), k = { nuo: x('fasadas_eps').nuo, iki: x('fasadas_ventiliuojamas').iki };
+      const s = { nuo: P * kf.nuo, iki: P * kf.iki };
+      return {
+        v: { nuo: s.nuo * k.nuo, iki: s.iki * k.iki }, formule: 'plotas × sienų koeficientas × šiltinimo kaina už m²',
+        z: [plotoZ, { pav: 'Lauko sienų plotas', reiksme: intervalasTiksliai(s, 'm²', 0) }], ids: ['fasado_koef', 'fasadas_eps', 'fasadas_ventiliuojamas'], pastaba: 'Nuo tinkuoto polistireno iki ventiliuojamo fasado.',
+      };
+    }
+    case 'katilas': {
+      const id = b.sildymas === 'dujos' ? 'katilas_dujos' : b.sildymas === 'siurblys' ? 'katilas_siurblys' : b.sildymas === 'kietas' ? 'katilas_kietas' : '';
+      if (id) return { v: x(id), formule: 'viena suma už įrenginį su montavimu', z: [], ids: [id] };
+      return { v: { nuo: x('katilas_dujos').nuo, iki: x('katilas_siurblys').iki }, formule: 'nuo pigiausio iki brangiausio įrenginio, nes šildymo tipas neaiškus arba elektrinis', z: [], ids: ['katilas_dujos', 'katilas_siurblys'] };
+    }
+  }
 }
 
 export function remontas(b: Bustas, ik: Ikainiai, siemet: number, radiniai: Partial<Record<Elementas, ElementoBusena>> = {}): Grupe {
@@ -131,64 +170,30 @@ export function remontas(b: Bustas, ik: Ikainiai, siemet: number, radiniai: Part
     nezinoma: ['', 'Remontas (būklė nenurodyta)'],
   };
   const [ikId, pav] = pagal[b.bukle];
+  const apima = APIMA[b.bukle] ?? [];
+  // Būklė nenurodyta: blogas galas jau yra kapitalinis remontas su elektra, vamzdžiais ir vonia. Atskirai jų nededame, tik pakeliame palankų galą, jei žinome, kad seni.
+  const viduje = b.bukle === 'nezinoma' ? APIMA.kapitalinis! : [];
+  const seni = viduje.filter((el) => elementoBusena(b, el, radiniai) === 'sena'), priedas = seni.reduce((a, el) => a + elementoKaina(el, b, ik).v.nuo, 0);
   const m2 = ikId ? ik[ikId] : { nuo: ik.remontas_tvarkingas.nuo, iki: ik.remontas_kapitalinis.iki };
   e.push({
-    id: 'bukle', pav, vnt: '€', nuo: P * m2.nuo, iki: P * m2.iki,
+    id: 'bukle', pav, vnt: '€', nuo: Math.min(P * m2.nuo + priedas, P * m2.iki), iki: P * m2.iki,
     formule: 'plotas × remonto kaina už m²',
-    zingsniai: [plotoZ, { pav: 'Kaina už m²', reiksme: intervalasTiksliai(m2, '€/m²') }],
+    zingsniai: [plotoZ, { pav: 'Kaina už m²', reiksme: intervalasTiksliai(m2, '€/m²') }, ...(seni.length ? [{ pav: `Prie palankaus atvejo pridėta: ${seni.map((x) => ELEMENTU_PAV[x].toLowerCase()).join(', ')}`, reiksme: euraiTiksliai(priedas) }] : [])],
     ikainiai: ikId ? [ikId] : ['remontas_tvarkingas', 'remontas_kapitalinis'],
-    pastaba: b.bukle === 'nezinoma' ? 'Būklė nenurodyta, todėl ruožas labai platus. Pasirinkite būklę duomenyse.'
-      : APIMA[b.bukle]?.length && b.bukle !== 'naujas' ? `Į šią kainą jau įeina ${b.bukle === 'vidutinis' ? 'vonia' : 'elektra, vamzdžiai ir vonia'}, todėl atskirai jų neskaičiuojame. Baldai ir buitinė technika neįeina. Dalis rangovų kainas skelbia be PVM.` : undefined,
+    pastaba: b.bukle === 'nezinoma' ? 'Būklė nenurodyta, todėl ruožas labai platus. Blogu atveju čia jau yra ir elektra, vamzdžiai bei vonia. Pasirinkite būklę duomenyse.'
+      : APIMA[b.bukle]?.length ? `Į šią kainą jau įeina ${b.bukle === 'vidutinis' ? 'vonia' : 'elektra, vamzdžiai ir vonia'}, todėl atskirai jų neskaičiuojame. Baldai ir buitinė technika neįeina. Dalis rangovų kainas skelbia be PVM.` : undefined,
   });
 
-  const imti = (el: Elementas): { v: Intervalas; formule: string; z: Eilute['zingsniai']; ids: string[]; pastaba?: string } => {
-    const x = (id: string) => ik[id];
-    switch (el) {
-      case 'langai': {
-        const d = x('langu_plotas'), k = x('langai');
-        return {
-          v: { nuo: ((P * d.nuo) / 100) * k.nuo, iki: ((P * d.iki) / 100) * k.iki }, formule: 'plotas × langų dalis × lango m² kaina',
-          z: [plotoZ, { pav: 'Langų plotas', reiksme: intervalasTiksliai({ nuo: (P * d.nuo) / 100, iki: (P * d.iki) / 100 }, 'm²', 1) }], ids: ['langu_plotas', 'langai'],
-        };
-      }
-      case 'elektra': return { v: { nuo: P * x('elektra_m2').nuo, iki: P * x('elektra_m2').iki }, formule: 'plotas × kaina už m²', z: [plotoZ], ids: ['elektra_m2'] };
-      case 'vamzdynai': return { v: x('vamzdynai'), formule: 'viena suma būstui', z: [], ids: ['vamzdynai'] };
-      case 'vonia': return { v: x('vonia'), formule: 'viena suma vienam vonios kambariui', z: [], ids: ['vonia'] };
-      case 'nuotekos': return { v: x('nuotekos'), formule: 'viena suma sklypui', z: [], ids: ['nuotekos'], pastaba: 'Jei prijungta prie miesto tinklų, pažymėkite „tvarkinga“: suma dings.' };
-      case 'stogas': {
-        const a = Math.max(1, b.aukstu ?? 1), kf = x('stogo_koef'), k = x('stogas_m2');
-        const s = { nuo: (P / a) * kf.nuo, iki: (P / a) * kf.iki };
-        return {
-          v: { nuo: s.nuo * k.nuo, iki: s.iki * k.iki }, formule: 'plotas ÷ aukštų skaičius × stogo koeficientas × kaina už m²',
-          z: [plotoZ, { pav: 'Aukštų', reiksme: b.aukstu ? String(a) : '1 (nenurodyta)' }, { pav: 'Stogo plotas', reiksme: intervalasTiksliai(s, 'm²', 0) }], ids: ['stogo_koef', 'stogas_m2'], pastaba: 'Be gegnių ir šiltinimo. Šiferyje gali būti asbesto: jį šalina tik licencijuoti vežėjai.',
-        };
-      }
-      case 'fasadas': {
-        const kf = x('fasado_koef'), k = { nuo: x('fasadas_eps').nuo, iki: x('fasadas_ventiliuojamas').iki };
-        const s = { nuo: P * kf.nuo, iki: P * kf.iki };
-        return {
-          v: { nuo: s.nuo * k.nuo, iki: s.iki * k.iki }, formule: 'plotas × sienų koeficientas × šiltinimo kaina už m²',
-          z: [plotoZ, { pav: 'Lauko sienų plotas', reiksme: intervalasTiksliai(s, 'm²', 0) }], ids: ['fasado_koef', 'fasadas_eps', 'fasadas_ventiliuojamas'], pastaba: 'Nuo tinkuoto polistireno iki ventiliuojamo fasado.',
-        };
-      }
-      case 'katilas': {
-        const id = b.sildymas === 'dujos' ? 'katilas_dujos' : b.sildymas === 'siurblys' ? 'katilas_siurblys' : b.sildymas === 'kietas' ? 'katilas_kietas' : '';
-        if (id) return { v: x(id), formule: 'viena suma už įrenginį su montavimu', z: [], ids: [id] };
-        return { v: { nuo: x('katilas_dujos').nuo, iki: x('katilas_siurblys').iki }, formule: 'nuo pigiausio iki brangiausio įrenginio, nes šildymo tipas neaiškus arba elektrinis', z: [], ids: ['katilas_dujos', 'katilas_siurblys'] };
-      }
-    }
-  };
-
-  const apima = APIMA[b.bukle] ?? [];
   for (const el of elementaiPagalTipa(b.tipas)) {
     const busena = elementoBusena(b, el, radiniai);
-    if (apima.includes(el) || busena === 'pakeista') continue;
+    if (apima.includes(el) || viduje.includes(el) || busena === 'pakeista') continue;
     if (el === 'katilas' && b.sildymas === 'centrinis') continue;
-    if (el === 'fasadas' && b.renovuotas === 'taip') continue;
+    // Šiltinimas yra pasirinkimas, o ne būtinas darbas, kol niekas nepasakė, kad sienos blogos: rodome prie „gali prisidėti“.
+    if (el === 'fasadas' && busena !== 'sena') continue;
     const tr = ik[`trukme_${el}`];
     // Naujesnis už trumpiausią tarnavimo laiką ir nėra ženklų, kad blogas: išlaidų nenumatome.
     if (busena !== 'sena' && (b.bukle === 'naujas' || (amzius !== null && amzius < tr.nuo))) continue;
-    const d = imti(el);
+    const d = elementoKaina(el, b, ik);
     e.push({
       id: el, pav: ELEMENTU_PAV[el], vnt: '€', nuo: busena === 'sena' ? d.v.nuo : 0, iki: d.v.iki,
       formule: d.formule,
@@ -201,6 +206,37 @@ export function remontas(b: Bustas, ik: Ikainiai, siemet: number, radiniai: Part
     });
   }
   return grupe('remontas', 'Remontas', e);
+}
+
+/** Tikros, bet į sumą neįtrauktos išlaidos: priklauso nuo pasirinkimo arba nuo to, kiek dar tarnaus. */
+export function galiPrisideti(b: Bustas, ik: Ikainiai, siemet: number, paskola: number, n: Metai, radiniai: Partial<Record<Elementas, ElementoBusena>> = {}): Grupe {
+  const e: Eilute[] = [], amzius = b.metai ? Math.max(0, siemet - b.metai) : null;
+  if (paskola > 0) {
+    const id = b.tipas === 'namas' ? 'draudimas_namas' : 'draudimas_butas', x = ik[id];
+    e.push({ id: 'draudimas', pav: `Būsto draudimas per ${n} metų`, vnt: '€', nuo: x.nuo * n, iki: x.iki * n, formule: 'metinė įmoka × metai, be brangimo', zingsniai: [{ pav: 'Per metus', reiksme: intervalas(x) }], ikainiai: [id], pastaba: 'Bankas reikalauja drausti įkeistą būstą visą paskolos laiką.' });
+  }
+  const seno = elementaiPagalTipa(b.tipas).flatMap((el) => {
+    const busena = elementoBusena(b, el, radiniai), tr = ik[`trukme_${el}`];
+    if (amzius === null || el === 'fasadas' || busena !== 'nezinoma' || (el === 'katilas' && b.sildymas === 'centrinis')) return [];
+    const a = b.bukle === 'naujas' || APIMA[b.bukle]?.includes(el) ? 0 : amzius;
+    if (a >= tr.nuo || a + n < tr.nuo) return []; // senas jau yra prie remonto, naujam dar ne laikas
+    const v = elementoKaina(el, b, ik).v;
+    return [{ el, a, tr, v: { nuo: a + n >= tr.iki ? v.nuo : 0, iki: v.iki } }];
+  });
+  if (seno.length) {
+    e.push({
+      id: 'keitimai', pav: `Kas gali susidėvėti per ${n} metų`, vnt: '€', ...suma(seno.map((x) => x.v)), formule: 'keitimo kaina visko, kas per tą laiką pasieks savo amžių',
+      zingsniai: seno.map((x) => ({ pav: `${ELEMENTU_PAV[x.el]}: dabar ${x.a} m., tarnauja ${tikslus(x.tr.nuo)}–${tikslus(x.tr.iki)} m.`, reiksme: intervalas(x.v) })),
+      ikainiai: [...new Set(seno.flatMap((x) => [...elementoKaina(x.el, b, ik).ids, `trukme_${x.el}`]))], pastaba: 'Amžių skaičiuojame nuo statybos arba nuo remonto, kurį nurodėte.',
+    });
+  }
+  if (b.tipas === 'namas' && b.renovuotas !== 'taip' && b.bukle !== 'naujas' && elementoBusena(b, 'fasadas', radiniai) === 'nezinoma' && (amzius === null || amzius >= ik.trukme_fasadas.nuo)) {
+    const d = elementoKaina('fasadas', b, ik);
+    e.push({ id: 'siltinimas', pav: 'Sienų šiltinimas, jei nuspręsite', vnt: '€', nuo: 0, iki: d.v.iki, formule: d.formule, zingsniai: d.z, ikainiai: [...d.ids, 'trukme_fasadas'], pastaba: 'Apšiltinus šildymas atpigtų, todėl šios sumos prie blogiausio šildymo nepridedame.' });
+  }
+  const x = ik.notaras_projektas;
+  e.push({ id: 'notaras_projektas', pav: 'Notaro sutarties projektas ir aktas', vnt: '€', nuo: x.nuo, iki: x.iki, formule: 'viena suma pagal įkainį', zingsniai: [], ikainiai: ['notaras_projektas'], pastaba: 'Reikia ne kiekvienam sandoriui. Paklauskite notaro iš anksto.' });
+  return grupe('galimos', 'Dar gali prisidėti', e);
 }
 
 // ---------- 3. Šildymas ----------
@@ -216,10 +252,11 @@ export function silumosGrupe(b: Bustas): { id: SilGrupe; iki: SilGrupe; kodel: s
     return ['A++', 'A+', 'A', 'B'].includes(k) ? g('kwh_naujas', pagal) : ['C', 'D'].includes(k) ? g('kwh_vidutinis', pagal) : k === 'G' ? g('kwh_prastas', pagal) : g('kwh_senas', pagal);
   }
   if (b.renovuotas === 'taip') return g('kwh_naujas', 'namas renovuotas');
-  if (b.sienos === 'medinis') return g('kwh_senas', 'medinis namas, klasė nežinoma', 'kwh_prastas');
+  if (b.sienos === 'medinis') return g('kwh_senas', 'medinis namas, klasė nežinoma');
   if (b.metai && b.metai >= 2014) return g('kwh_naujas', `statyta ${b.metai} m.`);
   if (b.metai && b.metai >= 1993) return g('kwh_vidutinis', `statyta ${b.metai} m.`);
-  return g('kwh_senas', b.metai ? `statyta ${b.metai} m., nerenovuota` : 'klasė ir metai nenurodyti, imame seną nerenovuotą namą');
+  if (!b.metai) return g('kwh_naujas', 'klasė ir metai nenurodyti: nuo naujo iki seno namo', 'kwh_senas');
+  return g('kwh_senas', `statyta ${b.metai} m., nerenovuota`);
 }
 
 /** Kiek šilumos reikia 1 m² per metus ir kodėl taip manome. */
@@ -262,10 +299,10 @@ export function sildymasMetams(b: Bustas, ik: Ikainiai): Eilute {
   const P = b.plotas ?? 0;
   const bendra = { id: 'sildymas1', pav: 'Šildymas per metus', vnt: '€' };
   if (b.sildymasMetams) {
-    const s = b.sildymasMetams, p = ik.saskaitos_paklaida;
+    const s = b.sildymasMetams;
     return {
-      ...bendra, nuo: s * (1 - p.iki / 100), iki: s * (1 + p.iki / 100), formule: 'metinė suma iš sąskaitų ± paklaida dėl skirtingų žiemų',
-      zingsniai: [{ pav: 'Pagal sąskaitas', reiksme: euraiTiksliai(s) }], ikainiai: ['saskaitos_paklaida'],
+      ...bendra, nuo: s, iki: s, formule: 'jūsų įrašyta metinė suma iš sąskaitų', zingsniai: [{ pav: 'Pagal sąskaitas', reiksme: euraiTiksliai(s) }], ikainiai: [],
+      pastaba: 'Šaltą žiemą suma gali būti maždaug penktadaliu didesnė. Geriausia įrašyti kelių metų vidurkį.',
     };
   }
   const q = silumosPoreikis(b, ik), k = silumosKaina(b, ik);
@@ -304,8 +341,10 @@ export function sildymas(b: Bustas, ik: Ikainiai, n: Metai): Eilute {
     const gg = g[galas] / 100, s = augantiSuma(m[galas], gg, iki);
     return s + augantiSuma(Math.min(po[galas], m[galas]), gg, n) - augantiSuma(Math.min(po[galas], m[galas]), gg, iki);
   };
+  // Ta pati pradžios data kaip įmokų eilutėje: palankiu atveju renovacija vėliau, blogu anksčiau.
+  const ab = [dalimis('nuo', pl.iki), dalimis('iki', pl.nuo)];
   return {
-    ...pagr, nuo: dalimis('nuo', pl.nuo), iki: dalimis('iki', pl.iki),
+    ...pagr, nuo: Math.min(...ab), iki: Math.max(...ab),
     formule: 'iki renovacijos kaip dabar, po jos kaip naujame name; kiekvienais metais pridedamas brangimas',
     zingsniai: [{ pav: 'Dabar per metus', reiksme: intervalas(m) }, { pav: 'Po renovacijos', reiksme: intervalas(po) }, { pav: 'Renovacija po', reiksme: intervalasTiksliai(pl, 'm.') }, ...m.zingsniai, augimoZ],
     ikainiai: [...new Set([...m.ikainiai, ...po.ikainiai, 'renovacija_pradzia', 'kainu_augimas'])],
@@ -399,15 +438,16 @@ export interface TikrojiKaina {
   laikotarpis: Record<Metai, { eilutes: Grupe; viso: Intervalas }>;
   /** Neįtraukta į sumą */
   rizika: Eilute | null;
+  galimos: Record<Metai, Grupe>;
 }
 
 export function tikrojiKaina(
   b: Bustas, ik: Ikainiai, siemet: number, paskola: number,
   radiniai: Partial<Record<Elementas, ElementoBusena>> = {}, papildomi: Eilute[] = [],
-  palukanos: (n: Metai) => Eilute | null = () => null,
+  palukanos: (n: Metai) => Eilute | null = () => null, jauna = false,
 ): TikrojiKaina {
   const kaina = b.kaina ?? 0;
-  const p = pirkimoIslaidos(b, ik, paskola);
+  const p = pirkimoIslaidos(b, ik, paskola, jauna);
   const r0 = remontas(b, ik, siemet, radiniai);
   const r = grupe(r0.id, r0.pav, [...r0.eilutes, ...papildomi]);
   const isKarto = suma([{ nuo: kaina, iki: kaina }, p, r]);
@@ -416,5 +456,5 @@ export function tikrojiKaina(
     const g = grupe('gyvenimas', `Gyvenimas per ${n} metų`, e);
     return { eilutes: g, viso: suma([isKarto, g]) };
   };
-  return { kaina, pirkimas: p, remontas: r, isKarto, laikotarpis: { 10: laik(10), 20: laik(20) }, rizika: renovacijosRizika(b, ik) };
+  return { kaina, pirkimas: p, remontas: r, isKarto, laikotarpis: { 10: laik(10), 20: laik(20) }, rizika: renovacijosRizika(b, ik), galimos: { 10: galiPrisideti(b, ik, siemet, paskola, 10, radiniai), 20: galiPrisideti(b, ik, siemet, paskola, 20, radiniai) } };
 }

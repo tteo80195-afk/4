@@ -1,5 +1,5 @@
 import type { Bustas, Eilute, ElementoBusena, Elementas } from '../tipai';
-import { elementaiPagalTipa } from '../skaiciai/kaina';
+import { APIMA, elementaiPagalTipa } from '../skaiciai/kaina';
 import { punktaiBustui, type Punktas } from './punktai';
 
 export type Lygis = 'neaisku' | 'maza' | 'vidutine' | 'didele';
@@ -34,6 +34,7 @@ export function apziurosPoveikis(b: Bustas): { elementai: Partial<Record<Element
   const papildomi: Eilute[] = [], beKainos: Punktas[] = [], gali = elementaiPagalTipa(b.tipas);
   for (const p of rizika(b).blogi) {
     const s = b.apziura[p.id]?.samata;
+    if (s && p.elementas && APIMA[b.bukle]?.includes(p.elementas)) continue; // jau yra bendrame remonte
     if (s) {
       papildomi.push({ id: `samata_${p.id}`, pav: p.radinys, vnt: '€', nuo: s, iki: s, formule: 'jūsų įrašyta meistro sąmata', zingsniai: [{ pav: 'Iš apžiūros', reiksme: p.klausimas }], ikainiai: [] });
       if (p.elementas) elementai[p.elementas] = 'pakeista'; // sąmata pakeičia mūsų ruožą

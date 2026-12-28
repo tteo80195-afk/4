@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { NUMATYTIEJI } from '../src/skaiciai/ikainiai';
-import { augantiSuma, anuitetas, bendrija, pirkimoIslaidos, remontas, renovacija, renovacijosRizika, sildymas, sildymasMetams, tikrojiKaina } from '../src/skaiciai/kaina';
-import { bankoTestas, imokosEilute, liekaGyventi, likutis, linijinis, maksPaskola, pagrindas, palukanosPer } from '../src/skaiciai/paskola';
+import { augantiSuma, anuitetas, bendrija, galiPrisideti, pirkimoIslaidos, remontas, renovacija, renovacijosRizika, sildymas, sildymasMetams, tikrojiKaina } from '../src/skaiciai/kaina';
+import { bankoTestas, bustoMenuo, imokosEilute, liekaGyventi, likutis, linijinis, maksPaskola, pagrindas, palukanosPer } from '../src/skaiciai/paskola';
 import { kiekSiulyti } from '../src/skaiciai/derybos';
 import { nuomaPriesPirkima } from '../src/skaiciai/nuoma';
 import { suvestine } from '../src/skaiciai/viskas';
@@ -19,8 +19,8 @@ const F: Record<string, [number, number]> = {
   banko_mokestis: [0, 0.4], banko_mokestis_min: [0, 200], vertinimas_butas: [110, 350], draudimas_butas: [70, 250],
   remontas_tvarkingas: [10, 60], remontas_kosmetinis: [150, 350], remontas_kapitalinis: [430, 1200], elektra_m2: [28, 70], vamzdynai: [1500, 3500], vonia: [2500, 9000],
   langu_plotas: [12, 18], langai: [150, 280], kwh_senas: [85, 150], kwh_naujas: [40, 67], siluma_kaunas: [10.33, 13.03], siluma_salis: [9.52, 12.02],
-  kainu_augimas: [0, 4], saskaitos_paklaida: [20, 20], bendrija_men: [0.2, 0.75], renovacija_imoka: [2.27, 3.5], renovacija_terminas: [20, 20], renovacija_pradzia: [1, 3],
-  euribor6_siandien: [3.1, 3.2], euribor6: [2, 3.2], marza: [1.2, 1.8], dsti: [50, 50], dsti_norma: [6, 6], inasas_pirmas: [10, 10], inasas_nepirmas: [15, 15], inasas_antra: [30, 30],
+  kainu_augimas: [0, 4], bendrija_men: [0.2, 0.75], renovacija_imoka: [2.27, 3.5], renovacija_terminas: [20, 20], renovacija_pradzia: [1, 3],
+  euribor6_siandien: [3.1, 3.2], marza: [1.2, 1.8], dsti: [50, 50], dsti_norma: [6, 6], inasas_pirmas: [10, 10], inasas_nepirmas: [15, 15], inasas_antra: [30, 30],
 };
 const ik: Ikainiai = { ...NUMATYTIEJI };
 for (const [k, [nuo, iki]] of Object.entries(F)) ik[k] = { ...ik[k], nuo, iki };
@@ -40,7 +40,7 @@ describe('Pirkimo išlaidos', () => {
   it('6. brangus būstas 2 000 000: 7 400 viršija ribą, lieka 5 000 … 6 050', () => lygu(eil(pirkimoIslaidos(butas({ kaina: 2e6 }), ik, 0).eilutes, 'notaras'), 5000, 6050));
   it('7. per pusę: 444 ÷ 2 = 222 … 268,62', () => lygu(eil(pirkimoIslaidos(butas({ notaras: 'per_puse' }), ik, 0).eilutes, 'notaras'), 222, 268.62));
   it('8. trys objektai: 3 × 17,19 = 51,57 + 5 … + 6,05', () => lygu(eil(pirkimoIslaidos(butas({ objektai: 3 }), ik, 0).eilutes, 'registras'), 56.57, 57.62));
-  it('9. be paskolos nėra banko, hipotekos, vertinimo', () => expect(pirkimoIslaidos(butas(), ik, 0).eilutes.map((e) => e.id)).toEqual(['notaras', 'notaras_projektas', 'registras']));
+  it('9. be paskolos nėra banko, hipotekos, vertinimo', () => expect(pirkimoIslaidos(butas(), ik, 0).eilutes.map((e) => e.id)).toEqual(['notaras', 'registras']));
   it('10. hipoteka 250 000 € būstui: 625 viršija 360; 360 + 8,60 … 435,60 + 8,60', () => lygu(eil(pirkimoIslaidos(butas({ kaina: 250000 }), ik, 1000).eilutes, 'hipoteka'), 368.6, 444.2));
 });
 
@@ -59,7 +59,7 @@ describe('Šildymas', () => {
   it('16. metai: 50 × 85 × 0,1033 = 439,03 … 50 × 150 × 0,1303 = 977,25', () => lygu(sildymasMetams(butas(), ik), 439.03, 977.25));
   it('17. augimas: 1 000 €, 10 %, 3 m. = 1 000 + 1 100 + 1 210 = 3 310; 0 % = 3 000', () => { expect(augantiSuma(1000, 0.1, 3)).toBeCloseTo(3310, 6); expect(augantiSuma(1000, 0, 3)).toBe(3000); });
   it('18. per 10 m.: 4 390,25 … 977,25 × 12,006107 = 11 732,97', () => lygu(sildymas(butas(), ik, 10), 4390.25, 11732.97));
-  it('19. pagal sąskaitas 800 € ± 20 %: 640 … 960', () => lygu(sildymasMetams(butas({ sildymasMetams: 800 }), ik), 640, 960));
+  it('19. pagal sąskaitas 800 €: abiejuose galuose 800, per 10 m. 8 000 … 800 × 12,006107 = 9 604,89', () => { lygu(sildymasMetams(butas({ sildymasMetams: 800 }), ik), 800, 800); lygu(sildymas(butas({ sildymasMetams: 800 }), ik, 10), 8000, 9604.89); });
   it('20. sertifikate 100 kWh/m²: 50 × 100 × 0,1033 = 516,50 … 651,50', () => lygu(sildymasMetams(butas({ kwhM2: 100 }), ik), 516.5, 651.5));
 });
 
@@ -67,7 +67,7 @@ describe('Renovacija ir bendrija', () => {
   it('21. mokama 45 €/mėn., liko 7 m.: 45 × 12 × 7 = 3 780 abiem atvejais', () => lygu(renovacija(butas({ renovuotas: 'taip', renovImoka: 45, renovMetai: 7 }), ik, 10)!, 3780, 3780));
   it('22. liko 15 m., žiūrime 10: 45 × 120 = 5 400', () => lygu(renovacija(butas({ renovuotas: 'taip', renovImoka: 45, renovMetai: 15 }), ik, 10)!, 5400, 5400));
   it('23. suplanuota: 50 × 2,27 × 12 × 7 = 9 534 … 50 × 3,5 × 12 × 9 = 18 900', () => lygu(renovacija(butas({ renovacijaPlanuojama: 'taip' }), ik, 10)!, 9534, 18900));
-  it('24. suplanuotos šildymas: 1 m. po 439,03 ir 9 m. po 206,60 = 2 298,43', () => expect(sildymas(butas({ renovacijaPlanuojama: 'taip' }), ik, 10).nuo).toBeCloseTo(2298.43, 1));
+  it('24. suplanuotos šildymas palankiai: kaip ir įmokos, po 3 m.: 3 × 439,025 + 7 × 206,60 = 2 763,28', () => expect(sildymas(butas({ renovacijaPlanuojama: 'taip' }), ik, 10).nuo).toBeCloseTo(2763.28, 1));
   it('25. nesuplanuota: į sumą neįeina, rizika atskirai 113,50 … 175 €/mėn.', () => { expect(renovacija(butas(), ik, 10)).toBeNull(); lygu(renovacijosRizika(butas(), ik)!, 113.5, 175); });
   it('26. bendrija: 50 × 0,2 × 12 × 10 = 1 200 … 450 × 12,006107 = 5 402,75', () => lygu(bendrija(butas(), ik, 10)[0], 1200, 5402.75));
 });
@@ -141,5 +141,47 @@ describe('Nuoma prieš pirkimą', () => {
   it('48. išlaidos 10 000 prarandamos: su 500 € nuoma atsiperka po 20 mėn., tai yra 2 metais', () => {
     const r = nuomaPriesPirkima(100000, 0, 360, 'anuitetas', { nuoma: 500, nuomosAug: 0, bustoAug: 0, graza: 0, proc: 4, pradzia: 110000, savininko: 0, pardavimas: 0 }, 5);
     expect(r.luzis).toBe(2);
+  });
+});
+
+describe('Nežinomi dalykai ir tai, kas į sumą neįeina', () => {
+  it('49. būklė nežinoma: blogas galas yra vienas kapitalinis (50 × 1 200 = 60 000), elektra, vamzdžiai, vonia antrą kartą nepridedami', () => {
+    const e = remontas(butas({ bukle: 'nezinoma', elementai: { langai: 'pakeista' } }), ik, S); expect(e.eilutes.map((x) => x.id)).toEqual(['bukle']); lygu(e, 500, 60000);
+    lygu(remontas(butas({ bukle: 'nezinoma', elementai: { langai: 'pakeista', elektra: 'sena' } }), ik, S), 500 + 1400, 60000);
+  });
+  it('50. nieko nežinoti niekada nepigiau blogu atveju nei žinoti, kad reikia kapitalinio', () => {
+    for (const tipas of ['butas', 'namas'] as const) expect(remontas(butas({ tipas, bukle: 'nezinoma' }), NUMATYTIEJI, S).iki).toBeCloseTo(remontas(butas({ tipas, bukle: 'kapitalinis' }), NUMATYTIEJI, S).iki, 6);
+  });
+  it('51. metai ir klasė nežinomi: 50 × 40 × 0,1033 = 206,60 … 50 × 150 × 0,1303 = 977,25', () => lygu(sildymasMetams(butas({ metai: null, klase: 'nezinoma' }), ik), 206.6, 977.25));
+  it('52. jauna šeima: iki 120 000 € lieka tik 8,60 registrui, brangesniam būstui lengvatos nėra', () => {
+    lygu(eil(pirkimoIslaidos(butas(), ik, 1000, true).eilutes, 'hipoteka'), 8.6, 8.6); lygu(eil(pirkimoIslaidos(butas({ kaina: 120001 }), ik, 1000, true).eilutes, 'hipoteka'), 198.6, 238.5);
+  });
+  it('53. draudimas per 20 m.: 70 × 20 = 1 400 … 250 × 20 = 5 000, ir tik su paskola', () => {
+    lygu(eil(galiPrisideti(butas(), ik, S, 1000, 20).eilutes, 'draudimas'), 1400, 5000); expect(galiPrisideti(butas(), ik, S, 0, 20).eilutes.some((e) => e.id === 'draudimas')).toBe(false);
+  });
+  it('54. 10 metų namo šilumos siurblys per 20 m. bus keičiamas, o į būtiną remontą dar neįeina', () => {
+    const b = butas({ tipas: 'namas', metai: 2016, sildymas: 'siurblys', klase: 'A+' }), k = NUMATYTIEJI.katilas_siurblys;
+    expect(remontas(b, NUMATYTIEJI, S).eilutes.some((e) => e.id === 'katilas')).toBe(false);
+    const e = eil(galiPrisideti(b, NUMATYTIEJI, S, 0, 20).eilutes, 'keitimai'); expect(e.zingsniai.some((z) => z.pav.startsWith('Šildymo įrenginys'))).toBe(true); expect(e.nuo).toBeGreaterThanOrEqual(k.nuo);
+  });
+  it('55. suplanuota renovacija matoma mėnesio mokesčiuose: 0 … 50 × 3,5 = 175 daugiau', () => {
+    const a = bustoMenuo(butas(), ik, { nuo: 0, iki: 0 }), c = bustoMenuo(butas({ renovacijaPlanuojama: 'taip' }), ik, { nuo: 0, iki: 0 }); lygu({ nuo: c.nuo - a.nuo, iki: c.iki - a.iki }, 0, 175);
+  });
+});
+
+/** Trys projekto vadovo pavyzdžiai (DUOMENYS/05-skaiciavimo-taisykles.md) su tikrais įkainiais. Remontas ten duotas atskirai, todėl jo nelyginame. */
+describe('Vadovo pavyzdžiai centų tikslumu', () => {
+  const v: [string, Partial<Bustas>, Partial<Finansai>, Record<string, number[]>][] = [
+    ['B01', { kaina: 95000, plotas: 50, vieta: 'Kaunas', klase: 'E', bendrijosMokestis: 20 }, {}, { sandoris: [682.29, 1379.06, 682.29, 1379.06], sildymas: [4390.25, 11203.08, 8780.5, 26259.07], bendrija: [2400, 2751.33, 4800, 6448.89], palukanos: [33771.35, 39594.15, 58097.88, 68796.77] }],
+    ['B02', { kaina: 210000, plotas: 62, vieta: 'Vilnius', klase: 'A', bendrijosMokestis: 45, objektai: 3 }, { eile: 'turi', terminas: 25 }, { sandoris: [1142.17, 2300.29, 1142.17, 2300.29], sildymas: [2232, 5404.98, 4464, 12668.82], bendrija: [5400, 6190.49, 10800, 14510], palukanos: [67848.83, 79623.55, 108754.67, 128867.07] }],
+    ['B03', { kaina: 60000, plotas: 48, vieta: 'Šiauliai', klase: 'B', bendrijosMokestis: 15, renovuotas: 'taip', renovImoka: 62, renovMetai: 12 }, { suPaskola: false }, { sandoris: [244.19, 291.86, 244.19, 291.86], sildymas: [1482.24, 3590.93, 2964.48, 8416.83], bendrija: [1800, 2063.5, 3600, 4836.67], renovacija: [7440, 7440, 8928, 8928] }],
+  ];
+  for (const [vardas, b, f, laukiama] of v) it(vardas, () => {
+    const s = suvestine(butas(b), fin(f), NUMATYTIEJI, S), l = s.tk.laikotarpis;
+    for (const [id, x] of Object.entries(laukiama)) {
+      const a = id === 'sandoris' ? s.tk.pirkimas : eil(l[10].eilutes.eilutes, id), c = id === 'sandoris' ? s.tk.pirkimas : eil(l[20].eilutes.eilutes, id);
+      [a.nuo, a.iki, c.nuo, c.iki].forEach((y, i) => expect(y, `${id} ${i}`).toBeCloseTo(x[i], 1));
+    }
+    const rem = s.tk.remontas; expect(l[10].viso.nuo - rem.nuo - b.kaina!).toBeCloseTo(Object.values(laukiama).reduce((a, x) => a + x[0], 0), 1); expect(l[20].viso.iki - rem.iki - b.kaina!).toBeCloseTo(Object.values(laukiama).reduce((a, x) => a + x[3], 0), 1);
   });
 });

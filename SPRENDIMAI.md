@@ -12,9 +12,18 @@
 - **Palyginimas**: pigiausias skelbiamas tik kai jo blogas atvejis pigesnis už visų kitų palankų.
 
 ## Kur nukrypau nuo vadovo duomenų
-- `renovacija_imoka`: viršutinė riba 3,5 €/m², nes naujame APVA kvietime po 5 metų palūkanos 3 % + Euribor.
-- `euribor6_siandien` (dabartinei įmokai) atskirtas nuo ilgalaikio `euribor6` (palūkanoms per 10 ir 20 metų).
-- Pridėta: notaro projektas ir aktas 0–72,6 €, pirmų metų draudimas 70–250 €, banko mažiausias mokestis 0–200 €.
+- `renovacija_imoka`: viršutinė riba 3,5 €/m² (vadovo 3,05), nes naujame APVA kvietime po 5 metų palūkanos 3 % + Euribor. Veikia tik suplanuotą arba nežinomos įmokos renovaciją.
+- **Suplanuota renovacija** prasideda po 1–3 metų, ne iš karto, ir po jos šildymas pinga. Pradžios data šildymo ir įmokų eilutėse ta pati.
+- `banko_mokestis_min`: 180 € pagal taisykles, nors SEB skelbia 200 €.
+
+## Ko vadovo taisyklės nenustato ir ką pasirinkau
+- **Draudimas, notaro projektas, susidėvėjimas per 10 ar 20 metų, sienų šiltinimas** nėra „Iš viso“ dalis. Jie rodomi greta, bloke „Dar gali prisidėti“, kad suma sutaptų su taisyklėmis, bet žmogus tikras išlaidas matytų.
+- **Būklė nežinoma**: blogas galas yra vienas kapitalinis remontas. Elektra, vamzdžiai ir vonia jau jame, antrą kartą nepridedami.
+- **Klasė ir metai nežinomi**: šildymas nuo naujo iki seno namo. Žinomi seni metai ar medinės sienos: senas namas.
+- **Šildymo būdas nežinomas**: bute imame centrinį, name nuo pigiausio iki brangiausio.
+- **Atskiras namas** šilumos naudoja 1–1,3 karto daugiau už daugiabutį (prielaida). Taisyklės sako prašyti tikros sumos, todėl ją prašome įrašyti.
+- **Namui** skaičiuojami 2 registruojami objektai: namas ir sklypas.
+- **Euribor** per visą laikotarpį laikomas pastoviu (3,156 %), kaip taisyklėse. Kas būtų pakilus, rodo atskira lentelė.
 
 ## Duomenys ir privatumas
 - Viso eksporto faile yra pajamos (kad rezultatai sutaptų), apie tai parašyta prie mygtuko. **Vieno būsto** faile pajamų ir kitų paskolų nėra, nes jis skirtas siųsti.

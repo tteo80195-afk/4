@@ -208,7 +208,7 @@
    "grupe": "pirkimas",
    "pavadinimas": "Mažiausias banko sutarties mokestis",
    "nuo": 0,
-   "iki": 200,
+   "iki": 180,
    "vienetas": "€",
    "tipas": "apklausa",
    "saltiniai": [
@@ -217,7 +217,7 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Swedbank 180 €, SEB 200 €. Per akcijas mokesčio gali nebūti."
+   "pastaba": "Swedbank 180 €. SEB svetainėje 200 €. Per akcijas mokesčio gali nebūti."
   },
   "draudimas_butas": {
    "grupe": "pirkimas",
@@ -566,23 +566,11 @@
    "prielaida": true,
    "pastaba": "Atskiras namas aušta per visas sienas, stogą ir grindis."
   },
-  "saskaitos_paklaida": {
-   "grupe": "siluma",
-   "pavadinimas": "Metinės šildymo sąskaitos svyravimas dėl žiemos",
-   "nuo": 20,
-   "iki": 20,
-   "vienetas": "%",
-   "tipas": "prielaida",
-   "saltiniai": [],
-   "patikrinta": "2026-12-28",
-   "prielaida": true,
-   "pastaba": "LŠTA: 2025–2026 m. sezoną suvartota apie 21 % daugiau nei įprastai."
-  },
   "kainu_augimas": {
    "grupe": "siluma",
    "pavadinimas": "Šildymo ir bendrijos mokesčių brangimas",
    "nuo": 0,
-   "iki": 4,
+   "iki": 3,
    "vienetas": "% per metus",
    "tipas": "prielaida",
    "saltiniai": [],
@@ -657,7 +645,7 @@
   },
   "euribor6": {
    "grupe": "paskola",
-   "pavadinimas": "6 mėnesių Euribor per paskolos laikotarpį",
+   "pavadinimas": "Kaip 6 mėn. Euribor svyravo 2026 metais",
    "nuo": 2.137,
    "iki": 3.171,
    "vienetas": "%",
@@ -673,7 +661,7 @@
    "grupe": "paskola",
    "pavadinimas": "6 mėnesių Euribor dabar",
    "nuo": 3.156,
-   "iki": 3.17,
+   "iki": 3.156,
    "vienetas": "%",
    "tipas": "faktas",
    "saltiniai": [
@@ -682,7 +670,7 @@
    ],
    "patikrinta": "2026-12-24",
    "prielaida": false,
-   "pastaba": "2026-12-24: bankai.lt 3,156 %, Swedbank lentelė 3,170 %."
+   "pastaba": "2026-12-24 reikšmė. Laikome, kad ji nesikeičia: kas būtų pakilus, rodo Euribor +1, +2, +3 lentelė."
   },
   "gyvenimas_asmeniui": {
    "grupe": "paskola",

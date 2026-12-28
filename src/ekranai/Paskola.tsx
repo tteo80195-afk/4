@@ -13,6 +13,7 @@ export function FinansuForma({ f, minimalus }: { f: Finansai; minimalus?: number
       {f.suPaskola && <>
         <Pasirinkimas pav="Ar turite nekilnojamojo turto?" v={f.eile} keisti={(eile) => k({ eile })} is={[['pirmas', 'Ne, pirmas būstas'], ['turi', 'Turiu, bet be paskolos'], ['antra', 'Jau moku būsto paskolą']]}
           pagalba="Skaičiuojasi viskas, ką turite ar turėjote per 5 metus, net garažas ar žemė. Tas pats galioja kartu imančiam žmogui." />
+        {f.eile === 'pirmas' && <Pasirinkimas pav="Ar esate jauna šeima?" v={f.jaunaSeima ? 'taip' : 'ne'} keisti={(v) => k({ jaunaSeima: v === 'taip' })} is={[['ne', 'Ne'], ['taip', 'Taip']]} pagalba="Abu iki 36 metų arba vienas auginate vaiką. Tada už pirmo būsto iki 120 000 € hipoteką notarui nemokate." />}
         <div class="pora">
           <SkLaukas pav="Pradinis įnašas" vnt="€" nulis v={f.pradinis} keisti={(pradinis) => k({ pradinis })} pvz={minimalus ? skaicius(minimalus) : ''} pagalba={minimalus ? `Tuščia: mažiausias galimas, ${euraiTiksliai(minimalus)}.` : undefined} />
           <SkLaukas pav="Trukmė" vnt="m." po={0} v={f.terminas} keisti={(t) => t && k({ terminas: Math.min(30, t) })} pagalba="Daugiausia 30 metų." />
@@ -53,6 +54,7 @@ export function Paskola({ s, f, ik }: { s: Suvestine; f: Finansai; ik: Ikainiai 
             <h1 style="font:600 17px/1.3 Barlow">{f.budas === 'linijinis' ? 'Pirma mėnesio įmoka' : 'Mėnesio įmoka'}</h1>
             <Skaicius e={eil[0]} klase="didelis">{intervalas(eil[0])}</Skaicius>
             <p>Paskola {euraiTiksliai(pg.suma)}, įnašas {euraiTiksliai(pg.pradinis)}{pg.pradinisNumatytas ? ` (mažiausias galimas, ${pg.minProc}\u00a0%)` : ''}, {tikslus(pg.menesiu / 12)} m., palūkanos {tikslus(pg.proc.nuo)}–{tikslus(pg.proc.iki)}{'\u00a0'}%.</p>
+            {pg.pradinis < pg.minimalus && <p class="pastaba blogai">Tokios paskolos bankas neduos: įnašas turi būti bent {euraiTiksliai(pg.minimalus)} ({pg.minProc}&nbsp;%).</p>}
             {f.budas === 'linijinis' && <p class="pilka">Paskutinė įmoka bus {intervalas({ nuo: lin(pg.proc.nuo).paskutine, iki: lin(pg.proc.iki).paskutine })}.</p>}
           </section>
           <section class="blokas">
@@ -66,6 +68,7 @@ export function Paskola({ s, f, ik }: { s: Suvestine; f: Finansai; ik: Ikainiai 
                 </tr>); })}</tbody>
             </table>
             {f.pajamos ? <p class="maza pilka">Raudonai, kai blogu atveju lieka mažiau nei {eurai(gyv.nuo)} per mėnesį gyvenimo išlaidoms ({f.gyvenimas !== null ? 'jūsų įrašyta' : `prielaida ${f.asmenys} žm.`}).</p> : <p class="maza pilka">Įrašykite pajamas ir pamatysite, kiek liks gyventi.</p>}
+            {f.euribor === null && <p class="maza pilka">Vien 2026 metais Euribor svyravo nuo {tikslus(ik.euribor6.nuo)} iki {tikslus(ik.euribor6.iki)}&nbsp;%.</p>}
           </section>
           <section class="blokas tarpai">
             <h2>Ar bankas duotų</h2>
@@ -74,7 +77,7 @@ export function Paskola({ s, f, ik }: { s: Suvestine; f: Finansai; ik: Ikainiai 
                 {t.telpa ? 'Pagal pajamas telpate į Lietuvos banko ribą.' : 'Pagal pajamas ši paskola per didelė.'}{!t.inasasTinka && ` Įnašas per mažas: reikia bent ${euraiTiksliai(pg.minimalus)}.`}
               </p>
               <dl class="poros">
-                <div><dt>Visų įmokų dalis nuo pajamų</dt><dd><Skaicius e={{ id: 'dsti', pav: 'Įmokų dalis nuo pajamų', vnt: '%', nuo: t.dalis, iki: t.dalis, formule: '(nauja įmoka su testo palūkanomis + kitos įmokos) ÷ pajamos', zingsniai: [{ pav: 'Nauja įmoka testui', reiksme: `${tikslus(t.imoka)} € (${tikslus(t.proc)} %)` }, { pav: 'Kitos įmokos', reiksme: euraiTiksliai(f.kitosImokos ?? 0) }, { pav: 'Pajamos', reiksme: euraiTiksliai(f.pajamos!) }], ikainiai: ['dsti', 'dsti_norma'], pastaba: 'Bankas naują paskolą tikrina su ne mažesnėmis kaip 6 % palūkanomis, nors tikros mažesnės. Taip nuo 2026-08-01.' }}>{tikslus(t.dalis, 1)} %</Skaicius> iš {t.riba} %</dd></div>
+                <div><dt>Visų įmokų dalis nuo pajamų</dt><dd><Skaicius e={{ id: 'dsti', pav: 'Įmokų dalis nuo pajamų', vnt: '%', nuo: t.dalis, iki: t.dalis, formule: '(nauja įmoka su testo palūkanomis + kitos įmokos) ÷ pajamos', zingsniai: [{ pav: 'Nauja įmoka testui', reiksme: `${tikslus(t.imoka)} € (${tikslus(t.proc)} %)` }, { pav: 'Kitos įmokos', reiksme: euraiTiksliai(f.kitosImokos ?? 0) }, { pav: 'Pajamos', reiksme: euraiTiksliai(f.pajamos!) }], ikainiai: ['dsti', 'dsti_norma'], pastaba: 'Bankas naują paskolą tikrina su ne mažesnėmis kaip 6 % palūkanomis, nors tikros mažesnės. Taip nuo 2026-08-01.' }}>{tikslus(t.dalis, 1)}&nbsp;%</Skaicius> iš&nbsp;{t.riba}&nbsp;%</dd></div>
                 <div><dt>Didžiausia paskola</dt><dd><Skaicius e={{ id: 'maks', pav: 'Didžiausia paskola pagal pajamas', vnt: '€', nuo: t.maks, iki: t.maks, formule: 'paskola, kurios įmoka su testo palūkanomis dar telpa į ribą', zingsniai: [{ pav: 'Didžiausia nauja įmoka', reiksme: `${tikslus(t.maksImoka)} €` }, { pav: 'Testo palūkanos', reiksme: `${tikslus(t.proc)} %` }, { pav: 'Trukmė', reiksme: `${pg.menesiu} mėn.` }], ikainiai: ['dsti', 'dsti_norma', 'terminas'], pastaba: 'Bankas gali pasiūlyti ir mažiau: jis vertina darbo stažą, amžių, išlaikytinius.' }}>{euraiTiksliai(Math.floor(t.maks))}</Skaicius></dd></div>
                 <div><dt>Mažiausias įnašas</dt><dd>{euraiTiksliai(pg.minimalus)}</dd></div>
               </dl>

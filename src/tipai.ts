@@ -74,6 +74,8 @@ export interface Finansai {
   marza: number | null;
   budas: 'anuitetas' | 'linijinis';
   eile: 'pirmas' | 'turi' | 'antra';
+  /** Jauna šeima pagal įstatymą: už pirmo būsto hipoteką notarui nemoka */
+  jaunaSeima: boolean;
   pajamos: number | null;
   kitosImokos: number | null;
   gyvenimas: number | null;

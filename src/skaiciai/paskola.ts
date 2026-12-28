@@ -1,5 +1,5 @@
 import type { Bustas, Eilute, Finansai, Ikainiai, Intervalas } from '../tipai';
-import { euraiTiksliai, intervalas, intervalasTiksliai, skaicius, tikslus } from './formatas';
+import { euraiTiksliai, intervalas, intervalasTiksliai, skaicius } from './formatas';
 import { anuitetas } from './kaina';
 
 export { anuitetas };
@@ -47,9 +47,7 @@ export interface PaskolosPagrindas {
   menesiu: number;
   /** Mažiausias įnašas eurais */
   minimalus: number;
-  /** Palūkanos skaičiuojant visą laikotarpį: Euribor ruožas platesnis */
-  procIlgas: Intervalas;
-  /** Metinės palūkanos dabar */
+  /** Metinės palūkanos dabar; laikome, kad jos nesikeičia visą laikotarpį */
   proc: Intervalas;
 }
 
@@ -62,10 +60,9 @@ export function pagrindas(b: Bustas, f: Finansai, ik: Ikainiai): PaskolosPagrind
   const minimalus = Math.ceil(kaina - riba * (1 - minProc / 100));
   const pradinis = Math.min(kaina, numatytas ? minimalus : f.pradinis!);
   const e = f.euribor !== null ? { nuo: f.euribor, iki: f.euribor } : ik.euribor6_siandien;
-  const eIlgas = f.euribor !== null ? e : ik.euribor6;
   const m = f.marza !== null ? { nuo: f.marza, iki: f.marza } : ik.marza;
   return {
-    kaina, pradinis, pradinisNumatytas: numatytas, minProc, minimalus, procIlgas: { nuo: eIlgas.nuo + m.nuo, iki: Math.max(e.iki, eIlgas.iki) + m.iki }, suma: f.suPaskola ? kaina - pradinis : 0,
+    kaina, pradinis, pradinisNumatytas: numatytas, minProc, minimalus, suma: f.suPaskola ? kaina - pradinis : 0,
     menesiu: Math.round(f.terminas * 12), proc: { nuo: e.nuo + m.nuo, iki: e.iki + m.iki },
   };
 }
@@ -98,18 +95,20 @@ export function bustoMenuo(b: Bustas, ik: Ikainiai, sildymasMetams: Intervalas):
   const x = b.tipas === 'namas'
     ? { nuo: (P * ik.namo_prieziura.nuo) / 12, iki: (P * ik.namo_prieziura.iki) / 12 }
     : b.bendrijosMokestis !== null ? { nuo: b.bendrijosMokestis, iki: b.bendrijosMokestis } : { nuo: P * ik.bendrija_men.nuo, iki: P * ik.bendrija_men.iki };
-  const rn = b.renovImoka ?? 0;
+  // Įmoka suplanuota arba nežinoma: palankiu atveju jos nėra, blogu visa.
+  const rnGali = b.tipas === 'butas' && b.renovImoka === null && (b.renovuotas === 'taip' || b.renovacijaPlanuojama === 'taip');
+  const rn = b.tipas !== 'butas' ? { nuo: 0, iki: 0 } : rnGali ? { nuo: 0, iki: P * ik.renovacija_imoka.iki } : { nuo: b.renovImoka ?? 0, iki: b.renovImoka ?? 0 };
   return {
     id: 'busto_menuo', pav: 'Būsto mokesčiai per mėnesį', vnt: '€/mėn.',
-    nuo: sildymasMetams.nuo / 12 + x.nuo + rn + kk.nuo, iki: sildymasMetams.iki / 12 + x.iki + rn + kk.iki,
+    nuo: sildymasMetams.nuo / 12 + x.nuo + rn.nuo + kk.nuo, iki: sildymasMetams.iki / 12 + x.iki + rn.iki + kk.iki,
     formule: 'šildymas ÷ 12 + bendrija arba namo priežiūra + renovacijos įmoka + elektra, vanduo ir kita',
     zingsniai: [
       { pav: 'Šildymas, metų vidurkis', reiksme: intervalas({ nuo: sildymasMetams.nuo / 12, iki: sildymasMetams.iki / 12 }, '€/mėn.') },
       { pav: b.tipas === 'namas' ? 'Namo priežiūra' : 'Bendrija ir kaupimas', reiksme: intervalas(x, '€/mėn.') },
-      ...(rn ? [{ pav: 'Renovacijos įmoka', reiksme: `${tikslus(rn)} €/mėn.` }] : []),
+      ...(rn.iki ? [{ pav: rnGali ? (b.renovuotas === 'taip' ? 'Renovacijos įmoka (nežinoma)' : 'Renovacijos įmoka, kai prasidės') : 'Renovacijos įmoka', reiksme: intervalas(rn, '€/mėn.') }] : []),
       { pav: 'Elektra, vanduo, kita', reiksme: intervalas(kk, '€/mėn.') },
     ],
-    ikainiai: [b.tipas === 'namas' ? 'namo_prieziura' : 'bendrija_men', 'kiti_mokesciai'],
+    ikainiai: [b.tipas === 'namas' ? 'namo_prieziura' : 'bendrija_men', ...(rnGali ? ['renovacija_imoka'] : []), 'kiti_mokesciai'],
     pastaba: 'Žiemą šildymo sąskaita bus kelis kartus didesnė už metų vidurkį.',
   };
 }
@@ -142,14 +141,14 @@ export function palukanuEilute(p: PaskolosPagrindas, f: Finansai, n: number): Ei
   if (p.suma <= 0) return null;
   const s = (proc: number) => palukanosPer(p.suma, proc, p.menesiu, n * 12, f.budas);
   return {
-    id: 'palukanos', pav: `Paskolos palūkanos per ${n} metų`, vnt: '€', nuo: s(p.procIlgas.nuo), iki: s(p.procIlgas.iki),
+    id: 'palukanos', pav: `Paskolos palūkanos per ${n} metų`, vnt: '€', nuo: s(p.proc.nuo), iki: s(p.proc.iki),
     formule: f.budas === 'linijinis' ? 'kiekvieno mėnesio likutis × mėnesio palūkanos, sudėta' : 'visos įmokos per laikotarpį − per jį grąžinta paskolos dalis',
     zingsniai: [
-      { pav: 'Paskola', reiksme: euraiTiksliai(p.suma) }, { pav: 'Palūkanos per metus', reiksme: intervalasTiksliai(p.procIlgas, '%') },
+      { pav: 'Paskola', reiksme: euraiTiksliai(p.suma) }, { pav: 'Palūkanos per metus', reiksme: intervalasTiksliai(p.proc, '%') },
       { pav: 'Trukmė', reiksme: `${skaicius(p.menesiu)} mėn.` },
     ],
-    ikainiai: [...(f.euribor === null ? ['euribor6'] : []), ...(f.marza === null ? ['marza'] : [])],
-    pastaba: 'Skaičiuojama tik kaina už pinigus. Pati paskola čia neįtraukta, nes ji jau yra būsto kainoje.',
+    ikainiai: [...(f.euribor === null ? ['euribor6_siandien'] : []), ...(f.marza === null ? ['marza'] : [])],
+    pastaba: 'Laikome, kad Euribor nesikeis. Pati paskola čia neįtraukta, nes ji jau yra būsto kainoje.',
   };
 }
 
