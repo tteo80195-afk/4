@@ -1,6 +1,6 @@
 # EIGA
 
-Atnaujinta: 2026-12-28, 17:45 (Vilnius)
+Atnaujinta: 2026-12-28, 17:52 (Vilnius)
 
 ## Veikia ir patikrinta
 | Vadovo užduotis | Būsena | Kaip tikrinta |
@@ -52,7 +52,7 @@ Atnaujinta: 2026-12-28, 17:45 (Vilnius)
 | 45. Darbo dienos per šventes | PATIKRINTI | `9c64f46`: 2026-12-28 → 2027-01-05; Velykos 8 metams (`testai/sventes.test.ts`) |
 | 46. Ataskaita netvirtina, ko niekas nematė | PATIKRINTI | `9c64f46`: „Kuo gali grėsti: …“ vietoj tvirtinimo; `testai/ataskaitos-tekstai.test.ts` |
 | 47. Greito atsakymo langelis | PATIKRINTI | `e2d2f89`: po kainos ir ploto langelis užima 15 % (390×844), 14 % (412×915) ir 16 % (360×640) ekrano; visi būklės, metų ir tipo mygtukai paspausti po vieną kiekviename dydyje |
-| 48. Patikros po paskutinio pakeitimo | PATIKRINTI | `d97287a`: `visos.sh` tris kartus iš eilės (17:39–17:43), kiekvieną kartą 242 patikros, blogai 0 |
+| 48. Patikros po paskutinio pakeitimo | PATIKRINTI | programa nuo `d97287a` nesikeitė: `visos.sh` 3 kartus iš eilės, po 242 patikras, blogai 0. Jūsų rastas `stovint` sustojimas: Escape buvo spaudžiamas dar neatsidarius langui. Uždelsus langą 300 ms, sena seka nepavyko 6 iš 6, nauja 0 iš 6. Po pataisos (`5a7c186`) dar 2 pilni paleidimai, blogai 0 |
 | 49. Be žodžio „drąsiai“ | PATIKRINTI | `e2d2f89`: `src` jo nėra |
 | 33. Galutinė patikra | PATIKRINTI | visi testai, trys naršyklės, `ar-verta-pirkti.html` iš paskutinio kodo, `npm run viena` jo nekeičia; README, kaip atsidaryti; neveikiančių sąrašas apačioje |
 
@@ -138,6 +138,7 @@ Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lė
 - „Be areštų“ ar „nėra pelėsio“ skelbime buvo rodoma kaip įspėjimas.
 
 ## Nepatikrinta arba neveikia
+Vadovo 50–53 užduotims reikia žmogaus: tikras telefonas, adresas internete, trys tikri pirkėjai, specialisto peržiūra.
 - Nebandyta tikrame telefone ir tikrame Safari: tik jų varikliai (WebKit, Firefox, Chromium) su telefono ekrano dydžiu.
 - Namo apžiūros patarimų statybų specialistas neperžiūrėjo. Kaminui ir pamatams patikimų kainų neturime, todėl jų į sumą nededame.
 - Tikro telefono dalinimosi langas nebandytas, o iPhone „Failai“ programoje failas gali atsidaryti tik kaip peržiūra.
