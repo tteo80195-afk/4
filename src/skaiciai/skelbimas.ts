@@ -256,6 +256,10 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
     if (viet && n0 === abejones.length + radimai.length) klausti('nuoteku', 'Nuotekos', 'Nuotekos vietinės. Kas tiksliai įrengta?', [{ pav: 'Valymo įrenginys', reiksme: 'valymo' }, { pav: 'Septikas ar duobė', reiksme: 'septikas' }], c(viet));
     const pre = yra(/\bpreliminar\w*\s+matav\w*|\bmatav\w*\s*[:\-]?\s*preliminar\w*/), kad = yra(/\bkadastrin\w*\s+matav\w*|\bmatav\w*\s*[:\-]?\s*kadastrin\w*|\bgeodezin\w*\s+matav\w*/);
     if (pre) deti('matavimai', 'Sklypo matavimai', 'preliminarus', 'Preliminarūs', c(pre)); else if (kad) deti('matavimai', 'Sklypo matavimai', 'kadastriniai', 'Kadastriniai', c(kad));
+    // Servitutas „per kaimyną iki jūsų“ yra privažiavimas; „per sklypą eina servitutas“ juo nėra.
+    const ber = yra(/\b(?:be\s+rusio|rusio\s+nera|nera\s+rusio)\b/), rus = yra(/\brus(?:ys|yje|iu|iai|io)\b(?!\s+nera)/), sv = yra(/\b(?:ivaziav|privaziav)\w*[^.;\n]{0,45}\bservitut\w*|\bservitut\w*[^.;\n]{0,30}\b(?:ivaziav|privaziav)\w*/);
+    if (ber) deti('rusys', 'Rūsys', 'ne', 'Nėra', c(ber)); else if (rus) deti('rusys', 'Rūsys', 'taip', 'Yra', c(rus));
+    if (sv && !/\b(?:be|nera|neturi)\s+servitut/.test(sv[0])) deti('kelias', 'Privažiavimas', 'servitutas', 'Per svetimą sklypą, yra servitutas', c(sv));
   }
 
   // ---------- Vieta ----------
@@ -265,7 +269,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const mst = (k: number[]) => MIESTAI.flatMap((x) => k.flatMap((j) => { const m = new RegExp(String.raw`(?<!(?:\biki|\blink|\bnetoli|\bnuo|\bsalia)\s+)\b${sl(x[j]).replace(/je$/, 'je?')}\b${gat}`).exec(f); return m ? [{ v: x[0], m }] : []; })).sort((a, b) => a.m.index - b.m.index || b.v.length - a.v.length)[0];
   const ms = mst([0, 2]) ?? mst([1]);
   if (et && /\p{L}{3}/u.test(et[1])) deti('vieta', 'Vieta', et[1].trim(), et[1].trim(), et[0].replace(/^[\s.;•✔-]+/, '').trim());
-  else if (raj) deti('vieta', 'Vieta', `${raj.r} r.`, `${raj.r} r.`, c(raj.m));
+  else if (raj) { const v = `${raj.r} r.${ms && !raj.r!.startsWith(ms.v.slice(0, 4)) ? `, ${ms.v}` : ''}`; deti('vieta', 'Vieta', v, v, c(raj.m)); }
   else if (ms) deti('vieta', 'Vieta', ms.v, ms.v, c(ms.m));
 
   if (!tipas && radimai.length + abejones.length >= 2) { const m = yra(/\bbust\w*|\bparduod\w*/); abejones.unshift({ laukas: 'tipas', pav: 'Tipas', klausimas: 'Ką parduoda: butą ar namą?', variantai: [{ pav: 'Butą', reiksme: 'butas' }, { pav: 'Namą ar jo dalį', reiksme: 'namas' }], citata: m ? c(m) : '' }); }

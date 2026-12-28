@@ -14,7 +14,9 @@ export function klausimai(b: Bustas): Klausimas[] {
   const A = 'Iš apžiūros';
   for (const p of r.blogi) d(A, `p_${p.id}`, p.klausti, `Rasta: ${p.radinys.toLowerCase()}.`);
   for (const p of r.nematyti) d(A, `p_${p.id}`, p.klausti, 'Apžiūroje pamatyti nepavyko.');
-  for (const s of isnarstyti(b.skelbimas).signalai.filter((x) => x.svoris >= 2)) d('Iš skelbimo', `s_${s.id}`, ({
+  // Apie tą patį neklausiame du kartus: jei klausia apžiūra ar duomenys, skelbimo ženklo nekartojame.
+  const jau = new Set([...(b.dalis ? ['dalis'] : []), ...(b.kelias !== 'bendras' && b.kelias !== 'nezinoma' ? ['servitutas'] : []), ...(b.uzbaigta === 'ne' ? ['neiregistruota'] : [])]), rasta = new Set([...r.blogi, ...r.nematyti].map((p) => p.id));
+  for (const s of isnarstyti(b.skelbimas).signalai.filter((x) => x.svoris >= 2 && !(b.tipas === 'namas' && jau.has(x.id)))) d('Iš skelbimo', `s_${s.id}`, ({
     dalis: 'Kokia dalis parduodama ir ar yra notaro patvirtinta naudojimosi tvarka?', arestas: 'Ar turtas įkeistas arba areštuotas, kas ir kada tai panaikins?', neiregistruota: 'Kas neįregistruota arba nebaigta, ir ar tai sutvarkysite iki sandorio?',
     nuomininkai: 'Kada išsikels nuomininkai ir ar galite atsiųsti nuomos sutartį?', sodai: 'Ar pastatas registruotas gyvenamuoju, kas žiemą valo kelią?', patalpos: 'Kokia registruota patalpų paskirtis, ar galima deklaruoti gyvenamąją vietą?',
     tik_grynais: 'Kodėl neparduodate su banko paskola?', servitutas: 'Kur sklype eina servitutas ir kas juo naudojasi?', pelesis: 'Kur buvo drėgmė ar pelėsis ir kaip pašalinta priežastis?',
@@ -38,9 +40,9 @@ export function klausimai(b: Bustas): Klausimas[] {
   }
   if (t === 'karkasinis') d(N, 'nuotraukos', 'Ar turite statybos nuotraukų su sandarinimu ir sandarumo bandymo protokolą?');
   if (t === 'medinis') { d(N, 'saugoma', 'Ar namas nėra kultūros paveldas arba saugomoje teritorijoje?', 'Tada net langų keitimą reikia derinti.'); d(N, 'draudimas', 'Ar namas buvo apdraustas ir kiek kainavo?', 'Medinius namus draudžia ne visos įmonės.'); }
-  if (t === 'blokinis' || t === 'murinis') d(N, 'vamzdziai_metai', 'Kada keisti vamzdžiai, stovai ir elektros laidai?');
+  if (t === 'blokinis' || t === 'murinis') d(N, 'vamzdziai_metai', b.tipas === 'namas' ? 'Kada keisti vamzdžiai ir elektros laidai?' : 'Kada keisti vamzdžiai, stovai ir elektros laidai?');
   if (t !== 'naujas') {
-    d(N, 'uzlieta', 'Ar būstas ar kaimynai buvo užlieti, kada ir kas sutvarkyta?');
+    d(N, 'uzlieta', b.tipas === 'namas' ? 'Ar kada bėgo stogas arba trūko vamzdis, kas sutvarkyta?' : 'Ar būstas ar kaimynai buvo užlieti, kada ir kas sutvarkyta?');
     d(N, 'sienos_g', 'Ar griautos arba perstumtos sienos, ar yra projektas?', 'Neįteisintas pakeitimas tampa jūsų rūpesčiu.');
   }
   if (b.tipas === 'namas') {
@@ -49,10 +51,11 @@ export function klausimai(b: Bustas): Klausimas[] {
     if (b.nuoteku === 'septikas') d(N, 'septikas', 'Kiek kartų per metus tuštinate septiką ir ar turite sutartį bei kvitus?', 'Kvitus privaloma saugoti trejus metus.');
     if (b.nuoteku === 'valymo') d(N, 'valymas', 'Kas prižiūri valymo įrenginį ir kada paskutinį kartą tirtos nuotekos?', 'Į aplinką leidžiamas nuotekas reikia ištirti kasmet.');
     if (b.vanduo !== 'miesto' || b.nuoteku !== 'miesto') d(N, 'tinklai_g', 'Ar miesto tinklai atvesti iki sklypo ir ar gavote pranešimą prisijungti?', 'Jei jūsų nuotekos neatitinka reikalavimų, prisijungti reikės per 9 mėnesius nuo pranešimo.');
-    if (b.kelias !== 'bendras') d(N, 'kelias', 'Kam priklauso privažiavimas, ar servitutas įregistruotas ir kas valo kelią žiemą?');
+    if (b.kelias !== 'bendras' && !rasta.has('kelias_t')) d(N, 'kelias', 'Kam priklauso privažiavimas, ar servitutas įregistruotas ir kas valo kelią žiemą?');
     if (b.matavimai !== 'kadastriniai') d(N, 'matavimai', 'Ar sklypo matavimai kadastriniai, o jei ne, ar atliksite juos savo lėšomis iki sandorio?', 'Mieste be tikslių ribų koordinačių parduoti negalima.');
     if (b.uzbaigta !== 'taip') d(N, 'uzbaigta', 'Ar namas, garažas ir kiti pastatai registre baigti 100 %?');
-    if (b.rusys !== 'ne') d(N, 'rusys_v', 'Ar rūsyje pavasarį būna vandens?');
+    if (b.rusys !== 'ne' && !rasta.has('rusys')) d(N, 'rusys_v', 'Ar rūsyje pavasarį būna vandens?');
+    if (b.dalis) d(N, 'dalis_plotas', 'Ar nurodytas plotas ir sklypas yra tik jūsų dalies, ar viso namo?', 'Skaičiuojame pagal jūsų dalies plotą.');
     if (b.dalis) d('Apie sandorį', 'dalis_t', 'Ar yra notaro patvirtinta ir įregistruota naudojimosi tvarka?', 'Kitaip naujas savininkas ja pasikliauti negali.');
     d(N, 'zeme', 'Kokia žemės paskirtis: namų valda, sodas ar žemės ūkio?', 'Žemės ūkio sklypui gali reikėti Nacionalinės žemės tarnybos sutikimo.');
   } else d(N, 'kaimynai', 'Kas gyvena virš buto, šalia ir po juo, ar buvo ginčų?');

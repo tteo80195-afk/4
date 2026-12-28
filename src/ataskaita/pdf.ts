@@ -30,7 +30,7 @@ export async function pdf(a: Ataskaita, p: Priemones): Promise<jsPDF> {
 
   d.setFillColor('#ffc627'); d.rect(0, 0, 210, 6, 'F'); d.setDrawColor(R); d.setLineWidth(0.3); for (let x = 5; x < 210; x += 5) d.line(x, 0, x, x % 25 ? 2 : 3.6);
   tekstas(a.antraste, 22, 'bold'); y += 1; tekstas(`${a.po} · ${a.data}`, 10.5, 'normal', PILKA); y += 5;
-  let nuo = 0;
+  let nuo: 0 | 1 | 2 = 0, virsus = 20;
   for (let i = 0; i < a.blokai.length; i++) {
     const b = a.blokai[i];
     if (b.t === 'skyrius') { y += 5; const kitas = a.blokai[i + 1]; vieta(kitas?.t === 'radinys' ? 60 : kitas?.t === 'didelis' || kitas?.t === 'lentele' ? 44 : 26); tekstas(b.tekstas, 14, 'bold'); y += 1.5; }
@@ -66,10 +66,17 @@ export async function pdf(a: Ataskaita, p: Priemones): Promise<jsPDF> {
       }
       y += eilH + 2.5;
     } else if (b.t === 'saltinis') {
-      if (!nuo) nuo = 1;
-      vieta(5 + 4 * (1 + b.nuorodos.length)); tekstas(b.pav, 9, 'bold'); tekstas(b.tekstas, 8.5, 'normal', PILKA);
-      for (const u of b.nuorodos) { sr(8.5, 'normal', '#1d4f9c'); for (const e of lauzyti(u, W)) { vieta(4); sr(8.5, 'normal', '#1d4f9c'); d.textWithLink(e, K, y + 3, { url: u }); y += 4; } }
-      y += 1.6;
+      // Šaltiniai dviem stulpeliais, kad ataskaita liktų trumpa.
+      const sw = (W - 8) / 2;
+      if (!nuo) { nuo = 1; virsus = y; }
+      sr(8.5, 'bold'); const pv = lauzyti(b.pav, sw); sr(7.5); const nr = b.nuorodos.map((u) => [u, lauzyti(u, sw)] as const), tk = lauzyti(b.tekstas, sw);
+      const h = pv.length * 3.9 + (tk.length + nr.reduce((s, [, e]) => s + e.length, 0)) * 3.5 + 2.4;
+      if (y + h > APACIA) { if (nuo === 1) { nuo = 2; y = virsus; } else { d.addPage(); nuo = 1; y = virsus = 20; } }
+      const x = nuo === 1 ? K : K + sw + 8;
+      sr(8.5, 'bold'); for (const e of pv) { d.text(e, x, y + 3); y += 3.9; }
+      sr(7.5, 'normal', PILKA); for (const e of tk) { d.text(e, x, y + 2.7); y += 3.5; }
+      sr(7.5, 'normal', '#1d4f9c'); for (const [u, ee] of nr) for (const e of ee) { d.textWithLink(e, x, y + 2.7, { url: u }); y += 3.5; }
+      y += 2.4;
     }
   }
   const n = d.getNumberOfPages();

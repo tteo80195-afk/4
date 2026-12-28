@@ -15,6 +15,12 @@ await bandyti('du langai', async (c, p) => {
   await p.waitForTimeout(200); await q.bringToFront(); await q.getByLabel('Kaip pavadinti šį būstą').fill('Kitame lange'); await q.waitForTimeout(400);
   const b = await bazeje(p, id); ok('du langai: išlieka ir atsakymai, ir pavadinimas', Object.keys(b.apziura).length === 4 && b.pavadinimas === 'Kitame lange', `${Object.keys(b.apziura).length} atsakymai, ${b.pavadinimas}`);
 });
+await bandyti('greiti atsakymai', async (c, p) => {
+  // Spaudžiame du kartus greitai ir vėl, kai tik pasikeičia klausimas: senas laikmatis neturi grąžinti atgal.
+  const id = await pavyzdys(p); await p.goto(`${url}#/b/${id}/vedlys/butini`); await p.waitForSelector('.vedlys');
+  const kelias = await p.evaluate(async () => { const k = [], galas = Date.now() + 5000; let pask = ''; while (k.length < 6 && Date.now() < galas) { const t = document.querySelector('.vedlys h1').textContent; if (t !== pask) { k.push(parseInt(document.querySelector('.vedlys .sk').textContent)); pask = t; document.querySelector('.ats.g').click(); await new Promise((r) => setTimeout(r, 70)); document.querySelector('.ats.g').click(); } await new Promise((r) => setTimeout(r, 8)); } return k; });
+  ok('greitai spaudant klausimai eina iš eilės', kelias.length === 6 && kelias.every((x, i) => !i || x === kelias[i - 1] + 1), kelias.join(' '));
+});
 await bandyti('forma', async (c, p) => {
   await p.click('text=Pridėti būstą'); await p.click('text=/ranka/i'); await p.waitForSelector('text=Būsto duomenys');
   const id = p.url().match(/b\/([^/]+)/)[1]; await p.goto(`${url}#/b/${id}/kaina`); ok('be kainos ir ploto rodo, ko trūksta', !!(await p.waitForSelector('text=Dar trūksta duomenų')));

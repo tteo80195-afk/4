@@ -94,7 +94,7 @@ export function Paskola({ s, f, ik }: { s: Suvestine; f: Finansai; ik: Ikainiai 
           </section>
         </> : <section class="rezultatas"><h1>Perkate be paskolos</h1><p>Palūkanų ir banko išlaidų neskaičiuojame. Iš karto reikės {intervalas(s.tk.isKarto)}.</p></section>}
         {lieka && <section class="blokas"><h2>Kiek lieka gyventi</h2>
-          <p style="font:600 36px/1.15 var(--sf)"><Skaicius e={lieka}>{intervalas(lieka)}</Skaicius></p>
+          <p class="lauzomas" style="font:600 36px/1.15 var(--sf)"><Skaicius e={lieka}>{intervalas(lieka)}</Skaicius></p>
           <p>per mėnesį, sumokėjus įmoką ir <Skaicius e={busto}>būsto mokesčius ({intervalas(busto)})</Skaicius>.</p>
           <p class={`pastaba ${apvalinti(lieka.nuo) >= apvalinti(gyv.iki) ? 'gerai' : lieka.nuo < gyv.nuo ? 'blogai' : ''}`}>{apvalinti(lieka.nuo) >= apvalinti(gyv.iki) ? 'Net blogu atveju lieka daugiau, nei reikia gyvenimui.' : lieka.nuo < gyv.nuo ? `Blogu atveju neužtektų gyvenimui: reikia bent ${eurai(gyv.nuo)}.` : 'Blogu atveju būtų ankšta: atsargų beveik neliktų.'}</p>
         </section>}

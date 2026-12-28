@@ -71,11 +71,14 @@ function useNeuzmigti() {
 export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: string }) {
   useNeuzmigti();
   const s = sarasas(b, rezimas);
-  let i = s.findIndex((p) => p.id === id);
+  // Be vietos adrese pradžią parenkame vieną kartą: kitaip kas atsakymą ji pasislinktų pati.
+  const pradzia = useRef<string | undefined>(undefined), laikas = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  let i = s.findIndex((p) => p.id === (id ?? pradzia.current));
   if (i < 0) {
     const vieta = b.apziurosVieta?.rezimas === rezimas ? s.findIndex((p) => p.id === b.apziurosVieta!.id) : -1;
     i = vieta >= 0 ? vieta : Math.max(0, s.findIndex((p) => !b.apziura[p.id]?.atsakymas));
   }
+  if (!id) pradzia.current = s[i].id;
   const p = s[i], r = b.apziura[p.id] ?? {}, v = VIETOS.find((x) => x.id === p.vieta)!;
   const nauja = i === 0 || s[i - 1].vieta !== p.vieta;
   const eiti = (n: number) => {
@@ -85,12 +88,17 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
   };
   /** „Tikrinti likusias“: toliau eina prie kitos neatsakytos vietos, o ne prie šalia esančios. */
   const toliau = () => eiti(rezimas === 'likusios' ? s.findIndex((x, k) => k > i && !b.apziura[x.id]?.atsakymas) : i + 1);
-  const klausimas = useRef<HTMLHeadingElement>(null);
+  const klausimas = useRef<HTMLHeadingElement>(null), blogai = useRef<HTMLDivElement>(null);
   useEffect(() => klausimas.current?.focus({ preventScroll: true }), [p.id]);
   const atsakyti = (a: Atsakymas) => {
     rasyti(b, p.id, { atsakymas: a });
-    if (a !== 'blogai') setTimeout(() => { if (location.hash.includes('/vedlys/')) toliau(); }, 140) /* jei per tą laiką išėjo kitur, negrąžiname */;
-    else keistiBusta(b.id, { apziurosVieta: { rezimas, id: p.id } });
+    clearTimeout(laikas.current); // greitai spaudant senas laikmatis nebegrąžina atgal
+    if (a !== 'blogai') laikas.current = setTimeout(() => { if (location.hash.includes('/vedlys/')) toliau(); }, 140) /* jei per tą laiką išėjo kitur, negrąžiname */;
+    else {
+      keistiBusta(b.id, { apziurosVieta: { rezimas, id: p.id } });
+      // Atsakymų juosta dengia apačią, todėl klausimą „Kiek čia darbo?“ pakeliame į matomą vietą.
+      setTimeout(() => blogai.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 60);
+    }
   };
   return (
     <div class="vedlys">
@@ -100,7 +108,7 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
       </div>
       <div class="piesinys"><Piesinelis v={p.piesinys} zyma={p.zyma} apie={p.klausimas} /></div>
       <div><h1 ref={klausimas} tabIndex={-1} style="font-size:28px;outline:none">{p.klausimas}</h1><p style="margin-top:6px">{p.kaip}</p>{nauja && <p class="pilka maza" style="margin-top:6px">{v.patarimas}</p>}</div>
-      {r.atsakymas === 'blogai' && <div class="blokas tarpai">
+      {r.atsakymas === 'blogai' && <div class="blokas tarpai" ref={blogai} style="scroll-margin-top:64px">
         <p class={`pastaba ${p.svoris === 3 ? 'blogai' : ''}`}><b>{p.svoris === 3 ? 'Sustokite: reikia specialisto. ' : p.svoris === 2 ? 'Tai kainuos. ' : 'Verta žinoti. '}</b>{p.blogai}</p>
         <ApimtiesKlausimas b={b} p={p} />
         <Irodymai b={b} p={p} />

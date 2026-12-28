@@ -14,6 +14,13 @@ export function neaiskumai(b: Bustas, s: Suvestine): string[] {
     if (b.bendrijosMokestis === null) n.push('mokestis bendrijai');
     if (b.renovuotas === 'nezinoma' && !!b.metai && b.metai < 1993) n.push('ar namas renovuotas');
   }
+  if (b.tipas === 'namas') {
+    if (b.nuoteku === 'nezinoma') n.push('kur teka nuotekos');
+    if (b.vanduo === 'nezinoma') n.push('iš kur vanduo');
+    if (b.uzbaigta === 'nezinoma') n.push('ar statyba registre baigta');
+    if (b.kelias === 'nezinoma') n.push('kam priklauso kelias iki sklypo');
+    if (b.matavimai === 'nezinoma') n.push('ar sklypo matavimai kadastriniai');
+  }
   for (const p of s.ap.beKainos) n.push(`sąmata: ${p.radinys.toLowerCase()}`);
   return n;
 }

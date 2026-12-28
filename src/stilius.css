@@ -284,3 +284,4 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
 .po-viena dt a { display: inline-block; padding: 3px 0; }
 .tik-placiai { display: none; }
 @media (min-width: 900px) { .po-viena { display: none; } .tik-placiai { display: block; } }
+.didelis.sk, .du-sk .sk, .lauzomas .sk { white-space: normal; }

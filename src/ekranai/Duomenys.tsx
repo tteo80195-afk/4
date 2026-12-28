@@ -49,7 +49,7 @@ export function Duomenys({ b }: { b: Bustas }) {
         <Pasirinkimas pav="Kaip privažiuojate" v={b.kelias} keisti={(kelias) => k({ kelias })} is={KELIAS} />
         <Pasirinkimas pav="Ar registre baigtumas 100 %?" v={b.uzbaigta} keisti={(uzbaigta) => k({ uzbaigta })} is={TAIP} />
         <Pasirinkimas pav="Ar yra rūsys?" v={b.rusys} keisti={(rusys) => k({ rusys })} is={TAIP} />
-        {b.dalis && <p class="pastaba pilnas">Perkant dalį kiti savininkai vieną mėnesį turi pirmumo teisę pirkti ta pačia kaina. Naudojimosi tvarka jus saugo tik tada, kai ji patvirtinta notaro ir įregistruota.</p>}
+        {b.dalis && <p class="pastaba pilnas">Plotą ir sklypą rašykite tik savo dalies. Perkant dalį kiti savininkai vieną mėnesį turi pirmumo teisę pirkti ta pačia kaina. Naudojimosi tvarka jus saugo tik tada, kai ji patvirtinta notaro ir įregistruota.</p>}
         {b.kelias === 'privatus' && <p class="pastaba blogai pilnas">Be įregistruoto servituto kelio savininkas gali neleisti važiuoti. Avanso nemokėkite, kol teisė privažiuoti neįregistruota.</p>}
       </div>}
       <details class="blokas" open={atv.el}>

@@ -1409,7 +1409,7 @@
    "pavadinimas": "NT mokestis: būstas, kuriame deklaruosite gyvenamąją vietą",
    "nuo": 0.1,
    "iki": 1,
-   "vienetas": "% mokestinės vertės dalies virš 450000 € per metus",
+   "vienetas": "% mokestinės vertės dalies virš 450 000 € per metus",
    "tipas": "faktas",
    "saltiniai": [
     "https://finmin.lrv.lt/lt/veiklos-sritys/mokesciai/pagrindiniai-mokesciai/nekilnojamojo-turto-mokestis/",

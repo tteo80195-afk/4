@@ -5,6 +5,7 @@ import { suvestine } from '../src/skaiciai/viskas';
 import { siaurinimai } from '../src/skaiciai/siaurina';
 import { punktaiBustui } from '../src/apziura/punktai';
 import { dokumentai, klausimai } from '../src/apziura/klausimai';
+import { isnarstyti } from '../src/skaiciai/skelbimas';
 import type { Bustas } from '../src/tipai';
 
 const n = (p: Partial<Bustas> = {}) => naujasBustas({ tipas: 'namas', kaina: 98000, plotas: 120, metai: 1984, aukstu: 2, sienos: 'murinis', sildymas: 'kietas', bukle: 'tvarkingas', ...p });
@@ -38,6 +39,16 @@ describe('Namo kelias', () => {
     const k = klausimai(n({ nuoteku: 'septikas', vanduo: 'grezinys', dalis: '1/2', kelias: 'servitutas' })).map((x) => x.id);
     expect(k).toEqual(expect.arrayContaining(['septikas', 'vandens_t', 'dalis_t', 'kelias', 'matavimai', 'uzbaigta'])); expect(klausimai(n(VISKAS)).map((x) => x.id)).not.toContain('matavimai');
     expect(dokumentai(n({ dalis: '1/2' })).map((x) => x.id)).toEqual(expect.arrayContaining(['deklaracija', 'dalis_d', 'sklypas']));
+  });
+  it('apie tą patį neklausia du kartus', () => {
+    const k = klausimai(n({ dalis: '1/2', kelias: 'servitutas', rusys: 'taip', apziura: { rusys: { atsakymas: 'blogai' } }, skelbimas: 'Parduodama 1/2 namo dalis, privažiavimas per servitutą' })).map((x) => x.id);
+    for (const x of ['s_dalis', 's_servitutas', 'rusys_v']) expect(k).not.toContain(x); expect(new Set(k).size).toBe(k.length); expect(k).toEqual(expect.arrayContaining(['p_rusys', 'kelias', 'dalis_plotas']));
+  });
+  it('skelbime rastas rūsys, privažiavimas ir miestelis', () => {
+    const g = (t: string) => Object.fromEntries(isnarstyti(t, 2026).radimai.map((x) => [x.laukas, x.reiksme]));
+    expect(g('Parduodu nama Garliavoje, Kauno raj., yra rusys. Privaziavimas per kaimyna, servitutas. 98 000 eur')).toMatchObject({ rusys: 'taip', kelias: 'servitutas', vieta: 'Kauno r., Garliava' });
+    expect(g('Namas be rūsio, per sklypą eina servitutas')).toMatchObject({ rusys: 'ne' }); expect(g('Namas be rūsio, per sklypą eina servitutas').kelias).toBeUndefined();
+    expect(g('Butas, rūsyje sandėliukas').rusys).toBeUndefined();
   });
   it('tarp klausimų, kurie siaurina ruožą, yra ir namo', () => {
     const s = siaurinimai(n(), TUSCI_FINANSAI, ik, 2026).map((x) => x.id); expect(s).toEqual(expect.arrayContaining(['nuoteku', 'vandens', 'uzbaigta', 'matavimai']));
