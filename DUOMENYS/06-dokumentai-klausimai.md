@@ -16,7 +16,7 @@
 | Gręžinio, nuotekų, dujų, krosnies dokumentai | Pardavėjas | Ar teisėta ir ar tikrinta | namas |
 
 Garantija naujai statybai: 5 m. atviriems darbams, 10 m. paslėptiems, 20 m. tyčia paslėptiems trūkumams
-(https://finonamai.lt/informacija/perkant-naujos-statybos-nama-garantija/, paieškos ištrauka; pirminis šaltinis – Civilinis kodeksas, dar tikrinsiu).
+(https://finonamai.lt/informacija/perkant-naujos-statybos-nama-garantija/, paieškos ištrauka; teisinis pagrindas – Civilinio kodekso 6.698 straipsnis, paties straipsnio teksto neatsidariau). Terminas skaičiuojamas nuo darbų perdavimo arba statybos užbaigimo.
 
 ## 10 klausimų kiekvienam pardavėjui
 1. Kodėl parduodate ir nuo kada butas parduodamas?

@@ -697,6 +697,49 @@
    "patikrinta": "2026-12-28",
    "skaityta": "visas puslapis",
    "pastaba": "Tas pats šaltinis. Kontrolei, ne sumai"
+  },
+  {
+   "id": "dujos_m3_dabar",
+   "pavadinimas": "Gamtinės dujos šildymui (301–20000 m³ per metus), galioja iki 2026-12-31",
+   "nuo": 0.69,
+   "iki": 0.69,
+   "vienetas": "€/m³ su PVM",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://vert.lt/Puslapiai/naujienos/2026-metai/2026-11-27/Patvirtinti-galutiniai-2027-m-pirmojo-pusmecio-gamtiniu-duju-tiekimo-tarifai-buitiniams-vartotojams.aspx"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "+ 1,17 €/mėn. pastovioji dalis"
+  },
+  {
+   "id": "dujos_m3_2027",
+   "pavadinimas": "Gamtinės dujos šildymui, nuo 2027-01-01",
+   "nuo": 0.95,
+   "iki": 1.01,
+   "vienetas": "€/m³ su PVM",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://vert.lt/Puslapiai/naujienos/2026-metai/2026-11-27/Patvirtinti-galutiniai-2027-m-pirmojo-pusmecio-gamtiniu-duju-tiekimo-tarifai-buitiniams-vartotojams.aspx",
+    "https://www.kaipkada.lt/naujienos/pries-pat-kaledas-naujiena-609-tukst-lietuvos-vartotoju-nuo-sausio-dujos-brangtu-maziau-nei-skelbta-anksciau-301521/"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Lapkričio 27 d. VERT patvirtino 1,01; gruodžio 16 d. pranešė ketinanti mažinti 6 ct. Galutinio sprendimo pats nepatikrinau"
+  },
+  {
+   "id": "elektra_2027",
+   "pavadinimas": "Visuomeninė elektra, vienos zonos „Standartinis“, nuo 2027-01-01",
+   "nuo": 29.5,
+   "iki": 29.5,
+   "vienetas": "ct/kWh su PVM",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://ignitis.lt/naujienos/2027-pirmojo-pusmecio-elektros-ir-duju-kainos"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Iki 2026-12-31 – 24 ct. Planas „Namai“ 28,0 ct. Nepriklausomų tiekėjų kainos kitokios"
   }
  ]
 }
