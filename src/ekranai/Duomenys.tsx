@@ -3,7 +3,8 @@ import type { Bustas, Elementas } from '../tipai';
 import { keistiBusta, trintiBusta } from '../duomenys/saugykla';
 import { elementaiPagalTipa, elementoPav } from '../skaiciai/kaina';
 import { Pasirinkimas, SkLaukas, TekstoLaukas } from '../ui/komponentai';
-import { BUKLE, KLASE, SIENOS, SILDYMAS, TAIP, TIPAS, vardas } from '../ui/zodynas';
+import { TipoVadovas } from '../apziura/TipoVadovas';
+import { BUKLE, KELIAS, KLASE, MATAVIMAI, NUOTEKOS, SIENOS, VANDUO, SILDYMAS, TAIP, TIPAS, vardas } from '../ui/zodynas';
 
 export function Duomenys({ b }: { b: Bustas }) {
   const k = (p: Partial<Bustas>) => keistiBusta(b.id, p);
@@ -29,6 +30,7 @@ export function Duomenys({ b }: { b: Bustas }) {
       <div class="blokas forma">
         <h2>Pastatas ir būklė</h2>
         <Pasirinkimas pav="Sienos" v={b.sienos} keisti={(sienos) => k({ sienos })} is={SIENOS} />
+        <TipoVadovas b={b} />
         <Pasirinkimas pav="Šildymas" v={b.sildymas} keisti={(sildymas) => k({ sildymas })} is={SILDYMAS} />
         <Pasirinkimas pav="Energinė klasė" v={b.klase} keisti={(klase) => k({ klase })} is={KLASE} pagalba="Yra skelbime arba energinio naudingumo sertifikate." />
         <Pasirinkimas pav="Būklė" v={b.bukle} keisti={(bukle) => k({ bukle })} is={BUKLE} />
@@ -37,6 +39,19 @@ export function Duomenys({ b }: { b: Bustas }) {
         {b.tipas === 'butas' && b.renovuotas === 'taip' && <div class="pora"><SkLaukas pav="Renovacijos įmoka" vnt="€/mėn." nulis v={b.renovImoka} keisti={(renovImoka) => k({ renovImoka })} pvz="45" /><SkLaukas pav="Liko mokėti" vnt="m." nulis v={b.renovMetai} keisti={(renovMetai) => k({ renovMetai })} pvz="12" /></div>}
         {b.tipas === 'butas' && senas && b.renovuotas !== 'taip' && <Pasirinkimas pav="Ar butų savininkai jau nubalsavo už renovaciją?" v={b.renovacijaPlanuojama} keisti={(renovacijaPlanuojama) => k({ renovacijaPlanuojama })} is={TAIP} />}
       </div>
+      {b.tipas === 'namas' && <div class="blokas forma placiai">
+        <h2 class="pilnas">Sklypas ir inžinerija</h2>
+        <div class="pora"><SkLaukas pav="Sklypas" vnt="a" v={b.sklypas} keisti={(sklypas) => k({ sklypas })} pvz="8" />
+          <TekstoLaukas pav="Jei perkate dalį" v={b.dalis} keisti={(dalis) => k({ dalis })} pvz="1/2" /></div>
+        <Pasirinkimas pav="Vanduo" v={b.vanduo} keisti={(vanduo) => k({ vanduo })} is={VANDUO} />
+        <Pasirinkimas pav="Nuotekos" v={b.nuoteku} keisti={(nuoteku) => k({ nuoteku })} is={NUOTEKOS} />
+        <Pasirinkimas pav="Sklypo matavimai" v={b.matavimai} keisti={(matavimai) => k({ matavimai })} is={MATAVIMAI} pagalba="Parašyta registro išraše prie sklypo." />
+        <Pasirinkimas pav="Kaip privažiuojate" v={b.kelias} keisti={(kelias) => k({ kelias })} is={KELIAS} />
+        <Pasirinkimas pav="Ar registre baigtumas 100 %?" v={b.uzbaigta} keisti={(uzbaigta) => k({ uzbaigta })} is={TAIP} />
+        <Pasirinkimas pav="Ar yra rūsys?" v={b.rusys} keisti={(rusys) => k({ rusys })} is={TAIP} />
+        {b.dalis && <p class="pastaba pilnas">Perkant dalį kiti savininkai vieną mėnesį turi pirmumo teisę pirkti ta pačia kaina. Naudojimosi tvarka jus saugo tik tada, kai ji patvirtinta notaro ir įregistruota.</p>}
+        {b.kelias === 'privatus' && <p class="pastaba blogai pilnas">Be įregistruoto servituto kelio savininkas gali neleisti važiuoti. Avanso nemokėkite, kol teisė privažiuoti neįregistruota.</p>}
+      </div>}
       <details class="blokas" open={atv.el}>
         <summary>Kas jau pakeista (susiaurina remonto ruožą)</summary>
         <div class="forma placiai" style="margin-top:12px">

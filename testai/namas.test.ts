@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { naujasBustas, TUSCI_FINANSAI } from '../src/duomenys/saugykla';
+import { NUMATYTIEJI as ik } from '../src/skaiciai/ikainiai';
+import { suvestine } from '../src/skaiciai/viskas';
+import { siaurinimai } from '../src/skaiciai/siaurina';
+import { punktaiBustui } from '../src/apziura/punktai';
+import { dokumentai, klausimai } from '../src/apziura/klausimai';
+import type { Bustas } from '../src/tipai';
+
+const n = (p: Partial<Bustas> = {}) => naujasBustas({ tipas: 'namas', kaina: 98000, plotas: 120, metai: 1984, aukstu: 2, sienos: 'murinis', sildymas: 'kietas', bukle: 'tvarkingas', ...p });
+const S = (b: Bustas) => suvestine(b, TUSCI_FINANSAI, ik, 2026), eil = (b: Bustas) => Object.fromEntries((S(b).tk.sklypas?.eilutes ?? []).map((e) => [e.id, [e.nuo, e.iki]]));
+const VISKAS: Partial<Bustas> = { vanduo: 'miesto', nuoteku: 'miesto', matavimai: 'kadastriniai', uzbaigta: 'taip', kelias: 'bendras', rusys: 'ne' };
+
+describe('Namo kelias', () => {
+  it('butas neturi namo ir sklypo išlaidų', () => expect(S(naujasBustas({ kaina: 90000, plotas: 50 })).tk.sklypas).toBeNull());
+  it('viskas sutvarkyta: lieka tik patikros (namo, ribų, kamino)', () => expect(eil(n(VISKAS))).toEqual({ patikros: [0, 500 + 200 + 130] }));
+  it('šulinys, septikas, preliminarūs matavimai ir nebaigta statyba', () => {
+    const e = eil(n({ vanduo: 'sulinys', nuoteku: 'septikas', matavimai: 'preliminarus', uzbaigta: 'ne' }));
+    expect(e).toEqual({ vanduo: [0, 12000], nuotekos: [0, 6500], matavimai: [240, 800], uzbaigimas: [900, 3000], patikros: [0, 500 + 200 + 95 + 130] });
+  });
+  it('tikroji kaina yra visų dalių suma', () => { const t = S(n({ nuoteku: 'septikas' })).tk; for (const g of ['nuo', 'iki'] as const) expect(t.isKarto[g]).toBeCloseTo(t.kaina + t.pirkimas[g] + t.remontas[g] + t.sklypas![g], 6); });
+  it('septikas kasmet: 45–750 €, valymo įrenginys 110–300 €, miesto tinklai 0 €', () => {
+    const g = (nuoteku: Bustas['nuoteku']) => S(n({ nuoteku })).tk.laikotarpis[10].eilutes.eilutes.find((e) => e.id === 'nuoteku_prieziura');
+    expect(g('miesto')).toBeUndefined(); expect(g('septikas')!.nuo).toBeCloseTo(450); expect(g('septikas')!.iki).toBeCloseTo(750 * ((1.03 ** 10 - 1) / 0.03)); expect(g('valymo')!.nuo).toBeCloseTo(1100);
+  });
+  it('drėgnas rūsys: smulkmena sumos nekeičia, „viskas“ prideda drenažą, „nežinau“ nuo nulio', () => {
+    const r = (apimtis?: 'smulku' | 'viskas') => S(n({ ...VISKAS, rusys: 'taip', apziura: { rusys: { atsakymas: 'blogai', apimtis } } }));
+    expect(r('smulku').tk.sklypas!.eilutes.map((e) => e.id)).toEqual(['patikros']); expect(r('smulku').ap.beKainos.map((p) => p.id)).toEqual(['rusys']);
+    expect(r('viskas').tk.sklypas!.eilutes[0]).toMatchObject({ id: 'darbas_rusys', nuo: 3000, iki: 10000 }); expect(r().tk.sklypas!.eilutes[0]).toMatchObject({ nuo: 0, iki: 10000 });
+    expect(r('viskas').siulyti.pasiulymas).toMatchObject({ nuo: 88000, iki: 95000 });
+  });
+  it('apžiūroje tik tai, kas šiame name yra', () => {
+    const id = (p: Partial<Bustas>) => punktaiBustui(n(p)).map((x) => x.id);
+    expect(id({})).toEqual(expect.arrayContaining(['pamatas', 'stogas_lauke', 'rusys', 'kaminas', 'katilas', 'vanduo_s', 'nuotekos', 'ribos', 'kelias_t', 'uzbaigimas_n']));
+    expect(id(VISKAS)).not.toEqual(expect.arrayContaining(['vanduo_s'])); expect(id(VISKAS)).not.toContain('nuotekos'); expect(id(VISKAS)).not.toContain('rusys');
+  });
+  it('klausimai ir dokumentai priklauso nuo atsakymų', () => {
+    const k = klausimai(n({ nuoteku: 'septikas', vanduo: 'grezinys', dalis: '1/2', kelias: 'servitutas' })).map((x) => x.id);
+    expect(k).toEqual(expect.arrayContaining(['septikas', 'vandens_t', 'dalis_t', 'kelias', 'matavimai', 'uzbaigta'])); expect(klausimai(n(VISKAS)).map((x) => x.id)).not.toContain('matavimai');
+    expect(dokumentai(n({ dalis: '1/2' })).map((x) => x.id)).toEqual(expect.arrayContaining(['deklaracija', 'dalis_d', 'sklypas']));
+  });
+  it('tarp klausimų, kurie siaurina ruožą, yra ir namo', () => {
+    const s = siaurinimai(n(), TUSCI_FINANSAI, ik, 2026).map((x) => x.id); expect(s).toEqual(expect.arrayContaining(['nuoteku', 'vandens', 'uzbaigta', 'matavimai']));
+  });
+});

@@ -92,6 +92,48 @@ const SCENOS: Record<Piesinys, { vaizdas: ComponentChildren; vietos: Record<stri
       {r(150, 70, 54, 106, '#e4e8e6')}{r(230, 40, 100, 62, '#fff')}<circle cx="258" cy="71" r="17" fill={S} />{l('M258 54v34M241 71h34', plona)}{r(286, 52, 34, 12, '#9ca6a2')}{r(286, 70, 34, 12, '#d9d3bf')}{l('M250 40V0M310 40V0', { 'stroke-width': 13, stroke: '#cfd6d3' })}</>,
     vietos: { katilas: [87, 126, 28], rekuperatorius: [294, 68, 30] },
   },
+  pamatas: {
+    vaizdas: <>{zeme(112)}<path d="M0 112H360V200H0z" fill="#c9b79d" stroke="none" />{r(60, 6, 240, 76, P)}{[20, 34, 48, 62].map((y) => l(`M60 ${y}H300`, { 'stroke-width': .8, opacity: .5 }))}{langas(150, 16, 50, 44)}{r(52, 82, 256, 78, '#b3bab6')}{r(40, 160, 280, 14, '#9ba39f')}
+      <path d="M118 82l7 14-6 12 10 14-5 14 9 24" fill="none" stroke="#111" stroke-width="3.500" /><path d="M308 106l44 12v-6H308z" fill="#8c958f" />{l('M308 106l44 11', { 'stroke-width': 4, stroke: '#69736f' })}{l('M322 98q12 0 20 8M334 99l9 8-11 1', { stroke: '#3f87b0' })}{l('M52 106 8 116', { 'stroke-width': 4, stroke: '#69736f' })}</>,
+    vietos: { trukis: [122, 110, 26], nuogrinda: [330, 110, 24] },
+  },
+  rusys_namo: {
+    vaizdas: <><path d="M0 0H360V200H0z" fill="#e3e6e2" stroke="none" />{[30, 60, 90, 120, 150].map((y) => l(`M0 ${y}H360`, { 'stroke-width': .8, stroke: '#9ba6a1' }))}{[40, 120, 200, 280].map((x) => l(`M${x} 0V30M${x + 40} 30V60M${x} 60V90M${x + 40} 90V120M${x} 120V150`, { 'stroke-width': .8, stroke: '#9ba6a1' }))}
+      <path d="M0 112q40-12 90 0t100-4 90 6 80-6V164H0z" fill="#7f9a93" opacity=".5" stroke="none" />{l('M0 112q40-12 90 0t100-4 90 6 80-6', { stroke: '#fff', 'stroke-width': 5 })}<path d="M0 164H360V200H0z" fill={T} /><path d="M200 182q30-14 80-4t30 16-70 4-40-16" fill="#3f87b0" opacity=".65" stroke="none" />{r(236, 12, 70, 34, D)}{l('M271 12v34', plona)}
+      {r(24, 150, 100, 8, M)}{l('M32 158v10M74 158v10M116 158v10', { 'stroke-width': 4, stroke: '#a88a63' })}{r(34, 116, 38, 34, '#caa67a')}{r(74, 126, 36, 24, '#e9d8b9')}</>,
+    vietos: { siena: [168, 122, 28], grindys: [252, 184, 24] },
+  },
+  vanduo: {
+    vaizdas: <><path d="M0 0H360V78H0z" fill="#eef4f6" stroke="none" /><path d="M0 78H360V200H0z" fill="#c9b79d" stroke="none" />{l('M0 78H360')}<path d="M0 158H360V200H0z" fill="#8fb9cf" stroke="none" opacity=".8" />{r(66, 44, 64, 128, '#dfe5e2')}{[66, 88, 110, 132].map((y) => l(`M66 ${y}H130`))}<path d="M69 148H127V171H69z" fill="#3f87b0" stroke="none" />
+      {l('M74 44V14M122 44V14')}<path d="M62 16 98 0l36 16z" fill="#8c6f63" />{l('M74 24h48M98 24v84', plona)}<path d="M90 108h16l-2 16H92z" fill="#9ca6a2" />{r(246, 60, 44, 18, '#9ca6a2')}{r(262, 78, 12, 122, '#e4e8e6')}{r(259, 150, 18, 34, '#69736f')}{l('M290 70h40V20h30', { 'stroke-width': 5, stroke: '#2f78a5' })}<g font-size="14" stroke="none" fill={L}><text x="140" y="72">šulinys</text><text x="184" y="72">gręžinys</text></g></>,
+    vietos: { sulinys: [98, 150, 30], grezinys: [268, 70, 24] },
+  },
+  nuotekos: {
+    vaizdas: <><path d="M0 0H360V74H0z" fill="#eef4f6" stroke="none" /><path d="M0 74H360V200H0z" fill="#c9b79d" stroke="none" />{l('M0 74H360')}{r(8, 14, 62, 76, '#e6b9a6')}<path d="M2 16 39-6l37 22z" fill="#8c6f63" />{langas(24, 30, 30, 26)}{l('M56 90v18h54', { 'stroke-width': 8, stroke: '#a5653c' })}
+      {r(110, 92, 150, 78, '#dfe5e2')}{l('M160 100v70M210 108v62')}<path d="M112 116H159V169H112z" fill="#8a7550" stroke="none" /><path d="M161 122H209V169H161z" fill="#a9a27c" stroke="none" /><path d="M211 128H258V169H211z" fill="#8fb9cf" stroke="none" />{r(122, 66, 28, 26, '#7d8885')}{r(116, 60, 40, 8, '#59635f')}{r(222, 66, 28, 26, '#7d8885')}{r(216, 60, 40, 8, '#59635f')}
+      {l('M260 126h40v34h54', { 'stroke-width': 8, stroke: '#7d9aa8' })}{lasai(314, 172)}{lasai(336, 172)}{r(176, 44, 26, 30, '#fff')}{l('M182 54h14M182 61h14', plona)}</>,
+    vietos: { bakas: [136, 120, 34], isleidimas: [324, 168, 26] },
+  },
+  kaminas: {
+    vaizdas: <><path d="M0 0H360V200H0z" fill="#f4f4f1" stroke="none" /><path d="M0 176H360V200H0z" fill={T} />{r(150, 0, 60, 120, P)}{[14, 28, 42, 56, 70, 84, 98].map((y) => l(`M150 ${y}h60`, { 'stroke-width': .8, opacity: .6 }))}{r(0, 60, 150, 16, M)}{r(210, 60, 150, 16, M)}{r(130, 120, 100, 58, '#c9cfcb')}{r(146, 132, 68, 32, L)}<path d="M160 162q4-20 14-24 0 10 8 6 12 6 12 18z" fill="#ffc627" stroke="none" />
+      <path d="M164 4l7 12-6 10 10 12-6 12" fill="none" stroke="#111" stroke-width="3.500" /><path d="M158 6q24 14 12 44-14-8-12-44" fill="#111" opacity=".25" stroke="none" />{r(280, 122, 50, 32, '#fff')}{l('M286 130h38M286 138h38M286 146h38')}<circle cx="292" cy="90" r="10" fill="#fff" /><circle cx="292" cy="90" r="3" fill="#b02a1c" stroke="none" />{r(30, 142, 70, 34, '#caa67a')}{l('M36 152h58M36 164h58', plona)}</>,
+    vietos: { plysys: [170, 32, 26], sija: [140, 68, 18], anga: [305, 138, 30] },
+  },
+  ribos: {
+    vaizdas: <><path d="M0 0H360V200H0z" fill="#dce6d5" stroke="none" /><path d="M70 24H250V176H70z" fill="#eaf1e4" stroke="#b02a1c" stroke-width="3" stroke-dasharray="9 6" />{l('M62 16H274L284 184H62z', { 'stroke-width': 4, stroke: '#8a6d5b' })}{[74, 98, 122, 146, 170, 194, 218, 242, 266].map((x) => l(`M${x} 12v8`, { stroke: '#8a6d5b' }))}{r(104, 54, 78, 60, '#e6b9a6')}{l('M104 54l39 30 39-30M143 84v30M104 114l39-30 39 30', plona)}{r(238, 124, 34, 38, '#cfd4d1')}
+      {[[70, 24], [250, 24], [250, 176], [70, 176]].map(([x, y]) => <circle cx={x} cy={y} r="5" fill="#b02a1c" stroke="none" />)}<g font-size="14" stroke="none"><text x="78" y="168" fill="#b02a1c">riba plane</text><text x="292" y="60" fill={L}>tvora</text></g>{l('M290 62 276 66', plona)}</>,
+    vietos: { tvora: [262, 92, 28], taskas: [250, 24, 18], garazas: [256, 143, 26] },
+  },
+  kelias: {
+    vaizdas: <><path d="M0 0H360V200H0z" fill="#dce6d5" stroke="none" /><path d="M0 164H360V200H0z" fill="#aab1ad" />{l('M0 182H360', { stroke: '#fff', 'stroke-dasharray': '16 12', 'stroke-width': 3 })}<path d="M60 88H300V164H60z" fill="#f3e6d3" /><path d="M60 8H300V88H60z" fill="#eaf1e4" /><path d="M206 88h36v76h-36z" fill="#ffc627" opacity=".55" stroke="none" />{l('M206 88v76M242 88v76', { 'stroke-dasharray': '7 5' })}{l('M224 156V100M216 110l8-11 8 11', { 'stroke-width': 4 })}{r(100, 22, 66, 44, '#e6b9a6')}{l('M100 22l33 22 33-22M133 44v22', plona)}{r(84, 108, 56, 40, '#cfd4d1')}
+      <g font-size="14" stroke="none" fill={L}><text x="172" y="50">jūsų sklypas</text><text x="146" y="132">kaimyno</text></g>{l('M12 34 348 14', { 'stroke-width': 1.6 })}{l('M30 16v38M20 22h20M330 2v32M320 8h20', { 'stroke-width': 3 })}</>,
+    vietos: { ivaziavimas: [224, 128, 30], linija: [262, 20, 20] },
+  },
+  registras: {
+    vaizdas: <><path d="M0 0H360V200H0z" fill="#e8ebe9" stroke="none" />{r(22, 10, 176, 180, '#fff')}<g font-size="14" stroke="none" fill={L}><text x="34" y="34" font-weight="700">Registro išrašas</text><text x="34" y="66">Paskirtis: gyvenamoji</text><text x="34" y="96">Baigtumas: 82 %</text><text x="34" y="126">Sienos: plytos</text></g>{l('M34 42h152M34 74h152M34 104h152M34 134h152', { 'stroke-width': 1, stroke: '#aab4b0' })}{l('M34 152h120M34 166h96', { 'stroke-width': 1, stroke: '#aab4b0' })}
+      {r(222, 40, 118, 120, '#fff')}<path d="M238 78h58v64h-58z" fill="#e6b9a6" /><path d="M296 100h32v42h-32z" fill="none" stroke="#b02a1c" stroke-width="3" stroke-dasharray="6 5" />{l('M267 78v64M238 110h58', plona)}<g font-size="14" stroke="none" fill={L}><text x="232" y="60">Planas</text></g></>,
+    vietos: { baigtumas: [122, 92, 30], priestatas: [312, 121, 26] },
+  },
   sklypas: {
     vaizdas: <><path d="M0 0H360V200H0z" fill="#dce6d5" stroke="none" /><path d="M0 158H360V200H0z" fill="#aab1ad" />{l('M0 179H360', { stroke: '#fff', 'stroke-dasharray': '16 12', 'stroke-width': 3 })}<path d="M78 24H238V150H78z" fill="#eaf1e4" stroke-dasharray="7 5" />{l('M70 18H246V150', { 'stroke-width': 3, stroke: '#8a6d5b' })}{r(112, 46, 76, 58, '#e6b9a6')}{l('M112 46l38 29 38-29M150 75v29M112 104l38-29 38 29', plona)}{r(194, 108, 30, 50, '#cfd4d1')}{r(199, 122, 20, 32, '#4d6f8a', { rx: 5 })}
       {r(268, 34, 70, 72, '#fff', { 'stroke-dasharray': '4 4' })}{l('M284 106V20h40M324 20v14', { stroke: '#b08200', 'stroke-width': 4 })}<path d="M10 130q20-14 44-4t18 20-40 8-22-24" fill="#3f87b0" opacity=".6" stroke="none" />{l('M22 126v-16M32 122v-18M44 124v-14', { stroke: '#5f7d45', 'stroke-width': 3 })}</>,

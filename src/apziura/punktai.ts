@@ -1,7 +1,7 @@
 import type { ApziurosTipas, Bustas, Elementas } from '../tipai';
 
-export type Vieta = 'kiemas' | 'laiptine' | 'koridorius' | 'virtuve' | 'vonia' | 'kambariai' | 'rusys' | 'katiline' | 'aplinka';
-export type Piesinys = 'blokinis' | 'murinis' | 'karkasinis' | 'medinis' | 'naujas' | 'kambarys' | 'langas' | 'skydine' | 'vonia' | 'virtuve' | 'rusys' | 'palepe' | 'radiatorius' | 'laiptine' | 'katiline' | 'sklypas';
+export type Vieta = 'kiemas' | 'laiptine' | 'koridorius' | 'virtuve' | 'vonia' | 'kambariai' | 'rusys' | 'katiline' | 'sklypas' | 'aplinka';
+export type Piesinys = 'blokinis' | 'murinis' | 'karkasinis' | 'medinis' | 'naujas' | 'kambarys' | 'langas' | 'skydine' | 'vonia' | 'virtuve' | 'rusys' | 'palepe' | 'radiatorius' | 'laiptine' | 'katiline' | 'sklypas' | 'pamatas' | 'rusys_namo' | 'vanduo' | 'nuotekos' | 'kaminas' | 'ribos' | 'kelias' | 'registras';
 
 /** Turinys yra bendra statybų praktika (projekto vadovo sąrašas ir mūsų papildymai). Tai patarimas, ne ekspertizė. */
 export interface Punktas {
@@ -29,8 +29,10 @@ export interface Punktas {
   elementas?: Elementas;
   /** Jei čia „gerai“ arba tik smulkmena, viso elemento dabar keisti nereikia */
   irodo?: boolean;
-  /** Pavienis smulkus darbas su sava kaina įkainiuose; į viso elemento keitimą jis įeina */
+  /** Darbas su sava kaina įkainiuose. Su elementu: smulkus, įeina į viso elemento keitimą. Be elemento: klausiame, kiek darbo. */
   darbas?: string;
+  /** Kas kitaip, kai perkamas namas, o ne butas */
+  namui?: Partial<Punktas>;
 }
 
 export const VIETOS: { id: Vieta; pav: string; patarimas: string }[] = [
@@ -42,6 +44,7 @@ export const VIETOS: { id: Vieta; pav: string; patarimas: string }[] = [
   { id: 'kambariai', pav: 'Kambariai', patarimas: 'Žiūrėkite į kampus, lubas ir už baldų.' },
   { id: 'rusys', pav: 'Rūsys ir stogas', patarimas: 'Paprašykite įleisti. Ant stogo nelipkite.' },
   { id: 'katiline', pav: 'Katilinė', patarimas: 'Nufotografuokite įrenginių lenteles su metais.' },
+  { id: 'sklypas', pav: 'Sklypas, vanduo ir nuotekos', patarimas: 'Pasiimkite sklypo planą ir registro išrašą.' },
   { id: 'aplinka', pav: 'Aplinka', patarimas: 'Užsukite dar kartą darbo dienos vakare.' },
 ];
 
@@ -78,10 +81,13 @@ export const PUNKTAI: Punktas[] = [
   { id: 'kinivarpos', vieta: 'kiemas', butina: true, svoris: 3, piesinys: 'medinis', zyma: 'kampas', tipai: ['medinis'],
     klausimas: 'Ar nėra skylučių su šviežiais medžio miltais?', kaip: 'Žiūrėkite į rąstų galus kampuose, palanges, sijas. Švieži miltai būna šviesūs.',
     radinys: 'Kinivarpų pažeista mediena', blogai: 'Vabzdžiai aktyvūs, mediena silpnėja.', klausti: 'Ar mediena buvo apdorota nuo kinivarpų, kada ir kuo?' },
-  { id: 'pamatas', vieta: 'kiemas', butina: true, svoris: 3, piesinys: 'medinis', zyma: 'pamatas', tipai: ['medinis', 'karkasinis'], bustas: 'namas',
-    klausimas: 'Ar namas stovi tiesiai, o pamatas be plyšių?', kaip: 'Atsitraukite ir palyginkite stogo kraigą su horizontu. Durys ir langai turi būti stačiakampiai.',
-    radinys: 'Pasviręs namas arba trūkęs pamatas', blogai: 'Namas sėda netolygiai, tvirtinimas brangus.', klausti: 'Ar pamatai stiprinti, ar yra inžinieriaus išvada?' },
-  { id: 'lietvamzdziai', vieta: 'kiemas', butina: true, svoris: 2, piesinys: 'medinis', zyma: 'lietvamzdis', tipai: ['medinis', 'karkasinis', 'murinis', 'naujas'], bustas: 'namas',
+  { id: 'pamatas', vieta: 'kiemas', butina: true, svoris: 3, piesinys: 'pamatas', zyma: 'trukis', bustas: 'namas',
+    klausimas: 'Ar pamatas be plyšių, o namas stovi tiesiai?', kaip: 'Apeikite visą namą ir žiūrėkite į pamatą. Atsitraukę palyginkite stogo kraigą su horizontu.',
+    radinys: 'Trūkęs pamatas arba pasviręs namas', blogai: 'Namas sėda netolygiai, tvirtinimas brangus.', klausti: 'Ar pamatai stiprinti, ar yra inžinieriaus išvada?' },
+  { id: 'nuogrinda', vieta: 'kiemas', butina: false, svoris: 1, piesinys: 'pamatas', zyma: 'nuogrinda', bustas: 'namas',
+    klausimas: 'Ar aplink namą yra juosta, kuri leidžia vandeniui nutekėti?', kaip: 'Trinkelės, betonas ar skalda prie sienos turi būti nuožulnūs nuo namo.',
+    radinys: 'Žemė prie namo krypsta į sieną', blogai: 'Lietaus vanduo bėga prie pamato ir į rūsį.', klausti: 'Ar prie pamatų kaupiasi vanduo, ar yra drenažas?' },
+  { id: 'lietvamzdziai', vieta: 'kiemas', butina: false, svoris: 2, piesinys: 'medinis', zyma: 'lietvamzdis', tipai: ['medinis', 'karkasinis', 'murinis', 'naujas'], bustas: 'namas',
     klausimas: 'Ar latakai sveiki ir vanduo teka nuo namo?', kaip: 'Pažiūrėkite į latakų sandūras ir į žemę po lietvamzdžiu. Prie sienos neturi stovėti balos.',
     radinys: 'Netvarkingi latakai, vanduo teka prie namo', blogai: 'Vanduo plauna pamatus ir drėkina sienas.', klausti: 'Kur nuvedamas lietaus vanduo, ar yra drenažas?' },
   { id: 'stogas_lauke', vieta: 'kiemas', butina: true, svoris: 2, piesinys: 'palepe', zyma: 'danga', bustas: 'namas', elementas: 'stogas', irodo: true,
@@ -175,6 +181,7 @@ export const PUNKTAI: Punktas[] = [
     klausimas: 'Ar aišku, kas įeina į kainą?', kaip: 'Surašykite: parkavimo vieta, sandėliukas, apdailos lygis, baldai, technika.',
     radinys: 'Neaišku, kas įeina į kainą', blogai: 'Parkavimo vieta ar sandėliukas gali kainuoti atskirai.', klausti: 'Kas tiksliai įeina į kainą: parkavimas, sandėliukas, baldai, technika?' },
   { id: 'rusys', vieta: 'rusys', butina: true, svoris: 2, piesinys: 'rusys', zyma: 'siena',
+    namui: { piesinys: 'rusys_namo', darbas: 'drenazas', klausti: 'Ar pavasarį rūsyje būna vandens, ar daryta hidroizoliacija ir drenažas?', kaip: 'Ieškokite vandens linijos ant sienos, baltų druskų ir pelėsio kvapo. Jei daiktai sukelti ant palečių, paklauskite kodėl.' },
     klausimas: 'Ar rūsyje sausa?', kaip: 'Pažiūrėkite į sienų apačią ir grindis, pauostykite. Jei rūsio nėra, praleiskite.',
     radinys: 'Drėgnas rūsys', blogai: 'Bloga hidroizoliacija arba leidžia vamzdžiai.', klausti: 'Ar rūsys buvo užlietas, kada paskutinį kartą?' },
   { id: 'rusio_vamzdziai', vieta: 'rusys', butina: false, svoris: 2, piesinys: 'rusys', zyma: 'vamzdis', tipai: ['blokinis', 'murinis'], bustas: 'butas',
@@ -183,15 +190,39 @@ export const PUNKTAI: Punktas[] = [
   { id: 'palepe', vieta: 'rusys', butina: true, svoris: 2, piesinys: 'palepe', zyma: 'gegnes', bustas: 'namas', elementas: 'stogas', irodo: true,
     klausimas: 'Ar palėpėje sausa, pro dangą nešviečia dangus?', kaip: 'Pašvieskite į gegnes ir šiltinimą: ar nėra vandens dėmių ir šlapios vatos.',
     radinys: 'Stogas leidžia vandenį', blogai: 'Reikės keisti dangą, o gal ir dalį gegnių.', klausti: 'Ar stogas tekėjo, kas ir kada taisyta?' },
-  { id: 'kaminas', vieta: 'rusys', butina: true, svoris: 3, piesinys: 'palepe', zyma: 'kaminas', bustas: 'namas',
+  { id: 'kaminas', vieta: 'rusys', butina: true, svoris: 3, piesinys: 'kaminas', zyma: 'plysys', bustas: 'namas',
     klausimas: 'Ar kaminas be plyšių ir suodžių dėmių?', kaip: 'Apžiūrėkite kaminą palėpėje: medis neturi prie jo liestis. Jei kamino nėra, praleiskite.',
     radinys: 'Įtrūkęs kaminas', blogai: 'Gaisro ir apsinuodijimo pavojus.', klausti: 'Ar turite kaminkrėčio aktą?' },
   { id: 'katilas', vieta: 'katiline', butina: true, svoris: 2, piesinys: 'katiline', zyma: 'katilas', bustas: 'namas', elementas: 'katilas', irodo: true,
     klausimas: 'Ar šildymo įrenginys jaunesnis nei 12 metų ir prižiūrėtas?', kaip: 'Nufotografuokite lentelę su metais ir modeliu. Paprašykite priežiūros įrašų.',
     radinys: 'Senas šildymo įrenginys', blogai: 'Įrenginį greitai teks keisti.', klausti: 'Kas prižiūri katilą ar siurblį, kada paskutinį kartą?' },
-  { id: 'nuotekos', vieta: 'katiline', butina: true, svoris: 2, piesinys: 'sklypas', zyma: 'vanduo', bustas: 'namas', elementas: 'nuotekos', irodo: true,
-    klausimas: 'Ar vanduo ir nuotekos prijungti prie miesto tinklų arba tvarkingi?', kaip: 'Paklauskite, kur teka nuotekos, ir paprašykite vandens tyrimo.',
-    radinys: 'Netvarkingas vanduo arba nuotekos', blogai: 'Reikės naujo gręžinio ar valymo įrenginio.', klausti: 'Ar turite vandens tyrimą ir nuotekų įrenginio dokumentus?' },
+  { id: 'kamino_oras', vieta: 'katiline', butina: false, svoris: 2, piesinys: 'kaminas', zyma: 'anga', bustas: 'namas',
+    klausimas: 'Ar katilinėje yra oro anga ir smalkių jutiklis?', kaip: 'Ieškokite grotelių sienoje arba duryse. Jutiklis būna ant lubų ar sienos.',
+    radinys: 'Katilinėje nėra oro angos arba jutiklio', blogai: 'Kūrenant be oro kaupiasi smalkės, jos nejaučiamos ir mirtinos.', klausti: 'Kada tikrinta kamino trauka ir ar yra kaminkrėčio aktas?' },
+  { id: 'vanduo_s', vieta: 'sklypas', butina: true, svoris: 2, piesinys: 'vanduo', zyma: 'sulinys', bustas: 'namas', elementas: 'vanduo', irodo: true,
+    klausimas: 'Ar šulinio ar gręžinio vanduo švarus ir jo užtenka?', kaip: 'Leiskite vandenį 10 minučių ir stebėkite spaudimą bei spalvą. Paprašykite vandens tyrimo ir gręžinio paso.',
+    radinys: 'Prastas šulinys arba gręžinys', blogai: 'Gali reikėti naujo gręžinio arba vandens filtrų.', klausti: 'Ar turite vandens tyrimą, gręžinio pasą ir ar šulinys vasarą neišdžiūsta?' },
+  { id: 'nuotekos', vieta: 'sklypas', butina: true, svoris: 2, piesinys: 'nuotekos', zyma: 'bakas', bustas: 'namas', elementas: 'nuotekos', irodo: true,
+    klausimas: 'Ar septikas ar valymo įrenginys sveikas ir be kvapo?', kaip: 'Paprašykite atidengti dangtį, bet į vidų nesilenkite. Paklauskite, kur teka išvalytas vanduo.',
+    radinys: 'Netvarkingos nuotekos', blogai: 'Reikės naujo įrenginio, o už išleidimą į žemę gresia bauda.', klausti: 'Ar turite nuotekų išvežimo sutartį ir pastarųjų metų kvitus?' },
+  { id: 'ribos', vieta: 'sklypas', butina: true, svoris: 3, piesinys: 'ribos', zyma: 'tvora', bustas: 'namas',
+    klausimas: 'Ar tvora, garažas ir šulinys stovi savo sklype?', kaip: 'Palyginkite sklypo planą su tvora: išmatuokite bent dvi kraštines žingsniais. Pasižiūrėkite, ar matavimai kadastriniai.',
+    radinys: 'Tvora ar pastatas ne ant sklypo ribos', blogai: 'Laukia ginčas su kaimynu, o tikras sklypas gali būti mažesnis.', klausti: 'Ar sklypo matavimai kadastriniai, ar kaimynai pasirašė ribų aktą?' },
+  { id: 'kelias_t', vieta: 'sklypas', butina: true, svoris: 3, piesinys: 'kelias', zyma: 'ivaziavimas', bustas: 'namas',
+    klausimas: 'Ar iki sklypo veda bendras kelias arba įregistruotas servitutas?', kaip: 'Parodykite plane, per kieno žemę įvažiuojate. Teisė važiuoti per svetimą sklypą turi būti registro išraše.',
+    radinys: 'Nėra teisės privažiuoti', blogai: 'Kelio savininkas gali uždaryti įvažiavimą, o bankas neduoti paskolos.', klausti: 'Kam priklauso kelias, ar servitutas įregistruotas ir kas jį valo žiemą?' },
+  { id: 'servitutas', vieta: 'sklypas', butina: false, svoris: 2, piesinys: 'kelias', zyma: 'linija', bustas: 'namas',
+    klausimas: 'Ar per sklypą neina svetimos linijos, vamzdžiai ar takas?', kaip: 'Dairykitės stulpų, šulinių dangčių ir pramintų takų. Palyginkite su apsaugos zonomis registro išraše.',
+    radinys: 'Per sklypą eina svetimi tinklai ar takas', blogai: 'Toje juostoje negalėsite statyti, ir ji liks pasikeitus savininkui.', klausti: 'Kokie servitutai ir apsaugos zonos įregistruoti sklype?' },
+  { id: 'uzbaigimas_n', vieta: 'sklypas', butina: true, svoris: 3, piesinys: 'registras', zyma: 'baigtumas', bustas: 'namas',
+    klausimas: 'Ar registro išraše baigtumas 100 %, o paskirtis gyvenamoji?', kaip: 'Paprašykite šviežio išrašo ir raskite šias dvi eilutes. Sodo namui paskirtis gali būti kita.',
+    radinys: 'Statyba neužbaigta registre', blogai: 'Bankas gali prašyti didesnio įnašo, o gyvenamosios vietos deklaruoti gali nepavykti.', klausti: 'Kada bus surašyta ir įregistruota statybos užbaigimo deklaracija?' },
+  { id: 'priestatai', vieta: 'sklypas', butina: false, svoris: 2, piesinys: 'registras', zyma: 'priestatas', bustas: 'namas',
+    klausimas: 'Ar visi priestatai ir pastatai yra plane?', kaip: 'Palyginkite kadastro bylos planą su tuo, ką matote: veranda, garažas, pirtis, mansarda.',
+    radinys: 'Neįregistruotas priestatas', blogai: 'Įteisinti ar nugriauti teks jums.', klausti: 'Ar visi priestatai įteisinti, ar turite jiems dokumentus?' },
+  { id: 'uzliejimas', vieta: 'sklypas', butina: false, svoris: 2, piesinys: 'sklypas', zyma: 'vanduo', bustas: 'namas',
+    klausimas: 'Ar sklypas sausas ir pavasarį?', kaip: 'Viksvos, nendrės ir gilūs grioviai rodo aukštą vandenį. Paklauskite kaimynų.',
+    radinys: 'Šlapias sklypas', blogai: 'Šlapias rūsys, sunkiau įrengti nuotekas.', klausti: 'Ar pavasarį sklype stovi vanduo?' },
   { id: 'triuksmas', vieta: 'aplinka', butina: false, svoris: 1, piesinys: 'sklypas', zyma: 'kelias',
     klausimas: 'Ar viduje tylu, kai langai uždaryti?', kaip: 'Pakartokite vakare ir piko metu.',
     radinys: 'Triukšminga vieta', blogai: 'Gatvės triukšmo nepašalinsite.', klausti: 'Ar buvo skundų dėl triukšmo?' },
@@ -201,26 +232,23 @@ export const PUNKTAI: Punktas[] = [
   { id: 'statybos', vieta: 'aplinka', butina: false, svoris: 2, piesinys: 'sklypas', zyma: 'kaimynas',
     klausimas: 'Ar šalia neplanuojamos statybos?', kaip: 'Patikrinkite tuščius sklypus teritorijų planavimo žemėlapyje tpdris.lt.',
     radinys: 'Šalia planuojamos statybos', blogai: 'Gali dingti vaizdas ir šviesa, laukia ilgos statybos.', klausti: 'Ar žinote apie planuojamas statybas šalia?' },
-  { id: 'ribos', vieta: 'aplinka', butina: true, svoris: 3, piesinys: 'sklypas', zyma: 'riba', bustas: 'namas',
-    klausimas: 'Ar tvora stovi ant ribos, o privažiavimas teisėtas?', kaip: 'Palyginkite sklypo planą su tvora. Paklauskite, kam priklauso įvažiavimas.',
-    radinys: 'Neaiškios sklypo ribos arba kelias', blogai: 'Ginčai su kaimynais ir teisės privažiuoti rizika.', klausti: 'Ar sklypo matavimai kadastriniai, ar kelio servitutas įregistruotas?' },
-  { id: 'uzliejimas', vieta: 'aplinka', butina: false, svoris: 2, piesinys: 'sklypas', zyma: 'vanduo', bustas: 'namas',
-    klausimas: 'Ar sklypas sausas ir pavasarį?', kaip: 'Viksvos, nendrės ir gilūs grioviai rodo aukštą vandenį. Paklauskite kaimynų.',
-    radinys: 'Šlapias sklypas', blogai: 'Šlapias rūsys, sunkiau įrengti nuotekas.', klausti: 'Ar pavasarį sklype stovi vanduo?' },
 ];
 
 export function numatytasTipas(b: Bustas, siemet = new Date().getFullYear()): ApziurosTipas {
   if (b.apziurosTipas) return b.apziurosTipas;
   if (b.sienos === 'medinis') return 'medinis';
-  if (b.sienos === 'karkasinis') return 'karkasinis';
+  // Bute „karkasinis“ reiškia betoninį karkasą, o ne medinį.
+  if (b.sienos === 'karkasinis' && b.tipas === 'namas') return 'karkasinis';
   if (b.metai && b.metai >= siemet - 10) return 'naujas';
   if (b.sienos === 'blokinis') return 'blokinis';
-  if (b.sienos === 'monolitinis') return 'naujas';
+  if (b.sienos === 'monolitinis' || b.sienos === 'karkasinis') return 'naujas';
   if (b.sienos === 'murinis' || b.tipas === 'namas') return 'murinis';
   return b.metai && b.metai >= 1960 && b.metai <= 1992 ? 'blokinis' : 'murinis';
 }
 
 export function punktaiBustui(b: Bustas): Punktas[] {
   const t = numatytasTipas(b);
-  return PUNKTAI.filter((p) => (!p.tipai || p.tipai.includes(t)) && (!p.bustas || p.bustas === b.tipas) && !(p.elementas === 'katilas' && b.sildymas === 'centrinis'));
+  return PUNKTAI.filter((p) => (!p.tipai || p.tipai.includes(t)) && (!p.bustas || p.bustas === b.tipas) && !(p.elementas === 'katilas' && b.sildymas === 'centrinis')
+    && !(b.tipas === 'namas' && ((p.elementas === 'vanduo' && b.vanduo === 'miesto') || (p.elementas === 'nuotekos' && b.nuoteku === 'miesto') || (p.id === 'rusys' && b.rusys === 'ne'))))
+    .map((p) => (b.tipas === 'namas' && p.namui ? { ...p, ...p.namui } : p));
 }

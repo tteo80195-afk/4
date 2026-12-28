@@ -8,7 +8,7 @@ export type Vanduo = 'miesto' | 'grezinys' | 'sulinys' | 'nezinoma';
 export type Nuotekos = 'miesto' | 'valymo' | 'septikas' | 'nezinoma';
 export type Matavimai = 'kadastriniai' | 'preliminarus' | 'nezinoma';
 export type Kelias = 'bendras' | 'servitutas' | 'privatus' | 'nezinoma';
-export type Elementas = 'langai' | 'elektra' | 'vamzdynai' | 'vonia' | 'stogas' | 'katilas' | 'fasadas' | 'nuotekos';
+export type Elementas = 'langai' | 'elektra' | 'vamzdynai' | 'vonia' | 'stogas' | 'katilas' | 'fasadas' | 'nuotekos' | 'vanduo';
 /** „tvarkinga“ ir „gali“ (gal keisti, gal ne) ateina tik iš apžiūros */
 export type ElementoBusena = 'pakeista' | 'sena' | 'nezinoma' | 'tvarkinga' | 'gali';
 export type Apimtis = 'smulku' | 'viskas' | 'nezinau';

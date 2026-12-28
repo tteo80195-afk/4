@@ -11,6 +11,10 @@
    "pav": "Remontas"
   },
   {
+   "id": "sklypas",
+   "pav": "Namas ir sklypas"
+  },
+  {
    "id": "siluma",
    "pav": "Šildymas ir energija"
   },
@@ -389,7 +393,7 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Rinkos kainos: gręžinys 3 500–8 000 €, valymo įrenginys 2 400–6 000 €. Apatinė riba: keičiamas tik valymo įrenginys. Viršutinė: abu."
+   "pastaba": "Bendra abiejų darbų suma palyginimui. Skaičiuojame atskirai: gręžinį ir valymo įrenginį."
   },
   "trukme_langai": {
    "grupe": "remontas",
@@ -1475,6 +1479,227 @@
    "skaityta": "visas puslapis",
    "pastaba": "Lapkričio–kovo sąskaitų vidurkis: pernai ir šią, šaltesnę, žiemą. Padeda pasitikrinti, į sumas neįeina.",
    "prielaida": false
+  },
+  "kadastriniai_matavimai": {
+   "grupe": "sklypas",
+   "pavadinimas": "Sklypo kadastriniai matavimai",
+   "nuo": 240,
+   "iki": 800,
+   "vienetas": "€/sklypas",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://geoinzinierius.lt/kainos/",
+    "https://www.geomanai.lt/zemes-sklypu-geodeziniai-kadastriniai-matavimai"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Vieno sklypo iki 25–200 arų kaina. Sutarkite, kad matavimus apmokėtų pardavėjas."
+  },
+  "vandentiekio_prijungimas": {
+   "grupe": "sklypas",
+   "pavadinimas": "Prijungimas prie miesto vandentiekio ir nuotekų",
+   "nuo": 1700,
+   "iki": 6000,
+   "vienetas": "€/namas",
+   "tipas": "prielaida",
+   "saltiniai": [
+    "https://laukoinzinerija.lt/buitines-nuotekos/",
+    "https://www.vv.lt/papildomos-paslaugos/vandentiekio-nuoteku-tinklu-projektavimas/",
+    "https://www.prienuvandenys.lt/paslaugos/nuoteku-ir-vandentiekio-tinklu-ivedimas/"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": true,
+   "pastaba": "Mūsų sudėtis iš projekto, vamzdyno ir prijungimo kainų. Viską lemia atstumas iki tinklų ir ar reikia ardyti asfaltą."
+  },
+  "grezinys": {
+   "grupe": "sklypas",
+   "pavadinimas": "Naujas vandens gręžinys su įranga",
+   "nuo": 3500,
+   "iki": 12000,
+   "vienetas": "€/gręžinys",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://statykprotingai.lt/blog/vandens-grezinys-kaina-2026",
+    "https://gelduva.lt/naujienos/vandens-grezinio-kaina"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Priklauso nuo gylio: 100 m gręžinys gali kainuoti beveik 20 000 €. Paklauskite kaimynų, kokio gylio jų gręžiniai."
+  },
+  "nuoteku_irenginys": {
+   "grupe": "sklypas",
+   "pavadinimas": "Biologinis nuotekų valymo įrenginys su montavimu (4–6 asm.)",
+   "nuo": 2400,
+   "iki": 6500,
+   "vienetas": "€/namas",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://bnvi.lt/nuoteku-valymo-irenginiu-kaina-lietuvoje-nuo-ko-ji-priklauso/",
+    "https://laukoinzinerija.lt/nuoteku-valymo-irenginiai/"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "4–6 žmonėms, su montavimu. Išvalyto vandens nuvedimas ir elektros kabelis gali kainuoti papildomai."
+  },
+  "septiko_istustinimas": {
+   "grupe": "sklypas",
+   "pavadinimas": "Septiko ar nuotekų duobės ištuštinimas",
+   "nuo": 45,
+   "iki": 125,
+   "vienetas": "€/kartas",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://www.prienuvandenys.lt/paslaugos/nuoteku-isvezimas-asenizacinemis-masinomis/",
+    "https://www.eku.lt/papild/636"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Priklauso nuo talpos ir savivaldybės."
+  },
+  "valymo_irenginio_prieziura": {
+   "grupe": "sklypas",
+   "pavadinimas": "Valymo įrenginio priežiūros vizitai per metus",
+   "nuo": 110,
+   "iki": 300,
+   "vienetas": "€/metai",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://www.ekspertai.lt/nuoteku_valymo_irenginiai/straipsniai/kiek-kainuoja-nuoteku-valymo-irenginio-prieziura-per-metus"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Meistro vizitai. Elektra, dumblo išvežimas ir kasmetinis nuotekų tyrimas mokami atskirai."
+  },
+  "kaminas_remontas": {
+   "grupe": "sklypas",
+   "pavadinimas": "Kamino įdėklas arba remontas",
+   "nuo": 250,
+   "iki": 1800,
+   "vienetas": "€/kaminas",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "http://www.kaminuvalymas.lt/index.php/kainos/",
+    "https://zidiniuportalas.lt/products/ideklas-5m-200-su-montavimu-nerudijancio-plieno-apvalus-kamino-ideklas-pilnas-komplektas-su-montavimo-darbais/"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Įdėklas ar nedidelis remontas, ne permūrijimas. Skilusiam kaminui reikia sąmatos, todėl į sumas neįeina."
+  },
+  "kaminkretys": {
+   "grupe": "sklypas",
+   "pavadinimas": "Kaminkrėtys: valymas ir patikros aktas",
+   "nuo": 40,
+   "iki": 130,
+   "vienetas": "€/kartas",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://www.domustuta.lt/kaminu-valymas/",
+    "https://paslaugos.lt/kainos/kaminu-valymas"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Su traukos patikra ir aktu brangiau, vien valymas pigiau."
+  },
+  "drenazas": {
+   "grupe": "sklypas",
+   "pavadinimas": "Pamatų drenažas aplink namą",
+   "nuo": 3000,
+   "iki": 10000,
+   "vienetas": "€/namas",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://statybuapzvalga.lt/%F0%9F%92%A7-drenazo-irengimo-kaina-2026-m-sklypo-pamatu-ir-lietaus-vandens-nuvedimas/",
+    "https://laukoinzinerija.lt/drenazas/"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Be PVM. Namui su rūsiu gali kainuoti ir daugiau kaip 12 000 €, o hidroizoliacija mokama atskirai."
+  },
+  "geodezininkas": {
+   "grupe": "sklypas",
+   "pavadinimas": "Sklypo ribų parodymas vietoje",
+   "nuo": 100,
+   "iki": 200,
+   "vienetas": "€/sklypas",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://www.geomanai.lt/ribozenkliai-neprivalomi-2026",
+    "https://www.geotera.lt/kainos/"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Parodo, kur tiksliai eina riba, kai jos koordinatės jau nustatytos."
+  },
+  "namo_patikra": {
+   "grupe": "sklypas",
+   "pavadinimas": "Namo patikra su specialistu prieš perkant",
+   "nuo": 300,
+   "iki": 500,
+   "vienetas": "€/namas",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://www.ntpatikra.lt/namokotedzo-kokybes-patikra-pries-pirkima",
+    "https://www.ekspertai.lt/statiniu_ekspertizes/busto-kokybes-patikra-pries-pirkima"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Paklauskite, ar įeina stogas, rūsys, termovizorius ir rašytinė ataskaita."
+  },
+  "vandens_tyrimas": {
+   "grupe": "sklypas",
+   "pavadinimas": "Šulinio ar gręžinio vandens tyrimas",
+   "nuo": 55,
+   "iki": 95,
+   "vienetas": "€/tyrimas",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://www.vv.lt/papildomos-paslaugos/vandens-tyrimai/"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Šulinio ar gręžinio vandens tyrimas. Mėginio paėmimas gali kainuoti papildomai."
+  },
+  "statybos_uzbaigimas": {
+   "grupe": "sklypas",
+   "pavadinimas": "Statybos užbaigimo dokumentai (pridavimas)",
+   "nuo": 900,
+   "iki": 3000,
+   "vienetas": "€/namas",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://www.geomanai.lt/statybos-uzbaigimo-deklaracija",
+    "https://vienagrupe.lt/namo-pridavimas/"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Tik dokumentai, be likusių statybos darbų."
+  },
+  "energinis_sertifikatas": {
+   "grupe": "sklypas",
+   "pavadinimas": "Energinio naudingumo sertifikatas namui",
+   "nuo": 150,
+   "iki": 500,
+   "vienetas": "€/namas",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://naudingumosertifikatas.lt/energinio-naudingumo-sertifikavimas-ir-darbu-kaina/",
+    "https://pastatyk.lt/straipsniai/energinis-naudingumas/"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Senam namui pigiau, naujam A klasės brangiau. Turi pateikti pardavėjas."
+  },
+  "septiko_kartai": {
+   "grupe": "sklypas",
+   "pavadinimas": "Kiek kartų per metus tuštinti septiką ar duobę",
+   "nuo": 1,
+   "iki": 6,
+   "vienetas": "kartai",
+   "tipas": "prielaida",
+   "saltiniai": [],
+   "patikrinta": "2026-12-28",
+   "prielaida": true,
+   "pastaba": "Kelių kamerų septiką užtenka tuštinti kartą per metus. Sandarią duobę šeimai gali tekti tuštinti kas mėnesį ar du: paprašykite kvitų."
   }
  }
 }

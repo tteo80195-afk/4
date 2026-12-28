@@ -3,7 +3,8 @@ Paleidimas: git show origin/uzduotys:DUOMENYS/ikainiai.json | python3 irankiai/p
 Mūsų papildomi įkainiai lieka; sutampantys id perrašomi, išskyrus SKIRIASI (priežastys SPRENDIMAI.md)."""
 import json, sys
 SKIRIASI = {'euribor6'}
-PASTABOS = {  # vadovo darbinės pastabos, perrašytos žmogui, kuris skaito įkainių puslapį
+PASTABOS = {
+    'nuotekos': 'Bendra abiejų darbų suma palyginimui. Skaičiuojame atskirai: gręžinį ir valymo įrenginį.',  # vadovo darbinės pastabos, perrašytos žmogui, kuris skaito įkainių puslapį
     'notaras_pirkimas': 'Mažesnis skaičius be PVM, didesnis su 21 % PVM.',
     'notaras_hipoteka': 'Mažesnis skaičius be PVM, didesnis su 21 % PVM. Jauna šeima už pirmą būstą iki 120 000 € nemoka.',
     'rc_nuosavybe': 'Butas, sandėliukas ir garažas gali būti trys atskiri objektai.',

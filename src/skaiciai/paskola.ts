@@ -1,6 +1,6 @@
 import type { Bustas, Eilute, Finansai, Ikainiai, Intervalas } from '../tipai';
 import { euraiTiksliai, intervalas, intervalasTiksliai, skaicius } from './formatas';
-import { anuitetas } from './kaina';
+import { anuitetas, sklypoPrieziura } from './kaina';
 
 export { anuitetas };
 
@@ -98,17 +98,20 @@ export function bustoMenuo(b: Bustas, ik: Ikainiai, sildymasMetams: Intervalas):
   // Įmoka suplanuota arba nežinoma: palankiu atveju jos nėra, blogu visa.
   const rnGali = b.tipas === 'butas' && b.renovImoka === null && (b.renovuotas === 'taip' || b.renovacijaPlanuojama === 'taip');
   const rn = b.tipas !== 'butas' ? { nuo: 0, iki: 0 } : rnGali ? { nuo: 0, iki: P * ik.renovacija_imoka.iki } : { nuo: b.renovImoka ?? 0, iki: b.renovImoka ?? 0 };
+  // Nuotekos ir kaminas be brangimo, kad mėnuo būtų šiandienos kainomis.
+  const sp = sklypoPrieziura(b, { ...ik, kainu_augimas: { ...ik.kainu_augimas, nuo: 0, iki: 0 } }, 10), sm = { nuo: sp.reduce((a, e) => a + e.nuo, 0) / 120, iki: sp.reduce((a, e) => a + e.iki, 0) / 120 };
   return {
     id: 'busto_menuo', pav: 'Būsto mokesčiai per mėnesį', vnt: '€/mėn.',
-    nuo: sildymasMetams.nuo / 12 + x.nuo + rn.nuo + kk.nuo, iki: sildymasMetams.iki / 12 + x.iki + rn.iki + kk.iki,
-    formule: 'šildymas ÷ 12 + bendrija arba namo priežiūra + renovacijos įmoka + elektra, vanduo ir kita',
+    nuo: sildymasMetams.nuo / 12 + x.nuo + rn.nuo + sm.nuo + kk.nuo, iki: sildymasMetams.iki / 12 + x.iki + rn.iki + sm.iki + kk.iki,
+    formule: b.tipas === 'namas' ? 'šildymas ÷ 12 + namo, nuotekų ir kamino priežiūra + elektra, vanduo ir kita' : 'šildymas ÷ 12 + bendrija + renovacijos įmoka + elektra, vanduo ir kita',
     zingsniai: [
       { pav: 'Šildymas, metų vidurkis', reiksme: intervalas({ nuo: sildymasMetams.nuo / 12, iki: sildymasMetams.iki / 12 }, '€/mėn.') },
       { pav: b.tipas === 'namas' ? 'Namo priežiūra' : 'Bendrija ir kaupimas', reiksme: intervalas(x, '€/mėn.') },
       ...(rn.iki ? [{ pav: rnGali ? (b.renovuotas === 'taip' ? 'Renovacijos įmoka (nežinoma)' : 'Renovacijos įmoka, kai prasidės') : 'Renovacijos įmoka', reiksme: intervalas(rn, '€/mėn.') }] : []),
+      ...(sm.iki ? [{ pav: 'Nuotekos ir kaminas', reiksme: intervalas(sm, '€/mėn.') }] : []),
       { pav: 'Elektra, vanduo, kita', reiksme: intervalas(kk, '€/mėn.') },
     ],
-    ikainiai: [b.tipas === 'namas' ? 'namo_prieziura' : 'bendrija_men', ...(rnGali ? ['renovacija_imoka'] : []), 'kiti_mokesciai'],
+    ikainiai: [b.tipas === 'namas' ? 'namo_prieziura' : 'bendrija_men', ...(rnGali ? ['renovacija_imoka'] : []), ...new Set(sp.flatMap((e) => e.ikainiai).filter((i) => i !== 'kainu_augimas')), 'kiti_mokesciai'],
     pastaba: 'Žiemą šildymo sąskaita bus kelis kartus didesnė už metų vidurkį.',
   };
 }

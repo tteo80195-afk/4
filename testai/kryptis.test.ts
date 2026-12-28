@@ -45,7 +45,13 @@ describe('Kryptis: blogesnė sąlyga niekada negerina rezultato (10 būstų)', (
   blogyn('energinė klasė', (['A++', 'A+', 'A', 'B', 'C', 'D', 'E', 'F', 'G'] as const).map((klase) => ({ b: { klase } })));
   blogyn('šilumos poreikis iš sertifikato', [30, 60, 120, 240, 400].map((kwhM2) => ({ b: { kwhM2 } })));
   blogyn('šildymo sąskaitos', [100, 600, 1500, 4000].map((sildymasMetams) => ({ b: { sildymasMetams } })));
-  for (const el of ['langai', 'elektra', 'vamzdynai', 'vonia', 'stogas', 'katilas', 'fasadas', 'nuotekos'] as const) blogyn(`elementas: ${el}`, (['pakeista', 'nezinoma', 'sena'] as const).map((x) => ({ b: { elementai: { [el]: x } } })));
+  for (const el of ['langai', 'elektra', 'vamzdynai', 'vonia', 'stogas', 'katilas', 'fasadas', 'nuotekos', 'vanduo'] as const) blogyn(`elementas: ${el}`, (['pakeista', 'nezinoma', 'sena'] as const).map((x) => ({ b: { elementai: { [el]: x } } })));
+  const nam = (p: Partial<Bustas>) => p.tipas === 'namas';
+  for (const v of ['grezinys', 'sulinys'] as const) blogyn(`vanduo: miesto → ${v}`, [{ b: { vanduo: 'miesto' } }, { b: { vanduo: v } }, { b: { vanduo: v, elementai: { vanduo: 'sena' } } }], nam);
+  for (const v of ['valymo', 'septikas'] as const) blogyn(`nuotekos: miesto → ${v}`, [{ b: { nuoteku: 'miesto' } }, { b: { nuoteku: v } }, { b: { nuoteku: v, elementai: { nuotekos: 'sena' } } }], nam);
+  blogyn('sklypo matavimai', [{ b: { matavimai: 'kadastriniai' } }, { b: { matavimai: 'nezinoma' } }, { b: { matavimai: 'preliminarus' } }], nam);
+  blogyn('statybos užbaigimas', [{ b: { uzbaigta: 'taip' } }, { b: { uzbaigta: 'nezinoma' } }, { b: { uzbaigta: 'ne' } }], nam);
+  blogyn('drėgnas rūsys', [{ b: { apziura: { rusys: { atsakymas: 'gerai' } } } }, ...(['smulku', 'nezinau', 'viskas'] as const).map((apimtis) => ({ b: { apziura: { rusys: { atsakymas: 'blogai' as const, apimtis } } } }))], nam);
   blogyn('banko marža', [0.8, 1.2, 1.9, 3, 5].map((marza) => ({ f: { marza } })));
   blogyn('Euribor', [0, 1, 3.156, 5, 8].map((euribor) => ({ f: { euribor } })));
   blogyn('linijinės paskolos palūkanos', [0.5, 2, 4].map((marza) => ({ f: { marza, budas: 'linijinis' } })));

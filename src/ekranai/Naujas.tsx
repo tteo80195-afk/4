@@ -27,7 +27,7 @@ function Radiniai({ r, atmesti, perjungti }: { r: Isnarstyta; atmesti: Set<strin
 function Klausimai({ a, v, rinktis }: { a: Abejone[]; v: Record<string, number>; rinktis: (k: string, i: number) => void }) {
   if (!a.length) return null;
   return (
-    <div class="blokas svarbu"><h2>Paklausime, nes tekstas neaiškus</h2>
+    <div class="blokas"><h2>Paklausime, nes tekstas neaiškus</h2>
       {a.map((x) => (
         <fieldset class="klausimelis" key={x.laukas}><legend>{x.klausimas}</legend>
           {x.citata && <p class="maza pilka">iš teksto: „{x.citata}“</p>}

@@ -10,7 +10,7 @@ import type { Suvestine } from '../skaiciai/viskas';
 import { reikiaSpecialisto } from '../ekranai/Derybos';
 import { siaures } from '../ekranai/Siaurinti';
 import { nuomosIsvada, MAKS } from '../ekranai/Nuoma';
-import { BUKLE, KLASE, pavad, SIENOS, SILDYMAS, trumpai, vardas } from '../ui/zodynas';
+import { BUKLE, KELIAS, KLASE, MATAVIMAI, NUOTEKOS, TAIP, VANDUO, pavad, SIENOS, SILDYMAS, trumpai, vardas } from '../ui/zodynas';
 
 export type Kam = 'seimai' | 'meistrui';
 export type Blokas =
@@ -42,6 +42,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
   const bendra: [string, string][] = [
     ['Pastatas', TIPAI.find((x) => x.id === numatytasTipas(b))!.pav], ['Statybos metai', b.metai ? String(b.metai) : 'nežinoma'], ['Plotas', `${skaicius(b.plotas!, b.plotas! % 1 ? 1 : 0)} m²`],
     ['Sienos', pavad(SIENOS, b.sienos)], ['Šildymas', pavad(SILDYMAS, b.sildymas)], ['Būklė pagal duomenis', pavad(BUKLE, b.bukle)],
+    ...(b.tipas === 'namas' ? [...(b.sklypas ? [['Sklypas', `${skaicius(b.sklypas, b.sklypas % 1 ? 1 : 0)} a`]] : []), ...(b.dalis ? [['Perkama dalis', b.dalis]] : []), ['Vanduo', pavad(VANDUO, b.vanduo)], ['Nuotekos', pavad(NUOTEKOS, b.nuoteku)], ['Sklypo matavimai', pavad(MATAVIMAI, b.matavimai)], ['Privažiavimas', pavad(KELIAS, b.kelias)], ['Registre baigta', pavad(TAIP, b.uzbaigta)]] as [string, string][] : []),
   ];
   if (kam === 'meistrui') {
     a.push({ t: 'poros', is: bendra });
@@ -51,10 +52,11 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     sk('Meistro išvada');
     a.push({ t: 'lentele', antraste: ['Darbas', 'nuo, €', 'iki, €'], eil: [...s.riz.blogi.map((p) => [p.radinys, '', '']), ['', '', ''], ['', '', '']], suma: ['Iš viso', '', ''] }, { t: 'maza', tekstas: 'Pastabos, data, parašas:' });
   } else {
-    a.push({ t: 'didelis', pav: 'Tikroji pirkimo kaina', tekstas: intervalas(s.tk.isKarto) }, { t: 'pastraipa', tekstas: `Skelbime ${euraiTiksliai(b.kaina!)}. Į tikrąją kainą įeina pirkimo išlaidos ir remontas. Mažesnis skaičius: viskas, ko nežinome, tvarkinga. Didesnis: viską reikia keisti.` });
+    a.push({ t: 'didelis', pav: 'Tikroji pirkimo kaina', tekstas: intervalas(s.tk.isKarto) }, { t: 'pastraipa', tekstas: `Skelbime ${euraiTiksliai(b.kaina!)}. Į tikrąją kainą įeina pirkimo išlaidos${s.tk.sklypas ? ', remontas, namo ir sklypo išlaidos' : ' ir remontas'}. Mažesnis skaičius: viskas, ko nežinome, tvarkinga. Didesnis: viską reikia keisti.` });
     a.push({ t: 'poros', is: [...bendra, ['Energinė klasė', pavad(KLASE, b.klase)]] });
     sk('Pirkimo išlaidos'); a.push(lent(s.tk.pirkimas, 'Iš viso'), { t: 'maza', tekstas: 'Visi skaičiai suapvalinti, todėl eilučių suma gali šiek tiek skirtis nuo „Iš viso“.' });
     sk('Remontas'); a.push(lent(s.tk.remontas, 'Iš viso'));
+    if (s.tk.sklypas) { sk('Namas ir sklypas'); a.push(lent(s.tk.sklypas, 'Iš viso')); }
     if (s.ap.beKainos.length) a.push({ t: 'svarbu', tekstas: `Neįskaičiuota, nes kainos nežinome: ${s.ap.beKainos.map((p) => p.radinys.toLowerCase()).join(', ')}.` });
     sk('Gyvenimas jame');
     const l10 = s.tk.laikotarpis[10], l20 = s.tk.laikotarpis[20];

@@ -139,7 +139,7 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
           <h1>Apžiūra vietoje</h1>
           <p>Po vieną klausimą, einant per namą. Pieštuko nereikia: spauskite „Gerai“, „Blogai“ arba „Nematau“. Pasiimkite žibintuvėlį, popieriaus lapą ir rutuliuką.</p>
           <div class="eile"><a class="myg pagr" href={`#/b/${b.id}/vedlys/butini`}>Pradėti apžiūrą ({vietu(but.length)})</a><a class="myg" href={`#/b/${b.id}/vedlys/visi`}>Pilna apžiūra ({vietu(visi.length)})</a></div>
-          <p class="maza pilka">Trumpa užtrunka apie 12 minučių. Galite sustoti bet kada: tęsite nuo tos pačios vietos.</p>
+          <p class="maza pilka">Trumpa užtrunka apie {Math.round(but.length * 0.7)} minučių. Galite sustoti bet kada: tęsite nuo tos pačios vietos.</p>
         </section>}
         {riz.blogi.length > 0 && <section class="blokas"><h2>Rasti trūkumai</h2>
           {riz.blogi.map((p) => <div class="radinys tarpai" key={p.id}>

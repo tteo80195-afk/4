@@ -260,3 +260,9 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
 .trys { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; }
 .trys .myg { padding-inline: 6px; white-space: nowrap; }
 .trys .myg[aria-pressed="true"] { background: var(--rulete); border-color: var(--anglis, #171a1c); }
+.tipai { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.tipai section { display: grid; gap: 8px; align-content: start; }
+.tipai svg { width: 100%; background: #fbfbf9; border: 1px solid var(--linija); border-radius: 8px; }
+.klausimelis { border: 0; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
+.klausimelis:last-child { margin-bottom: 0; }
+.klausimelis legend { font-weight: 600; padding: 0 0 4px; }

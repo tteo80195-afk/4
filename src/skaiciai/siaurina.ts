@@ -30,7 +30,8 @@ const KAS: Record<Elementas, [string, string]> = {
   stogas: ['Ar stogo danga keista?', 'Paklauskite, kelintais metais, ir paprašykite sąskaitos.'],
   katilas: ['Ar šildymo įrenginys naujas?', 'Metai yra lentelėje ant įrenginio.'],
   fasadas: ['Ar sienos apšiltintos?', 'Paklauskite pardavėjo.'],
-  nuotekos: ['Ar vanduo ir nuotekos tvarkingi?', 'Paklauskite, kur teka nuotekos ir iš kur vanduo.'],
+  nuotekos: ['Ar valymo įrenginys tvarkingas?', 'Paprašykite priežiūros sutarties ir kvitų.'],
+  vanduo: ['Ar gręžinys tvarkingas?', 'Paprašykite vandens tyrimo ir gręžinio paso.'],
 };
 
 /** Klausimai, kurių atsakymas labiausiai sumažintų 10 metų ruožą. Kiekvieną atsakymą tikrai suskaičiuojame, o ne spėjame. */
@@ -47,7 +48,7 @@ export function siaurinimai(b: Bustas, f: Finansai, ik: Ikainiai, siemet = new D
   const skaicius = (id: string, klausimas: string, kur: string, bandyti: number[], laukas: NonNullable<Siaurinimas['laukas']>) => {
     const v = bandyti.map((n) => kiek(laukas.i(n))); r.push({ id, klausimas, kur, atsakymai: [], laukas, nuo: Math.min(...v), iki: Math.max(...v) });
   };
-  const eil = (id: string) => dabar.tk.remontas.eilutes.find((e) => e.id === id);
+  const eil = (id: string) => [...dabar.tk.remontas.eilutes, ...(dabar.tk.sklypas?.eilutes ?? [])].find((e) => e.id === id);
 
   if (b.bukle === 'nezinoma') rinktis('bukle', 'Kokia būsto būklė?', 'Pažiūrėkite nuotraukas skelbime arba nuvažiuokite.', [['Naujai įrengtas', 'naujas'], ['Galima gyventi', 'tvarkingas'], ['Reikia kosmetinio remonto', 'kosmetinis'], ['Reikia vidutinio remonto', 'vidutinis'], ['Reikia kapitalinio remonto', 'kapitalinis']].map(([p, bukle]) => [p, { bustas: { bukle: bukle as Bustas['bukle'] } }]));
   else {
@@ -57,6 +58,7 @@ export function siaurinimai(b: Bustas, f: Finansai, ik: Ikainiai, siemet = new D
   const ap = apziurosPoveikis(b, ik), blogi = rizika(b).blogi;
   for (const el of elementaiPagalTipa(b.tipas)) {
     const e = eil(el); if (!e) continue;
+    if ((el === 'vanduo' && b.vanduo === 'nezinoma') || (el === 'nuotekos' && b.nuoteku === 'nezinoma')) if (!ap.elementai[el]) continue; // apie tai klausiame žemiau
     const p = blogi.find((x) => x.elementas === el && !b.apziura[x.id]?.samata);
     if ((ap.elementai[el] === 'sena' || ap.elementai[el] === 'gali') && p) skaicius(`samata_${el}`, `Kiek kainuotų sutvarkyti: ${elementoPav(el).toLowerCase()}?`, 'Trūkumą jau radote. Paprašykite meistro sąmatos.', [e.nuo, (e.nuo + e.iki) / 2, e.iki], { pav: 'Meistro sąmata', vnt: '€', pvz: '2 000', i: (n) => ({ radinys: { id: p.id, p: { samata: n } } }) });
     else if ((b.elementai[el] ?? 'nezinoma') === 'nezinoma' && !ap.elementai[el]) rinktis(el, KAS[el][0], KAS[el][1], [['Taip, tvarkinga', { bustas: { elementai: { ...b.elementai, [el]: 'pakeista' } } }], ['Ne, sena', { bustas: { elementai: { ...b.elementai, [el]: 'sena' } } }]]);
@@ -65,6 +67,13 @@ export function siaurinimai(b: Bustas, f: Finansai, ik: Ikainiai, siemet = new D
   if (!b.sildymasMetams && !b.kwhM2) {
     const g = ik.kainu_augimas.nuo ? 10 : 10, a = sil.nuo / g, z = sil.iki / 12;
     skaicius('sildymas', 'Kiek per metus kainavo šildymas?', 'Paprašykite pardavėjo sąskaitų už praėjusią žiemą ir sudėkite.', [a, (a + z) / 2, z], { pav: 'Šildymas per metus', vnt: '€', pvz: '700', i: (n) => ({ bustas: { sildymasMetams: n } }) });
+  }
+  if (b.tipas === 'namas') {
+    const tv = (el: Elementas): Partial<Bustas> => ({ elementai: { ...b.elementai, [el]: 'pakeista' } });
+    if (b.nuoteku === 'nezinoma') rinktis('nuoteku', 'Kur teka nuotekos?', 'Paklauskite pardavėjo ir paprašykite sutarties ar kvitų.', [['Miesto tinklai', { bustas: { nuoteku: 'miesto' } }], ['Tvarkingas valymo įrenginys', { bustas: { nuoteku: 'valymo', ...tv('nuotekos') } }], ['Septikas ar duobė', { bustas: { nuoteku: 'septikas' } }]]);
+    if (b.vanduo === 'nezinoma') rinktis('vandens', 'Iš kur namas gauna vandenį?', 'Paklauskite pardavėjo. Gręžiniui paprašykite paso ir vandens tyrimo.', [['Miesto vandentiekis', { bustas: { vanduo: 'miesto' } }], ['Tvarkingas gręžinys', { bustas: { vanduo: 'grezinys', ...tv('vanduo') } }], ['Šulinys', { bustas: { vanduo: 'sulinys' } }]]);
+    if (b.uzbaigta === 'nezinoma') rinktis('uzbaigta', 'Ar registre baigtumas 100 %?', 'Matosi registro išraše, jį už kelis eurus užsisakysite patys.', [['Taip', { bustas: { uzbaigta: 'taip' } }], ['Ne', { bustas: { uzbaigta: 'ne' } }]]);
+    if (b.matavimai === 'nezinoma') rinktis('matavimai', 'Ar sklypo matavimai kadastriniai?', 'Parašyta registro išraše prie sklypo.', [['Kadastriniai', { bustas: { matavimai: 'kadastriniai' } }], ['Preliminarūs', { bustas: { matavimai: 'preliminarus' } }]]);
   }
   if (b.tipas === 'butas') {
     if (b.bendrijosMokestis === null) { const P = b.plotas!, m = ik.bendrija_men; skaicius('bendrija', 'Koks mėnesio mokestis bendrijai ar administratoriui?', 'Yra mėnesio sąskaitoje: administravimas, priežiūra ir kaupimas.', [P * m.nuo, (P * (m.nuo + m.iki)) / 2, P * m.iki], { pav: 'Mokestis per mėnesį', vnt: '€/mėn.', pvz: '18', nulis: true, i: (n) => ({ bustas: { bendrijosMokestis: n } }) }); }

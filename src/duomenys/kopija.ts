@@ -19,7 +19,7 @@ export function rezultatai(b: Bustas, f: Finansai, savi: Savi) {
   const ik = suSavais(savi), s = suvestine(b, f, ik), e = (x: { id: string; pav: string; nuo: number; iki: number }) => ({ id: x.id, pav: x.pav, nuo: x.nuo, iki: x.iki });
   const laik = (n: 10 | 20) => ({ eilutes: s.tk.laikotarpis[n].eilutes.eilutes.map(e), viso: s.tk.laikotarpis[n].viso, neitraukta: s.tk.galimos[n].eilutes.map(e) });
   return {
-    pirkimas: s.tk.pirkimas.eilutes.map(e), remontas: s.tk.remontas.eilutes.map(e), tikrojiPirkimoKaina: s.tk.isKarto, per10: laik(10), per20: laik(20),
+    pirkimas: s.tk.pirkimas.eilutes.map(e), remontas: s.tk.remontas.eilutes.map(e), namasIrSklypas: s.tk.sklypas?.eilutes.map(e) ?? [], tikrojiPirkimoKaina: s.tk.isKarto, per10: laik(10), per20: laik(20),
     imoka: e(s.imoka), bustoMenuo: e(s.busto), nuolaida: s.siulyti.suma, siulyti: s.siulyti.pasiulymas ? { nuo: s.siulyti.pasiulymas.nuo, iki: s.siulyti.pasiulymas.iki } : null,
   };
 }
@@ -44,7 +44,7 @@ const sk = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 
 const tx = (x: unknown, n: number) => (typeof x === 'string' ? x.slice(0, n) : '');
 const ID = /^[\w-]{1,64}$/;
 const is = <T extends string>(x: unknown, s: readonly T[], k: T): T => (s.includes(x as T) ? (x as T) : k);
-const TAIP = ['taip', 'ne', 'nezinoma'] as const, ELEM = ['langai', 'elektra', 'vamzdynai', 'vonia', 'stogas', 'katilas', 'fasadas', 'nuotekos'] as const;
+const TAIP = ['taip', 'ne', 'nezinoma'] as const, ELEM = ['langai', 'elektra', 'vamzdynai', 'vonia', 'stogas', 'katilas', 'fasadas', 'nuotekos', 'vanduo'] as const;
 const SK_LAUKAI = ['kaina', 'plotas', 'metai', 'kambariai', 'aukstas', 'aukstu', 'renovImoka', 'renovMetai', 'bendrijosSkola', 'bendrijosMokestis', 'sildymasMetams', 'kwhM2', 'objektai', 'vertinimas', 'remontoSamata', 'mokestineVerte', 'sklypas', 'nuoma'] as const;
 
 /** Iš svetimo failo imame tik pažįstamus laukus ir leistinas reikšmes. */

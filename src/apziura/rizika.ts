@@ -4,7 +4,7 @@ import { punktaiBustui, type Punktas } from './punktai';
 
 /** Darbo apimtis svarbi tik ten, kur turime viso elemento kainą. */
 export const apimtis = (b: Bustas, p: Punktas): Apimtis => b.apziura[p.id]?.apimtis ?? 'nezinau';
-export const klausiaApimties = (p: Punktas) => !!p.elementas && !p.darbas && p.svoris < 3;
+export const klausiaApimties = (p: Punktas) => !!p.elementas !== !!p.darbas && p.svoris < 3;
 /** Smulkus darbas (nuotėkio relė) atskirai neskaičiuojamas, jei vis tiek keisime visą elementą. */
 export const ieinaIDidesni = (b: Bustas, p: Punktas, blogi: Punktas[]) => blogi.some((x) => x !== p && !x.darbas && x.elementas === p.elementas && (b.apziura[x.id]?.samata || apimtis(b, x) !== 'smulku'));
 
@@ -45,7 +45,8 @@ export function apziurosPoveikis(b: Bustas, ik: Ikainiai): { elementai: Partial<
     if (s) {
       papildomi.push({ id: `samata_${p.id}`, pav: p.radinys, vnt: '€', nuo: s, iki: s, formule: 'jūsų įrašyta meistro sąmata', zingsniai: [{ pav: 'Iš apžiūros', reiksme: p.klausimas }], ikainiai: [] });
       if (el && !p.darbas) sum.add(el); // sąmata pakeičia mūsų ruožą
-    } else if (p.darbas) { if (b.bukle !== 'nezinoma' && !APIMA[b.bukle]?.includes(el!) && !ieinaIDidesni(b, p, blogi)) papildomi.push(darboEilute(p, ik)); }
+    } else if (p.darbas && !p.elementas) { const a = apimtis(b, p); if (a === 'smulku') beKainos.push(p); else papildomi.push(darboEilute(p, ik, a)); }
+    else if (p.darbas) { if (b.bukle !== 'nezinoma' && !APIMA[b.bukle]?.includes(el!) && !ieinaIDidesni(b, p, blogi)) papildomi.push(darboEilute(p, ik)); }
     else if (el && gali.includes(el)) {
       const a = apimtis(b, p);
       if (a === 'smulku') beKainos.push(p);
@@ -61,4 +62,4 @@ export function apziurosPoveikis(b: Bustas, ik: Ikainiai): { elementai: Partial<
   }
   return { elementai, papildomi, beKainos };
 }
-export const darboEilute = (p: Punktas, ik: Ikainiai): Eilute => ({ id: `darbas_${p.id}`, pav: p.radinys, vnt: '€', nuo: ik[p.darbas!].nuo, iki: ik[p.darbas!].iki, formule: 'viena suma už darbą su medžiagomis', zingsniai: [{ pav: 'Iš apžiūros', reiksme: p.klausimas }], ikainiai: [p.darbas!] });
+export const darboEilute = (p: Punktas, ik: Ikainiai, a: Apimtis = 'viskas'): Eilute => ({ id: `darbas_${p.id}`, pav: p.radinys, vnt: '€', nuo: a === 'nezinau' ? 0 : ik[p.darbas!].nuo, iki: ik[p.darbas!].iki, formule: 'viena suma už darbą su medžiagomis', zingsniai: [{ pav: 'Iš apžiūros', reiksme: p.klausimas }, { pav: 'Darbas', reiksme: ik[p.darbas!].pavadinimas }, ...(a === 'nezinau' ? [{ pav: 'Kiek darbo', reiksme: 'nežinoma: palankiu atveju 0 €' }] : [])], ikainiai: [p.darbas!] });

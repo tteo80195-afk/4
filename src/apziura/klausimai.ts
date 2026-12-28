@@ -17,7 +17,7 @@ export function klausimai(b: Bustas): Klausimas[] {
   for (const s of isnarstyti(b.skelbimas).signalai.filter((x) => x.svoris >= 2)) d('Iš skelbimo', `s_${s.id}`, ({
     dalis: 'Kokia dalis parduodama ir ar yra notaro patvirtinta naudojimosi tvarka?', arestas: 'Ar turtas įkeistas arba areštuotas, kas ir kada tai panaikins?', neiregistruota: 'Kas neįregistruota arba nebaigta, ir ar tai sutvarkysite iki sandorio?',
     nuomininkai: 'Kada išsikels nuomininkai ir ar galite atsiųsti nuomos sutartį?', sodai: 'Ar pastatas registruotas gyvenamuoju, kas žiemą valo kelią?', patalpos: 'Kokia registruota patalpų paskirtis, ar galima deklaruoti gyvenamąją vietą?',
-    tik_grynais: 'Kodėl neparduodate su banko paskola?', pelesis: 'Kur buvo drėgmė ar pelėsis ir kaip pašalinta priežastis?',
+    tik_grynais: 'Kodėl neparduodate su banko paskola?', servitutas: 'Kur sklype eina servitutas ir kas juo naudojasi?', pelesis: 'Kur buvo drėgmė ar pelėsis ir kaip pašalinta priežastis?',
   } as Record<string, string>)[s.id] ?? s.tekstas, `Skelbime: „${s.citata}“.`);
   const P = 'Apie pinigus';
   if (!b.sildymasMetams) d(P, 'saskaitos', 'Ar galite atsiųsti praėjusios žiemos (lapkričio–kovo) šildymo sąskaitas?', 'Tai tiksliau už energinę klasę.');
@@ -44,8 +44,17 @@ export function klausimai(b: Bustas): Klausimas[] {
     d(N, 'sienos_g', 'Ar griautos arba perstumtos sienos, ar yra projektas?', 'Neįteisintas pakeitimas tampa jūsų rūpesčiu.');
   }
   if (b.tipas === 'namas') {
-    d(N, 'vanduo', 'Iš kur vanduo ir kur teka nuotekos, ar prijungta prie miesto tinklų?');
-    d(N, 'kelias', 'Kam priklauso privažiavimas ir kas jį prižiūri žiemą?');
+    if (b.vanduo === 'nezinoma' || b.nuoteku === 'nezinoma') d(N, 'vanduo', 'Iš kur vanduo ir kur teka nuotekos, ar prijungta prie miesto tinklų?');
+    if (b.vanduo === 'grezinys' || b.vanduo === 'sulinys') d(N, 'vandens_t', b.vanduo === 'grezinys' ? 'Koks gręžinio gylis, ar jis registruotas ir ar turite vandens tyrimą?' : 'Ar šulinys vasarą neišdžiūsta ir kada tirtas vanduo?', 'Neregistruotą gręžinį gali tekti įteisinti arba panaikinti.');
+    if (b.nuoteku === 'septikas') d(N, 'septikas', 'Kiek kartų per metus tuštinate septiką ir ar turite sutartį bei kvitus?', 'Kvitus privaloma saugoti trejus metus.');
+    if (b.nuoteku === 'valymo') d(N, 'valymas', 'Kas prižiūri valymo įrenginį ir kada paskutinį kartą tirtos nuotekos?', 'Į aplinką leidžiamas nuotekas reikia ištirti kasmet.');
+    if (b.vanduo !== 'miesto' || b.nuoteku !== 'miesto') d(N, 'tinklai_g', 'Ar miesto tinklai atvesti iki sklypo ir ar gavote pranešimą prisijungti?', 'Jei jūsų nuotekos neatitinka reikalavimų, prisijungti reikės per 9 mėnesius nuo pranešimo.');
+    if (b.kelias !== 'bendras') d(N, 'kelias', 'Kam priklauso privažiavimas, ar servitutas įregistruotas ir kas valo kelią žiemą?');
+    if (b.matavimai !== 'kadastriniai') d(N, 'matavimai', 'Ar sklypo matavimai kadastriniai, o jei ne, ar atliksite juos savo lėšomis iki sandorio?', 'Mieste be tikslių ribų koordinačių parduoti negalima.');
+    if (b.uzbaigta !== 'taip') d(N, 'uzbaigta', 'Ar namas, garažas ir kiti pastatai registre baigti 100 %?');
+    if (b.rusys !== 'ne') d(N, 'rusys_v', 'Ar rūsyje pavasarį būna vandens?');
+    if (b.dalis) d('Apie sandorį', 'dalis_t', 'Ar yra notaro patvirtinta ir įregistruota naudojimosi tvarka?', 'Kitaip naujas savininkas ja pasikliauti negali.');
+    d(N, 'zeme', 'Kokia žemės paskirtis: namų valda, sodas ar žemės ūkio?', 'Žemės ūkio sklypui gali reikėti Nacionalinės žemės tarnybos sutikimo.');
   } else d(N, 'kaimynai', 'Kas gyvena virš buto, šalia ir po juo, ar buvo ginčų?');
   d('Apie sandorį', 'savininkai', 'Kas yra visi savininkai ir ar visi sutinka parduoti?', 'Reikia visų savininkų, o šeimos turtui ir sutuoktinio sutikimo.');
   d('Apie sandorį', 'gyventojai', 'Kas dabar deklaravęs gyvenamąją vietą ir kada išsiregistruos?');
@@ -64,8 +73,10 @@ export function dokumentai(b: Bustas): Dokumentas[] {
     { id: 'bendrija_d', pav: 'Bendrijos ar administratoriaus pažyma', ko: 'Buto skola, bendrijos paskolos, sukauptos lėšos, renovacijos likutis ir mėnesio įmoka.', kas: 'Bendrijos pirmininkas arba administratorius.' },
     { id: 'planas_d', pav: 'Namo ilgalaikis darbų planas ir paskutinio susirinkimo protokolas', ko: 'Ar planuojamas stogas, liftas, vamzdynai, renovacija, ir kiek tai kainuos butui.', kas: 'Bendrija arba administratorius.' });
   if (nam) d.push(
-    { id: 'sklypas', pav: 'Sklypo dokumentai', ko: 'Ar matavimai kadastriniai, ar nuosava, ar nuomojama žemė, kelio servitutas, apsaugos zonos.', kas: 'Registrų centras.' },
-    { id: 'tinklai', pav: 'Vandens, nuotekų, dujų ir elektros sutartys', ko: 'Leistinoji galia, kas prižiūri nuotekų įrenginį, vandens tyrimas.', kas: 'Pardavėjas ir tinklų įmonės.' });
+    { id: 'sklypas', pav: 'Sklypo dokumentai', ko: 'Matavimai kadastriniai ar preliminarūs, žemė nuosava ar nuomojama, kokia paskirtis, kelio servitutas, apsaugos zonos.', kas: 'Registrų centras.' },
+    { id: 'tinklai', pav: 'Vandens, nuotekų, dujų ir elektros sutartys', ko: 'Leistinoji galia, nuotekų išvežimo ar priežiūros sutartis, trejų metų kvitai, vandens tyrimas, gręžinio pasas.', kas: 'Pardavėjas ir tinklų įmonės.' });
+  if (nam) d.push({ id: 'deklaracija', pav: 'Statybos užbaigimo deklaracija', ko: 'Vieno ar dviejų butų namui užtenka deklaracijos, akto nereikia. Neužbaigtą namą parduoti galima, bet pardavėjas turi perduoti visus statybos dokumentus.', kas: 'Pardavėjas arba infostatyba.lt.' });
+  if (nam && b.dalis) d.push({ id: 'dalis_d', pav: 'Kitų savininkų atsisakymas pirkti ir naudojimosi tvarka', ko: 'Kiti savininkai vieną mėnesį turi pirmumo teisę. Naudojimosi tvarka turi būti patvirtinta notaro ir įregistruota.', kas: 'Pardavėjas per notarą.' });
   if (t === 'naujas' || t === 'karkasinis') d.push(
     { id: 'leidimas', pav: 'Statybos leidimas ir statybos užbaigimo dokumentas', ko: 'Ar statyba teisėtai baigta, ar registre baigtumas 100 %. Leidimą pagal adresą galite rasti patys sistemoje „Infostatyba“.', kas: 'Pardavėjas arba infostatyba.lt.' },
     { id: 'sandarumas_d', pav: 'Sandarumo bandymo protokolas', ko: 'Ar rezultatas atitinka deklaruotą energinę klasę.', kas: 'Pardavėjas arba statytojas.' });
