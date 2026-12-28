@@ -110,15 +110,33 @@
    "id": "banko_mokestis",
    "pavadinimas": "Paskolos sutarties (administravimo) mokestis",
    "nuo": 0,
-   "iki": 0.4,
+   "iki": 0.5,
    "vienetas": "% paskolos",
    "tipas": "apklausa",
    "saltiniai": [
-    "https://www.swedbank.lt/private/credit/loans/home"
+    "https://www.swedbank.lt/private/credit/loans/home",
+    "https://www.citadele.lt/lt/private/mortgage/",
+    "https://luminor.lt/sites/default/files/pricelist_pdf/pricelist_private_20260201_20270131_lt.pdf"
    ],
    "patikrinta": "2026-12-28",
    "skaityta": "paieškos ištrauka",
-   "pastaba": "Swedbank: 0,4 %, min. 180 €; akcijos ar žalioji paskola gali būti 0 €. Kitų bankų kainynų pats nepatikrinau"
+   "pastaba": "Swedbank 0,4 %, min. 180 €; Citadele 0,5 %; Luminor kainyne 0,5 %. Akcijos ir žalioji paskola gali būti 0 €"
+  },
+  {
+   "id": "banko_mokestis_min",
+   "pavadinimas": "Mažiausias paskolos sutarties mokestis",
+   "nuo": 0,
+   "iki": 200,
+   "vienetas": "€",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://www.swedbank.lt/private/credit/loans/home",
+    "https://www.citadele.lt/lt/private/mortgage/",
+    "https://luminor.lt/sites/default/files/pricelist_pdf/pricelist_private_20260201_20270131_lt.pdf"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Swedbank 180 €, Citadele 200 € (antrinis šaltinis), Luminor 100 €"
   },
   {
    "id": "dsti",

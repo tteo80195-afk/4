@@ -39,7 +39,7 @@ Išvada: šildymo ruožas greičiau per brangus nei per pigus. Dėl to tikrų s�
 ## Kas keičiasi 2027-01-01 (2 ratas, žiūrėta 2026-12-28, paieškos ištraukos)
 | Kas | Iki 2026-12-31 | Nuo 2027-01-01 | Šaltinis |
 |---|---|---|---|
-| Dujos šildymui (301–20 000 m³) | 0,69 €/m³ | 1,01 patvirtinta 11-27; 12-16 VERT pranešė ketinanti mažinti 6 ct (≈ 0,95) | vert.lt, kaipkada.lt |
+| Dujos šildymui (301–20 000 m³) | 0,69 €/m³ | 1,01 patvirtinta 11-27; 12-16 VERT pranešė iki metų pabaigos ketinanti patvirtinti 0,95 (LRT, alkas.lt); galutinio patvirtinimo 12-28 neradau | vert.lt, kaipkada.lt |
 | Visuomeninė elektra „Standartinis“ | 24 ct/kWh | 29,5 ct/kWh | ignitis.lt |
 | PVM centrinei šilumai | 21 % | 21 % (siūlymas grąžinti 9 % registruotas 2026-09-17; priėmimo neradau) | lrt.lt, alkas.lt |
 | Registrų centro įkainiai | 17,19 / 8,60 € | pokyčių neradau; keičiasi naujų statinių registravimo TVARKA (prašymą teikia matininkas) | registrucentras.lt, kasvyksta.lt |

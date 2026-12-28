@@ -45,7 +45,7 @@ Stulpelis „Darbas“ – id iš `ikainiai.json`; „—“ reiškia, kad kaino
 - Žemė ar lapai liečia medį, nėra lietvamzdžių. 🟠 latakai
 - Kinivarpos: smulkios apvalios skylutės ir ŠVIEŽI šviesūs miltai. 🔴
 - Grybas: rudi kempiniai dariniai, medis skyla kubeliais, grybų kvapas po grindimis. 🔴
-- Šiferis: iki maždaug XX a. pabaigos dangoje gali būti asbesto; negręžk ir nelaužyk. 🟠 stogas_m2
+- Šiferis: asbestas Lietuvoje uždraustas tik nuo 2005-01-01, todėl senesnėje dangoje jo gali būti; negręžk ir nelaužyk. 🟠 stogas_m2
 - Krosnis ir kaminas: plyšiai, suodžiai palėpėje, medis arti kamino. 🔴
 - Palėpė su žibintuvėliu: šviesa pro dangą, šlapios gegnės, vandens dėmės. 🟠 stogas_m2
 - Šulinys ir nuotekos: klausk vandens tyrimo ir kur teka nuotekos. 🟠
@@ -65,3 +65,17 @@ Stulpelis „Darbas“ – id iš `ikainiai.json`; „—“ reiškia, kad kaino
 2. Saugumas: prie skydelio nieko neliesti, ant stogo nelipti, atsuktuvu bakstelėti tik gavus savininko leidimą.
 3. 🔴 radinys niekada nevirsta „nuolaida X €“: rodyti „sustok, reikia specialisto“, kaina nežinoma.
 4. „Nematau“ (užkrauta, neįleido) – eina į klausimus pardavėjui.
+
+## Šaltiniai pagal teiginį (3 ratas; skaitytos paieškos ištraukos, ne visi darbai)
+| Teiginys | Šaltinis |
+|---|---|
+| Blokiniuose dažniausia: nesandarios siūlės tarp plokščių, drėgmė sienose, pažeistos jungtys | VILNIUS TECH doc. A. Šneideris, https://www.respublika.lt/lt/naujienos/lietuva/kitos-lietuvos-zinios/senu-daugiabuciu-defektai-problemas-lemia-ne-tik-amzius-bet-ir-prieziuros-trukumas/ |
+| Mūriniuose: plyšiai sienose, trupantis mūras; senuose namuose pažeistos balkonų plokštės | tas pats |
+| Senos šildymo sistemos: netolygi šiluma, nereguliuojami radiatoriai, prasti vamzdynai | tas pats |
+| Balkonai ir lodžijos – labiausiai nusidėvėję elementai (iki 50 %) | https://journals.vilniustech.lt/index.php/EST/article/download/4726/4048/10266 |
+| Stambiaplokščių siūlės trūkinėja, plokšti stogai – silpna vieta | https://vb.vgtu.lt/object/elaba:1914278/1914278.pdf |
+| Vilniuje ~2 tūkst. avarinės būklės balkonų (2021 m. straipsnis) | https://www.15min.lt/naujiena/aktualu/lietuva/vilniuje-yra-2-tukst-avarines-bukles-balkonu-bet-gyventojai-neskuba-remontuotis-dazniau-del-remonto-pyksta-56-1464914 |
+| Mediniai: apatiniai sienojai keičiami kas 30–50 metų | VSAA rekomendacijos (nuoroda viršuje) |
+| Asbestas uždraustas nuo 2005-01-01; ~96 % asbestcemenčio – šiferis | https://e-seimas.lrs.lt/rs/actualedition/5b8201000f0111e7b6c9f69dc4ecf19f/ppSPpKgugs/ |
+
+BE šaltinio (tik praktika): karkasinių namų punktai, grindų nuolydžio bandymas, popierėlio bandymas, naujos statybos 1 mm plyšio riba.

@@ -5,7 +5,7 @@ ir savo eigą rašo į EIGA.md savo šakoje. Duomenys su šaltiniais: aplankas `
 Būsenos: NEATLIKTA · DAROMA · PATIKRINTI (Code sako, kad baigė) · ATLIKTA (patikrinau pats) · GRĄŽINTA (rasta klaida).
 Būseną ATLIKTA rašau tik aš, po savo patikros.
 
-Atnaujinta: 2026-12-28 14:55 (Vilnius), po 2 rato. Tikrinta Code versija 055101f
+Atnaujinta: 2026-12-28 15:40 (Vilnius), po 3 rato. Tikrinta Code versija 409e73f
 
 ## Bendros taisyklės (galioja visoms užduotims)
 - Kiekvienas skaičius rodomas intervalu nuo–iki, su šaltiniu ir data; jei šaltinio nėra, matoma žyma „prielaida“.
@@ -33,7 +33,7 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Kodėl svarbu:** žmogus stovi bute 20 minučių, šalia pardavėjas, viena ranka laiko telefoną. Jei vedlys lėtas ar ilgas, jo niekas nenaudos.
 **Ką padaryti:** 5 tipai: blokinis 1960–1990, mūrinis, karkasinis, senas medinis, nauja statyba. Vienas klausimas ekrane, dideli mygtukai „Gerai / Blogai / Nematau / Praleisti“, trumpas „kur žiūrėti“ ir „ką tai reiškia“, nuotrauka ir pastaba vietoje. Turinys: `DUOMENYS/04-apziura-bledos.md`. Maršrutas pagal kambarius (laiptinė → virtuvė → vonia → kambariai → rūsys/stogas), ne pagal temas. Būsena išlieka uždarius naršyklę. „Nematau“ nėra „gerai“: patenka į neišsiaiškintų sąrašą ir į klausimus pardavėjui.
 **Kaip tikrinsiu:** 390×844, viena ranka: nuo „Pradėti apžiūrą“ iki pirmo atsakymo ≤ 2 paspaudimai; mygtukai ≥ 48 px; būtiniausi punktai per ≤ 15 min.; perkrovus puslapį tęsiama nuo tos pačios vietos; veikia išjungus internetą.
-**Svarba:** 1 (būtina) · **Būsena:** PATIKRINTI – tavo naršyklės patikra pas mane praeina; pilnas mano žygis kaip stovint bute bus 3 rate
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – perėjau du kelius (blokinis 11 vietų, medinis 21): slinkti nereikia, dvigubas bakstelėjimas neperšoka, grįžus tęsia; liko 22 ir 23 užduotys
 
 ## 4. Būsto duomenų eksportas ir importas (JSON)
 **Kodėl svarbu:** žmogus nepraras duomenų pakeitęs telefoną, o aš galėsiu įkelti 10 kontrolinių būstų ir lyginti be rankinio vedimo klaidų.
@@ -51,7 +51,7 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Kodėl svarbu:** brangiausios klaidos būna dokumentuose (areštas, neįteisintas perplanavimas, bendrijos skola), ne sienose.
 **Ką padaryti:** turinys `DUOMENYS/06-dokumentai-klausimai.md`; klausimai pagal pastato tipą ir pagal tai, kas apžiūroje liko „Nematau“ ar „Blogai“. Dokumentų sąrašas su „ko ieškoti“ ir „kas išduoda“. Nukopijuoti viską vienu paspaudimu į žinutę.
 **Kaip tikrinsiu:** du būstai (naujas butas ir senas medinis namas) duoda skirtingus sąrašus; apžiūroje pažymėtas „Nematau“ atsiranda klausimuose.
-**Svarba:** 2 · **Būsena:** PATIKRINTI
+**Svarba:** 2 · **Būsena:** ATLIKTA – „Nematau“ patenka į klausimus
 
 ## 7. Kelių būstų palyginimas
 **Kodėl svarbu:** pirkėjas beveik visada renkasi iš 2–5 variantų.
@@ -63,7 +63,7 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Kodėl svarbu:** ją rodys šeimai, meistrui, bankui.
 **Ką padaryti:** lietuviškos raidės, tekstas pažymimas ir ieškomas, šaltinių sąrašas su datomis, atsakomybės ribojimas kiekviename puslapyje, nuotraukos su radiniais.
 **Kaip tikrinsiu:** atidarysiu ir peržiūrėsiu kiekvieną puslapį; „ąčęėįšųūž“ ištraukiama kaip tekstas; skaičiai lygūs ekrano skaičiams; ≤ 5 MB su 10 nuotraukų.
-**Svarba:** 2 · **Būsena:** PATIKRINTI – visi 6 lapai peržiūrėti, skaičiai sutampa; prieštaravimas 11 užduotyje
+**Svarba:** 2 · **Būsena:** ATLIKTA
 
 ## 9. KLAIDA: smulkus radinys virsta viso darbo kaina
 **Kodėl svarbu:** pardavėjas tokį argumentą sugriaus per minutę ir žmogus praras pasitikėjimą visu sąrašu. Tai nesąžininga ir pardavėjui.
@@ -121,38 +121,82 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Rasta:** pavyzdinis būstas 89 000 €: vonia ir elektra pažymėtos „Blogai“, apimtis neatsakyta. Programa siūlo rašyti 76 500 € (atima abu maksimumus) ir teigia „radome darbų, kuriuos TEKS atlikti“.
 **Ką padaryti:** jei bent vieno radinio apimtis nežinoma, prieš žinutę paklausti „Smulku / Keisti viską“ čia pat (ne siųsti atgal į apžiūrą). Neatsakius – numatytasis pasiūlymas skaičiuojamas tik iš patvirtintų radinių, o nežinomi žinutėje eina kaip klausimas („norėtume pasitikslinti, ar…“), be eurų.
 **Kaip tikrinsiu:** tas pats būstas be atsakymų → žinutėje nėra „iki“ ir nėra 76 500; abu „Keisti viską“ → suma ir žinutė sutampa; vienas patvirtintas, kitas ne → atimtas tik patvirtintas.
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – neatsakius sumos nėra, žinutėje tik klausimai
 
 ## 17. Įkainiai su galiojimo data: po keturių dienų dalis pasens
 **Kodėl svarbu:** 2027-01-01 dujos šildymui brangsta nuo 0,69 iki 0,95–1,01 €/m³, visuomeninė elektra nuo 24 iki 29,5 ct. Programa tyliai rodys senus skaičius kaip šių dienų.
 **Ką padaryti:** (a) įkainiui neprivalomi laukai `galiojaNuo`, `galiojaIki`; programa pati paima galiojantį šiandien; (b) mėnesio išlaidos skaičiuojamos pagal šiandien galiojančią kainą, ilgas laikotarpis gali turėti platesnį ruožą, bet pastaba turi pasakyti, kodėl; (c) jei įkainis senesnis nei 6 mėn. (Euribor – 1 mėn.), prie jo matoma „patikrinta prieš N mėn., pasitikslinkite“. Duomenys: `dujos_m3_dabar`, `dujos_m3_2027`, `elektra_2027`. 1 m³ dujų ≈ 10,5 kWh.
 **Kaip tikrinsiu:** pakeisiu naršyklės datą į 2026-12-30, 2027-01-02 ir 2027-09-01: dujinio namo mėnesio suma turi pasikeisti sausio 1 d., o rugsėjį atsirasti pasenimo žyma.
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – sausio 1 d. dujinio namo mėnuo 150–360 → 170–410 €, rugsėjį atsiranda žyma
 
 ## 18. „Pirkti ar nuomotis“: ruožas toks platus, kad nieko nesako
 **Kodėl svarbu:** „nuo −74 000 iki 133 000 €“ – teisingas, bet nenaudingas atsakymas. „Palankiu atveju nuo 1 metų“ skamba kaip pažadas.
 **Ką padaryti:** pirma eilutė – lūžio nuoma: „Pirkti apsimoka, jei panašus būstas nuomojamas brangiau nei X–Y € per mėn.“ (vidurinės prielaidos, 10 m.). Tada trys svarbiausios prielaidos su slankikliu čia pat. Ruožas lieka žemiau.
 **Kaip tikrinsiu:** įrašius nuomą, lygią lūžio reikšmei, vidurinis rezultatas yra 0 ± 500 €; brangesnė nuoma visada gerina pirkimą.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA – lūžio nuomą atskirai suskaičiavau 3 būstams: 448,8 / 453,9 / 417,2 €, sutampa
 
 ## 19. Skelbimo skaitytuvo smulkmenos
 **Rasta:** „Nuomojamas … 650 eur/mėn.“ – tyliai perkelia kaip parduodamą butą: turi pasakyti „Tai nuomos skelbimas“; „blokas“ (= blokinis) nesupranta; „Dainavoj“, „Naujamiestyje“ be miesto – miesto neklausia, nors nuo jo priklauso šilumos kaina; dviejų kainų skelbimas (butas 79 000, su garažu 87 000) – kaina palikta tuščia, bet nepaklausiama, kurią imti; „loftas“ turi būti butas, o „built 1978, gas heating“ galima praleisti, bet įspėti, kad tekstas ne lietuviškas.
 **Kaip tikrinsiu:** šie 5 tekstai.
-**Svarba:** 3 · **Būsena:** NEATLIKTA
+**Svarba:** 3 · **Būsena:** ATLIKTA iš dalies – 4 iš 5; dviejų kainų skelbimas perkeltas į 25
 
 ## 20. Viena rinkmena savininkui išbandyti be serverio
 **Kodėl svarbu:** programa niekur neskelbiama, todėl projekto savininkas jos dar negali net atsidaryti.
 **Ką padaryti:** `npm run viena` sukuria vieną `ar-verta-pirkti.html` (stiliai, šriftai, scenarijai viduje), kurį galima atidaryti dukart spustelėjus. README trumpai lietuviškai: kaip atidaryti kompiuteryje, ko taip atidarius nėra (diegimo į telefoną). Jei naršyklė `file://` režimu neleidžia saugyklos – aiškus įspėjimas, kad duomenys dings.
 **Kaip tikrinsiu:** atidarysiu per `file://` Chromium: pavyzdys, apžiūra, PDF ir eksportas veikia; jokių užklausų į tinklą.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA – per file:// veikia, PDF atsisiunčia, duomenys išlieka, užklausų į tinklą 0
 
 ## 21. EIGA.md tvarka
 **Rasta:** likę ruošinio žodžiai „KETVIRTAS“ ir „TESTAI testai“ vietoj skaičių; data 13:48, nors darbai iki 14:36.
 **Kaip tikrinsiu:** skaičiai sutampa su `npx vitest run` (pas mane 197 testai).
+**Svarba:** 3 · **Būsena:** ATLIKTA
+
+## 22. KLAIDA: pasukus telefoną gulsčiai, vedlyje dingsta klausimas
+**Kodėl svarbu:** fotografuojant telefonas pasukamas. Žmogus mato keturis mygtukus ir nupjautą piešinį, bet nemato, į ką atsako.
+**Rasta (844×390):** klausimas yra 273–303 px aukštyje, o mygtukai prasideda ties 203 px ir jį uždengia.
+**Ką padaryti:** kai aukštis < 500 px: klausimas kairėje, mygtukai dešinėje, piešinys mažas arba paslėptas.
+**Kaip tikrinsiu:** 844×390 ir 740×360: klausimas ir visi 4 mygtukai matosi be slinkimo, nesikerta; tas pats su atidarytu „Blogai“ bloku (jis gali slinktis, mygtukai lieka).
+**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+
+## 23. Pardavėjas veda ne ta tvarka
+**Kodėl svarbu:** tikroje apžiūroje pardavėjas pirmiausia parodo svetainę, o vedlys klausia apie kiemą. Dabar iš vedlio į kitą kambarį patenkama tik baigus ir susiradus sąrašą.
+**Ką padaryti:** vedlio viršuje kambario pavadinimas – mygtukas: atidaro kambarių sąrašą su „0 iš 3“ ir nukelia ten. Baigus kambarį, siūlo artimiausią nebaigtą. Praleisti kambariai nedingsta: pabaigoje primena „Kieme liko 2 vietos: pažiūrėkite išeidami“.
+**Kaip tikrinsiu:** iš 1 klausimo iki vonios ≤ 2 paspaudimai; apėjus atvirkščia tvarka, atsakyti visi 11, nė vienas neklausiamas du kartus; grįžus po perkrovos – tas pats kambarys.
+**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+
+## 24. Duomenys: banko mokestis iki 0,5 %, ne 0,4 %
+**Kodėl svarbu:** Citadele ir Luminor taiko 0,5 %, todėl blogas atvejis buvo per mažas.
+**Ką padaryti:** `banko_mokestis` 0–0,5 %, `banko_mokestis_min` 0–200 € iš `DUOMENYS/ikainiai.json`. Mano pavyzdžiai B01–B03 faile `05-skaiciavimo-taisykles.md` jau perskaičiuoti.
+**Kaip tikrinsiu:** mano 10 būstų patikra vėl sutampa 1 € tikslumu.
+**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+
+## 25. Dvi kainos skelbime ir klaidingas paaiškinimas
+**Rasta:** „butas ir garažas kartu už 87 000, atskirai butas 79 000, garažas 9 000“ → kaina tuščia, niekas nepaklausiama, o apie 87 000 rašoma „Ši suma mokama atskirai“. Tai netiesa: 87 000 yra bendra kaina.
+**Ką padaryti:** paklausti „Ką perkate?“: tik butą 79 000 / kartu su garažu 87 000. Pasirinkus antrą, objektų skaičius = 2.
+**Kaip tikrinsiu:** šis tekstas ir dar du panašūs.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
+
+## 26. Prie apžiūros patarimų – šaltinis arba sąžininga žyma
+**Kodėl svarbu:** kainos turi šaltinius, o patarimai ne. Žmogus turi žinoti, kas patvirtinta tyrimais, o kas tik praktika.
+**Ką padaryti:** lentelė „Šaltiniai pagal teiginį“ faile `DUOMENYS/04-apziura-bledos.md`: prie tų punktų mažas „Šaltinis“; kiti – „bendra praktika, be šaltinio“. Vedlyje tai turi netrukdyti (po „Daugiau“ ar suvestinėje), PDF – sąraše.
+**Kaip tikrinsiu:** siūlės, balkonas, vainikas, šiferis turi veikiančią nuorodą; karkasiniai punktai pažymėti „be šaltinio“.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
+
+## 27. Savininkas pasako – ruožas iš karto siaurėja
+**Kodėl svarbu:** apžiūroje pardavėjas pasako „elektra keista 2019“, bet vedlyje tam vietos nėra: atsakymas „Gerai“ apie skydelį nereiškia, kad laidai nauji.
+**Ką padaryti:** prie elektros, vamzdžių, langų, vonios, stogo ir katilo – „Keista? Taip, kelintais / Ne / Nežino“ (praleidžiama). Atsakymas pakeičia elemento būseną ir prie jo lieka „savininko žodžiais, paprašykite sąskaitos“.
+**Kaip tikrinsiu:** blokinis 1979 m.: pažymėjus, kad elektra keista 2019, elektros eilutė dingsta, o klausimuose atsiranda „paprašyti elektros darbų dokumentų“.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
+
+## 28. Pranešimas uždengia vedlio mygtukus
+**Rasta:** juodas pranešimas („Įkelta: 1 būstas.“) kelias sekundes dengia „Nematau“ ir „Praleisti“.
+**Ką padaryti:** vedlyje pranešimus rodyti viršuje arba dingti po pirmo paspaudimo.
+**Kaip tikrinsiu:** ekrano nuotrauka su pranešimu vedlyje: nė vienas mygtukas neuždengtas.
 **Svarba:** 3 · **Būsena:** NEATLIKTA
 
 ---
 ## Vadovo sprendimai
+- 2026-12-28 (3 ratas): naujų funkcijų iš savo pusės nebeužsakau. Iki 17:50 svarbiausia – apžiūros vedlys, tikslūs duomenys ir kad niekas nesugestų.
 - 2026-12-28 (2 ratas): namo eilutės „Namas ir sklypas“ (matavimai, patikros, nuotekos) įeina į tikrąją kainą – pritariu; viską žinant lieka tik patikros 0–700 €. Kontroliniai namai B07 ir B08 su šia eilute sutampa.
 - 2026-12-28 (2 ratas): PVM šilumai lieka 21 %: siūlymas grąžinti 9 % registruotas, bet jo priėmimo neradau.
 - 2026-12-28 (1 ratas): priimu Code pakeitimą `renovacija_imoka` iki 3,5 €/m² ir renovacijos pradžią po 1–3 metų: 3 % palūkanos fiksuotos tik 5 metus, o darbai neprasideda rytoj.
