@@ -6,7 +6,7 @@ import { IKAINIU_DATA } from '../skaiciai/ikainiai';
 import { luzioSakinys, nuomosEilute, nuomosPalyginimas, skirtumoEilute } from '../skaiciai/nuoma';
 import { siaurinimai } from '../skaiciai/siaurina';
 import { neaiskumai } from '../skaiciai/palyginimas';
-import type { Suvestine } from '../skaiciai/viskas';
+import { saviSandoriui, type Suvestine } from '../skaiciai/viskas';
 import { reikiaSpecialisto, tikslintini } from '../ekranai/Derybos';
 import { siaures } from '../ekranai/Siaurinti';
 import { jautrumas } from '../skaiciai/jautrumas';
@@ -73,7 +73,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     { const j = jautrumas(b, f, ik, s); e(j.brangiau); e(j.parduoti); sk('O jei pasisuks blogai?'); a.push({ t: 'pastraipa', tekstas: jautrumoSakinys(j) }); }
     if (f.suPaskola && s.pg.suma > 0) {
       sk('Paskola'); e(s.imoka); e(s.busto);
-      const p: [string, string][] = [['Paskolos suma', euraiTiksliai(s.pg.suma)], ['Pradinis įnašas', euraiTiksliai(s.pg.pradinis)], ['Terminas', `${f.terminas} metų`], ['Įmoka per mėnesį', intervalas(s.imoka)], ['Šildymas ir mokesčiai per mėnesį', intervalas(s.busto)]];
+      const p: [string, string][] = [['Paskolos suma', euraiTiksliai(s.pg.suma)], ['Pradinis įnašas', euraiTiksliai(s.pg.pradinis)], ['Terminas', `${f.terminas} metų`], ['Įmoka per mėnesį', intervalas(s.imoka)], ['Šildymas ir mokesčiai per mėnesį', intervalas(s.busto)], ['Iš viso per mėnesį', intervalas({ nuo: s.imoka.nuo + s.busto.nuo, iki: s.imoka.iki + s.busto.iki })], ['Savų pinigų sandoriui, be remonto', intervalas(saviSandoriui(s))]];
       if (suPajamomis && f.pajamos) {
         p.push(['Pajamos per mėnesį', euraiTiksliai(f.pajamos)]);
         if (s.lieka) { e(s.lieka); p.push([s.lieka.pav, intervalas(s.lieka)]); }
@@ -92,7 +92,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     const np = nuomosPalyginimas(b, f, ik, s.tk, MAKS), n = Math.min(MAKS, Math.max(1, f.metai)), sr = skirtumoEilute(np, n);
     e(sr); e(nuomosEilute(b, ik));
     sk('Pirkti ar nuomotis'); a.push({ t: 'pastraipa', tekstas: `${luzioSakinys(np, n)} ${nuomosIsvada(np, n)} Pirkus turto būtų ${sr.nuo < 0 && sr.iki > 0 ? `nuo ${eurai(-sr.nuo)} mažiau iki ${eurai(sr.iki)} daugiau` : sr.nuo >= 0 ? `${intervalas(sr)} daugiau` : `${intervalas({ nuo: -sr.iki, iki: -sr.nuo })} mažiau`}. Panašaus būsto nuoma ${intervalas(nuomosEilute(b, ik))} per mėnesį.` });
-    const sr3 = siaurinimai(b, f, ik).slice(0, 3); if (sr3.length) { sk('Kas labiausiai susiaurintų ruožą'); a.push({ t: 'lentele', antraste: ['Klausimas', '', 'ruožas siaurės'], eil: sr3.map((x) => [x.klausimas, '', siaures(x)]) }); }
+    const sr3 = siaurinimai(b, f, ik).slice(0, 3); if (sr3.length) { sk('Ką sužinoti, kad suma būtų tikslesnė'); a.push({ t: 'lentele', antraste: ['Klausimas', '', 'tikslesnė suma'], eil: sr3.map((x) => [x.klausimas, '', siaures(x)]) }); }
     const nz = neaiskumai(b, s); if (nz.length) { sk('Dar neaišku'); a.push({ t: 'sarasas', is: nz }); }
     const kl = klausimai(b); sk('Klausimai pardavėjui');
     a.push({ t: 'sarasas', langeliai: true, is: kl.map((x) => x.tekstas + (b.klausimai[x.id]?.atsakymas ? ` Atsakė: ${b.klausimai[x.id].atsakymas}` : '')) });

@@ -43,8 +43,8 @@ export function Kopija() {
         {kl && <p class="pastaba blogai" role="alert">{kl}</p>}
         {k && <div class="pastaba tarpai"><p><b>Faile {bustu(k.bustai.length)}{k.nuotraukos.length > 0 && `, ${k.nuotraukos.length} ${linksnis(k.nuotraukos.length, 'nuotrauka', 'nuotraukos', 'nuotraukų')}`}.</b> {k.bustai.map(vardas).join(', ')}</p>
           {(k.finansai || k.savi) && <label class="varnele"><input type="checkbox" checked={fin} onChange={(e) => nustFin(e.currentTarget.checked)} /><span>Pakeisti ir paskolos duomenis, poros atsakymus bei savus įkainius tais, kurie faile</span></label>}
-          {jau.length > 0 && <p>{jau.length === k.bustai.length ? 'Visi jie čia jau yra.' : `Čia jau yra: ${jau.map(vardas).join(', ')}.`}</p>}
-          <div class="eile">{jau.length ? <><button class="myg pagr" onClick={() => deti('keisti')}>Pakeisti esamus failo duomenimis</button><button class="myg" onClick={() => deti('palikti')}>Įkelti tik naujus</button></> : <button class="myg pagr" onClick={() => deti('keisti')}>Įkelti</button>}<button class="nuoroda" onClick={() => nust(null)}>Atšaukti</button></div>
+          {jau.length > 0 && <p>{jau.length === k.bustai.length ? 'Visi jie čia jau yra. Jei failą gavote atgal iš kito žmogaus, imkite iš failo: jo apžiūra pakeis jūsiškę.' : `Čia jau yra: ${jau.map(vardas).join(', ')}.`}</p>}
+          <div class="eile">{jau.length ? <><button class="myg pagr" onClick={() => deti('keisti')}>Imti iš failo</button><button class="myg" onClick={() => deti('palikti')}>Palikti savo, pridėti tik naujus</button></> : <button class="myg pagr" onClick={() => deti('keisti')}>Įkelti</button>}<button class="nuoroda" onClick={() => nust(null)}>Atšaukti</button></div>
         </div>}
       </section>
       <Atsakomybe />

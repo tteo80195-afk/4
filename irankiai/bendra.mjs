@@ -23,7 +23,7 @@ export const pora = async (p, n) => {
   for (let i = nauja ? 0 : 1; i < n; i++) {
     await p.click(`text=Pradėti: ${['Rasa', 'Jonas'][i]}`);
     const k = p.locator('.krit'); for (let j = 0; j < 12; j++) await k.nth(j).getByLabel(V[A[i][j]], { exact: true }).check();
-    await p.getByLabel('Daugiausia, kiek').fill(['110000', '140000'][i]); await p.click('text=Baigiau');
+    await p.getByLabel('Daugiausia, kiek').fill(['25000', '40000'][i]); await p.click('text=Baigiau');
   }
 };
 

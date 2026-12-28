@@ -64,7 +64,7 @@ function bustas(y: unknown, yraNuotrauka: (id: string) => boolean): Bustas | nul
   b.renovuotas = is(x.renovuotas, TAIP, 'nezinoma'); b.renovacijaPlanuojama = is(x.renovacijaPlanuojama, TAIP, 'nezinoma'); b.gyvens = is(x.gyvens, TAIP, 'nezinoma');
   b.notaras = is(x.notaras, ['per_puse', 'pirkejas'], 'pirkejas');
   b.dalis = tx(x.dalis, 12); b.uzbaigta = is(x.uzbaigta, TAIP, 'nezinoma'); b.rusys = is(x.rusys, TAIP, 'nezinoma');
-  b.vanduo = is(x.vanduo, ['miesto', 'grezinys', 'sulinys', 'nezinoma'], 'nezinoma'); b.nuoteku = is(x.nuoteku, ['miesto', 'valymo', 'septikas', 'nezinoma'], 'nezinoma');
+  b.vanduo = is(x.vanduo, ['miesto', 'grezinys', 'sulinys', 'nezinoma'], 'nezinoma'); b.nuoteku = is(x.nuoteku, ['miesto', 'valymo', 'septikas', 'duobe', 'nezinoma'], 'nezinoma');
   b.matavimai = is(x.matavimai, ['kadastriniai', 'preliminarus', 'nezinoma'], 'nezinoma'); b.kelias = is(x.kelias, ['bendras', 'servitutas', 'privatus', 'nezinoma'], 'nezinoma');
   b.apziurosTipas = is(x.apziurosTipas, ['blokinis', 'murinis', 'karkasinis', 'medinis', 'naujas', ''], '') || null;
   b.panasus = Array.isArray(x.panasus) ? x.panasus.map(sk).filter((n): n is number => !!n).slice(0, 20) : [];
@@ -85,6 +85,7 @@ function bustas(y: unknown, yraNuotrauka: (id: string) => boolean): Bustas | nul
     if (Array.isArray(r.nuotraukos)) n.nuotraukos = r.nuotraukos.filter((i): i is string => typeof i === 'string' && yraNuotrauka(i));
     if (Object.keys(n).length) b.apziura[id] = n;
   }
+  if (Array.isArray(x.siusta)) b.siusta = x.siusta.filter((i): i is string => PUNKTAI.some((p) => p.id === i)).slice(0, 60);
   const v = obj(x.apziurosVieta);
   if (PUNKTAI.some((p) => p.id === v.id)) b.apziurosVieta = { rezimas: is(v.rezimas, ['butini', 'visi', 'likusios'], 'butini'), id: v.id as string };
   for (const [k, w] of Object.entries(obj(x.klausimai)).slice(0, 300)) if (ID.test(k) && k !== '__proto__') b.klausimai[k] = { gauta: obj(w).gauta === true, atsakymas: tx(obj(w).atsakymas, 300) };

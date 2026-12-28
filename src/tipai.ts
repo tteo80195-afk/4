@@ -5,7 +5,7 @@ export type Klase = 'A++' | 'A+' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'ne
 export type Bukle = 'naujas' | 'tvarkingas' | 'kosmetinis' | 'vidutinis' | 'kapitalinis' | 'daline' | 'nezinoma';
 export type Taip = 'taip' | 'ne' | 'nezinoma';
 export type Vanduo = 'miesto' | 'grezinys' | 'sulinys' | 'nezinoma';
-export type Nuotekos = 'miesto' | 'valymo' | 'septikas' | 'nezinoma';
+export type Nuotekos = 'miesto' | 'valymo' | 'septikas' | 'duobe' | 'nezinoma';
 export type Matavimai = 'kadastriniai' | 'preliminarus' | 'nezinoma';
 export type Kelias = 'bendras' | 'servitutas' | 'privatus' | 'nezinoma';
 export type Elementas = 'langai' | 'elektra' | 'vamzdynai' | 'vonia' | 'stogas' | 'katilas' | 'fasadas' | 'nuotekos' | 'vanduo';
@@ -88,6 +88,8 @@ export interface Bustas {
   apziurosTipas: ApziurosTipas | null;
   apziura: Record<string, Radinys>;
   /** Kur sustota vedlyje */
+  /** Kokius klausimus ir kokia tvarka nusiuntėme kitam žmogui: jo atsakymo numeriai galioja šiam sąrašui */
+  siusta?: string[];
   apziurosVieta: { rezimas: 'butini' | 'visi' | 'likusios'; id: string } | null;
   /** Klausimų ir dokumentų būsena */
   klausimai: Record<string, { gauta?: boolean; atsakymas?: string }>;

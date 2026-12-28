@@ -23,7 +23,7 @@ await bandyti('greiti atsakymai', async (c, p) => {
   ok('greitai spaudant klausimai eina iš eilės', kelias.length === 6 && kelias.every((x, i) => !i || x === kelias[i - 1] + 1), kelias.join(' '));
 });
 await bandyti('forma', async (c, p) => {
-  await p.click('text=Pridėti būstą'); await p.click('text=/ranka/i'); await p.waitForSelector('text=Būsto duomenys');
+  await p.click('text=Turiu skelbimo tekstą'); await p.click('text=/ranka/i'); await p.waitForSelector('text=Būsto duomenys');
   const id = p.url().match(/b\/([^/]+)/)[1]; await p.goto(`${url}#/b/${id}/kaina`); ok('be kainos ir ploto rodo, ko trūksta', !!(await p.waitForSelector('text=Dar trūksta duomenų')));
   await p.click('text=Įrašyti duomenis'); await p.getByLabel('Kaina', { exact: true }).fill('89.000'); await p.getByLabel('Plotas', { exact: true }).pressSequentially('51,3'); ok('įrašius plotą forma lieka', !!(await p.$('text=Būsto duomenys')));
   await p.waitForTimeout(300); const b = await bazeje(p, id); ok('„89.000“ ir „51,3“ perskaityti teisingai', b.kaina === 89000 && b.plotas === 51.3, `${b.kaina} ${b.plotas}`);
@@ -54,17 +54,30 @@ await bandyti('ryšys', async (c, p) => {
 await bandyti('greitas režimas', async (c, p) => {
   // Skaičiuojame kiekvieną paspaudimą, įskaitant klaviatūros skaitmenis: nuo pradžios ekrano iki siauriausio atsakymo.
   let n = 0; const t0 = Date.now(), sp = async (l) => { n++; await l.click({ force: true }); }, rasyti = async (l, t) => { await sp(l); for (const z of t) { n++; await p.keyboard.press(z); } };
-  await sp(p.locator('main a >> text=Greitas atsakymas')); await rasyti(p.getByLabel('Kaina'), '128'); await rasyti(p.getByLabel('Plotas'), '51'); await sp(p.getByLabel('1960–1992')); await sp(p.getByLabel('Kosmetinis'));
+  await sp(p.locator('main a.didysis')); await rasyti(p.getByLabel('Kaina'), '128'); await rasyti(p.getByLabel('Plotas'), '51'); await sp(p.getByLabel('1960–1992')); await sp(p.getByLabel('Kosmetinis'));
   const r = (await p.textContent('.g-virsus .didelis')).trim(), matosi = await p.evaluate(() => { const q = document.querySelector('.g-virsus').getBoundingClientRect(); return q.top >= 0 && q.bottom <= innerHeight + 1; });
   ok('greitas atsakymas iki 12 paspaudimų ir matosi be slinkimo', n <= 12 && matosi && /\d/.test(r), `${n} paspaudimai, ${Date.now() - t0} ms, ${r}`);
   await p.getByLabel('Tikslūs statybos metai').fill('1978'); await p.click('text=Įrašyti būstą'); await p.waitForSelector('text=Prieš sprendžiant'); const b = await bazeje(p, p.url().match(/b\/([^/]+)/)[1]);
   ok('greitas atsakymas virsta būstu', b.kaina === 128000 && b.plotas === 51 && b.metai === 1978 && b.bukle === 'kosmetinis');
 });
+await bandyti('visa kaina eurais', async (c, p) => {
+  await p.click('main a.didysis'); await p.getByLabel('Kaina').pressSequentially('45000'); await p.getByLabel('Plotas').fill('43'); ok('greitame „45000“ lieka 45 000, o ne 4 500', (await p.textContent('.g-virsus')).replace(/\s/g, ' ').includes('45 000 €'));
+});
+await bandyti('kitas žmogus apžiūri', async (c, p) => {
+  const id = await pavyzdys(p); await p.goto(`${url}#/b/${id}/kitam`); await p.fill('#atsakymas', '1 gerai, 2 blogai dėmė kampe, 3 nemačiau'); await p.click('text=Įrašyti į apžiūrą'); await p.waitForSelector('text=Rasti trūkumai'); await p.waitForTimeout(300);
+  const a = Object.values((await bazeje(p, id)).apziura); ok('atsakymas iš žinutės virsta apžiūra', a.map((x) => x.atsakymas).join() === 'gerai,blogai,nematau' && a[1].pastaba === 'dėmė kampe');
+});
+await bandyti('inspektorius', async (c, p) => {
+  await p.click('text=Apžiūriu būstus klientams'); await p.getByLabel('Adresas').fill('Bandymų g. 1'); await p.getByLabel('Klientas').fill('Bandomasis klientas'); await p.getByLabel('Jūsų vardas').pressSequentially('Bandomasis meistras'); await p.click('text=Pradėti apžiūrą');
+  await p.locator('.m-eil .ats.b').first().click(); await p.getByLabel('Pastaba').fill('Plyšys virš lango'); await p.click('.m-baigti'); await p.getByLabel('Jūsų išvada').fill('Reikia sutvarkyti plyšį.');
+  const t = await p.textContent('.popierius'); ok('ataskaitoje klientas, radinys, išvada ir meistro vardas', ['Bandomasis klientas', 'Plyšys virš lango', 'Reikia sutvarkyti plyšį', 'Bandomasis meistras'].every((x) => t.includes(x)));
+  const [f] = await Promise.all([p.waitForEvent('download'), p.click('text=Atsisiųsti PDF')]); ok('kliento PDF', /\.pdf$/.test(f.suggestedFilename()), f.suggestedFilename()); await p.goto(url + '#/'); ok('kliento būstas nepatenka tarp pirkėjo būstų', !!(await p.waitForSelector('main a.didysis')));
+});
 await bandyti('neaiški apimtis', async (c, p) => {
   const id = await pavyzdys(p); for (const v of ['plyteles', 'skydelis']) { await p.goto(`${url}#/b/${id}/vedlys/visi/${v}`); await p.click('.ats.b'); await p.waitForTimeout(150); }
   await p.goto(`${url}#/b/${id}/derybos`); await p.waitForSelector('.tikslinti'); const t = await p.textContent('.tekstas-ziniutei');
   ok('neatsakyta: žinutėje tik klausimai, be eurų', !/€|\biki\b/.test(t) && t.includes('pasitikslinti'), t.slice(0, 60));
-  await p.click('.tikslinti >> nth=0 >> text=Keisti viską'); await p.click('.tikslinti >> nth=0 >> text=Keisti viską'); const s = await p.getByLabel('Kokią sumą rašyti').getAttribute('placeholder'), z = await p.textContent('.tekstas-ziniutei');
+  await p.click('.tikslinti >> nth=0 >> text=Keisti viską'); await p.click('.tikslinti >> nth=0 >> text=Keisti viską'); const s = await p.getByLabel('Kokią sumą rašyti').getAttribute('placeholder').then((x) => x.replace('pvz., ', '')), z = await p.textContent('.tekstas-ziniutei');
   ok('abu „Keisti viską“: suma ir žinutė sutampa', z.replace(/\s/g, ' ').includes(`siūlome ${s.replace(/\s/g, ' ')} €`) && !(await p.$(".tikslinti")), `${s} | ${z.match(/siūlome[^.]*/)}`);
 });
 await bandyti('repeticija', async (c, p) => {
@@ -78,7 +91,7 @@ await bandyti('po pirkimo', async (c, p) => {
   const [f] = await Promise.all([p.waitForEvent('download'), p.click('text=Įkelti datas')]); ok('kalendoriaus failas', f.suggestedFilename() === 'po-pirkimo.ics');
 });
 await bandyti('dviese', async (c, p) => {
-  await p.goto(`${url}#/dviese`); await pora(p, 1); await p.waitForSelector('text=Dabar eilė: Jonas'); const t = await p.textContent('main'); ok('pirmojo atsakymų antras nemato', !/110\s?000|būtina/.test(t));
+  await p.goto(`${url}#/dviese`); await pora(p, 1); await p.waitForSelector('text=Dabar eilė: Jonas'); const t = await p.textContent('main'); ok('pirmojo atsakymų antras nemato', !/25\s?000|būtina/.test(t));
   await p.click('text=Išsiųsti savo kodą kitam'); const kodas = await p.textContent('.tekstas-ziniutei'); await p.waitForTimeout(300); await p.reload(); await p.waitForSelector('text=Dabar eilė: Jonas'); await p.getByLabel('Gautas kodas').fill('BUSTAS-111'); await p.click('text=Įkelti kodą'); ok('blogas kodas atmetamas', !!(await p.waitForSelector('text=Kodas neteisingas')));
   await p.getByLabel('Gautas kodas').fill(kodas); await p.click('text=Įkelti kodą'); ok('savas kodas: pirma perklausia', !!(await p.waitForSelector('text=toks pat kaip jūsų'))); await p.click('text=Įkelti kodą'); ok('tie patys atsakymai: viskas sutampa', !!(await p.waitForSelector('text=Viskas sutampa'))); await p.click('text=Išsiųsti savo kodą kitam'); ok('gavęs kodą vis tiek gali išsiųsti savo', (await p.textContent('.tekstas-ziniutei')) === kodas);
 });

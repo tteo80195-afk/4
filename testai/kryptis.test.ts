@@ -48,7 +48,7 @@ describe('Kryptis: blogesnė sąlyga niekada negerina rezultato (10 būstų)', (
   for (const el of ['langai', 'elektra', 'vamzdynai', 'vonia', 'stogas', 'katilas', 'fasadas', 'nuotekos', 'vanduo'] as const) blogyn(`elementas: ${el}`, (['pakeista', 'nezinoma', 'sena'] as const).map((x) => ({ b: { elementai: { [el]: x } } })));
   const nam = (p: Partial<Bustas>) => p.tipas === 'namas';
   for (const v of ['grezinys', 'sulinys'] as const) blogyn(`vanduo: miesto → ${v}`, [{ b: { vanduo: 'miesto' } }, { b: { vanduo: v } }, { b: { vanduo: v, elementai: { vanduo: 'sena' } } }], nam);
-  for (const v of ['valymo', 'septikas'] as const) blogyn(`nuotekos: miesto → ${v}`, [{ b: { nuoteku: 'miesto' } }, { b: { nuoteku: v } }, { b: { nuoteku: v, elementai: { nuotekos: 'sena' } } }], nam);
+  for (const v of ['valymo', 'septikas', 'duobe'] as const) blogyn(`nuotekos: miesto → ${v}`, [{ b: { nuoteku: 'miesto' } }, { b: { nuoteku: v } }, { b: { nuoteku: v, elementai: { nuotekos: 'sena' } } }], nam);
   blogyn('sklypo matavimai', [{ b: { matavimai: 'kadastriniai' } }, { b: { matavimai: 'nezinoma' } }, { b: { matavimai: 'preliminarus' } }], nam);
   blogyn('statybos užbaigimas', [{ b: { uzbaigta: 'taip' } }, { b: { uzbaigta: 'nezinoma' } }, { b: { uzbaigta: 'ne' } }], nam);
   blogyn('drėgnas rūsys', [{ b: { apziura: { rusys: { atsakymas: 'gerai' } } } }, ...(['smulku', 'nezinau', 'viskas'] as const).map((apimtis) => ({ b: { apziura: { rusys: { atsakymas: 'blogai' as const, apimtis } } } }))], nam);

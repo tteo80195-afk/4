@@ -288,12 +288,20 @@
    "grupe": "remontas",
    "pavadinimas": "Įrengimas po dalinės apdailos",
    "nuo": 300,
-   "iki": 650,
+   "iki": 670,
    "vienetas": "€/m²",
-   "tipas": "prielaida",
-   "saltiniai": [],
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://www.erdvessprendimai.lt/uncategorized/buto-ir-kotedzo-irengimo-kaina/",
+    "https://izoblok.lt/statyba/kiek-kainuoja-kotedzo-apdaila/",
+    "https://meba.lt/nauja-statyba",
+    "https://samatosskaiciuokle.lt/blog/kiek-kainuoja-pastatyti-nama-2026/"
+   ],
    "patikrinta": "2026-12-28",
-   "prielaida": true
+   "prielaida": false,
+   "pastaba": "Su medžiagomis, be baldų ir virtuvės. Aukščiausios klasės įrengimas gali siekti apie 870 €/m².",
+   "skaityta": "visas puslapis",
+   "auditas": "2026-12-28"
   },
   "langu_plotas": {
    "grupe": "remontas",
@@ -486,16 +494,20 @@
   "en_dujos": {
    "grupe": "siluma",
    "pavadinimas": "Gamtinių dujų kaina buitiniams vartotojams",
-   "nuo": 6.5,
-   "iki": 9.7,
+   "nuo": 6.57,
+   "iki": 9.62,
    "vienetas": "ct/kWh su PVM",
-   "tipas": "apklausa",
+   "tipas": "faktas",
    "saltiniai": [
+    "https://ignitis.lt/naujienos/2027-pirmojo-pusmecio-elektros-ir-duju-kainos",
+    "https://www.kaipkada.lt/naujienos/pries-pat-kaledas-naujiena-609-tukst-lietuvos-vartotoju-nuo-sausio-dujos-brangtu-maziau-nei-skelbta-anksciau-301521/",
     "https://www.lrt.lt/naujienos/verslas/4/3146181/vert-nuo-sausio-mazes-ignitis-gamtiniu-duju-tarifai-gyventojams"
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "LRT ir Ignitis: 0,69–1,01 €/m³ namams šildyti. Perskaičiuota: 1 m³ dujų apie 10,5 kWh. Ilgam laikui imame abi kainas, nes niekas nežino, kuri liks. Mėnesio sumai imame šiandien galiojančią."
+   "pastaba": "0,69 €/m³ iki 2026-12-31, nuo sausio 0,95–1,01 €/m³; 1 m³ dujų apie 10,5 kWh. Ilgam laikui imame abi kainas, nes niekas nežino, kuri liks. Dar 3,99 € mėnesio mokestis, jo neįskaičiavome.",
+   "skaityta": "visas puslapis",
+   "auditas": "2026-12-28"
   },
   "en_elektra": {
    "grupe": "siluma",
@@ -519,12 +531,13 @@
    "vienetas": "ct/kWh su PVM",
    "tipas": "faktas",
    "saltiniai": [
-    "https://vert.lt/Puslapiai/naujienos/2026-metai/2026-11-27/Patvirtinti-galutiniai-2027-m-pirmojo-pusmecio-gamtiniu-duju-tiekimo-tarifai-buitiniams-vartotojams.aspx"
+    "https://vert.lt/Puslapiai/naujienos/2026-metai/2026-11-27/Patvirtinti-galutiniai-2027-m-pirmojo-pusmecio-gamtiniu-duju-tiekimo-tarifai-buitiniams-vartotojams.aspx",
+    "https://ignitis.lt/naujienos/2027-pirmojo-pusmecio-elektros-ir-duju-kainos"
    ],
    "patikrinta": "2026-12-28",
    "skaityta": "paieškos ištrauka",
    "prielaida": false,
-   "pastaba": "0,69 €/m³, 1 m³ dujų apie 10,5 kWh. Pastovus 1,17 € mėnesio mokestis neįskaičiuotas.",
+   "pastaba": "0,69 €/m³, 1 m³ dujų apie 10,5 kWh. Pastovus 3,99 € mėnesio mokestis (II grupė, nuo 301 m³ per metus) neįskaičiuotas.",
    "vietoj": "en_dujos",
    "galiojaIki": "2026-12-31"
   },
@@ -590,11 +603,15 @@
    "vienetas": "ct/kWh su PVM",
    "tipas": "prielaida",
    "saltiniai": [
-    "https://briqs.lt/zinynas/granuliu-kainos/"
+    "https://briqs.lt/zinynas/granuliu-kainos/",
+    "https://paslaugos.lt/malkos-gamyba-pristatymas/vilniuje",
+    "https://hsy.fi/en/burn-wood-cleanly/acquiring-firewood"
    ],
    "patikrinta": "2026-12-28",
    "prielaida": true,
-   "pastaba": "briqs.lt: granulės 362–470 €/t (7,5–9,8 ct/kWh). Apatinė riba, pigios malkos, yra mūsų prielaida."
+   "pastaba": "Granulės 362–470 €/t (7,5–9,8 ct/kWh); malkos apie 60–85 €/erdm žalios, 100–150 € sausos. Skelbimuose PVM nenurodytas, o žemiausia riba yra mūsų vertinimas.",
+   "skaityta": "visas puslapis",
+   "auditas": "2026-12-28"
   },
   "naud_dujos": {
    "grupe": "siluma",
@@ -614,9 +631,15 @@
    "iki": 3.6,
    "vienetas": "kartai",
    "tipas": "prielaida",
-   "saltiniai": [],
+   "saltiniai": [
+    "https://www.ise.fraunhofer.de/en/press-media/press-releases/2025/fraunhofer-ise-research-project-completed-heat-pumps-provide-climate-friendly-heating-in-existing-buildings.html",
+    "https://www.ena.lt/uploads/PDF-EVE/2025-12/Silumos-siurbliu-parinkimas-2025.pdf"
+   ],
    "patikrinta": "2026-12-28",
-   "prielaida": true
+   "prielaida": true,
+   "pastaba": "Oras–vanduo siurbliui. Vokietijoje senesniuose namuose išmatuota vidutiniškai 3,4 (nuo 2,6 iki 4,9). Šaltesnei mūsų žiemai apačią imame žemesnę: tai prielaida.",
+   "skaityta": "visas puslapis",
+   "auditas": "2026-12-28"
   },
   "naud_kietas": {
    "grupe": "siluma",
@@ -625,9 +648,14 @@
    "iki": 0.88,
    "vienetas": "kartai",
    "tipas": "prielaida",
-   "saltiniai": [],
+   "saltiniai": [
+    "https://www.legislation.gov.uk/eur/2015/1189/annex/II",
+    "https://www.tv3.lt/naujiena/lietuva/siluma-pagal-kisene-n508845"
+   ],
    "patikrinta": "2026-12-28",
-   "prielaida": true
+   "prielaida": true,
+   "pastaba": "Naujam katilui ES reikalauja bent 75–77 %, seni dažnai pasiekia 65–80 %. Viršutinė riba yra prielaida.",
+   "auditas": "2026-12-28"
   },
   "sil_namo_koef": {
    "grupe": "siluma",
@@ -639,7 +667,8 @@
    "saltiniai": [],
    "patikrinta": "2026-12-28",
    "prielaida": true,
-   "pastaba": "Atskiras namas aušta per visas sienas, stogą ir grindis."
+   "pastaba": "Šaltinio neradome. Atskiras namas aušta per visas sienas, stogą ir grindis. Tikrinkite pagal pardavėjo šildymo sąskaitas.",
+   "auditas": "2026-12-28"
   },
   "kainu_augimas": {
    "grupe": "siluma",
@@ -665,7 +694,8 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": true,
-   "pastaba": "Sudėta: kaupimas 0,10–0,41 €/m² (Kauno savivaldybė, sa.lt), administravimas 0,01–0,08 €/m²; valymas ir priežiūra prielaida."
+   "pastaba": "Sudėta: kaupimas 0,10–0,41 €/m² (Kauno savivaldybė, sa.lt), administravimas 0,01–0,08 €/m²; valymas ir priežiūra prielaida.",
+   "auditas": "2026-12-28"
   },
   "namo_prieziura": {
    "grupe": "namas",
@@ -674,9 +704,13 @@
    "iki": 12,
    "vienetas": "€/m² per metus",
    "tipas": "prielaida",
-   "saltiniai": [],
+   "saltiniai": [
+    "https://www.interhyp.de/ratgeber/sanieren-und-renovieren/instandhaltungskosten-berechnen/"
+   ],
    "patikrinta": "2026-12-28",
-   "prielaida": true
+   "prielaida": true,
+   "pastaba": "Lietuviško šaltinio neradome. Vokietijoje patariama atidėti bent 12 €/m² per metus, bet ten įeina ir didesni remontai.",
+   "auditas": "2026-12-28"
   },
   "renovacija_imoka": {
    "grupe": "namas",
@@ -723,16 +757,19 @@
   "euribor6": {
    "grupe": "paskola",
    "pavadinimas": "Kaip 6 mėn. Euribor svyravo 2026 metais",
-   "nuo": 2.137,
+   "nuo": 2.103,
    "iki": 3.171,
    "vienetas": "%",
    "tipas": "faktas",
    "saltiniai": [
-    "https://www.bankai.lt/paskolos/tarpbankines-palukanu-normos/euribor"
+    "https://www.global-rates.com/en/interest-rates/euribor/historical/2026/?id=3",
+    "https://www.suomenpankki.fi/en/statistics/interest-rates-and-exchange-rates/euribor-rates/"
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Nuo 2026 m. sausio vidurkio iki 2026-12-19 reikšmės. Per 5 metus svyravo nuo −0,5 % iki 4,1 %."
+   "pastaba": "Dienos reikšmės: žemiausia 2,103 % sausį, aukščiausia 3,171 % 2026-12-18. Per 5 metus svyravo nuo −0,5 % iki 4,1 %.",
+   "skaityta": "visas puslapis",
+   "auditas": "2026-12-28"
   },
   "euribor6_siandien": {
    "grupe": "paskola",
@@ -784,7 +821,9 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": true,
-   "pastaba": "Išvesta iš „Ober-Haus“ nuomos ir pardavimo kainų."
+   "pastaba": "Išvesta iš „Ober-Haus“ nuomos ir pardavimo kainų, prieš mokesčius, remontą ir tuščius mėnesius. Prestižiniuose rajonuose apie 3,5 %, senuose Klaipėdos butuose iki 8 %.",
+   "skaityta": "visas puslapis",
+   "auditas": "2026-12-28"
   },
   "nuomos_augimas": {
    "grupe": "nuoma",
@@ -1070,8 +1109,9 @@
    ],
    "patikrinta": "2026-12-28",
    "skaityta": "visas puslapis",
-   "pastaba": "8 bankų pasiūlymai, 2026 m. liepa–lapkritis. Dažniausiai 1,2–1,3 %.",
-   "prielaida": false
+   "pastaba": "8 bankų pasiūlymai, 2026 m. liepa–lapkritis, dažniausiai 1,2–1,3 %. Per 2026-12-28 auditą puslapis neatsidarė, todėl antrą kartą nepatikrinta. Klauskite savo banko.",
+   "prielaida": false,
+   "auditas": "2026-12-28"
   },
   "siluma_vilnius": {
    "grupe": "siluma",
@@ -1177,19 +1217,21 @@
   "kwh_naujas": {
    "grupe": "siluma",
    "pavadinimas": "Šildymo sąnaudos: naujas arba kokybiškai renovuotas",
-   "nuo": 40,
-   "iki": 67,
+   "nuo": 35,
+   "iki": 60,
    "vienetas": "kWh/m² per metus",
    "tipas": "prielaida",
    "saltiniai": [
     "https://manobustas.lt/duk-klausimas/koks-yra-vidutinis-silumos-suvartojimas-daugiabucio-namo-bute/",
     "https://lsta.lt/files/Leidiniai/SILUMOS_vartotojo_vadovas/Silumos_vadovo_Priedas%20koreg.pdf",
-    "https://lsta.lt/aktualijos/silumos-taupymas-namuose-kaip-sumazinti-sildymo-islaidas/"
+    "https://lsta.lt/aktualijos/silumos-taupymas-namuose-kaip-sumazinti-sildymo-islaidas/",
+    "https://lsta.lt/wp-content/uploads/2025/04/250415_LSTA-pranesimas_2024-2025-metu-sildymo-sezonui-baig-VL.pdf"
    ],
    "patikrinta": "2026-12-28",
-   "skaityta": "paieškos ištrauka",
-   "pastaba": "Skaičiuojama iš mėnesio sąnaudų: nuo 5 pilnų šildymo mėnesių iki 6 (su spaliu ir balandžiu). Mėnesių skaičius yra prielaida.",
-   "prielaida": true
+   "skaityta": "visas puslapis",
+   "pastaba": "Šilumos tiekėjų asociacija: 6,6–7,1 kWh/m² per šildymo mėnesį, paprasčiau renovuoti iki 60 per metus. Mėnesių skaičius (5–6) yra prielaida.",
+   "prielaida": true,
+   "auditas": "2026-12-28"
   },
   "kwh_vidutinis": {
    "grupe": "siluma",
@@ -1216,12 +1258,14 @@
    "saltiniai": [
     "https://manobustas.lt/duk-klausimas/koks-yra-vidutinis-silumos-suvartojimas-daugiabucio-namo-bute/",
     "https://lsta.lt/files/Leidiniai/SILUMOS_vartotojo_vadovas/Silumos_vadovo_Priedas%20koreg.pdf",
-    "https://lsta.lt/aktualijos/silumos-taupymas-namuose-kaip-sumazinti-sildymo-islaidas/"
+    "https://lsta.lt/aktualijos/silumos-taupymas-namuose-kaip-sumazinti-sildymo-islaidas/",
+    "https://lsta.lt/wp-content/uploads/2025/04/250415_LSTA-pranesimas_2024-2025-metu-sildymo-sezonui-baig-VL.pdf"
    ],
    "patikrinta": "2026-12-28",
-   "skaityta": "paieškos ištrauka",
-   "pastaba": "Skaičiuojama iš mėnesio sąnaudų: nuo 5 pilnų šildymo mėnesių iki 6 (su spaliu ir balandžiu). Mėnesių skaičius yra prielaida.",
-   "prielaida": true
+   "skaityta": "visas puslapis",
+   "pastaba": "Šilumos tiekėjų asociacija: 17,7–26,7 kWh/m² per šildymo mėnesį. Skaičiuojame 5–6 mėnesius, ir tai yra prielaida. Prasčiausi namai siekia apie 160.",
+   "prielaida": true,
+   "auditas": "2026-12-28"
   },
   "kwh_prastas": {
    "grupe": "siluma",
@@ -1278,12 +1322,14 @@
    "tipas": "apklausa",
    "saltiniai": [
     "https://remontokaina.lt/",
-    "https://statykprotingai.lt/blog/buto-renovacijos-kaina-lietuva-2026"
+    "https://statykprotingai.lt/blog/buto-renovacijos-kaina-lietuva-2026",
+    "https://techmuziejus.lt/buto-renovacijos-kaina-kiek-tai-kainuoja-ir-ar-verta/"
    ],
    "patikrinta": "2026-12-28",
-   "skaityta": "paieškos ištrauka",
-   "pastaba": "",
-   "prielaida": false
+   "skaityta": "visas puslapis",
+   "pastaba": "Su medžiagomis; šaltiniai nenurodo, ar su PVM.",
+   "prielaida": false,
+   "auditas": "2026-12-28"
   },
   "remontas_vidutinis": {
    "grupe": "remontas",
@@ -1297,9 +1343,10 @@
     "https://statykprotingai.lt/blog/buto-renovacijos-kaina-lietuva-2026"
    ],
    "patikrinta": "2026-12-28",
-   "skaityta": "paieškos ištrauka",
-   "pastaba": "",
-   "prielaida": false
+   "skaityta": "visas puslapis",
+   "pastaba": "Su medžiagomis; šaltiniai nenurodo, ar su PVM. Du šaltiniai skiriasi (220–470 ir 350–600 €/m²), imame abu.",
+   "prielaida": false,
+   "auditas": "2026-12-28"
   },
   "remontas_kapitalinis": {
    "grupe": "remontas",
@@ -1310,12 +1357,14 @@
    "tipas": "apklausa",
    "saltiniai": [
     "https://remontokaina.lt/",
-    "https://statykprotingai.lt/blog/buto-renovacijos-kaina-lietuva-2026"
+    "https://statykprotingai.lt/blog/buto-renovacijos-kaina-lietuva-2026",
+    "https://meba.lt/blogas/sovietinio-buto-remonto-kaina-vilniuje"
    ],
    "patikrinta": "2026-12-28",
-   "skaityta": "paieškos ištrauka",
-   "pastaba": "Vienas rangovas senai statybai Vilniuje skelbia nuo 399 €/m².",
-   "prielaida": false
+   "skaityta": "visas puslapis",
+   "pastaba": "Su medžiagomis; šaltiniai nenurodo, ar su PVM. Vienas rangovas senai statybai Vilniuje skelbia nuo 399 €/m² be PVM, tai apie 483 € su PVM.",
+   "prielaida": false,
+   "auditas": "2026-12-28"
   },
   "elektra": {
    "grupe": "remontas",
@@ -1336,18 +1385,20 @@
   "elektra_m2": {
    "grupe": "remontas",
    "pavadinimas": "Elektros instaliacijos keitimas",
-   "nuo": 28,
-   "iki": 70,
+   "nuo": 30,
+   "iki": 75,
    "vienetas": "€/m²",
-   "tipas": "prielaida",
+   "tipas": "apklausa",
    "saltiniai": [
-    "https://meba.lt/blogas/sovietinio-buto-remonto-kaina-vilniuje",
+    "https://sviesosbroliai.lt/elektros-instaliacijos-skaiciuokle",
+    "https://ntzinios.lt/elektros-instaliacijos-keitimas-bute-kaina-procesas-ir-kada-butinas-senos-instaliacijos-atnaujinimas/",
     "https://darom365.lt/blog/elektros-instaliacijos-kaina"
    ],
    "patikrinta": "2026-12-28",
-   "skaityta": "paieškos ištrauka",
-   "pastaba": "Mažesnis skaičius: vieno rangovo kaina už m². Didesnis: viso buto kaina, padalyta iš ploto.",
-   "prielaida": true
+   "skaityta": "visas puslapis",
+   "pastaba": "Visos instaliacijos keitimas su medžiagomis. Kaina už m² perskaičiuota iš viso buto kainų; mažame bute m² kainuoja brangiau.",
+   "prielaida": false,
+   "auditas": "2026-12-28"
   },
   "vamzdynai": {
    "grupe": "remontas",
@@ -1369,33 +1420,37 @@
    "grupe": "remontas",
    "pavadinimas": "Vonios kambario remontas",
    "nuo": 2500,
-   "iki": 9000,
+   "iki": 10000,
    "vienetas": "€",
    "tipas": "apklausa",
    "saltiniai": [
     "https://statykprotingai.lt/blog/buto-renovacijos-kaina-lietuva-2026",
-    "https://meba.lt/blogas/remonto-kainos-vilniuje-2026"
+    "https://narsan.lt/santechnikos-tinklarastis/kiek-kainuoja-pilnas-vonios-kambario-remontas-2026-metais/",
+    "https://ntzinios.lt/kiek-kainuoja-kapitalinis-vonios-remontas-ir-nuo-ko-priklauso-galutine-suma/"
    ],
    "patikrinta": "2026-12-28",
-   "skaityta": "paieškos ištrauka",
-   "pastaba": "Didesnė kaina be PVM.",
-   "prielaida": false
+   "skaityta": "visas puslapis",
+   "pastaba": "Su medžiagomis ir įranga. Prabangi vonia gali kainuoti 15 000 € ir daugiau.",
+   "prielaida": false,
+   "auditas": "2026-12-28"
   },
   "stogas_m2": {
    "grupe": "remontas",
    "pavadinimas": "Stogo dangos keitimas (su senos nuardymu)",
-   "nuo": 35,
-   "iki": 70,
+   "nuo": 45,
+   "iki": 120,
    "vienetas": "€/m² stogo",
    "tipas": "apklausa",
    "saltiniai": [
     "https://statykprotingai.lt/blog/stogo-dengimas-kaina-2026",
-    "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle"
+    "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle",
+    "https://hanbudstogai.lt/kiek-kainuoja-stogas/"
    ],
    "patikrinta": "2026-12-28",
-   "skaityta": "paieškos ištrauka",
-   "pastaba": "Gegnių keitimas atskirai. Šiferyje gali būti asbesto: jį šalina tik licencijuoti vežėjai.",
-   "prielaida": false
+   "skaityta": "visas puslapis",
+   "pastaba": "Su PVM. Skarda arčiau 45–75 €, čerpės brangiau. Gegnės ir lietaus sistema atskirai. Šiferyje gali būti asbesto: jį šalina tik licencijuoti vežėjai.",
+   "prielaida": false,
+   "auditas": "2026-12-28"
   },
   "latakai": {
    "grupe": "remontas",
@@ -1596,7 +1651,9 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Priklauso nuo gylio: 100 m gręžinys gali kainuoti beveik 20 000 €. Paklauskite kaimynų, kokio gylio jų gręžiniai."
+   "pastaba": "Priklauso nuo gylio: 100 m gręžinys gali kainuoti beveik 20 000 €. Paklauskite kaimynų, kokio gylio jų gręžiniai.",
+   "skaityta": "visas puslapis",
+   "auditas": "2026-12-28"
   },
   "nuoteku_irenginys": {
    "grupe": "sklypas",
@@ -1611,22 +1668,28 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "4–6 žmonėms, su montavimu. Išvalyto vandens nuvedimas ir elektros kabelis gali kainuoti papildomai."
+   "pastaba": "4–6 žmonėms, su montavimu. Išvalyto vandens laukas gali kainuoti dar 800–2 000 €, elektros kabelis atskirai.",
+   "skaityta": "visas puslapis",
+   "auditas": "2026-12-28"
   },
   "septiko_istustinimas": {
    "grupe": "sklypas",
    "pavadinimas": "Septiko ar nuotekų duobės ištuštinimas",
    "nuo": 45,
-   "iki": 125,
+   "iki": 195,
    "vienetas": "€/kartas",
    "tipas": "apklausa",
    "saltiniai": [
     "https://www.prienuvandenys.lt/paslaugos/nuoteku-isvezimas-asenizacinemis-masinomis/",
-    "https://www.eku.lt/papild/636"
+    "https://www.eku.lt/papild/636",
+    "https://www.trakuvandenys.lt/nuoteku-isvezimas/",
+    "https://www.skuodovandenys.lt/service/buitiniu-nuoteku-isvezimas/"
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Priklauso nuo talpos ir savivaldybės."
+   "pastaba": "Su PVM, 3–10 m³ mašina. Priklauso nuo talpos, atstumo ir savivaldybės.",
+   "skaityta": "visas puslapis",
+   "auditas": "2026-12-28"
   },
   "valymo_irenginio_prieziura": {
    "grupe": "sklypas",
@@ -1763,15 +1826,35 @@
   },
   "septiko_kartai": {
    "grupe": "sklypas",
-   "pavadinimas": "Kiek kartų per metus tuštinti septiką ar duobę",
+   "pavadinimas": "Kiek kartų per metus tuštinti septiką",
    "nuo": 1,
-   "iki": 6,
+   "iki": 2,
    "vienetas": "kartai",
    "tipas": "prielaida",
-   "saltiniai": [],
+   "saltiniai": [
+    "https://www.1551.lt/septiku-ir-valymo-irenginiu-issiurbimas-rokiskyje-kupiskyje-anyksciuose-utenoje-kada-kviesti-ir-kaip-daznai/"
+   ],
    "patikrinta": "2026-12-28",
    "prielaida": true,
-   "pastaba": "Kelių kamerų septiką užtenka tuštinti kartą per metus. Sandarią duobę šeimai gali tekti tuštinti kas mėnesį ar du: paprašykite kvitų."
+   "pastaba": "Šaltinis, viena įmonė, rašo „kartą per metus“. Iki dviejų kartų yra mūsų atsarga. Paprašykite kvitų.",
+   "skaityta": "visas puslapis",
+   "auditas": "2026-12-28"
+  },
+  "duobes_kartai": {
+   "grupe": "sklypas",
+   "pavadinimas": "Kiek kartų per metus tuštinti duobę be nutekėjimo",
+   "nuo": 6,
+   "iki": 12,
+   "vienetas": "kartai",
+   "tipas": "prielaida",
+   "saltiniai": [
+    "https://www.1551.lt/septiku-ir-valymo-irenginiu-issiurbimas-rokiskyje-kupiskyje-anyksciuose-utenoje-kada-kviesti-ir-kaip-daznai/"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": true,
+   "pastaba": "Šaltinis, viena įmonė, rašo „kas kelias savaites ar kas kelis mėnesius“. Imame kas mėnesį ar du: priklauso nuo žmonių ir talpos. Paprašykite kvitų.",
+   "skaityta": "visas puslapis",
+   "auditas": "2026-12-28"
   }
  }
 }

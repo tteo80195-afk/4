@@ -1,3 +1,4 @@
+import { Kitam } from './ekranai/Kitam';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import './stilius.css';
@@ -74,18 +75,18 @@ function Programa() {
       else if (truksta(b).length) vidus = <div class="blokas tarpai"><h1>Dar trūksta duomenų</h1><p>Įrašykite: {truksta(b).join(' ir ')}. Tada bus galima skaičiuoti.</p><a class="myg pagr" href={`#/b/${b.id}/duomenys`}>Įrašyti duomenis</a></div>;
       else {
         const sv = suvestine(b, s.finansai, s.ik);
-        vidus = ek === 'paskola' ? <Paskola s={sv} f={s.finansai} ik={s.ik} /> : ek === 'derybos' ? <Derybos key={b.id} b={b} s={sv} /> : ek === 'po' ? <Po b={b} f={s.finansai} ik={s.ik} s={sv} /> : ek === 'repeticija' ? <Repeticija key={b.id} b={b} f={s.finansai} s={sv} /> : ek === 'nuoma' ? <Nuoma b={b} f={s.finansai} s={sv} ik={s.ik} />
+        vidus = ek === 'paskola' ? <Paskola s={sv} f={s.finansai} ik={s.ik} /> : ek === 'kitam' ? <Kitam key={b.id} b={b} /> : ek === 'derybos' ? <Derybos key={b.id} b={b} s={sv} /> : ek === 'po' ? <Po b={b} f={s.finansai} ik={s.ik} s={sv} /> : ek === 'repeticija' ? <Repeticija key={b.id} b={b} f={s.finansai} s={sv} /> : ek === 'nuoma' ? <Nuoma b={b} f={s.finansai} s={sv} ik={s.ik} />
           : ek === 'ataskaita' ? <Ataskaita b={b} f={s.finansai} s={sv} ik={s.ik} /> : <Kaina key={b.id} b={b} f={s.finansai} s={sv} ik={s.ik} />;
       }
     }
   } else vidus = <Pradzia />;
-  const dabar = b?.uzsakymas && !['ataskaita', 'daugiau'].includes(ek) ? 'apziura' : ek ?? 'kaina';
+  const dabar = b?.uzsakymas && !['ataskaita', 'daugiau'].includes(ek) || ek === 'kitam' ? 'apziura' : ek ?? 'kaina';
   // Telefone kiti įrankiai yra „Daugiau“ viduje, todėl ten pažymime jį.
   const aktyvus = (k: string) => (dabar === k ? 'page' : k === 'daugiau' && !b?.uzsakymas && !TELEFONE.includes(dabar) ? 'true' : undefined);
   return (
     <div class="karkasas">
       <header class="virsus"><div>
-        {a ? <a class="atgal" href={ek === 'tekstas' ? `#/b/${id}/duomenys` : ek === 'vedlys' ? `#/b/${id}/apziura` : b?.uzsakymas ? '#/meistras' : '#/'}><Ikona v="atgal" d={20} />{ek === 'tekstas' ? 'Duomenys' : ek === 'vedlys' ? 'Apžiūra' : b?.uzsakymas ? 'Apžiūros' : !b && !s.bustai.length ? 'Pradžia' : 'Būstai'}</a> : null}
+        {a ? <a class="atgal" href={ek === 'tekstas' ? `#/b/${id}/duomenys` : ek === 'vedlys' || ek === 'kitam' ? `#/b/${id}/apziura` : b?.uzsakymas ? '#/meistras' : '#/'}><Ikona v="atgal" d={20} />{ek === 'tekstas' ? 'Duomenys' : ek === 'vedlys' || ek === 'kitam' ? 'Apžiūra' : b?.uzsakymas ? 'Apžiūros' : !b && !s.bustai.length ? 'Pradžia' : 'Būstai'}</a> : null}
         <span class="vardas">{b ? vardas(b) : a ? '' : 'Ar verta pirkti?'}</span>
         <nav aria-label="Pagrindinis"><a href="#/">Būstai</a><a href="#/palyginti">Palyginti</a><a href="#/dviese">Dviese</a><a href="#/ikainiai">Įkainiai</a><a href="#/kopija">Kopija</a></nav>
       </div></header>

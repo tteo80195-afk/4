@@ -137,7 +137,7 @@ export function SkLaukas({ pav, vnt, v, keisti, pagalba, pvz, nulis, klaida, po 
     <div class="laukas">
       <label for={id}>{pav}</label>
       <div class="ivestis">
-        <input id={id} inputMode="decimal" autoComplete="off" value={t} placeholder={pvz} aria-invalid={!!zinia} aria-describedby={`${id}p`}
+        <input id={id} inputMode="decimal" autoComplete="off" value={t} placeholder={pvz && `pvz., ${pvz}`} aria-invalid={!!zinia} aria-describedby={`${id}p`}
           onInput={(e) => { const s = e.currentTarget.value; nust(s); const m = skaito(s); if ((s.trim() === '' || m !== null) && !(maks !== undefined && m !== null && m > maks)) { const g = m === 0 && !nulis ? null : m; paskutinis.current = g; keisti(g); } }}
           onBlur={() => { if (!bloga) nust(rodyk(n)); }} />
         {vnt && <span>{vnt}</span>}
@@ -151,7 +151,7 @@ export function TekstoLaukas({ pav, v, keisti, pvz, pagalba }: { pav: string; v:
   const id = useId();
   return (
     <div class="laukas"><label for={id}>{pav}</label>
-      <div class="ivestis"><input id={id} type="text" autoComplete="off" value={v} placeholder={pvz} maxLength={90} onInput={(e) => keisti(e.currentTarget.value)} /></div>
+      <div class="ivestis"><input id={id} type="text" autoComplete="off" value={v} placeholder={pvz && (/^pvz/i.test(pvz) ? pvz : `pvz., ${pvz}`)} maxLength={90} onInput={(e) => keisti(e.currentTarget.value)} /></div>
       {pagalba && <p class="pagalba">{pagalba}</p>}
     </div>
   );

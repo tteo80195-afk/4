@@ -24,7 +24,7 @@ export function Po({ b, f, ik, s }: { b: Bustas; f: Finansai; ik: Ikainiai; s: S
       <div class="krastas">
         <section class="rezultatas"><h1 class="kas" style="font:600 17px/1.3 Barlow">Pirmos 90 dienų po pirkimo</h1>
           <p class="didelis zodziai">{!liko.length ? 'Viskas padaryta' : po.data ? <>Liko {liko.length} iš {visos.length}</> : 'Kada sandoris?'}</p>
-          <p>{!liko.length ? 'Pasilikite šį sąrašą: jame yra datos ir skaitiklių rodmenys.' : velu ? `Vėluoja: ${velu}. Pirmiausia: ${kitas.pav.toLowerCase()}.` : po.data ? `Pirmiausia: ${kitas.pav.toLowerCase()}, ${kada(kitas).toLowerCase()}.` : 'Įrašykite dieną, kada perimate būstą. Kol neįrašyta, datos skaičiuojamos nuo šiandien.'}</p>
+          <p>{!liko.length ? 'Pasilikite šį sąrašą: jame yra datos ir skaitiklių rodmenys.' : velu ? `Vėluoja: ${velu}. Pirmiausia: ${kitas.pav.toLowerCase()}.` : po.data ? `Pirmiausia: ${kitas.pav.toLowerCase()}, ${kada(kitas).toLowerCase().replace(/\.$/, '')}.` : 'Įrašykite dieną, kada perimate būstą. Kol neįrašyta, datos skaičiuojamos nuo šiandien.'}</p>
           <div class="laukas" style="margin-top:12px"><label for="sand">Perdavimo diena</label><div class="ivestis"><input id="sand" type="date" value={po.data ?? ''} min="2000-01-01" max="2100-12-31" aria-invalid={bloga} onInput={(e) => { const v = e.currentTarget.value, ok = /^20\d\d-\d\d-\d\d$/.test(v); nustB(!!v && !ok); if (ok || !v) keisti({ data: v || null }); }} /></div>{bloga && <p class="klaida-t">Įrašykite dieną tarp 2000 ir 2099 metų.</p>}</div>
         </section>
         {p.etapai.map((e) => (

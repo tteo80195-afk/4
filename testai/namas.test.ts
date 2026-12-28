@@ -22,9 +22,9 @@ describe('Namo kelias', () => {
     expect(e).toEqual({ vanduo: [0, 12000], nuotekos: [0, 6500], matavimai: [240, 800], uzbaigimas: [900, 3000], patikros: [0, 500 + 200 + 95 + 130] });
   });
   it('tikroji kaina yra visų dalių suma', () => { const t = S(n({ nuoteku: 'septikas' })).tk; for (const g of ['nuo', 'iki'] as const) expect(t.isKarto[g]).toBeCloseTo(t.kaina + t.pirkimas[g] + t.remontas[g] + t.sklypas![g], 6); });
-  it('septikas kasmet: 45–750 €, valymo įrenginys 110–300 €, miesto tinklai 0 €', () => {
+  it('septikas kasmet: 45–390 €, duobė 270–2 340 €, valymo įrenginys 110–300 €, miesto tinklai 0 €', () => {
     const g = (nuoteku: Bustas['nuoteku']) => S(n({ nuoteku })).tk.laikotarpis[10].eilutes.eilutes.find((e) => e.id === 'nuoteku_prieziura');
-    expect(g('miesto')).toBeUndefined(); expect(g('septikas')!.nuo).toBeCloseTo(450); expect(g('septikas')!.iki).toBeCloseTo(750 * ((1.03 ** 10 - 1) / 0.03)); expect(g('valymo')!.nuo).toBeCloseTo(1100);
+    expect(g('miesto')).toBeUndefined(); expect(g('septikas')!.nuo).toBeCloseTo(450); expect(g('septikas')!.iki).toBeCloseTo(390 * ((1.03 ** 10 - 1) / 0.03)); expect(g('duobe')!.nuo).toBeCloseTo(2700); expect(g('duobe')!.iki).toBeCloseTo(2340 * ((1.03 ** 10 - 1) / 0.03)); expect(g('valymo')!.nuo).toBeCloseTo(1100);
   });
   it('drėgnas rūsys: smulkmena sumos nekeičia, „viskas“ prideda drenažą, „nežinau“ nuo nulio', () => {
     const r = (apimtis?: 'smulku' | 'viskas') => S(n({ ...VISKAS, rusys: 'taip', apziura: { rusys: { atsakymas: 'blogai', apimtis } } }));

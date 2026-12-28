@@ -133,7 +133,7 @@ function elementoKaina(el: Elementas, b: Bustas, ik: Ikainiai): { v: Intervalas;
     case 'elektra': return { v: { nuo: P * x('elektra_m2').nuo, iki: P * x('elektra_m2').iki }, formule: 'plotas × kaina už m²', z: [plotoZ], ids: ['elektra_m2'] };
     case 'vamzdynai': return { v: x('vamzdynai'), formule: 'viena suma būstui', z: [], ids: ['vamzdynai'] };
     case 'vonia': return { v: x('vonia'), formule: 'viena suma vienam vonios kambariui', z: [], ids: ['vonia'] };
-    case 'nuotekos': return { v: x('nuoteku_irenginys'), formule: 'naujas įrenginys 4–6 žmonėms su montavimu', z: [{ pav: 'Nuotekos dabar', reiksme: b.nuoteku === 'septikas' ? 'septikas ar duobė' : b.nuoteku === 'valymo' ? 'valymo įrenginys' : 'nežinoma' }], ids: ['nuoteku_irenginys'], pastaba: b.nuoteku === 'septikas' ? 'Naujos duobės, iš kurios nuotekos teka į žemę, nebeleidžiamos. Palankiu atveju septikas tvarkingas ir turite išvežimo sutartį.' : 'Jei nuotekos miesto, pažymėkite duomenyse: suma dings.' };
+    case 'nuotekos': return { v: x('nuoteku_irenginys'), formule: 'naujas įrenginys 4–6 žmonėms su montavimu', z: [{ pav: 'Nuotekos dabar', reiksme: b.nuoteku === 'septikas' ? 'septikas' : b.nuoteku === 'duobe' ? 'duobė' : b.nuoteku === 'valymo' ? 'valymo įrenginys' : 'nežinoma' }], ids: ['nuoteku_irenginys'], pastaba: b.nuoteku === 'septikas' ? 'Naujos duobės, iš kurios nuotekos teka į žemę, nebeleidžiamos. Palankiu atveju septikas tvarkingas ir turite išvežimo sutartį.' : 'Jei nuotekos miesto, pažymėkite duomenyse: suma dings.' };
     case 'vanduo': return { v: x('grezinys'), formule: 'naujas gręžinys su įranga', z: [{ pav: 'Vanduo dabar', reiksme: b.vanduo === 'sulinys' ? 'šulinys' : b.vanduo === 'grezinys' ? 'gręžinys' : 'nežinoma' }], ids: ['grezinys'], pastaba: b.vanduo === 'sulinys' ? 'Palankiu atveju šulinio vanduo švarus ir jo užtenka. Ištirkite prieš pirkdami.' : 'Jei vanduo miesto, pažymėkite duomenyse: suma dings.' };
     case 'stogas': {
       const a = Math.max(1, b.aukstu ?? 1), kf = x('stogo_koef'), k = x('stogas_m2');
@@ -323,16 +323,17 @@ function sklypoIslaidos(b: Bustas, ik: Ikainiai): Eilute[] {
 /** Metinės namo išlaidos, kurių bute nėra: nuotekų išvežimas ar priežiūra ir kamino valymas. */
 export function sklypoPrieziura(b: Bustas, ik: Ikainiai, n: Metai): Eilute[] {
   if (b.tipas !== 'namas') return [];
-  const g = ik.kainu_augimas, s = ik.septiko_istustinimas, sk = ik.septiko_kartai, vp = ik.valymo_irenginio_prieziura, kk = ik.kaminkretys;
-  const sep = { nuo: s.nuo * sk.nuo, iki: s.iki * sk.iki }, e: Eilute[] = [];
+  const g = ik.kainu_augimas, s = ik.septiko_istustinimas, sk = ik.septiko_kartai, dk = ik.duobes_kartai, vp = ik.valymo_irenginio_prieziura, kk = ik.kaminkretys;
+  const sep = { nuo: s.nuo * sk.nuo, iki: s.iki * sk.iki }, duo = { nuo: s.nuo * dk.nuo, iki: s.iki * dk.iki }, e: Eilute[] = [];
   const eil = (id: string, pav: string, m: Intervalas, ikainiai: string[], kas: string, pastaba: string) => e.push({
     id, pav: `${pav} per ${n} metų`, vnt: '€', nuo: augantiSuma(m.nuo, g.nuo / 100, n), iki: augantiSuma(m.iki, g.iki / 100, n), formule: 'metinė suma, kasmet didinama brangimu',
     zingsniai: [{ pav: 'Nuo ko priklauso', reiksme: kas }, { pav: 'Per metus', reiksme: intervalas(m) }, { pav: 'Brangimas kasmet', reiksme: intervalasTiksliai(g, '%') }], ikainiai: [...ikainiai, 'kainu_augimas'], pastaba,
   });
   const N = 'Privaloma turėti išvežimo ar priežiūros sutartį ir 3 metus saugoti kvitus. Paprašykite juos parodyti.';
-  if (b.nuoteku === 'septikas') eil('nuoteku_prieziura', 'Nuotekų išvežimas', sep, ['septiko_istustinimas', 'septiko_kartai'], 'septikas ar duobė', N);
+  if (b.nuoteku === 'septikas') eil('nuoteku_prieziura', 'Nuotekų išvežimas', sep, ['septiko_istustinimas', 'septiko_kartai'], 'septikas', N);
+  else if (b.nuoteku === 'duobe') eil('nuoteku_prieziura', 'Nuotekų išvežimas', duo, ['septiko_istustinimas', 'duobes_kartai'], 'duobė be nutekėjimo', N);
   else if (b.nuoteku === 'valymo') eil('nuoteku_prieziura', 'Valymo įrenginio priežiūra', vp, ['valymo_irenginio_prieziura'], 'valymo įrenginys', N);
-  else if (b.nuoteku === 'nezinoma') eil('nuoteku_prieziura', 'Nuotekų priežiūra', { nuo: 0, iki: Math.max(sep.iki, vp.iki) }, ['septiko_istustinimas', 'septiko_kartai', 'valymo_irenginio_prieziura'], 'nežinoma: nuo miesto tinklų iki duobės', 'Paklauskite, kur teka nuotekos, ir pažymėkite duomenyse. ' + N);
+  else if (b.nuoteku === 'nezinoma') eil('nuoteku_prieziura', 'Nuotekų priežiūra', { nuo: 0, iki: Math.max(sep.iki, duo.iki, vp.iki) }, ['septiko_istustinimas', 'septiko_kartai', 'duobes_kartai', 'valymo_irenginio_prieziura'], 'nežinoma: nuo miesto tinklų iki duobės', 'Paklauskite, kur teka nuotekos, ir pažymėkite duomenyse. ' + N);
   if (b.sildymas === 'kietas' || b.sildymas === 'nezinoma') eil('kaminas_valymas', 'Kamino valymas', { nuo: b.sildymas === 'kietas' ? kk.nuo : 0, iki: kk.iki }, ['kaminkretys'], b.sildymas === 'kietas' ? 'kietasis kuras' : 'šildymas nenurodytas', 'Vienas kaminkrėčio atvykimas per metus. Kūrenant dažnai, suodžius reikia valyti ir žiemą.');
   return e;
 }
@@ -429,8 +430,8 @@ export function sildymas(b: Bustas, ik: Ikainiai, n: Metai): Eilute {
   if (!pl) {
     return {
       ...pagr, nuo: viso('nuo', m.nuo), iki: viso('iki', m.iki),
-      formule: 'C × ((1 + g)^N − 1) ÷ g, kur C yra pirmų metų suma, g brangimas, N metai; kai g = 0, tai C × N',
-      zingsniai: [{ pav: 'Pirmi metai (C)', reiksme: intervalas(m) }, ...m.zingsniai, augimoZ], ikainiai: [...m.ikainiai, 'kainu_augimas'],
+      formule: 'pirmų metų suma, kiekvienais metais padidinta brangimo procentu, ir viskas sudėta',
+      zingsniai: [{ pav: 'Vidutiniškai per mėnesį', reiksme: intervalas({ nuo: m.nuo / 12, iki: m.iki / 12 }) }, { pav: 'Pirmi metai', reiksme: intervalas(m) }, ...m.zingsniai, augimoZ], ikainiai: [...m.ikainiai, 'kainu_augimas'],
     };
   }
   // Suplanuota renovacija: po darbų šilumos poreikis kaip naujo namo.

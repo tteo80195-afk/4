@@ -8,7 +8,7 @@ export const KLASE = [['A++', 'A++'], ['A+', 'A+'], ['A', 'A'], ['B', 'B'], ['C'
 export const BUKLE = [['naujas', 'Naujai įrengtas'], ['tvarkingas', 'Tvarkingas, galima gyventi'], ['kosmetinis', 'Reikia kosmetinio remonto'], ['vidutinis', 'Reikia vidutinio remonto'], ['kapitalinis', 'Reikia kapitalinio remonto'], ['daline', 'Dalinė apdaila'], ['nezinoma', 'Nežinau']] as const;
 export const TAIP = [['taip', 'Taip'], ['ne', 'Ne'], ['nezinoma', 'Nežinau']] as const;
 export const VANDUO = [['miesto', 'Miesto vandentiekis'], ['grezinys', 'Gręžinys'], ['sulinys', 'Šulinys'], ['nezinoma', 'Nežinau']] as const;
-export const NUOTEKOS = [['miesto', 'Miesto tinklai'], ['valymo', 'Valymo įrenginys'], ['septikas', 'Septikas ar duobė'], ['nezinoma', 'Nežinau']] as const;
+export const NUOTEKOS = [['miesto', 'Miesto tinklai'], ['valymo', 'Valymo įrenginys'], ['septikas', 'Septikas'], ['duobe', 'Duobė, kurią išveža'], ['nezinoma', 'Nežinau']] as const;
 export const MATAVIMAI = [['kadastriniai', 'Kadastriniai'], ['preliminarus', 'Preliminarūs'], ['nezinoma', 'Nežinau']] as const;
 export const KELIAS = [['bendras', 'Bendras kelias arba gatvė'], ['servitutas', 'Per svetimą sklypą, yra servitutas'], ['privatus', 'Per svetimą sklypą, servituto nėra'], ['nezinoma', 'Nežinau']] as const;
 export const pavad = (s: readonly (readonly [string, string])[], v: string) => s.find(([k]) => k === v)?.[1] ?? v;

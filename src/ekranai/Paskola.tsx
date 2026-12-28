@@ -1,7 +1,7 @@
 import type { Eilute, Finansai, Ikainiai } from '../tipai';
 import { apvalinti, euraiTiksliai, eurai, intervalas, skaicius, tikslus, zemyn } from '../skaiciai/formatas';
 import { gyvenimoIslaidos, imokosEilute, likutis, linijinis, pirmaImoka } from '../skaiciai/paskola';
-import type { Suvestine } from '../skaiciai/viskas';
+import { saviSandoriui, type Suvestine } from '../skaiciai/viskas';
 import { keistiFinansus } from '../duomenys/saugykla';
 import { Atsakomybe, paaiskinti, Pasirinkimas, Skaicius, SkLaukas } from '../ui/komponentai';
 
@@ -25,7 +25,7 @@ export function FinansuForma({ f, minimalus }: { f: Finansai; minimalus?: number
         <Pasirinkimas pav="Grąžinimo būdas" v={f.budas} keisti={(budas) => k({ budas })} is={[['anuitetas', 'Anuitetas: įmoka vienoda'], ['linijinis', 'Linijinis: įmoka mažėja']]} />
       </>}
       <div class="pora">
-        <SkLaukas pav="Šeimos pajamos į rankas" vnt="€/mėn." v={f.pajamos} keisti={(pajamos) => k({ pajamos })} pvz="2 400" />
+        {!f.suPaskola && <SkLaukas pav="Šeimos pajamos į rankas" vnt="€/mėn." v={f.pajamos} keisti={(pajamos) => k({ pajamos })} pvz="2 400" />}
         <SkLaukas pav="Kitų paskolų įmokos" vnt="€/mėn." nulis v={f.kitosImokos} keisti={(kitosImokos) => k({ kitosImokos })} pvz="0" />
       </div>
       <div class="pora">
@@ -54,6 +54,7 @@ export function Paskola({ s, f, ik }: { s: Suvestine; f: Finansai; ik: Ikainiai 
             <h1 style="font:600 17px/1.3 Barlow">{f.budas === 'linijinis' ? 'Pirma mėnesio įmoka' : 'Mėnesio įmoka'}</h1>
             <Skaicius e={eil[0]} klase="didelis">{intervalas(eil[0])}</Skaicius>
             <p>Paskola {euraiTiksliai(pg.suma)}, įnašas {euraiTiksliai(pg.pradinis)}{pg.pradinisNumatytas ? ` (mažiausias galimas, ${pg.minProc}\u00a0%)` : ''}, {tikslus(pg.menesiu / 12)} m., palūkanos {tikslus(pg.proc.nuo)}–{tikslus(pg.proc.iki)}{'\u00a0'}%.</p>
+            <p>Savų pinigų sandoriui reikės <Skaicius e={saviSandoriui(s)} />: tai įnašas, notaras ir bankas. Remontui dar {intervalas(s.tk.remontas)}.</p>
             {pg.pradinis < pg.minimalus && <p class="pastaba blogai">Tokios paskolos bankas neduos: įnašas turi būti bent {euraiTiksliai(pg.minimalus)} ({pg.minProc}&nbsp;%).</p>}
             {f.budas === 'linijinis' && <p class="pilka">Paskutinė įmoka bus {intervalas({ nuo: lin(pg.proc.nuo).paskutine, iki: lin(pg.proc.iki).paskutine })}.</p>}
           </section>
@@ -72,6 +73,7 @@ export function Paskola({ s, f, ik }: { s: Suvestine; f: Finansai; ik: Ikainiai 
           </section>
           <section class="blokas tarpai">
             <h2>Ar bankas duotų</h2>
+            <SkLaukas pav="Šeimos pajamos į rankas" vnt="€/mėn." v={f.pajamos} keisti={(pajamos) => keistiFinansus({ pajamos })} pvz="2 400" />
             {t ? <>
               <p class={`pastaba ${t.telpa && t.inasasTinka ? 'gerai' : 'blogai'}`}>
                 {t.telpa ? 'Pagal pajamas telpate į Lietuvos banko ribą.' : 'Pagal pajamas ši paskola per didelė.'}{!t.inasasTinka && ` Įnašas per mažas: reikia bent ${euraiTiksliai(pg.minimalus)}.`}
@@ -82,16 +84,16 @@ export function Paskola({ s, f, ik }: { s: Suvestine; f: Finansai; ik: Ikainiai 
                 <div><dt>Brangiausias būstas {f.pradinis === null ? 'su mažiausiu įnašu' : 'su jūsų įnašu'}</dt><dd><Skaicius e={{ id: 'maks_kaina', pav: 'Brangiausias būstas, kuriam užtektų', vnt: '€', nuo: t.maksKaina, iki: t.maksKaina, formule: f.pradinis === null ? 'didžiausia paskola ÷ (100 % − mažiausias įnašas)' : 'mažesnis iš dviejų: didžiausia paskola + įnašas arba įnašas ÷ mažiausias įnašo procentas', zingsniai: [{ pav: 'Didžiausia paskola', reiksme: euraiTiksliai(Math.floor(t.maks)) }, { pav: 'Įnašas', reiksme: f.pradinis === null ? `mažiausias, ${pg.minProc} %` : euraiTiksliai(f.pradinis) }, { pav: 'Mažiausias įnašo procentas', reiksme: `${pg.minProc} %` }], ikainiai: ['dsti', 'dsti_norma'], pastaba: 'Tai tik kaina skelbime. Pirkimo išlaidoms ir remontui pinigų reikia atskirai.' }}>apie {euraiTiksliai(zemyn(t.maksKaina))}</Skaicius></dd></div>
                 <div><dt>Mažiausias įnašas šiam būstui</dt><dd style={pg.minimalus < 1e6 ? "white-space:nowrap" : ""}>{euraiTiksliai(pg.minimalus)}</dd></div>
               </dl>
-              <p class="maza pilka">Galutinai sprendžia bankas.</p>
-            </> : <p>Įrašykite šeimos pajamas: patikrinsime pagal nuo 2026-08-01 galiojančią ribą (ne daugiau kaip {ik.dsti.iki} % pajamų, skaičiuojant su {ik.dsti_norma.iki} % palūkanomis).</p>}
+              <p class="maza pilka">Galutinai sprendžia bankas. Jei pajamas gaunate užsienyje ar kita valiuta, pirma klauskite banko: taisyklės gali skirtis.</p>
+            </> : <p class="maza pilka">Įrašius pajamas patikrinsime pagal nuo 2026-08-01 galiojančią ribą (ne daugiau kaip {ik.dsti.iki} % pajamų, skaičiuojant su {ik.dsti_norma.iki} % palūkanomis).</p>}
           </section>
-          <section class="blokas"><h2>Anuitetas ar linijinis?</h2>
+          <details class="blokas"><summary>Vienoda įmoka (anuitetas) ar mažėjanti (linijinis)?</summary>
             <table class="saskaita"><thead><tr><th scope="col">Su {tikslus(vidP)} %</th><th scope="col" class="r">Anuitetas</th><th scope="col" class="r">Linijinis</th></tr></thead><tbody>
               <tr><th scope="row">Pirma įmoka</th><td class="r sk">{eurai(pirmaImoka(pg.suma, vidP, pg.menesiu, 'anuitetas'))}</td><td class="r sk">{eurai(lin(vidP).pirma)}</td></tr>
               <tr><th scope="row">Skola po 10 metų</th><td class="r sk">{eurai(likutis(pg.suma, vidP, pg.menesiu, 120, 'anuitetas'))}</td><td class="r sk">{eurai(likutis(pg.suma, vidP, pg.menesiu, 120, 'linijinis'))}</td></tr>
               <tr><th scope="row">Palūkanos iš viso</th><td class="r sk">{eurai(pirmaImoka(pg.suma, vidP, pg.menesiu, 'anuitetas') * pg.menesiu - pg.suma)}</td><td class="r sk">{eurai(lin(vidP).palukanos)}</td></tr>
             </tbody></table>
-          </section>
+          </details>
         </> : <section class="rezultatas"><h1>Perkate be paskolos</h1><p>Palūkanų ir banko išlaidų neskaičiuojame. Iš karto reikės {intervalas(s.tk.isKarto)}.</p></section>}
         {lieka && <section class="blokas"><h2>Kiek lieka gyventi</h2>
           <p class="lauzomas" style="font:600 36px/1.15 var(--sf)"><Skaicius e={lieka}>{intervalas(lieka)}</Skaicius></p>

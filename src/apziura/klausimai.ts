@@ -48,7 +48,7 @@ export function klausimai(b: Bustas): Klausimas[] {
   if (b.tipas === 'namas') {
     if (b.vanduo === 'nezinoma' || b.nuoteku === 'nezinoma') d(N, 'vanduo', 'Iš kur vanduo ir kur teka nuotekos, ar prijungta prie miesto tinklų?');
     if ((b.vanduo === 'grezinys' || b.vanduo === 'sulinys') && !rasta.has('vanduo_s')) d(N, 'vandens_t', b.vanduo === 'grezinys' ? 'Koks gręžinio gylis, ar jis registruotas ir ar turite vandens tyrimą?' : 'Ar šulinys vasarą neišdžiūsta ir kada tirtas vanduo?', 'Neregistruotą gręžinį gali tekti įteisinti arba panaikinti.');
-    if (b.nuoteku === 'septikas' && !rasta.has('nuotekos')) d(N, 'septikas', 'Kiek kartų per metus tuštinate septiką ir ar turite sutartį bei kvitus?', 'Kvitus privaloma saugoti trejus metus.');
+    if ((b.nuoteku === 'septikas' || b.nuoteku === 'duobe') && !rasta.has('nuotekos')) d(N, 'septikas', `Kiek kartų per metus ${b.nuoteku === 'duobe' ? 'išvežate duobę' : 'tuštinate septiką'} ir ar turite sutartį bei kvitus?`, 'Kvitus privaloma saugoti trejus metus.');
     if (b.nuoteku === 'valymo' && !rasta.has('nuotekos')) d(N, 'valymas', 'Kas prižiūri valymo įrenginį ir kada paskutinį kartą tirtos nuotekos?', 'Į aplinką leidžiamas nuotekas reikia ištirti kasmet.');
     if (b.vanduo !== 'miesto' || b.nuoteku !== 'miesto') d(N, 'tinklai_g', 'Ar miesto tinklai atvesti iki sklypo ir ar gavote pranešimą prisijungti?', 'Jei jūsų nuotekos neatitinka reikalavimų, prisijungti reikės per 9 mėnesius nuo pranešimo.');
     if (b.kelias !== 'bendras' && !rasta.has('kelias_t')) d(N, 'kelias', b.kelias === 'servitutas' ? 'Kas pagal servitutą valo ir taiso kelią ir ar už jį reikia mokėti?' : 'Kam priklauso privažiavimas, ar servitutas įregistruotas ir kas valo kelią žiemą?');

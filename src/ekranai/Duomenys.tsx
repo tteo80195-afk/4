@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Bustas, Elementas } from '../tipai';
-import { keistiBusta, trintiBusta } from '../duomenys/saugykla';
+import { keistiBusta, keistiFinansus, trintiBusta, useSaugykla } from '../duomenys/saugykla';
 import { elementaiPagalTipa, elementoPav } from '../skaiciai/kaina';
 import { Pasirinkimas, SkLaukas, TekstoLaukas } from '../ui/komponentai';
 import { TipoVadovas } from '../apziura/TipoVadovas';
@@ -9,13 +9,13 @@ import { BUKLE, KELIAS, KLASE, MATAVIMAI, NUOTEKOS, SIENOS, VANDUO, SILDYMAS, TA
 export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
   useEffect(() => { if (eiti) document.getElementById(`d-${eiti}`)?.scrollIntoView({ block: 'start' }); }, [eiti]);
   const k = (p: Partial<Bustas>) => keistiBusta(b.id, p);
-  const siemet = new Date().getFullYear();
+  const siemet = new Date().getFullYear(), { finansai: f } = useSaugykla();
   const gerai = !!b.kaina && !!b.plotas;
   const [atv] = useState(() => ({ el: Object.keys(b.elementai).length > 0, sumos: !!(b.sildymasMetams || b.kwhM2 || b.bendrijosMokestis || b.bendrijosSkola || b.vertinimas || b.objektai || b.notaras !== 'pirkejas' || b.gyvens !== 'nezinoma' || b.mokestineVerte) }));
   const senas = !b.metai || b.metai < 2010;
   return (
     <div class="krastas-tarpai">
-      <div><h1>Būsto duomenys</h1><p class="pilka">Išsaugoma iš karto. Būtina tik kaina ir plotas, bet kuo daugiau žinote, tuo siauresnis ruožas.</p></div>
+      <div><h1>Būsto duomenys</h1><p class="pilka">Būtina tik kaina ir plotas. Kuo daugiau žinote, tuo tikslesnė suma.</p>{gerai && <a class="myg gelt" style="margin-top:12px" href={`#/b/${b.id}/kaina`}>Rodyti tikrąją kainą</a>}</div>
       <div class="blokas forma placiai">
         <h2 class="pilnas">Iš skelbimo</h2>
         <div class="pilnas"><Pasirinkimas pav="Ką perkate" v={b.tipas} keisti={(tipas) => k({ tipas })} is={TIPAS} /></div>
@@ -27,6 +27,11 @@ export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
           <SkLaukas pav="Aukštų name" v={b.aukstu} po={0} keisti={(aukstu) => k({ aukstu })} pvz={b.tipas === 'namas' ? '1' : '5'} klaida={b.tipas === 'butas' && b.aukstas && b.aukstu && b.aukstas > b.aukstu ? 'Mažiau nei buto aukštas.' : null} /></div>
         <TekstoLaukas pav="Miestas ar rajonas" v={b.vieta} keisti={(vieta) => k({ vieta })} pvz="Kaunas, Eiguliai" pagalba="Pagal miestą parenkama šilumos kaina ir nuoma." />
         <TekstoLaukas pav="Kaip pavadinti šį būstą" v={b.pavadinimas} keisti={(pavadinimas) => k({ pavadinimas })} pvz={b.tipas === 'namas' ? 'Namas prie miško' : 'Butas prie parko'} />
+      </div>
+      <div class="blokas forma">
+        <h2>Kaip pirksite</h2>
+        <Pasirinkimas pav="Už ką" v={f.suPaskola ? 'taip' : 'ne'} keisti={(v) => keistiFinansus({ suPaskola: v === 'taip' })} is={[['taip', 'Su paskola'], ['ne', 'Už savo pinigus']]} />
+        {f.suPaskola && <Pasirinkimas pav="Ar jau turite būstą, garažą ar žemę?" v={f.eile} keisti={(eile) => keistiFinansus({ eile })} is={[['pirmas', 'Ne'], ['turi', 'Taip, be paskolos'], ['antra', 'Taip, su paskola']]} pagalba="Nuo to priklauso mažiausias įnašas. Galioja visiems jūsų būstams." />}
       </div>
       <div class="blokas forma">
         <h2>Pastatas ir būklė</h2>

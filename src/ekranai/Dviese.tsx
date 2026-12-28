@@ -26,7 +26,7 @@ export function Dviese() {
     return (
       <div class="krastas-tarpai siaura"><h1 ref={h} tabIndex={-1}>{pav(i)}: kas svarbu?</h1><p>Atsakykite vieni. {pav(1 - i)} jūsų atsakymus pamatys tik tada, kai baigs savo.</p>
         <section class="blokas">{KRITERIJAI.map((k) => <fieldset class="laukas krit" key={k.id}><legend>{k.pav}</legend><div class="pasirinkimai trys">{SVARBOS.map(([v, t]) => <label key={v}><input type="radio" name={`k-${k.id}`} checked={x.ats[k.id] === v} onChange={() => zm(i, { kodu: false, ats: { ...x.ats, [k.id]: v } })} /><span>{t}</span></label>)}</div></fieldset>)}
-          <SkLaukas pav="Daugiausia, kiek išleisčiau iš karto" vnt="€" v={x.riba} keisti={(v) => zm(i, { riba: v })} pvz="120 000" po={0} maks={99999999} pagalba="Su remontu ir pirkimo išlaidomis. Galite palikti tuščią." /></section>
+          <SkLaukas pav="Daugiausia, kiek savų pinigų skirčiau" vnt="€" v={x.riba} keisti={(v) => zm(i, { riba: v })} pvz="20 000" po={0} maks={99999999} pagalba="Įnašui, sandoriui ir remontui. Paskolos neskaičiuokite. Galite palikti tuščią." /></section>
         <button class="myg pagr plotis" disabled={liko > 0} onClick={() => { zm(i, { baigta: true }); nustP(null); }}>{liko ? `Liko atsakyti: ${liko}` : 'Baigiau'}</button>
         <Atsakomybe papildomai="Atsakymai lieka šiame įrenginyje." /></div>);
   }
@@ -57,17 +57,17 @@ export function Dviese() {
         <section class="rezultatas"><h2 class="kas" style="font:600 17px/1.3 Barlow">{pav(0)} ir {pav(1)}</h2><p class="didelis zodziai">{dideli.length ? `Nesutampa ${dideli.length} ${linksnis(dideli.length, 'dalykas', 'dalykai', 'dalykų')}` : r0 && r1 && r0 !== r1 ? 'Norai panašūs, biudžetas skiriasi' : mazi.length ? 'Rimtų nesutarimų nėra' : 'Viskas sutampa'}</p>
           <p>{dideli.length ? 'Vienam tai būtina, kitam nesvarbu. Sutarkite prieš važiuodami į apžiūras.' : 'Nėra nė vieno dalyko, kuris vienam būtinas, o kitam nesvarbus.'}</p></section>
         {dideli.length > 0 && <section class="blokas"><h2>Vienam būtina, kitam nesvarbu</h2><ul class="nesutarimai dideli">{dideli.map(eil)}</ul></section>}
-        {r0 && r1 && r0 !== r1 ? <section class="blokas"><h2>Biudžetas skiriasi {euraiTiksliai(Math.abs(r0 - r1))}</h2><p>{pav(0)}: iki {euraiTiksliai(r0)}. {pav(1)}: iki {euraiTiksliai(r1)}.</p><p class="kalba" style="margin-top:6px">Kas nutiktų, jei išleistumėte didesnę sumą, o vienas netektų darbo?</p></section> : null}
+        {r0 && r1 && r0 !== r1 ? <section class="blokas"><h2>Biudžetas skiriasi {euraiTiksliai(Math.abs(r0 - r1))}</h2><p>{pav(0)}: iki {euraiTiksliai(r0)}. {pav(1)}: iki {euraiTiksliai(r1)}.</p><p class="kalba" style="margin-top:6px">Kas nutiktų, jei sudėtumėte didesnę sumą, o vienas netektų darbo?</p></section> : null}
         {mazi.length > 0 && <section class="blokas"><details open={!dideli.length}><summary>Nedideli skirtumai: {mazi.length}</summary><ul class="nesutarimai">{mazi.map(eil)}</ul></details></section>}
         {sut.length > 0 && <section class="blokas"><h2>Abiem vienodai svarbu</h2><ul class="tarpai" style="margin-top:8px">{sut.map((x) => <li key={x.k.id}>{x.k.pav} <span class="zyma">{SV[x.a].toLowerCase()}</span></li>)}</ul></section>}
       </div><div class="krastas">
         {z[0].kodu !== z[1].kodu && (z[0].kodu || z[1].kodu) && <section class="blokas tarpai"><button class="nuoroda" aria-expanded={suKodu} onClick={() => nustS(!suKodu)}>Išsiųsti savo kodą kitam</button><p class="maza pilka">Tada ir kitas žmogus savo telefone matys, kur nesutampate.</p>{suKodu && kodoSiuntimas(z[0].kodu ? 1 : 0)}</section>}
         <section class="blokas"><h2>Jūsų būstai pagal būtinus dalykus</h2>
           {!tinka.length && <p style="margin-top:8px">Dar nėra būstų su kaina ir plotu. <a href="#/naujas">Pridėti būstą</a></p>}
-          {tinka.map((b) => { const s = suvestine(b, finansai, ik), q = bustasPorai(p, b, s.tk.isKarto), nieko = q.zmones.every((x) => !x.length) && !q.ribos.some(Boolean); return (
-            <div class="porai" key={b.id}><h3><a href={`#/b/${b.id}/kaina`}>{vardas(b)}</a></h3><p class="maza pilka">Iš karto {intervalas(s.tk.isKarto)}</p>
+          {tinka.map((b) => { const s = suvestine(b, finansai, ik), savi = { nuo: s.tk.isKarto.nuo - s.pg.suma, iki: s.tk.isKarto.iki - s.pg.suma }, q = bustasPorai(p, b, savi), nieko = q.zmones.every((x) => !x.length) && !q.ribos.some(Boolean); return (
+            <div class="porai" key={b.id}><h3><a href={`#/b/${b.id}/kaina`}>{vardas(b)}</a></h3><p class="maza pilka">{finansai.suPaskola ? 'Savų pinigų su remontu' : 'Iš karto su remontu'}: {intervalas(savi)}</p>
               {nieko && <p>Būtinų dalykų nepažymėjote, todėl tinka abiem.</p>}
-              <ul>{q.ribos.map((r, i) => r && <li key={`r${i}`}><span>{pav(i)}: biudžetas iki {euraiTiksliai(z[i].riba!)}</span><span class={`zyma ${RIBA[r][1]}`}>{RIBA[r][0]}</span></li>)}
+              <ul>{q.ribos.map((r, i) => r && <li key={`r${i}`}><span>{pav(i)}: savų pinigų iki {euraiTiksliai(z[i].riba!)}</span><span class={`zyma ${RIBA[r][1]}`}>{RIBA[r][0]}</span></li>)}
                 {KRITERIJAI.map((k) => { const kam = [0, 1].filter((i) => q.zmones[i].some((x) => x.k.id === k.id)); if (!kam.length) return null; const y = q.zmones[kam[0]].find((x) => x.k.id === k.id)!; return (
                   <li key={k.id}><span>{k.pav}<br /><span class="maza pilka">būtina: {kam.length === 2 ? 'abiem' : pav(kam[0])}</span></span>{y.pats ? <span class="taip-ne" role="group" aria-label={`${vardas(b)}: ${k.pav}`}>{(['taip', 'ne'] as const).map((v) => <button aria-pressed={y.tinka === v} onClick={() => keistiPora((w) => { const c = { ...w.bustai[b.id] }; if (c[k.id] === v) delete c[k.id]; else c[k.id] = v; return { ...w, bustai: { ...w.bustai, [b.id]: c } }; })}>{v === 'taip' ? 'Taip' : 'Ne'}</button>)}</span> : <span class={`zyma ${y.tinka === 'taip' ? 'gerai' : 'blogai'}`}>{y.tinka}</span>}</li>); })}</ul>
             </div>); })}

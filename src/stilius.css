@@ -348,3 +348,10 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
 .m-eil .ats { min-height: 52px; font-size: 17px; }
 .m-rad { margin-top: 12px; padding: 14px; background: var(--svelni); border-radius: var(--r); }
 .m-apziura > .m-vieta + .m-vieta { margin-top: 10px; }
+
+.du-sk .visas { grid-column: 1 / -1; }
+.siaurinti button > svg { transform: rotate(180deg); flex: none; }
+
+.prielaidos { list-style: none; margin: 12px 0; padding: 0; }
+.prielaidos li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--linija); }
+.prielaidos .r { text-align: right; white-space: nowrap; flex: none; }

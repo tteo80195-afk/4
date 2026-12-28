@@ -48,6 +48,11 @@ describe('Šeštas rinkinys, 30 (dar vienas autorius, nematęs skaitytuvo; pirm�
   it('teisingai bent 95 % laukų, abejonės klausiamos', () => { expect(m.dalis, m.blogi.join('\n')).toBeGreaterThanOrEqual(0.95); expect(m.spejo).toEqual([]); expect(m.kainos).toBe(0); });
 });
 
+describe('Septintas rinkinys, 30 (dar vienas autorius, nematęs skaitytuvo; pirmą kartą išmatuota 96,4 %)', () => {
+  const m = matuoti(failas('septinti30.json'));
+  it('teisingai bent 95 % laukų, kainose klaidų nėra', () => { expect(m.dalis, m.blogi.join('\n')).toBeGreaterThanOrEqual(0.95); expect(m.kainos).toBe(0); });
+});
+
 describe('Vanduo ir nuotekos: „?“ reiškia, kad programa klausia', () => {
   it.each([
     ['vietinis vandentiekis ir nuotekos', '?', '?'],
@@ -65,7 +70,7 @@ describe('Vanduo ir nuotekos: „?“ reiškia, kad programa klausia', () => {
     ['Vandentiekis\nMiesto vandentiekis\nNuotekos\nMiesto kanalizacija', 'miesto', 'miesto'],
     ['vanduo iš miesto tinklų, nuotekos į valymo įrenginį', 'miesto', 'valymo'],
     ['vanduo iš nuosavo gręžinio, biologinis valymo įrenginys', 'grezinys', 'valymo'],
-    ['šulinys kieme, nuotekos į išsiurbiamą duobę', 'sulinys', 'septikas'],
+    ['šulinys kieme, nuotekos į išsiurbiamą duobę', 'sulinys', 'duobe'],
     ['centralizuotas vandentiekis ir nuotekos', 'miesto', 'miesto'],
     ['gręžinys, galimybė prisijungti prie miesto vandentiekio ir nuotekų', 'grezinys', '?'],
     ['miesto vandentiekis ir nuotekos gatvėje', '?', '?'],
@@ -79,7 +84,7 @@ describe('Vanduo ir nuotekos: „?“ reiškia, kad programa klausia', () => {
   });
   it('klausiant apie vietinį vandenį miesto tinklų nesiūlo', () => {
     const a = isnarstyti('Parduodamas namas, vietinis vandentiekis ir nuotekos', 2026).abejones;
-    expect(a.find((x) => x.laukas === 'vanduo')!.variantai.map((x) => x.reiksme)).toEqual(['grezinys', 'sulinys']); expect(a.find((x) => x.laukas === 'nuoteku')!.variantai.map((x) => x.reiksme)).toEqual(['valymo', 'septikas']);
+    expect(a.find((x) => x.laukas === 'vanduo')!.variantai.map((x) => x.reiksme)).toEqual(['grezinys', 'sulinys']); expect(a.find((x) => x.laukas === 'nuoteku')!.variantai.map((x) => x.reiksme)).toEqual(['valymo', 'septikas', 'duobe']);
   });
 });
 

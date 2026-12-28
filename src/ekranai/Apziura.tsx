@@ -132,6 +132,7 @@ const ATS = { gerai: ['Gerai', 'gerai'], blogai: ['Blogai', 'blogai'], nematau: 
 export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
   const t = numatytasTipas(b), but = sarasas(b, 'butini'), visi = sarasas(b, 'visi');
   const pradeta = Object.values(b.apziura).some((r) => r.atsakymas), viet = b.apziurosVieta;
+  const kitas = <p><a href={`#/b/${b.id}/kitam`}>{b.siusta ? 'Įrašyti kito žmogaus atsakymą' : 'Negalite nuvažiuoti? Paprašykite kito apžiūrėti'}</a></p>;
   const zyma = riz.lygis === 'didele' ? 'blogai' : riz.lygis === 'maza' ? 'gerai' : '';
   return (
     <div class="stulpeliai du">
@@ -144,11 +145,13 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
             {viet ? <a class="myg pagr" href={`#/b/${b.id}/vedlys/${viet.rezimas}/${viet.id}`}>Tęsti apžiūrą</a> : riz.neatsakyti.length > 0 && <a class="myg pagr" href={`#/b/${b.id}/vedlys/likusios/${visi.find((p) => !b.apziura[p.id]?.atsakymas)!.id}`}>Tikrinti likusias ({riz.neatsakyti.length})</a>}
             <a class="myg" href={`#/b/${b.id}/klausimai`}>Klausimai pardavėjui</a>
           </div>
+          {kitas}
         </section> : <section class="blokas tarpai">
           <h1>Apžiūra vietoje</h1>
           <p>Po vieną klausimą, einant per namą. Pieštuko nereikia: spauskite „Gerai“, „Blogai“ arba „Nematau“. Pasiimkite žibintuvėlį, popieriaus lapą ir rutuliuką.</p>
           <div class="eile"><a class="myg pagr" href={`#/b/${b.id}/vedlys/butini`}>Pradėti apžiūrą ({vietu(but.length)})</a><a class="myg" href={`#/b/${b.id}/vedlys/visi`}>Pilna apžiūra ({vietu(visi.length)})</a></div>
           <p class="maza pilka">Trumpa užtrunka apie {Math.round(but.length * 0.7)} minučių. Galite sustoti bet kada: tęsite nuo tos pačios vietos.</p>
+          {kitas}
         </section>}
         {riz.blogi.length > 0 && <section class="blokas"><h2>Rasti trūkumai</h2>
           {riz.blogi.map((p) => <div class="radinys tarpai" key={p.id}>

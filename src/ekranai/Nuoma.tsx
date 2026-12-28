@@ -4,6 +4,7 @@ import { eurai, euraiTiksliai, intervalas, linksnis, skaicius, tikslus } from '.
 import type { Suvestine } from '../skaiciai/viskas';
 import { luzioEilute, luzioNuoma, luzioSakinys, nuomosEilute, nuomosKaina, nuomosPalyginimas, skirtumoEilute, type NuomosPalyginimas } from '../skaiciai/nuoma';
 import { keistiBusta, keistiFinansus } from '../duomenys/saugykla';
+import { Prielaidos } from './Prielaidos';
 import { Atsakomybe, Skaicius, SkLaukas } from '../ui/komponentai';
 
 export const MAKS = 25;
@@ -83,6 +84,7 @@ export function Nuoma({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
           <p class="pilka">Pradžiai pirkimui reikia {intervalas({ nuo: p.prielaidos.palankus.pradzia, iki: p.prielaidos.blogas.pradzia })}: įnašas, išlaidos, remontas. Nuomininkas šiuos pinigus investuotų.</p>
           <a class="nuoroda" href="#/ikainiai/busto_augimas">Įkainiai ir šaltiniai</a>
         </section>
+        <Prielaidos b={b} f={f} ik={ik} kas="nuoma" />
       </div>
       <Atsakomybe papildomai="Ateities kainų ir palūkanų nežino niekas, todėl rodome ruožą." />
     </div>
