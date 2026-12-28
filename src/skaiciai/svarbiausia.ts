@@ -1,5 +1,5 @@
 import type { Bustas, Finansai, Ikainiai } from '../tipai';
-import { euraiTiksliai, skaicius } from './formatas';
+import { euraiTiksliai, linksnis, skaicius } from './formatas';
 import { siaurinimai, type Siaurinimas } from './siaurina';
 import { isnarstyti } from './skelbimas';
 import type { Suvestine } from './viskas';
@@ -17,11 +17,13 @@ export function priesSprendziant(b: Bustas, f: Finansai, ik: Ikainiai, s: Suvest
   if (b.tipas === 'namas' && b.uzbaigta === 'ne') r.push({ id: 'uzbaigta', svoris: 2, tekstas: 'Statyba registre neužbaigta: bankas gali prašyti didesnio įnašo', mygtukas: 'Klausimai', nuoroda: `${u}/klausimai` });
   const sg = b.skelbimas ? isnarstyti(b.skelbimas, siemet).signalai.find((x) => x.svoris === 3 && !(x.id === 'neiregistruota' && b.uzbaigta === 'ne')) : undefined;
   if (sg) r.push({ id: `s_${sg.id}`, svoris: 2, tekstas: sg.tekstas.split('. ')[0].replace(/\.$/, ''), mygtukas: 'Klausimai', nuoroda: `${u}/klausimai` });
+  s.ap.beKainos.filter((p) => p.svoris === 2 && b.apziura[p.id]?.apimtis !== 'smulku').slice(0, 1).forEach((p) => r.push({ id: `k_${p.id}`, svoris: 1, tekstas: `${p.radinys}: taisymo kainos neturime, reikia sąmatos`, mygtukas: 'Radinys', nuoroda: `${u}/vedlys/visi/${p.id}` }));
   const x = siaurinimai(b, f, ik, siemet)[0];
   // Bent viena vieta lieka klausimui, kuris labiausiai platina ruožą.
   const virsus = r.sort((p, q) => q.svoris - p.svoris).slice(0, x ? 2 : 3);
   if (x) virsus.push({ id: `n_${x.id}`, svoris: 1, tekstas: x.klausimas, mygtukas: 'Atsakyti', siaurinti: x });
   if (!s.riz.patikrinta) virsus.push({ id: 'apziura', svoris: 1, tekstas: 'Būsto dar neapžiūrėjote', mygtukas: 'Apžiūra', nuoroda: `${u}/apziura` });
+  else if (s.riz.butinuPatikrinta < s.riz.butinu) { const n = s.riz.butinu - s.riz.butinuPatikrinta; virsus.push({ id: 'apziura', svoris: 1, tekstas: `Apžiūroje nematyta dar ${n} ${linksnis(n, 'svarbi vieta', 'svarbios vietos', 'svarbių vietų')}`, mygtukas: 'Apžiūra', nuoroda: `${u}/apziura` }); }
   if (f.suPaskola && !f.pajamos) virsus.push({ id: 'pajamos', svoris: 1, tekstas: 'Ar bankas duotų tokią paskolą?', mygtukas: 'Paskola', nuoroda: `${u}/paskola` });
   return virsus.slice(0, 3);
 }

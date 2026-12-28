@@ -25,6 +25,21 @@
 - **Namui** skaičiuojami 2 registruojami objektai: namas ir sklypas.
 - **Euribor** per visą laikotarpį laikomas pastoviu (3,156 %), kaip taisyklėse. Kas būtų pakilus, rodo atskira lentelė.
 
+- **Radinio apimtis.** Smulkus radinys nebevirsta viso darbo kaina. „Smulku“: į sumą nededama nieko, nes tokios kainos neturime. „Keisti viską“: viso darbo kaina. „Nežinau“: nuo 0 iki viso darbo.
+- **Apžiūroje „Gerai“** pašalina to daikto keitimą iš remonto.
+- **NT mokestis** skaičiuojamas nuo skelbimo kainos, kol žmogus neįrašo mokestinės vertės (prielaida). Rodomas prie „Dar gali prisidėti“.
+- **Skelbimo skaitytuvas nespėja.** Jei tekstas leidžia du atsakymus (PVM, „156/112 kv. m“, „reikia remonto“, „vietinės nuotekos“), laukas lieka tuščias ir programa klausia.
+
+## Nuosavas namas
+- **Namo ir sklypo išlaidos** yra atskira tikrosios kainos dalis: vanduo, nuotekos, matavimai, užbaigimo dokumentai, rūsio drenažas, patikros prieš perkant. Nežinoma reiškia nuo 0 iki viso darbo.
+- **Septikas ar gręžinys** savaime nėra trūkumas: palankus galas 0 €, blogas naujas įrenginys. Septiko tuštinimas 1–6 kartus per metus yra prielaida.
+- **Pamatų plyšiai, kaminas, servituto nebuvimas** yra „sustokite“ be kainos: sumos neišgalvojame.
+- **Matavimai.** Mieste parduodant reikia tikslių ribų koordinačių, kaime ir soduose tik patariama. Todėl skaičiuojame išlaidas, bet nesakome, kad pirkti negalima.
+- **Perkama namo dalis.** Plotą ir sklypą prašome rašyti savo dalies, patys nedaliname.
+- **Karkasinis butas** tikrinamas kaip nauja statyba (betoninis karkasas), karkasinis namas kaip medinis karkasas.
+- **Pastato tipas** atpažįstamas iš savų piešinių, ne nuotraukų. Neatpažinus paliekame „Nežinau“ ir siunčiame prie registro išrašo eilutės „Sienos“.
+- **„Prieš sprendžiant“** rodo iki trijų dalykų: pavojingas radinys, bankas ar įnašas, tada klausimas, kuris labiausiai platina ruožą. Pirkti ar nepirkti nesakoma.
+
 ## Duomenys ir privatumas
 - Viso eksporto faile yra pajamos (kad rezultatai sutaptų), apie tai parašyta prie mygtuko. **Vieno būsto** faile pajamų ir kitų paskolų nėra, nes jis skirtas siųsti.
 - PDF meistrui: be kainos ir pinigų. PDF šeimai: pajamos tik pažymėjus.
@@ -33,6 +48,5 @@
 
 ## Abejonės, kurias verta patikrinti žmogui
 - Dalis oficialių svetainių (LB, Registrų centras, Vyriausybė) automatinį skaitymą atmetė, todėl kai kurie įkainiai paremti antriniais šaltiniais ar paieškos ištrauka (laukas `skaityta` faile `data/ikainiai.json`). Prieš viešą paleidimą verta sutikrinti su originalu.
-- NT mokestis nerodomas: patikimo šaltinio neradome.
 - Dokumentų kainos (registro išrašas apie 2,64 €, kadastro lapas 1,45–2,90 €) ir apžiūros patarimai yra tekste, ne įkainių lentelėje.
 - Apžiūros patarimai yra bendra praktika. Statybų specialistas jų neperžiūrėjo.

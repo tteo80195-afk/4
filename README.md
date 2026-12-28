@@ -16,10 +16,11 @@ Patikros:
 ```bash
 npx tsc --noEmit && npx vitest run
 npx vite build && node irankiai/patikra.mjs
+sh irankiai/visos.sh patikros-tmp
 node irankiai/nuotraukos.mjs nuotraukos-tmp
 ```
 
-`npm run build` sukuria aplanką `dist`: tai paprasti failai, tinka bet kuriam HTTPS serveriui. PDF testams reikia `pdftotext`, naršyklės patikroms Playwright.
+`npm run build` sukuria aplanką `dist`: tai paprasti failai, tinka bet kuriam HTTPS serveriui. PDF testams reikia `pdftotext`, naršyklės patikroms Playwright. `visos.sh` tikrina ir Firefox bei WebKit, jei `PW_KITOS` rodo į jų aplanką.
 
 ## Kas kur
 
