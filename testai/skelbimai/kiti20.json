@@ -1,0 +1,390 @@
+[
+ {
+  "id": "s41",
+  "tekstas": "Parduodamas 4 kamb. butas Vilniuje, Karoliniškėse, 74,9 kv.m, 1/5 a., 1976 m., blokinis, c.š. Namo renovacija baigta 2023 m., už ją mokėt reiks dar 17 metų po 71 eur/mėn. Butui reikėtų vidutinio remonto. 137 tūkst. Eur",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 137000,
+   "plotas": 74.9,
+   "metai": 1976,
+   "kambariai": 4,
+   "aukstas": 1,
+   "aukstu": 5,
+   "sienos": "blokinis",
+   "sildymas": "centrinis",
+   "bukle": "vidutinis",
+   "vieta": "Vilnius",
+   "renovuotas": "taip",
+   "renovImoka": 71,
+   "renovMetai": 17
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s42",
+  "tekstas": "Parduodama 1/3 dalis mūrinio namo Kaune, Šančiuose. Mūsų dalies plotas 54 m², 2 kambariai, tenka 2 a. žemės. Dujinis šildymas, miesto vanduo ir miesto kanalizacija. Naudojimosi tvarka nustatyta. Kaina 58.000 €",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 58000,
+   "plotas": 54,
+   "kambariai": 2,
+   "sienos": "murinis",
+   "sildymas": "dujos",
+   "vieta": "Kaunas",
+   "sklypas": 2,
+   "dalis": "1/3",
+   "vandentiekis": "miesto",
+   "nuotekos": "miesto"
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s43",
+  "tekstas": "jonava butas 2kamb 3a is5 47kvadr be tarpininku kaina 42tukst grynais centr sild plyt namas langai i abi puses",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 42000,
+   "plotas": 47,
+   "kambariai": 2,
+   "aukstas": 3,
+   "aukstu": 5,
+   "sienos": "murinis",
+   "sildymas": "centrinis",
+   "vieta": "Jonava"
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s44",
+  "tekstas": "Alytus, Putinai. Parduodamas 3 kambarių butas, 66,5 m², 4/5 a., blokinis namas, 1984 m.\nŠildymas centrinis, namas nerenovuotas, butas tvarkingas.\nKaina su mūriniu garažu 96 000 €, be garažo 88 000 €.",
+  "laukai": {
+   "tipas": "butas",
+   "plotas": 66.5,
+   "metai": 1984,
+   "kambariai": 3,
+   "aukstas": 4,
+   "aukstu": 5,
+   "sienos": "blokinis",
+   "sildymas": "centrinis",
+   "bukle": "tvarkingas",
+   "vieta": "Alytus",
+   "renovuotas": "ne"
+  },
+  "neaisku": [
+   "kaina"
+  ],
+  "pastaba": "Dvi kainos: su garažu ir be jo, pirkėjas turi pasirinkti."
+ },
+ {
+  "id": "s45",
+  "tekstas": "Sodyba Zarasų r., 45 arai prie upelio.\nDu gyvenamieji namai: senasis rąstinis 1932 m., 60 m², ir naujasis karkasinis 2012 m., 85 m².\nAbu šildomi malkomis. Vanduo iš gręžinio, nuotekos į septiką.\nTinka kaimo turizmui. Kaina 118 000 €",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 118000,
+   "sildymas": "kietas",
+   "vieta": "Zarasų r.",
+   "sklypas": 45,
+   "vandentiekis": "grezinys",
+   "nuotekos": "septikas"
+  },
+  "neaisku": [
+   "plotas",
+   "metai",
+   "sienos"
+  ],
+  "pastaba": "Parduodami du namai su skirtingais metais, plotais ir sienomis."
+ },
+ {
+  "id": "s46",
+  "tekstas": "🏡 Parduodam savo butuką Klaipėdoje, Tauralaukyje 😍 2 kamb., 53 kv.m., 2 a. iš 4, 2021 m. statybos, A+ klasė, šildymas dujinis (savas katilas), terasa 12 kv.m. Viskas naujai įrengta, su baldais ir technika. 138.500 eur. Jokių agentūrų 🙏",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 138500,
+   "plotas": 53,
+   "metai": 2021,
+   "kambariai": 2,
+   "aukstas": 2,
+   "aukstu": 4,
+   "sildymas": "dujos",
+   "klase": "A+",
+   "bukle": "naujas",
+   "vieta": "Klaipėda"
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s47",
+  "tekstas": "Namas pardavimui\nVieta: Trakų r., Lentvaris\nPlotas: 98 m2\nSklypas: 5 a\nAukštai: 2\nSienos: medinės\nStatybos metai: 1961\nŠildymas: kietu kuru\nVanduo: gręžinys\nNuotekos: septikas\nBūklė: reikia kapitalinio remonto\nKaina: 62 000 €\nKaina/m2: 633 €",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 62000,
+   "plotas": 98,
+   "metai": 1961,
+   "aukstu": 2,
+   "sienos": "medinis",
+   "sildymas": "kietas",
+   "bukle": "kapitalinis",
+   "vieta": "Trakų r.",
+   "sklypas": 5,
+   "vandentiekis": "grezinys",
+   "nuotekos": "septikas"
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s48",
+  "tekstas": "NAUJA KAINA! Buvo 79 900 €, dabar 74 900 €. Šiauliai, centras, Vilniaus g. 3 kamb. butas, 71 m², 3/4 a., mūrinis, 1960 m., šildymas centrinis. Butas tvarkingas, vonia remontuota 2012 m. Dokumentai paruošti.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 74900,
+   "plotas": 71,
+   "metai": 1960,
+   "kambariai": 3,
+   "aukstas": 3,
+   "aukstu": 4,
+   "sienos": "murinis",
+   "sildymas": "centrinis",
+   "bukle": "tvarkingas",
+   "vieta": "Šiauliai"
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s49",
+  "tekstas": "Parduodamas namas Raseinių r., Ariogaloje, 2 a., 120 kv. m, mūrinis, kieto kuro katilas, šulinys. 43 000 eur, domina greitas pardavimas",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 43000,
+   "plotas": 120,
+   "sienos": "murinis",
+   "sildymas": "kietas",
+   "vieta": "Raseinių r.",
+   "vandentiekis": "sulinys"
+  },
+  "neaisku": [
+   "aukstu",
+   "sklypas"
+  ],
+  "pastaba": "„2 a.“ prie namo gali būti ir 2 aukštai, ir 2 arai."
+ },
+ {
+  "id": "s50",
+  "tekstas": "Naujas kotedžas Vilniaus r., Didžiojoje Riešėje!\n102,4 m², 5 kambariai, 2 aukštai, privatus 2,8 a sklypas.\n2026 m. statyba, mūrinis, A++ energinė klasė, šildymas oras-vanduo siurbliu.\nMiesto vandentiekis ir miesto nuotekos.\nParduodamas su daline apdaila.\nKaina 198 900 €. Rezervacija 3 000 €. Pilna apdaila už papildomus 45 000 €.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 198900,
+   "plotas": 102.4,
+   "metai": 2026,
+   "kambariai": 5,
+   "aukstu": 2,
+   "sienos": "murinis",
+   "sildymas": "siurblys",
+   "klase": "A++",
+   "bukle": "daline",
+   "vieta": "Vilniaus r.",
+   "sklypas": 2.8,
+   "vandentiekis": "miesto",
+   "nuotekos": "miesto"
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s51",
+  "tekstas": "2k bt 4/5 Kėdainiai 39000",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 39000,
+   "kambariai": 2,
+   "aukstas": 4,
+   "aukstu": 5,
+   "vieta": "Kėdainiai"
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s52",
+  "tekstas": "Utena, Dauniškis. Parduodu 1 kamb. butą, 34,2 kv.m., 5/5, plytinis namas 1973 m., šildymas centrinis. Namas po dalinės renovacijos (stogas ir laiptinės langai), sienos dar nešiltintos. Prašau 33 500 eur be tarpininkų.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 33500,
+   "plotas": 34.2,
+   "metai": 1973,
+   "kambariai": 1,
+   "aukstas": 5,
+   "aukstu": 5,
+   "sienos": "murinis",
+   "sildymas": "centrinis",
+   "vieta": "Utena"
+  },
+  "neaisku": [
+   "renovuotas"
+  ],
+  "pastaba": "Renovacija tik dalinė: atnaujintas stogas ir laiptinės langai, sienos nešiltintos."
+ },
+ {
+  "id": "s53",
+  "tekstas": "Parduodu puse namo Telsiuose. Atskiras iejimas, atskiras kiemas 4 arai. Plotas 70kv, 3 kambariai, dujinis katilas, miesto vandentiekis, miesto nuotekos. Namas murinis 1964 metu. Tvarkinga, galima is karto gyventi. 44000 eu",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 44000,
+   "plotas": 70,
+   "metai": 1964,
+   "kambariai": 3,
+   "sienos": "murinis",
+   "sildymas": "dujos",
+   "bukle": "tvarkingas",
+   "vieta": "Telšiai",
+   "sklypas": 4,
+   "dalis": "1/2",
+   "vandentiekis": "miesto",
+   "nuotekos": "miesto"
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s54",
+  "tekstas": "Butas Kaune, Eiguliuose\nKaina 86 000 €\nPlotas 60,4 m²\nKambariai 3\nAukštas 5 iš 9\nBlokinis, 1981 m.\nCentrinis šildymas\nNamas renovuotas, B klasė\nButas ketvirtame aukšte, liftas veikia, langai į vakarus. Reikia kosmetinio remonto.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 86000,
+   "plotas": 60.4,
+   "metai": 1981,
+   "kambariai": 3,
+   "aukstu": 9,
+   "sienos": "blokinis",
+   "sildymas": "centrinis",
+   "klase": "B",
+   "bukle": "kosmetinis",
+   "vieta": "Kaunas",
+   "renovuotas": "taip"
+  },
+  "neaisku": [
+   "aukstas"
+  ],
+  "pastaba": "Lentelėje 5 aukštas, aprašyme ketvirtas."
+ },
+ {
+  "id": "s55",
+  "tekstas": "Sodyba Ignalinos r., miško apsuptyje. Žemė 0,75 ha. Medinis namas 105 kv.m, 1952 m., 4 kambariai, centrinis šildymas nuo kieto kuro katilo, šulinys kieme. Svirnas, tvartas 80 kv.m, pirtis. Kaina 54 tūkst. eurų. Galiu keisti į butą Vilniuje.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 54000,
+   "plotas": 105,
+   "metai": 1952,
+   "kambariai": 4,
+   "sienos": "medinis",
+   "sildymas": "kietas",
+   "vieta": "Ignalinos r.",
+   "sklypas": 75,
+   "vandentiekis": "sulinys"
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s56",
+  "tekstas": "SKUBIAI!!! PARDUODAMAS BENDRABUČIO TIPO BUTAS PANEVĖŽYJE 1 KAMB. 21,4 KV.M 3/5A. PLYTINIS NAMAS. BENDRIJOS MOKESTIS 9 EUR/MĖN. KAINA 16.900 EUR. TIK GRYNIEJI.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 16900,
+   "plotas": 21.4,
+   "kambariai": 1,
+   "aukstas": 3,
+   "aukstu": 5,
+   "sienos": "murinis",
+   "vieta": "Panevėžys",
+   "bendrijosMokestis": 9
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s57",
+  "tekstas": "Išskirtinis namas Palangoje, Kunigiškiuose, 700 m iki jūros.\n\nNamas statytas 1989 m., rekonstruotas 2017 m., mūrinis, 2 aukštai.\nBendras plotas 203,8 m², 6 kambariai, garažas 34 m², terasa 45 m².\nSklypas 7,4 a, apželdintas, automatinis laistymas.\nŠildymas – šilumos siurblys žemė–vanduo. Energinė klasė B.\nVanduo iš gręžinio, nuotekos miesto.\nNamas tvarkingas, lieka virtuvė ir spintos.\nKaina 385 000,00 Eur",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 385000,
+   "plotas": 203.8,
+   "metai": 1989,
+   "kambariai": 6,
+   "aukstu": 2,
+   "sienos": "murinis",
+   "sildymas": "siurblys",
+   "klase": "B",
+   "bukle": "tvarkingas",
+   "vieta": "Palanga",
+   "sklypas": 7.4,
+   "vandentiekis": "grezinys",
+   "nuotekos": "miesto"
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s58",
+  "tekstas": "Investicija Vilniuje, Šnipiškėse: 1 kambario butas – studija 29,6 m², 12/16 a.\nMonolitinis namas, 2023 m., A klasė, centrinis šildymas.\nŠiuo metu išnuomotas už 520 €/mėn., sutartis iki 2027 m. rugpjūčio.\nBendrijos mokestis 18 €/mėn.\nKaina 112 000 €, parkingo vieta atskirai 15 000 €.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 112000,
+   "plotas": 29.6,
+   "metai": 2023,
+   "kambariai": 1,
+   "aukstas": 12,
+   "aukstu": 16,
+   "sienos": "monolitinis",
+   "sildymas": "centrinis",
+   "klase": "A",
+   "vieta": "Vilnius",
+   "bendrijosMokestis": 18
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s59",
+  "tekstas": "Parduodamas butas Taurageje, mediniame name, 1 aukstas is 2, 2 kambariai, 41 kv.m. Krosninis sildymas, malkos ir briketai. Butinas kapitalinis remontas. 12 tukst, derinama, domina ir keitimas i automobili",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 12000,
+   "plotas": 41,
+   "kambariai": 2,
+   "aukstas": 1,
+   "aukstu": 2,
+   "sienos": "medinis",
+   "sildymas": "kietas",
+   "bukle": "kapitalinis",
+   "vieta": "Tauragė"
+  },
+  "neaisku": [],
+  "pastaba": ""
+ },
+ {
+  "id": "s60",
+  "tekstas": "Biržų r. parduodamas karkasinis namas, 130 kv. m, 2 aukštų, pastatytas 2005 m., sklypas 14 arų. Pirmas aukštas ką tik po remonto, antras visai be apdailos. Šildymas elektrinis, vanduo iš gręžinio. Kaina 57 000 EUR",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 57000,
+   "plotas": 130,
+   "metai": 2005,
+   "aukstu": 2,
+   "sienos": "karkasinis",
+   "sildymas": "elektra",
+   "vieta": "Biržų r.",
+   "sklypas": 14,
+   "vandentiekis": "grezinys"
+  },
+  "neaisku": [
+   "bukle"
+  ],
+  "pastaba": "Vienas aukštas naujai įrengtas, kitas be apdailos, viena būklė netinka."
+ }
+]

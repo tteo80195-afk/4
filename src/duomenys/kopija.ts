@@ -45,7 +45,7 @@ const tx = (x: unknown, n: number) => (typeof x === 'string' ? x.slice(0, n) : '
 const ID = /^[\w-]{1,64}$/;
 const is = <T extends string>(x: unknown, s: readonly T[], k: T): T => (s.includes(x as T) ? (x as T) : k);
 const TAIP = ['taip', 'ne', 'nezinoma'] as const, ELEM = ['langai', 'elektra', 'vamzdynai', 'vonia', 'stogas', 'katilas', 'fasadas', 'nuotekos'] as const;
-const SK_LAUKAI = ['kaina', 'plotas', 'metai', 'kambariai', 'aukstas', 'aukstu', 'renovImoka', 'renovMetai', 'bendrijosSkola', 'bendrijosMokestis', 'sildymasMetams', 'kwhM2', 'objektai', 'vertinimas', 'remontoSamata', 'mokestineVerte', 'nuoma'] as const;
+const SK_LAUKAI = ['kaina', 'plotas', 'metai', 'kambariai', 'aukstas', 'aukstu', 'renovImoka', 'renovMetai', 'bendrijosSkola', 'bendrijosMokestis', 'sildymasMetams', 'kwhM2', 'objektai', 'vertinimas', 'remontoSamata', 'mokestineVerte', 'sklypas', 'nuoma'] as const;
 
 /** Iš svetimo failo imame tik pažįstamus laukus ir leistinas reikšmes. */
 function bustas(y: unknown, yraNuotrauka: (id: string) => boolean): Bustas | null {
@@ -61,6 +61,9 @@ function bustas(y: unknown, yraNuotrauka: (id: string) => boolean): Bustas | nul
   b.bukle = is(x.bukle, ['naujas', 'tvarkingas', 'kosmetinis', 'vidutinis', 'kapitalinis', 'daline', 'nezinoma'], 'nezinoma');
   b.renovuotas = is(x.renovuotas, TAIP, 'nezinoma'); b.renovacijaPlanuojama = is(x.renovacijaPlanuojama, TAIP, 'nezinoma'); b.gyvens = is(x.gyvens, TAIP, 'nezinoma');
   b.notaras = is(x.notaras, ['per_puse', 'pirkejas'], 'pirkejas');
+  b.dalis = tx(x.dalis, 12); b.uzbaigta = is(x.uzbaigta, TAIP, 'nezinoma'); b.rusys = is(x.rusys, TAIP, 'nezinoma');
+  b.vanduo = is(x.vanduo, ['miesto', 'grezinys', 'sulinys', 'nezinoma'], 'nezinoma'); b.nuoteku = is(x.nuoteku, ['miesto', 'valymo', 'septikas', 'nezinoma'], 'nezinoma');
+  b.matavimai = is(x.matavimai, ['kadastriniai', 'preliminarus', 'nezinoma'], 'nezinoma'); b.kelias = is(x.kelias, ['bendras', 'servitutas', 'privatus', 'nezinoma'], 'nezinoma');
   b.apziurosTipas = is(x.apziurosTipas, ['blokinis', 'murinis', 'karkasinis', 'medinis', 'naujas', ''], '') || null;
   b.panasus = Array.isArray(x.panasus) ? x.panasus.map(sk).filter((n): n is number => !!n).slice(0, 20) : [];
   const el = obj(x.elementai);

@@ -4,6 +4,10 @@ export type Sildymas = 'centrinis' | 'dujos' | 'elektra' | 'siurblys' | 'kietas'
 export type Klase = 'A++' | 'A+' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'nezinoma';
 export type Bukle = 'naujas' | 'tvarkingas' | 'kosmetinis' | 'vidutinis' | 'kapitalinis' | 'daline' | 'nezinoma';
 export type Taip = 'taip' | 'ne' | 'nezinoma';
+export type Vanduo = 'miesto' | 'grezinys' | 'sulinys' | 'nezinoma';
+export type Nuotekos = 'miesto' | 'valymo' | 'septikas' | 'nezinoma';
+export type Matavimai = 'kadastriniai' | 'preliminarus' | 'nezinoma';
+export type Kelias = 'bendras' | 'servitutas' | 'privatus' | 'nezinoma';
 export type Elementas = 'langai' | 'elektra' | 'vamzdynai' | 'vonia' | 'stogas' | 'katilas' | 'fasadas' | 'nuotekos';
 /** „tvarkinga“ ir „gali“ (gal keisti, gal ne) ateina tik iš apžiūros */
 export type ElementoBusena = 'pakeista' | 'sena' | 'nezinoma' | 'tvarkinga' | 'gali';
@@ -55,6 +59,15 @@ export interface Bustas {
   kwhM2: number | null;
   /** Kiek atskirų registro objektų perkama (butas, sandėliukas, garažas, sklypas) */
   objektai: number | null;
+  /** Tik namui: sklypas arais, perkama dalis („1/2“), tinklai, matavimai, privažiavimas, užbaigimas, rūsys */
+  sklypas: number | null;
+  dalis: string;
+  vanduo: Vanduo;
+  nuoteku: Nuotekos;
+  matavimai: Matavimai;
+  kelias: Kelias;
+  uzbaigta: Taip;
+  rusys: Taip;
   /** Meistro sąmata bendram remontui pagal būklę, €: pakeičia m² ruožą */
   remontoSamata: number | null;
   /** Banko vertintojo nustatyta vertė, € */

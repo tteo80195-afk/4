@@ -19,7 +19,7 @@ export function naujasBustas(p: Partial<Bustas> = {}): Bustas {
     id: naujasId(), sukurta: d, pakeista: d, pavadinimas: '', tipas: 'butas', kaina: null, plotas: null, metai: null, kambariai: null,
     aukstas: null, aukstu: null, sienos: 'nezinoma', sildymas: 'nezinoma', klase: 'nezinoma', bukle: 'nezinoma', vieta: '',
     renovuotas: 'nezinoma', renovacijaPlanuojama: 'nezinoma', renovImoka: null, renovMetai: null, bendrijosSkola: null, bendrijosMokestis: null,
-    sildymasMetams: null, kwhM2: null, objektai: null, vertinimas: null, remontoSamata: null, notaras: 'pirkejas', gyvens: 'nezinoma', mokestineVerte: null, elementai: {}, skelbimas: '', apziurosTipas: null, apziura: {}, apziurosVieta: null, klausimai: {}, panasus: [], nuoma: null, ...p,
+    sildymasMetams: null, kwhM2: null, objektai: null, vertinimas: null, remontoSamata: null, sklypas: null, dalis: '', vanduo: 'nezinoma', nuoteku: 'nezinoma', matavimai: 'nezinoma', kelias: 'nezinoma', uzbaigta: 'nezinoma', rusys: 'nezinoma', notaras: 'pirkejas', gyvens: 'nezinoma', mokestineVerte: null, elementai: {}, skelbimas: '', apziurosTipas: null, apziura: {}, apziurosVieta: null, klausimai: {}, panasus: [], nuoma: null, ...p,
   };
 }
 
