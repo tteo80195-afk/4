@@ -1,5 +1,5 @@
 import type { Bustas, Eilute, Elementas, Ikainiai, Intervalas } from '../tipai';
-import type { Punktas } from '../apziura/punktai';
+import { dokumentinis, type Punktas } from '../apziura/punktai';
 import { apimtis, darboEilute, ieinaIDidesni, klausiaApimties, rizika } from '../apziura/rizika';
 import { euraiTiksliai, intervalas } from './formatas';
 import { APIMA, remontas, elementoPav } from './kaina';
@@ -19,7 +19,7 @@ export interface Argumentas {
   ikainiai: string[];
   eilute?: Eilute;
 }
-export interface Pasiulymas { argumentai: Argumentas[]; suma: Intervalas; pasiulymas: Eilute | null; panasus: { vidurkis: number; skirtumasProc: number } | null }
+export interface Pasiulymas { argumentai: Argumentas[]; suma: Intervalas; pasiulymas: Eilute | null; /** Darbai kainuotų beveik tiek, kiek prašoma, arba daugiau: sumos nesiūlome */ perDaug: boolean; panasus: { vidurkis: number; skirtumasProc: number } | null }
 
 const mediana = (x: number[]) => { const s = [...x].sort((a, b) => a - b), n = s.length >> 1; return s.length % 2 ? s[n] : (s[n - 1] + s[n]) / 2; };
 
@@ -41,12 +41,13 @@ export function kiekSiulyti(b: Bustas, ik: Ikainiai, siemet = new Date().getFull
     if (s && !(p.elementas && APIMA[b.bukle]?.includes(p.elementas))) {
       const e: Eilute = { id: p.id, pav: p.radinys, vnt: '€', nuo: s, iki: s, formule: 'jūsų įrašyta meistro sąmata', zingsniai: [], ikainiai: [] };
       arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: { nuo: s, iki: s }, ikainiai: [], eilute: e });
-    } else if (p.svoris === 3) arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: 'Sustokite: kainą gali pasakyti tik specialistas. Įrašykite jo sąmatą apžiūroje.', ikainiai: [] });
+    } else if (p.svoris === 3) arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: dokumentinis(p) ? 'Sustokite: pirma dokumentai. Sužinoję, kiek kainuos sutvarkyti, įrašykite sumą apžiūroje.' : 'Sustokite: kainą gali pasakyti tik specialistas. Įrašykite jo sąmatą apžiūroje.', ikainiai: [] });
     else if (klausiaApimties(p) && p.darbas && apimtis(b, p) === 'nezinau') { const e = darboEilute(p, ik); arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, tikslinti: [p], gali: { nuo: e.nuo, iki: e.iki }, kodelBe: NEZINIA, ikainiai: e.ikainiai, eilute: e }); }
     else if (klausiaApimties(p) && p.darbas && apimtis(b, p) !== 'smulku') { const e = darboEilute(p, ik, apimtis(b, p)); arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: { nuo: e.nuo, iki: e.iki }, ikainiai: e.ikainiai, eilute: e }); }
     else if (p.elementas && p.darbas && !ieina(p) && !APIMA[b.bukle]?.includes(p.elementas!)) { const e = darboEilute(p, ik); arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: { nuo: e.nuo, iki: e.iki }, ikainiai: e.ikainiai, eilute: e }); }
     else if (p.elementas && suSamata.has(p.elementas)) arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: 'Įeina į sąmatą, kurią jau įrašėte tam pačiam darbui.', ikainiai: [] });
-    else if (klausiaApimties(p) && apimtis(b, p) === 'smulku') arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: 'Pažymėjote, kad darbas smulkus. Tokio darbo kainos neturime, todėl nieko neatimame.', ikainiai: [] });
+    // Danga keičiama visa, todėl smulki pralaida toje pačioje dangoje yra tas pats darbas.
+    else if (klausiaApimties(p) && apimtis(b, p) === 'smulku' && !(p.elementas && blogi.some((x) => x !== p && !x.darbas && x.elementas === p.elementas && apimtis(b, x) === 'viskas'))) arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: 'Pažymėjote, kad darbas smulkus. Tokio darbo kainos neturime, todėl nieko neatimame.', ikainiai: [] });
     else if (p.elementas) pagalEl.set(p.elementas, [...(pagalEl.get(p.elementas) ?? []), p]);
     else arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: 'Patikimos kainos neturime. Paprašykite meistro sąmatos ir įrašykite ją apžiūroje.', ikainiai: [] });
   }
@@ -65,9 +66,10 @@ export function kiekSiulyti(b: Bustas, ik: Ikainiai, siemet = new Date().getFull
   arg.sort((x, y) => (y.verte?.iki ?? (y.gali ? 0 : -1)) - (x.verte?.iki ?? (x.gali ? 0 : -1)));
   const s = arg.reduce((a, x) => ({ nuo: a.nuo + (x.verte?.nuo ?? 0), iki: a.iki + (x.verte?.iki ?? 0) }), { nuo: 0, iki: 0 });
   const v = b.panasus.length ? mediana(b.panasus) : null;
+  const perDaug = K > 0 && s.iki >= 0.9 * K;
   return {
-    argumentai: arg, suma: s,
-    pasiulymas: s.iki > 0 ? {
+    argumentai: arg, suma: s, perDaug,
+    pasiulymas: s.iki > 0 && !perDaug ? {
       id: 'pasiulymas', pav: 'Kiek siūlyti', vnt: '€', nuo: Math.max(0, K - s.iki), iki: Math.max(0, K - s.nuo),
       formule: 'prašoma kaina − apžiūroje rastų ir patvirtintų trūkumų taisymo kaina',
       zingsniai: [{ pav: 'Prašoma kaina', reiksme: euraiTiksliai(K) }, { pav: 'Trūkumų suma', reiksme: intervalas(s) }],

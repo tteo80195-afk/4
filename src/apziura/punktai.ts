@@ -56,6 +56,8 @@ export const TIPAI: { id: ApziurosTipas; pav: string; apie: string }[] = [
   { id: 'naujas', pav: 'Nauja statyba', apie: 'Silpnos vietos: paslėptas brokas, neužbaigti dokumentai, vėdinimas.' },
 ];
 
+/** Radiniai, kuriems reikia dokumentų, o ne statybų specialisto. */
+export const dokumentinis = (p: Punktas) => ['kelias_t', 'uzbaigimas_n', 'ribos'].includes(p.id);
 export const PUNKTAI: Punktas[] = [
   { id: 'plysiai', vieta: 'kiemas', butina: true, svoris: 3, piesinys: 'murinis', zyma: 'trukis', tipai: ['murinis', 'naujas'],
     klausimas: 'Ar sienos be įstrižų ir laiptuotų plyšių?', kaip: 'Pažiūrėkite iš toliau, ypač nuo langų kampų. Blogas ženklas: plyšys viename gale platesnis.',

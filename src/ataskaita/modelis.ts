@@ -1,7 +1,7 @@
 import type { Bustas, Eilute, Finansai, Grupe, Ikainiai, Ikainis } from '../tipai';
 import { dokumentai, klausimai } from '../apziura/klausimai';
-import { numatytasTipas, TIPAI, VIETOS } from '../apziura/punktai';
-import { euraiTiksliai, eurai, apvalinti, intervalas, intervalasTiksliai, skaicius } from '../skaiciai/formatas';
+import { dokumentinis, numatytasTipas, TIPAI, VIETOS } from '../apziura/punktai';
+import { ikiArba, euraiTiksliai, eurai, apvalinti, intervalas, intervalasTiksliai, skaicius } from '../skaiciai/formatas';
 import { IKAINIU_DATA } from '../skaiciai/ikainiai';
 import { luzioSakinys, nuomosEilute, nuomosPalyginimas, skirtumoEilute } from '../skaiciai/nuoma';
 import { siaurinimai } from '../skaiciai/siaurina';
@@ -37,12 +37,12 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
   const radiniai = () => {
     for (const p of s.riz.blogi) {
       const r = b.apziura[p.id];
-      a.push({ t: 'radinys', pav: p.radinys, zyma: kam === 'meistrui' ? VIETOS.find((v) => v.id === p.vieta)!.pav : p.svoris === 3 ? 'reikia specialisto' : p.svoris === 2 ? 'kainuos' : 'žinoti',
+      a.push({ t: 'radinys', pav: p.radinys, zyma: kam === 'meistrui' ? VIETOS.find((v) => v.id === p.vieta)!.pav : p.svoris === 3 ? (dokumentinis(p) ? 'reikia dokumentų' : 'reikia specialisto') : p.svoris === 2 ? 'kainuos' : 'žinoti',
         tekstas: [r.apimtis === 'smulku' ? 'Darbo apimtis: smulku.' : r.apimtis === 'viskas' ? 'Darbo apimtis: keisti viską.' : '', r.pastaba ? `Pastaba: ${r.pastaba}` : '', kam === 'seimai' ? p.blogai : ''].filter(Boolean).join('\n'), nuotraukos: r.nuotraukos ?? [], samata: r.samata ? euraiTiksliai(r.samata) : undefined });
     }
   };
   const bendra: [string, string][] = [
-    ['Pastatas', TIPAI.find((x) => x.id === numatytasTipas(b))!.pav], ['Statybos metai', b.metai ? String(b.metai) : 'nežinoma'], ['Plotas', `${skaicius(b.plotas!, b.plotas! % 1 ? 1 : 0)} m²`],
+    ['Pastatas', `${TIPAI.find((x) => x.id === numatytasTipas(b))!.pav}${b.sienos === 'nezinoma' ? ' (spėjama)' : ''}`], ['Statybos metai', b.metai ? String(b.metai) : 'nežinomi'], ['Plotas', `${skaicius(b.plotas!, b.plotas! % 1 ? 1 : 0)} m²`],
     ['Sienos', pavad(SIENOS, b.sienos)], ['Šildymas', pavad(SILDYMAS, b.sildymas)], ['Būklė pagal duomenis', pavad(BUKLE, b.bukle)],
     ...(b.tipas === 'namas' ? [...(b.sklypas ? [['Sklypas', `${skaicius(b.sklypas, b.sklypas % 1 ? 1 : 0)} a`]] : []), ...(b.dalis ? [['Perkama dalis', b.dalis]] : []), ['Vanduo', pavad(VANDUO, b.vanduo)], ['Nuotekos', pavad(NUOTEKOS, b.nuoteku)], ['Sklypo matavimai', pavad(MATAVIMAI, b.matavimai)], ['Privažiavimas', pavad(KELIAS, b.kelias)], ['Registre baigta', pavad(TAIP, b.uzbaigta)]] as [string, string][] : []),
   ];
@@ -83,12 +83,12 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     }
     sk('Apžiūra'); a.push({ t: 'pastraipa', tekstas: `${s.riz.pav}. ${s.riz.kodel} Pamatyta ${s.riz.patikrinta} iš ${s.riz.viso} vietų.` }); radiniai();
     const d = s.siulyti, stop = reikiaSpecialisto(d); sk('Kiek siūlyti');
-    if (stop.length) a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: 'Kainos dar nesiūlykite' }, { t: 'svarbu', tekstas: `Pirma specialistas, tada kaina: ${stop.map((x) => x.tekstas.toLowerCase()).join(', ')}. Kol jis neapžiūrėjo, tikros sumos niekas nežino.` });
+    if (stop.length) a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: 'Kainos dar nesiūlykite' }, { t: 'svarbu', tekstas: `Pirma ${stop.every((x) => x.punktai.every(dokumentinis)) ? 'dokumentai' : 'specialistas'}, tada kaina: ${stop.map((x) => x.tekstas.toLowerCase()).join(', ')}. Kol tai neišspręsta, tikros sumos niekas nežino.` });
     d.argumentai.forEach((x) => x.verte && x.ikainiai.forEach((i) => panaudoti.add(i)));
-    if (!stop.length) a.push(d.pasiulymas ? { t: 'didelis', pav: 'Prašoma kaina be rastų trūkumų taisymo', tekstas: intervalas(d.pasiulymas) } : { t: 'pastraipa', tekstas: tikslintini(d).length ? 'Kol kas be sumos: radinių apimtis dar neaiški.' : 'Pagrindo nuolaidai nėra: apžiūroje nepažymėta trūkumų su žinoma kaina.' });
+    if (!stop.length) a.push(d.pasiulymas ? { t: 'didelis', pav: 'Prašoma kaina be rastų trūkumų taisymo', tekstas: intervalas(d.pasiulymas) } : { t: 'pastraipa', tekstas: d.perDaug ? `Sumos nesiūlome: rasti darbai kainuotų ${ikiArba(d.suma)}, beveik tiek, kiek prašoma, arba daugiau.` : tikslintini(d).length ? 'Kol kas be sumos: radinių apimtis dar neaiški.' : 'Pagrindo nuolaidai nėra: apžiūroje nepažymėta trūkumų su žinoma kaina.' });
     if (tikslintini(d).length) a.push({ t: 'pastraipa', tekstas: `Dar patikslinti, ar smulkmena, ar keisti viską: ${tikslintini(d).map((p) => p.radinys.toLowerCase()).join(', ')}. Į sumą neįeina.` });
-    if (stop.length && d.pasiulymas) a.push({ t: 'pastraipa', tekstas: 'Kitų rastų trūkumų taisymas. Tai dar ne pasiūlymas: brangiausio dalyko šioje sumoje nėra.' });
-    if (d.pasiulymas) a.push({ t: 'lentele', antraste: ['Argumentas, eurais', 'palankiai', 'blogai'], eil: d.argumentai.filter((x) => x.verte).map((x) => [x.tekstas, skaicius(apvalinti(x.verte!.nuo)), skaicius(apvalinti(x.verte!.iki))]), suma: ['Iš viso', skaicius(apvalinti(d.suma.nuo)), skaicius(apvalinti(d.suma.iki))] });
+    if (stop.length && d.suma.iki > 0) a.push({ t: 'pastraipa', tekstas: 'Kitų rastų trūkumų taisymas. Tai dar ne pasiūlymas: brangiausio dalyko šioje sumoje nėra.' });
+    if (d.suma.iki > 0) a.push({ t: 'lentele', antraste: ['Argumentas, eurais', 'palankiai', 'blogai'], eil: d.argumentai.filter((x) => x.verte).map((x) => [x.tekstas, skaicius(apvalinti(x.verte!.nuo)), skaicius(apvalinti(x.verte!.iki))]), suma: ['Iš viso', skaicius(apvalinti(d.suma.nuo)), skaicius(apvalinti(d.suma.iki))] });
     const np = nuomosPalyginimas(b, f, ik, s.tk, MAKS), n = Math.min(MAKS, Math.max(1, f.metai)), sr = skirtumoEilute(np, n);
     e(sr); e(nuomosEilute(b, ik));
     sk('Pirkti ar nuomotis'); a.push({ t: 'pastraipa', tekstas: `${luzioSakinys(np, n)} ${nuomosIsvada(np, n)} Pirkus turto būtų ${sr.nuo < 0 && sr.iki > 0 ? `nuo ${eurai(-sr.nuo)} mažiau iki ${eurai(sr.iki)} daugiau` : sr.nuo >= 0 ? `${intervalas(sr)} daugiau` : `${intervalas({ nuo: -sr.iki, iki: -sr.nuo })} mažiau`}. Panašaus būsto nuoma ${intervalas(nuomosEilute(b, ik))} per mėnesį.` });

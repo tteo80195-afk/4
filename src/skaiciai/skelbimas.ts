@@ -235,7 +235,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const irg = yra(/\b(?:pilnai|moderniai|kokybiskai|stilingai|skoningai|but(?:as)|namas)\s+(?:\w+\s+)?irengtas\b(?:\s*,?\s*(20\d\d))?/), pilnai = irg?.[1] && +irg[1] >= siemet - 6 ? irg : null;
   const nereik = yra(/remont\w*\s+nereik\w*|nereik\w*\s+(?:\w+\s+)?remont\w*/), kosm = yra(/\bkosm(?:etin\w*|\.)?\s*rem\w*\.?(?!\s*(?:atlikt|padaryt|daryt))/);
   const neaiskus = yra(/\breik\w*\s*(?:\w+\s+){0,2}?rem(?:ont\w*|\.)|\brem(?:ont\w*|\.)\s+reik\w*|remontuotin\w*|(?:sovietin|sen)\w*\s+(?:bukl|irengim|remont)\w*/), kapNeaiskus = yra(new RegExp(String.raw`\b${KAP}`));
-  const dalA = yra(/\bdalin\w*\s+apdail\w*|\bbe\s+(?:vidaus\s+)?apdail\w*|\bneirengt(?:as|a|ame)\b(?!\s+(?:palep|pastog|mansard|rus|pirt|garaz|antr|sandel|priestat))|\b(?:pilk|balt)\w*\s+apdail\w*|irengimas\s*[:\-]\s*(?:nebaigtas|pamat\w*)/), irAnt = dalA && (nauja ?? yra(/\bpo\s+remonto|\bpirmas\s+aukstas\s+(?:jau\s+)?(?:pilnai\s+)?ireng\w*/));
+  const dalA = yra(/\bdalin\w*\s+apdail\w*|\bbe\s+(?:vidaus\s+)?apdail\w*|(?<!\b(?:lift|rus|palep|pastog|mansard|pirt|garaz|balkon|lodz|teras|kiem|sandel|aukst|sklyp)\w*\s+(?:(?:dar|yra|nera|kol|kas)\s+){0,2})\bneirengt(?:as|a|ame)\b(?!\s+(?:palep|pastog|mansard|rus|pirt|garaz|antr|sandel|priestat))|\b(?:pilk|balt)\w*\s+apdail\w*|irengimas\s*[:\-]\s*(?:nebaigtas|pamat\w*)/), irAnt = dalA && (nauja ?? yra(/\bpo\s+remonto|\bpirmas\s+aukstas\s+(?:jau\s+)?(?:pilnai\s+)?ireng\w*/));
   const vidB = yra(/\bbukl\w*\s*[:\-]?\s*(?:yra\s+)?vidutin\w*|\bvidutin\w*\s+bukl\w*/), vid = yra(/\bvidutini\w*\s+remont\w*|\bremont\w*\s+(?:reik\w*\s+)?vidutin\w*/);
   if (dalA && irAnt) klausti('bukle', 'Būklė', 'Dalis įrengta, dalis be apdailos. Ko reikės?', [{ pav: 'Baigti įrengti, dalinė apdaila', reiksme: 'daline' }, { pav: 'Vidutinio remonto', reiksme: 'vidutinis' }], `${c(irAnt)}“ ir „${c(dalA)}`);
   else if (!bk('daline', 'Dalinė apdaila', dalA) && !bk('vidutinis', 'Reikia vidutinio remonto', vid) && !bk('kapitalinis', 'Reikia kapitalinio remonto', kapReikia)) {
@@ -259,7 +259,10 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
     const dalR = yra(/\bdalin\w*\s+renovac\w*|\bdalinai\s+renovuot\w*|\brenovuot\w*\s+dalinai/);
     const dabarR = yra(/\brenovuojam(?:as|a)\b|\brenovacij\w*\s+(?:vyksta|vykdoma)\b|\bvyksta\s+(?:namo\s+)?renovacij\w*/);
     if (dabarR) klausti('renovuotas', 'Renovacija', 'Namas renovuojamas dabar. Kaip skaičiuoti šildymą?', [{ pav: 'Kaip jau renovuoto', reiksme: 'taip' }, { pav: 'Kaip dar nerenovuoto', reiksme: 'ne' }], c(dabarR));
-    if (plan && !dabarR) deti('renovacijaPlanuojama', 'Renovacija', 'taip', 'Planuojama', c(plan));
+    // „Balsavimas planuojamas pavasarį“: savininkai dar nenusprendė.
+    const bals = yra(/\bbalsavim\w*[^.;\n]{0,30}\b(?:planuoj|numat|vyks|bus)\w*|\b(?:planuoj|numat|vyks|bus)\w*[^.;\n]{0,30}\bbalsav\w*/);
+    if (bals && !dabarR && /renov|moderniz/.test(f)) klausti('renovacijaPlanuojama', 'Renovacija', 'Ar butų savininkai jau nubalsavo už renovaciją?', [{ pav: 'Taip, nubalsavo', reiksme: 'taip' }, { pav: 'Dar ne', reiksme: 'ne' }], c(bals));
+    else if (plan && !dabarR) deti('renovacijaPlanuojama', 'Renovacija', 'taip', 'Planuojama', c(plan));
     if (dabarR) { /* jau paklausta */ } else if (neR) deti('renovuotas', 'Namas renovuotas', 'ne', 'Ne', c(neR));
     else if (dalR && !plan) klausti('renovuotas', 'Renovacija', 'Renovacija tik dalinė. Ar namo sienos apšiltintos?', [{ pav: 'Taip, apšiltintos', reiksme: 'taip' }, { pav: 'Ne', reiksme: 'ne' }], c(dalR));
     else if (taip && !plan) deti('renovuotas', 'Namas renovuotas', 'taip', 'Taip', c(taip));
@@ -323,7 +326,10 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const gat = String.raw`(?!\s*(?:g\b|gatv|pl\b|plent|pr\b|al\b|r\b|raj|m\.\s*r))`;
   const mst = (k: number[]) => MIESTAI.flatMap((x) => k.flatMap((j) => { const m = new RegExp(String.raw`(?<!(?:\biki|\blink|\bnetoli|\bnuo|\bsalia)\s+)\b${sl(x[j]).replace(/je$/, 'je?')}\b${gat}`).exec(f); return m ? [{ v: x[0], m }] : []; })).sort((a, b) => a.m.index - b.m.index || b.v.length - a.v.length)[0];
   const ms = mst([0, 2]) ?? mst([1]);
-  if (et && /\p{L}{3}/u.test(et[1])) deti('vieta', 'Vieta', et[1].trim(), et[1].trim(), et[0].replace(/^[\s.;•✔-]+/, '').trim());
+  // Kai visas skelbimas vienoje eilutėje, adresas baigiasi ten, kur prasideda kambariai, plotas ar kaina.
+  const adr: string[] = []; for (const x of et?.[1].split(/(?<=[,;])\s*/) ?? []) { if (/\d\s*(?:kamb|k\.|kv|m²|m2|€|eur|a\.|aukšt)|kain|plot|\bbut|\bnam|aukšt|kambar|parduod/iu.test(x)) break; adr.push(x); }
+  const adresas = adr.join(' ').replace(/[\s,;.]+$/, '');
+  if (et && /\p{L}{3}/u.test(adresas)) deti('vieta', 'Vieta', adresas, adresas, cit(et.index, et.index + et[0].indexOf(et[1]) + adresas.length).replace(/^[\s.;•✔-]+/, ''));
   else if (raj) { const v = `${raj.r} r.${ms && !raj.r!.startsWith(ms.v.slice(0, 4)) ? `, ${ms.v}` : ''}`; deti('vieta', 'Vieta', v, v, c(raj.m)); }
   else if (ms) deti('vieta', 'Vieta', ms.v, ms.v, c(ms.m));
   else for (const [pav, kur] of MIKRORAJONAI) {
@@ -334,7 +340,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
 
   if (!tipas && radimai.length + abejones.length >= 2) { const m = yra(/\bbust\w*|\bparduod\w*/); abejones.unshift({ laukas: 'tipas', pav: 'Tipas', klausimas: 'Ką parduoda: butą ar namą?', variantai: [{ pav: 'Butą', reiksme: 'butas' }, { pav: 'Namą ar jo dalį', reiksme: 'namas' }], citata: m ? c(m) : '' }); }
 
-  const sg = signalai(f, cit);
+  const sg = signalai(f, cit).filter((x) => !(x.id === 'pirmas' && tipas === 'namas'));
   const zyme = (id: string, m: RegExpExecArray | undefined | null, tekstas: string, svoris: 1 | 2 | 3) => { if (m) sg.push({ id, tekstas, svoris, citata: c(m) }); };
   zyme('kaina_nuo', kand.find((x) => x.nuo)?.m, 'Kaina nurodyta „nuo“: jūsų būstas gali kainuoti daugiau.', 2);
   zyme('kaina_atskirai', kitos.find((m) => /parkavim|garaz|sandeliuk|stovejim|aikstel/.test(pries(m.index, 60) + po(m.index, 60))), 'Ši suma mokama atskirai, į kainą jos neįtraukėme.', 2);
@@ -386,8 +392,8 @@ export function tinklai(f: string): { vanduo: TinkluDalis; nuotekos: TinkluDalis
 const SIGNALAI: [string, RegExp, string, 1 | 2 | 3][] = [
   ['dalis', /\d\s*\/\s*\d+\s*(?:dal\w*|nam[oa]\b|but[oa]\b)|\bpuse\s+(?:\w+\s+)?nam\w*|\b(?:namo|buto|sklypo)\s+dal(?:is|i)\b|\bidealioj\w*\s+dal\w*/, 'Parduodama dalis, ne visas turtas. Paklauskite apie naudojimosi tvarką ir kitų savininkų pirmumo teisę.', 3],
   ['arestas', /\barest\w*|\bantstol\w*|\bvarzytyn\w*|\bikeist\w*|\bhipotek\w*/, 'Minimas įkeitimas, areštas ar varžytynės. Būtinas naujas Registrų centro išrašas.', 3],
-  ['neiregistruota', /\bneiregistruot\w*|\bneiteisint\w*|\bnelegal\w*|\bbaigtum\w*(?!\s*[:\-]?\s*100)|\bnebaigt\w*\s+(?:\w+\s+)?(?:statyb|statyt|nam)\w*|\bneprid(?:uot|avim)\w*/, 'Statyba gali būti nebaigta arba neįteisinta. Bankas gali neduoti paskolos.', 3],
-  ['nuomininkai', /\bnuominink\w*|\bisnuomot\w*|\bsu\s+nuomos\s+sutart\w*/, 'Bute gyvena nuomininkai. Sutarkite, kada jie išsikels, ir pažiūrėkite nuomos sutartį.', 2],
+  ['neiregistruota', /\bneiregistruot\w*|\bneiteisint\w*|\bnelegal\w*|(?<!100\s*(?:%|proc\w*\.?)\s*)\bbaigtum\w*\b(?!\s*(?:yra\s*)?[:\-]?\s*100)|\bnebaigt\w*\s+(?:\w+\s+)?(?:statyb|statyt|nam)\w*|\bneprid(?:uot|avim)\w*/, 'Statyba gali būti nebaigta arba neįteisinta. Bankas gali neduoti paskolos.', 3],
+  ['nuomininkai', /\bnuominink\w*|\bisnuomot\w*|\bsu\s+nuomos\s+sutart\w*/, 'Čia gyvena nuomininkai. Sutarkite, kada jie išsikels, ir pažiūrėkite nuomos sutartį.', 2],
   ['sodai', /\bsodu\s+(?:bendrij|g\.|gatv)\w*|\bsodo\s+nam\w*|\bsod[oa]s?\s+su\s+nam\w*|\bsb\s+"/, 'Sodų bendrija: pasitikrinkite kelio priežiūrą, vandenį, nuotekas ir ar pastatas įregistruotas gyvenamuoju.', 2],
   ['patalpos', /\bkurybin\w*\s+dirbtuv\w*|\bnegyvenam\w*|\badministracin\w*\s+patalp\w*|\bloft\w*|\bapartament\w*/, 'Paskirtis gali būti negyvenamoji: kitokie mokesčiai, deklaravimas ir paskolos sąlygos.', 3],
   ['pirmas', /\bpirm(?:as|ame)\s+aukst(?:as|e)\b|(?<!\d)1\s*(?:-?as|-?ame)?\s*aukst(?:as|e)\b|(?<![\d.,/])1\s*\/\s*\d{1,2}\s*(?:a\b|aukst)/, 'Pirmas aukštas: patikrinkite rūsį po butu, drėgmę ir triukšmą.', 1],

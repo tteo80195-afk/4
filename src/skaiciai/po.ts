@@ -47,7 +47,7 @@ export function poPlanas(b: Bustas, f: Finansai, ik: Ikainiai, sandoris: string)
   U('trukumai', plius(sandoris, 14), 'Apeiti būstą dar kartą', 'Radę paslėptą trūkumą, parašykite pardavėjui iš karto ir pridėkite nuotraukų. Reikalauti galima ne ilgiau kaip 2 metus nuo perdavimo.', { saltinis: NUORODOS.civilinis, nuoroda: ['Apžiūros sąrašas', `#/b/${b.id}/apziura`] });
   if (namas && b.nuoteku !== 'miesto') U('nuotekos', plius(sandoris, 14), 'Sudaryti nuotekų išvežimo ar priežiūros sutartį', 'Išvežimo sąskaitas saugokite 3 metus. Jei nuotekos valomos kieme ir išleidžiamos į žemę ar vandenį, kasmet reikia tyrimo.', { saltinis: NUORODOS.nuotekos });
   if (namas && (b.vanduo === 'grezinys' || b.vanduo === 'sulinys')) U('vandens_tyrimas', plius(sandoris, 21), 'Ištirti geriamą vandenį', 'Jei to nepadarėte prieš pirkdami, padarykite dabar. Tai mūsų patarimas, ne reikalavimas.', { eilute: { id: 'po_vanduo', pav: ik.vandens_tyrimas.pavadinimas, vnt: '€', nuo: ik.vandens_tyrimas.nuo, iki: ik.vandens_tyrimas.iki, formule: 'viena suma už tyrimą', zingsniai: [], ikainiai: ['vandens_tyrimas'] } });
-  if (b.gyvens !== 'ne') U('deklaracija', pliusMenuo(sandoris), 'Deklaruoti gyvenamąją vietą', 'Terminas yra vienas mėnuo. Nuo deklaravimo priklauso ir mažesnis nekilnojamojo turto mokestis.', { saltinis: NUORODOS.deklaravimas });
+  if (b.gyvens !== 'ne') U('deklaracija', pliusMenuo(sandoris), 'Deklaruoti gyvenamąją vietą', `Terminas yra vienas mėnuo.${namas && b.uzbaigta === 'ne' ? ' Namas registre nebaigtas, todėl pirma savivaldybėje pasiteiraukite, ar galima.' : ''} Nuo deklaravimo priklauso ir mažesnis nekilnojamojo turto mokestis.`, { saltinis: NUORODOS.deklaravimas });
   U('deklaruoti', pliusMenuo(sandoris), 'Patikrinti, kas čia dar deklaruotas', 'Savininkas šį sąrašą gauna nemokamai. Išsikėlusių žmonių duomenis galite prašyti panaikinti.', { saltinis: NUORODOS.deklaruoti });
   if (namas || b.sildymas === 'kietas') U('dumai', plius(sandoris, 1), 'Patikrinti dūmų jutiklius', 'Bent vienas privalomas kiekviename aukšte. Kur yra katilas ar krosnis, pridėkite ir smalkių jutiklį: tai patarimas.', { saltinis: NUORODOS.kaminas });
   if (b.sildymas === 'kietas') U('kaminas', plius(sandoris, 30), 'Išvalyti kaminą', 'Valoma prieš šildymo sezoną ir jo metu bent kas 3 mėnesius.', { saltinis: NUORODOS.kaminas, metams: true, eilute: { id: 'po_kaminas', pav: ik.kaminkretys.pavadinimas, vnt: '€', nuo: ik.kaminkretys.nuo, iki: ik.kaminkretys.iki, formule: 'viena suma', zingsniai: [], ikainiai: ['kaminkretys'] } });
@@ -67,22 +67,24 @@ export function poPlanas(b: Bustas, f: Finansai, ik: Ikainiai, sandoris: string)
 
 // ---------- Remonto eiliškumas ----------
 const TVARKA: [string, string, string, string[]][] = [
-  ['popieriai', 'Dokumentai ir patikros', 'Be jų nežinote, ką galima statyti ir griauti.', ['matavimai', 'uzbaigimas', 'patikros', 'ribos', 'kelias_t', 'uzbaigimas_n', 'priestatai']],
+  ['popieriai', 'Dokumentai', 'Be jų nežinote, ką galima statyti ir griauti.', ['matavimai', 'uzbaigimas', 'ribos', 'kelias_t', 'uzbaigimas_n', 'priestatai']],
   ['sauga', 'Saugumas', 'Gaisras, griūtis ir dujos laukti negali.', ['elektra', 'nuotekio_rele', 'kaminas', 'dujos_kvapas']],
   ['vanduo', 'Vanduo iš lauko', 'Kol varva stogas ar rūsys, vidaus remontas bus sugadintas.', ['stogas', 'fasadas', 'rusys', 'uzliejimas', 'latakai', 'siules', 'balkonas']],
   ['langai', 'Langai', 'Keičiami prieš tinką ir dažymą, nes apgadina angokraščius.', ['langai']],
   ['vamzdziai', 'Vamzdžiai, vanduo ir nuotekos', 'Paslepiami sienose ir grindyse, todėl prieš plyteles.', ['vamzdynai', 'vanduo', 'nuotekos', 'vanduo_s']],
   ['siluma', 'Šildymas', 'Galingumą rinkitės, kai langai ir stogas jau sutvarkyti.', ['katilas']],
+  ['bendras', 'Bendras remontas', 'Viduje tvarka tokia: laidai ir vamzdžiai, vonia, tada sienos ir grindys.', []],
   ['vonia', 'Vonios kambarys', 'Tik po vamzdžių ir elektros.', ['vonia']],
   ['apdaila', 'Apdaila', 'Paskutinė: viskas, kas dulka ir ardo sienas, jau padaryta.', []],
 ];
 export interface Etapas extends Intervalas { id: string; pav: string; kodel: string; eilutes: Eilute[] }
 export interface Eiliskumas extends Intervalas { etapai: Etapas[]; /** Pavojingi radiniai be kainos: pirma specialistas */ stop: string[]; /** Kiti radiniai be kainos */ beKainos: string[] }
 
-/** Tos pačios eilutės ir sumos kaip „Tikrojoje kainoje“, tik surikiuotos pagal darbų tvarką. */
+/** Tos pačios eilutės ir sumos kaip „Tikrojoje kainoje“, tik surikiuotos pagal darbų tvarką. Patikrų prieš perkant čia nebėra: jos jau praeityje. */
 export function eiliskumas(b: Bustas, s: Suvestine): Eiliskumas {
-  const e = [...s.tk.remontas.eilutes, ...(s.tk.sklypas?.eilutes ?? [])].filter((x) => x.iki > 0);
+  const e = [...s.tk.remontas.eilutes, ...(s.tk.sklypas?.eilutes ?? [])].filter((x) => x.iki > 0 && x.id !== 'patikros');
   const kur = (x: Eilute) => {
+    if (x.id === 'bukle' && ['kapitalinis', 'vidutinis', 'daline', 'nezinoma'].includes(b.bukle)) return 'bendras';
     const id = x.id.replace(/^(samata|darbas)_/, ''), p = PUNKTAI.find((q) => q.id === id);
     return (TVARKA.find(([, , , ids]) => ids.includes(id)) ?? (p?.svoris === 3 ? TVARKA[1] : p?.elementas ? TVARKA.find(([, , , ids]) => ids.includes(p.elementas!)) : undefined) ?? TVARKA.at(-1)!)[0];
   };

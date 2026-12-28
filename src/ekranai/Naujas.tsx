@@ -57,7 +57,7 @@ export function Naujas({ id }: { id?: string }) {
         <h1>{id ? 'Įklijuoti skelbimo tekstą' : 'Naujas būstas'}</h1>
         <div class="laukas">
           <label for="skelbimas">Skelbimo tekstas</label>
-          <textarea id="skelbimas" value={t} onInput={(e) => { nust(e.currentTarget.value); nustAts({}); }} placeholder={PVZ} />
+          <textarea id="skelbimas" value={t} onInput={(e) => { nust(e.currentTarget.value); nustAts({}); nustA(new Set()); }} placeholder={PVZ} />
           <p class="pagalba">Nukopijuokite visą skelbimo tekstą ir įklijuokite. Tekstas niekur nesiunčiamas, jį perskaito ši programa jūsų įrenginyje.</p>
         </div>
         <div class="eile">

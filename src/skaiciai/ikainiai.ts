@@ -43,7 +43,8 @@ export function pasenes(i: Ikainis, data = siandienosData()): string | null {
 export const MIESTAI = failas.miestai as { saltinis: string; nuoroda: string; data: string; kainos: Record<string, { vid: number; nuoma: number[][] }> };
 /** Miestas iš laisvai įrašytos vietos: „Kaune, Eiguliai“ → „Kaunas“. */
 export function miestas(vieta: string): string | null {
-  const v = vieta.toLowerCase();
+  // „Vilniaus g. 45, Šiauliai“ yra Šiauliuose: gatvių pavadinimus pirma išmetame.
+  const v = vieta.toLowerCase().replace(/[\p{L}-]+\s+(?:g|gatv\p{L}*|pl|plent\p{L}*|pr|prosp\p{L}*|al|alėj\p{L}*|skg|a)(?!\p{L})\.?/gu, ' ');
   const s: [string, RegExp][] = [['Vilnius', /viln(?!iaus r)/], ['Kaunas', /kaun(?!o r)/], ['Klaipėda', /klaip[eė]d(?!os r)/], ['Šiauliai', /[sš]iaul(?!ių r)/], ['Panevėžys', /panev[eė][zž](?!io r)/]];
   return s.find(([, r]) => r.test(v))?.[0] ?? null;
 }

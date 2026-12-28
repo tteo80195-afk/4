@@ -34,10 +34,10 @@ describe('Remonto eiliškumas', () => {
   const bl = (ids: string[], r: object = { apimtis: 'viskas' }) => Object.fromEntries(ids.map((i) => [i, { atsakymas: 'blogai' as const, ...r }]));
   const A = [B(), B({ bukle: 'nezinoma' }), B({ bukle: 'kapitalinis' }), N(), N({ bukle: 'vidutinis', vanduo: 'sulinys', nuoteku: 'septikas' }), B({ apziura: bl(PUNKTAI.map((p) => p.id)) }), N({ apziura: bl(PUNKTAI.map((p) => p.id)) }), N({ apziura: bl(PUNKTAI.map((p) => p.id), { samata: 1000 }) })];
   it.each(A.map((b, i) => [i, b] as const))('%i: suma ta pati kaip „Kaina“ skiltyje, nė viena eilutė nepamesta ir nedubliuota', (_, b) => {
-    const s = suvestine(b, F, ik, 2026), e = eiliskumas(b, s), x = e.etapai.flatMap((y) => y.eilutes);
-    expect(e.nuo).toBeCloseTo(s.tk.remontas.nuo + (s.tk.sklypas?.nuo ?? 0)); expect(e.iki).toBeCloseTo(s.tk.remontas.iki + (s.tk.sklypas?.iki ?? 0)); expect(new Set(x).size).toBe(x.length);
+    const s = suvestine(b, F, ik, 2026), e = eiliskumas(b, s), x = e.etapai.flatMap((y) => y.eilutes), pt = s.tk.sklypas?.eilutes.find((y) => y.id === 'patikros')?.iki ?? 0; // patikros prieš perkant jau praeityje
+    expect(e.nuo).toBeCloseTo(s.tk.remontas.nuo + (s.tk.sklypas?.nuo ?? 0)); expect(e.iki).toBeCloseTo(s.tk.remontas.iki + (s.tk.sklypas?.iki ?? 0) - pt); expect(new Set(x).size).toBe(x.length);
   });
-  it('sauga prieš vandenį, vanduo prieš langus, apdaila paskutinė', () => { const e = eiliskumas(A[4], suvestine(A[4], F, ik, 2026)).etapai.map((x) => x.id); expect(e).toEqual(['popieriai', 'sauga', 'vanduo', 'langai', 'vamzdziai', 'siluma', 'apdaila']); });
+  it('sauga prieš vandenį, vanduo prieš langus, bendras remontas paskutinis', () => { const e = eiliskumas(A[4], suvestine(A[4], F, ik, 2026)).etapai.map((x) => x.id); expect(e).toEqual(['popieriai', 'sauga', 'vanduo', 'langai', 'vamzdziai', 'siluma', 'bendras']); });
   it('pavojingas radinys be sąmatos lieka be sumos ir eina pirmas', () => { const b = B({ apziura: bl(['balkonas'], {}) }); expect(eiliskumas(b, suvestine(b, F, ik, 2026)).stop).toHaveLength(1); });
 });
 describe('Kalendorius', () => {

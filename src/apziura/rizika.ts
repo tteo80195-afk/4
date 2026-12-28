@@ -1,6 +1,6 @@
 import type { Apimtis, Bustas, Eilute, ElementoBusena, Elementas, Ikainiai } from '../tipai';
 import { APIMA, elementaiPagalTipa } from '../skaiciai/kaina';
-import { punktaiBustui, type Punktas } from './punktai';
+import { dokumentinis, punktaiBustui, type Punktas } from './punktai';
 
 /** Darbo apimtis svarbi tik ten, kur turime viso elemento kainą. */
 export const apimtis = (b: Bustas, p: Punktas): Apimtis => b.apziura[p.id]?.apimtis ?? 'nezinau';
@@ -29,6 +29,7 @@ export function rizika(b: Bustas): Rizika {
   };
   const rimti = blogi.filter((x) => x.svoris === 3), taskai = blogi.reduce((a, x) => a + (klausiaApimties(x) && apimtis(b, x) === 'smulku' ? 1 : x.svoris), 0);
   // Rimtas radinys svarbus iš karto; gerą išvadą leidžiame tik pamačius daugumą būtiniausių vietų.
+  if (rimti.length && rimti.every(dokumentinis)) return { ...r, lygis: 'didele', pav: 'Sustokite: pirma dokumentai', kodel: `${rimti[0].radinys}. Avanso nemokėkite, kol tai nesutvarkyta.` };
   if (rimti.length) return { ...r, lygis: 'didele', pav: 'Sustokite: reikia specialisto', kodel: `${rimti[0].radinys}. Avanso nemokėkite, kol specialistas neįvertino.` };
   if (taskai >= 10) return { ...r, lygis: 'didele', pav: 'Didelė rizika', kodel: 'Rimtų požymių nėra, bet trūkumų daug, kartu jie kainuos brangiai.' };
   if (r.butinuPatikrinta < r.butinu * 0.7) return { ...r, lygis: 'neaisku', pav: 'Dar per anksti spręsti', kodel: `Pamatėte ${r.butinuPatikrinta} iš ${r.butinu} būtiniausių vietų. Išvadai reikia bent ${Math.ceil(r.butinu * 0.7)}.` };
@@ -52,7 +53,7 @@ export function apziurosPoveikis(b: Bustas, ik: Ikainiai): { elementai: Partial<
     else if (p.darbas) { if (b.bukle !== 'nezinoma' && !APIMA[b.bukle]?.includes(el!) && !ieinaIDidesni(b, p, blogi)) papildomi.push(darboEilute(p, ik)); }
     else if (el && gali.includes(el)) {
       const a = apimtis(b, p);
-      if (a === 'smulku') beKainos.push(p);
+      if (a === 'smulku') { if (!blogi.some((x) => x !== p && !x.darbas && x.elementas === el && (b.apziura[x.id]?.samata || apimtis(b, x) === 'viskas'))) beKainos.push(p); }
       else if (a === 'viskas') elementai[el] = 'sena';
       else elementai[el] ??= b.elementai[el] === 'sena' ? 'sena' : 'gali'; // radinys negali atpiginti to, ką pats pavadinote senu
     } else beKainos.push(p);

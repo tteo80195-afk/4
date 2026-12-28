@@ -18,8 +18,9 @@ export interface NuomosPrielaidos {
 export function nuomosKaina(b: Bustas, ik: Ikainiai): Intervalas {
   if (b.nuoma) return { nuo: b.nuoma, iki: b.nuoma };
   const m = miestas(b.vieta), kn = m && b.tipas === 'butas' ? MIESTAI.kainos[m].nuoma[Math.min(3, Math.max(1, b.kambariai ?? 2)) - 1] : null;
-  if (kn) return { nuo: kn[0], iki: kn[1] };
   const K = b.kaina ?? 0;
+  // Lentelėje daugiausia trys kambariai: didesniam butui viršų keliame iki mažiausios įprastos dalies nuo kainos.
+  if (kn) return { nuo: kn[0], iki: (b.kambariai ?? 2) > 3 ? Math.max(kn[1], (K * ik.nuomos_graza.nuo) / 100 / 12) : kn[1] };
   return { nuo: (K * ik.nuomos_graza.nuo) / 100 / 12, iki: (K * ik.nuomos_graza.iki) / 100 / 12 };
 }
 
@@ -109,13 +110,13 @@ export function luzioSakinys(p: NuomosPalyginimas, n: number): string {
 export type NuomosPalyginimas = ReturnType<typeof nuomosPalyginimas>;
 
 export function nuomosEilute(b: Bustas, ik: Ikainiai): Eilute {
-  const n = nuomosKaina(b, ik), m = miestas(b.vieta), sav = !!b.nuoma, lent = !sav && !!m && b.tipas === 'butas';
+  const n = nuomosKaina(b, ik), m = miestas(b.vieta), sav = !!b.nuoma, lent = !sav && !!m && b.tipas === 'butas', didelis = lent && (b.kambariai ?? 2) > 3;
   return {
     id: 'nuoma', pav: 'Panašaus būsto nuoma', vnt: '€/mėn.', ...n,
     formule: sav ? 'jūsų įrašyta suma' : lent ? 'buto nuoma pagal miestą ir kambarių skaičių' : 'būsto kaina × metinė nuomos dalis ÷ 12',
     zingsniai: sav ? [] : lent ? [{ pav: 'Miestas', reiksme: m! }, { pav: 'Kambariai', reiksme: b.kambariai ? String(b.kambariai) : 'nenurodyta, imame 2' }] : [{ pav: 'Kaina', reiksme: eurai(b.kaina ?? 0) }, { pav: 'Metinė nuoma', reiksme: `${intervalasTiksliai(ik.nuomos_graza, '')} % kainos` }],
-    ikainiai: sav || lent ? [] : ['nuomos_graza'],
-    pastaba: lent ? `Šaltinis: ${MIESTAI.saltinis}, ${MIESTAI.data}. Pigiausi ir brangiausi rajonai skiriasi, todėl geriau įrašykite nuomą, kurią mokėtumėte iš tikrųjų.` : undefined,
+    ikainiai: sav || (lent && !didelis) ? [] : ['nuomos_graza'],
+    pastaba: lent ? `${didelis ? 'Šaltinyje daugiausia trys kambariai, todėl viršų pakėlėme pagal kainą. ' : ''}Šaltinis: ${MIESTAI.saltinis}, ${MIESTAI.data}. Pigiausi ir brangiausi rajonai skiriasi, todėl geriau įrašykite nuomą, kurią mokėtumėte iš tikrųjų.` : undefined,
   };
 }
 

@@ -53,6 +53,10 @@
 - **Lūžio nuoma**: rinkos prielaidos vidurinės, o ruožą sudaro tik šio būsto neaiškumai (remontas, išlaidos, mokesčiai). Taip pirmas sakinys lieka naudingas, o visas ruožas matomas žemiau.
 - **Greito režimo metų grupės** imamos palankiu ir blogu galu: 1960–1992 reiškia nuo 1960 iki 1992 m. namo.
 
+- **Kada sumos nesiūlome.** Jei rasti darbai blogu atveju kainuotų 90 % prašomos kainos ar daugiau, atimti jų nebeprasminga: prašome paaiškinti kainą ir gauti sąmatą. Riba 90 % yra mūsų pasirinkimas.
+- **Didelio buto nuoma.** Šaltinyje daugiausia trys kambariai. Didesniam butui viršutinę ribą keliame iki 4 % kainos per metus (ta pati prielaida `nuomos_graza`).
+- **Mikrorajonas be miesto**: miesto nespėjame, tik pasiūlome, kur toks rajonas yra.
+
 ## Ką radome, bet palikome
 - Energinė klasė „Nežinau“ spėjama pagal statybos metus.
 - Būklės „Nežinau“ palankus galas lieka mažas: to reikalauja vadovo kontrolinis pavyzdys.

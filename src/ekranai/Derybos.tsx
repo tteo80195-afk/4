@@ -3,6 +3,7 @@ import type { Bustas } from '../tipai';
 import { apvalinti, euraiTiksliai, eurai, ikiArba, intervalas, skaicius } from '../skaiciai/formatas';
 import type { Suvestine } from '../skaiciai/viskas';
 import type { Argumentas, Pasiulymas } from '../skaiciai/derybos';
+import { dokumentinis } from '../apziura/punktai';
 import { keistiBusta } from '../duomenys/saugykla';
 import { useNuotrauka } from '../duomenys/nuotraukos';
 import { Atsakomybe, Ikona, kopijuoti, Skaicius, SkLaukas } from '../ui/komponentai';
@@ -11,7 +12,8 @@ const Mini = ({ id }: { id: string }) => { const u = useNuotrauka(id); return u 
 
 /** Kol nėra specialisto išvados, kainos nesiūlome: prašome leisti jam apžiūrėti. */
 export function specialistoZinute(b: Bustas, s: Pasiulymas): string {
-  return [`Laba diena, ačiū, kad aprodėte ${b.tipas === 'namas' ? 'namą' : 'butą'}.`, '', 'Prieš siūlydami kainą norėtume, kad specialistas apžiūrėtų:', ...reikiaSpecialisto(s).map((a) => `– ${a.tekstas.toLowerCase()}`), '', 'Kada būtų patogu atvykti?'].join('\n');
+  const r = reikiaSpecialisto(s), dok = r.filter((a) => a.punktai.every(dokumentinis)), kiti = r.filter((a) => !dok.includes(a)), eil = (x: Argumentas[]) => x.map((a) => `– ${a.tekstas.toLowerCase()}`);
+  return [`Laba diena, ačiū, kad aprodėte ${b.tipas === 'namas' ? 'namą' : 'butą'}.`, '', ...(kiti.length ? ['Prieš siūlydami kainą norėtume, kad specialistas apžiūrėtų:', ...eil(kiti), '', 'Kada būtų patogu atvykti?'] : []), ...(dok.length ? [...(kiti.length ? [''] : []), kiti.length ? 'Taip pat prašome atsiųsti dokumentus, nes mums neaišku:' : 'Prieš siūlydami kainą prašome atsiųsti dokumentus, nes mums neaišku:', ...eil(dok), '', 'Kada ir kaip tai būtų sutvarkyta?'] : [])].join('\n');
 }
 export const reikiaSpecialisto = (s: Pasiulymas) => s.argumentai.filter((a) => !a.verte && a.punktai.some((p) => p.svoris === 3));
 
@@ -26,7 +28,7 @@ export function pasiulymoZinute(b: Bustas, s: Pasiulymas, suma: number): string 
   return [`${pradzia} Prašoma kaina ${euraiTiksliai(b.kaina!)}.`, '', 'Per apžiūrą radome darbų, kuriuos teks atlikti:',
     ...su.map((a) => `– ${a.punktai.map((p) => p.radinys.toLowerCase()).join(', ')}: ${ikiArba(a.verte!)}`),
     '',
-    `Įvertinę darbus, siūlome ${euraiTiksliai(suma)}. Nuotraukas ir skaičiavimą galime atsiųsti.`, ...(kl.length ? ['', 'Dar norėtume pasitikslinti:', ...kl] : []), '', 'Ką manote?'].join('\n');
+    s.pasiulymas ? `Įvertinę darbus, siūlome ${euraiTiksliai(suma)}. Nuotraukas ir skaičiavimą galime atsiųsti.` : `Iš viso tai ${ikiArba(s.suma)}. Kaip į tai atsižvelgėte nustatydami kainą? Nuotraukas ir skaičiavimą galime atsiųsti.`, ...(kl.length ? ['', 'Dar norėtume pasitikslinti:', ...kl] : []), ...(s.pasiulymas ? ['', 'Ką manote?'] : [])].join('\n');
 }
 
 function Arg({ b, a }: { b: Bustas; a: Argumentas }) {
@@ -48,15 +50,16 @@ export function Derybos({ b, s }: { b: Bustas; s: Suvestine }) {
   const [sava, nust] = useState<number | null>(null), [m2, nustM2] = useState<number | null>(null), [nr, nustNr] = useState(0);
   const neaisku = tikslintini(d).length;
   const suma = sava ?? (d.pasiulymas ? apvalinti(d.pasiulymas.nuo) : 0);
-  const t = stop.length ? specialistoZinute(b, d) : d.pasiulymas || neaisku ? pasiulymoZinute(b, d, suma) : '';
+  const t = stop.length ? specialistoZinute(b, d) : d.pasiulymas || d.perDaug || neaisku ? pasiulymoZinute(b, d, suma) : '';
   return (
     <div class="stulpeliai du">
       <div class="krastas">
         <section class="rezultatas">
           <h1 class="kas" style="font:600 17px/1.3 Barlow">Kiek siūlyti</h1>
-          {stop.length > 0 ? <><p class="didelis zodziai">Kainos dar nesiūlykite</p><p>{stop.map((a) => a.tekstas).join(', ')}: kol specialistas neapžiūrėjo, tikros sumos niekas nežino. Avanso nemokėkite.</p>
-            {d.pasiulymas && <p class="maza pilka">Kiti rasti trūkumai kainuotų {ikiArba(d.suma)}. Tai dar ne pasiūlymas: brangiausio dalyko šioje sumoje nėra.</p>}</>
+          {stop.length > 0 ? <><p class="didelis zodziai">Kainos dar nesiūlykite</p><p>{stop.map((a) => a.tekstas).join(', ')}: kol {stop.every((a) => a.punktai.every(dokumentinis)) ? 'dokumentai nesutvarkyti' : 'specialistas neapžiūrėjo'}, tikros sumos niekas nežino. Avanso nemokėkite.</p>
+            {d.suma.iki > 0 && <p class="maza pilka">Kiti rasti trūkumai kainuotų {ikiArba(d.suma)}. Tai dar ne pasiūlymas: brangiausio dalyko šioje sumoje nėra.</p>}</>
             : d.pasiulymas ? <><Skaicius e={d.pasiulymas} klase="didelis" /><p>Prašo {euraiTiksliai(b.kaina!)}. Rasti trūkumai kainuotų {ikiArba(d.suma)}.{neaisku > 0 && ' Kitų radinių apimtis dar neaiški, todėl čia jų nėra: atsakykite prie argumentų.'}</p></>
+            : d.perDaug ? <><p class="didelis zodziai">Sumos nesiūlome</p><p>Prašo {euraiTiksliai(b.kaina!)}, o rasti trūkumai kainuotų {ikiArba(d.suma)}: beveik tiek pat arba daugiau. Tokiu atveju atimti darbų kainą nebeprasminga. Pirma gaukite meistro sąmatą.</p></>
             : neaisku ? <><p class="didelis zodziai">Pirma patikslinkite</p><p>Trūkumų radote, bet nežinia, ar tai smulkmenos, ar reikės viską keisti. Atsakykite prie kiekvieno argumento, ir atsiras suma. Žinutėje pardavėjui kol kas tik klausimai.</p></>
             : <><p class="didelis" style="text-decoration:none">0 € nuolaidos</p><p>{s.riz.patikrinta === 0 ? 'Apžiūra dar neatlikta, todėl argumentų nuolaidai neturime.' : d.argumentai.length ? 'Trūkumų radote, bet nė vieno kainos nežinome. Gavę sąmatas, įrašykite jas apžiūroje.' : 'Apžiūroje trūkumų neradote, todėl pagrindo prašyti nuolaidos programa nemato.'}</p></>}
         </section>
@@ -67,7 +70,7 @@ export function Derybos({ b, s }: { b: Bustas; s: Suvestine }) {
       </div>
       <div class="krastas">
         {t && <section class="blokas tarpai"><h2>Žinutė pardavėjui</h2>
-          {!stop.length && d.pasiulymas && <SkLaukas pav="Kokią sumą rašyti" vnt="€" v={sava} keisti={nust} po={0} pvz={skaicius(suma)} pagalba={`Pradėkite nuo ${eurai(d.pasiulymas.nuo)}. Pagal radinius neverta viršyti ${eurai(d.pasiulymas.iki)}.`} />}
+          {!stop.length && d.pasiulymas && <SkLaukas pav="Kokią sumą rašyti" vnt="€" v={sava} keisti={nust} po={0} klaida={sava !== null && sava > b.kaina! ? `Tai daugiau, nei prašo: ${euraiTiksliai(b.kaina!)}.` : null} pvz={skaicius(suma)} pagalba={`Pradėkite nuo ${eurai(d.pasiulymas.nuo)}. Pagal radinius neverta viršyti ${eurai(d.pasiulymas.iki)}.`} />}
           <p class="tekstas-ziniutei">{t}</p><button class="myg pagr plotis" onClick={() => kopijuoti(t)}>Kopijuoti žinutę</button></section>}
         <section class="blokas tarpai"><h2>Pasitreniruokite</h2><p>Programa vaidina pardavėją ir sako šešias dažnas frazes. Atsakymuose jūsų radiniai ir sumos.</p><a class="myg plotis" href={`#/b/${b.id}/repeticija`}>Derybų repeticija</a></section>
         <section class="blokas tarpai"><h2>Panašūs skelbimai</h2>

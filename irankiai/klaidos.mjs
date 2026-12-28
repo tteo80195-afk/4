@@ -80,7 +80,11 @@ await bandyti('po pirkimo', async (c, p) => {
 await bandyti('dviese', async (c, p) => {
   await p.goto(`${url}#/dviese`); await pora(p, 1); await p.waitForSelector('text=Dabar eilė: Jonas'); const t = await p.textContent('main'); ok('pirmojo atsakymų antras nemato', !/110\s?000|būtina/.test(t));
   await p.click('text=Išsiųsti savo kodą kitam'); const kodas = await p.textContent('.tekstas-ziniutei'); await p.waitForTimeout(300); await p.reload(); await p.waitForSelector('text=Dabar eilė: Jonas'); await p.getByLabel('Gautas kodas').fill('BUSTAS-111'); await p.click('text=Įkelti kodą'); ok('blogas kodas atmetamas', !!(await p.waitForSelector('text=Kodas neteisingas')));
-  await p.getByLabel('Gautas kodas').fill(kodas); await p.click('text=Įkelti kodą'); ok('tie patys atsakymai: viskas sutampa', !!(await p.waitForSelector('text=Viskas sutampa')));
+  await p.getByLabel('Gautas kodas').fill(kodas); await p.click('text=Įkelti kodą'); ok('savas kodas: pirma perklausia', !!(await p.waitForSelector('text=toks pat kaip jūsų'))); await p.click('text=Įkelti kodą'); ok('tie patys atsakymai: viskas sutampa', !!(await p.waitForSelector('text=Viskas sutampa'))); await p.click('text=Išsiųsti savo kodą kitam'); ok('gavęs kodą vis tiek gali išsiųsti savo', (await p.textContent('.tekstas-ziniutei')) === kodas);
+});
+await bandyti('kitas skelbimas', async (c, p) => {
+  await p.goto(`${url}#/naujas`); await p.fill('#skelbimas', 'Parduodamas butas Kaune, 45 m², 60 000 €'); await p.getByLabel(/Kaina/).uncheck(); await p.fill('#skelbimas', 'Parduodamas butas Vilniuje, 60 m², 150 000 €');
+  ok('nuimta varnelė nelieka kitam skelbimui', await p.getByLabel(/Kaina/).isChecked());
 });
 // Kainos pagal datą: dujinis namas per Naujuosius ir po metų.
 if (kuri === 'chromium') await bandyti('kainos pagal datą', async (c, p) => {

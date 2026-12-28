@@ -1,6 +1,6 @@
 # EIGA
 
-Atnaujinta: 2026-12-28, 15:10 (Vilnius)
+Atnaujinta: 2026-12-28, 15:22 (Vilnius)
 
 ## Veikia ir patikrinta
 | Vadovo užduotis | Būsena | Kaip tikrinta |
@@ -30,7 +30,7 @@ Atnaujinta: 2026-12-28, 15:10 (Vilnius)
 
 ## Naudotojo kartelė A–F (13:50)
 - **A. Nuosavas namas.** Duomenyse sklypas, perkama dalis, vanduo, nuotekos, matavimai, kelias, užbaigimas, rūsys. Kainoje atskiras skyrius „Namas ir sklypas“, kasmet nuotekų priežiūra ir kaminkrėtys. Apžiūroje pamatai, nuogrinda, rūsys, kaminas, vanduo, nuotekos, ribos, kelias, servitutai, registras: kiekvienas su piešiniu. Visas kelias nuo skelbimo iki PDF pereitas naršyklėje.
-- **B. Skelbimai.** Rezultatai pirmą kartą, dar nieko netaisius: savas 40 rinkinys 97,1 %, nematyti 20 skelbimų 93,0 % (tai mažiau už 95 % tikslą), kito autoriaus 30 skelbimų 96,0 %. Ketvirtas 30 skelbimų rinkinys 91,4 %, penktas 91,7 %: 95 % tikslo su visai nematytais tekstais nepasiekėme. Neteisingos kainos nebuvo nė vienos, abejotinus laukus programa klausia. Pataisius visi rinkiniai 100 %, bet tai jau matyti tekstai, todėl tikėkitės tokio lygio kaip pirmą kartą.
+- **B. Skelbimai.** Rezultatai pirmą kartą, dar nieko netaisius: savas 40 rinkinys 97,1 %, nematyti 20 skelbimų 93,0 % (tai mažiau už 95 % tikslą), kito autoriaus 30 skelbimų 96,0 %. Ketvirtas 30 skelbimų rinkinys 91,4 %, penktas 91,7 %, šeštas 92,5 %: 95 % tikslo su visai nematytais tekstais nepasiekėme. Neteisingos kainos nebuvo nė vienos, abejotinus laukus programa klausia. Pataisius visi rinkiniai 100 %, bet tai jau matyti tekstai, todėl tikėkitės tokio lygio kaip pirmą kartą.
 - **C. Kas siaurina ruožą.** Trys klausimai su suma, atsakoma čia pat.
 - **D. Pastato tipas.** Penki piešiniai prie lauko „Sienos“, pasirinkus tipas įrašomas.
 - **E. Naršyklės.** Chromium, Firefox ir WebKit: klaidų ir eigos patikros (nuotraukos, PDF, saugykla, darbas be interneto) kiekvienoje.
@@ -44,9 +44,18 @@ Atnaujinta: 2026-12-28, 15:10 (Vilnius)
 - **D. Jautrumo testas** (`8b8746c`, PDF `8a6de4a`). Vienas sakinys: Euribor +2, šildymas +30 %, pardavimas po 5 metų.
 - **E. Greitas režimas** (`8b8746c`). 10 paspaudimų nuo pradžios ekrano, skaitant ir skaitmenis. 60 sekundžių su žmogumi nematuota.
 
-309 testai (`npx vitest run`) ir 47 patikros Chromium, po 45 Firefox ir WebKit (`irankiai/visos.sh`) praeina.
+## Nepriklausoma patikra (15:15)
+Atskiras tikrintojas perėjo namo kelią, repeticiją, „Dviese“, greitą režimą ir kraštutinius būstus. Rado 17 dalykų ir dvi smulkmenas, visi pataisyti ir turi testus arba naršyklės patikrą. Svarbiausi:
+- Pigiam namui su daug darbų programa siūlė 0 €. Dabar sumos nesiūlo ir paaiškina kodėl.
+- „Vilniaus g. 45, Šiauliai“ buvo laikoma Vilniumi, todėl nuoma ir šilumos kaina būdavo ne to miesto.
+- Nuėmus varnelę viename skelbime, ji likdavo nuimta ir kitam.
+- Neužbaigtam namui ar neaiškiam keliui buvo kviečiamas specialistas, nors reikia dokumentų.
+- „Dviese“: gavus kodą nebuvo kaip išsiųsti savo.
+- „Namo renovuoti nesiruošia“ buvo suprasta kaip planuojama renovacija (`85539d7`).
 
-Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lėtesnis procesorius, pirmas vaizdas po 1,4 s, 173 KB. axe pažeidimų nėra, puslapis neslenka į šoną nuo 320 px pločio.
+348 testai (`npx vitest run`) ir 50 patikrų Chromium, po 48 Firefox ir WebKit (`irankiai/visos.sh`) praeina.
+
+Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lėtesnis procesorius, pirmas vaizdas po 1,5 s, 175 KB. axe pažeidimų nėra, puslapis neslenka į šoną nuo 320 px pločio.
 
 ## Rasta ir pataisyta
 - Nenurodžius būklės, remontas buvo skaičiuojamas du kartus: kapitalinis ir dar atskirai elektra, vamzdžiai, vonia. 28 m² bute blogas galas buvo per didelis 14 460 €.

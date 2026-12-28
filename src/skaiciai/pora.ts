@@ -3,7 +3,7 @@ import type { Bustas, Intervalas } from '../tipai';
 export type Svarba = 'butina' | 'svarbu' | 'nesvarbu';
 export const SVARBOS: [Svarba, string][] = [['butina', 'Būtina'], ['svarbu', 'Svarbu'], ['nesvarbu', 'Nesvarbu']];
 export type Ats = Record<string, Svarba>;
-export interface Zmogus { vardas: string; ats: Ats; /** Daugiausia, kiek sutiktų išleisti iš karto, su remontu */ riba: number | null; baigta: boolean }
+export interface Zmogus { vardas: string; ats: Ats; /** Daugiausia, kiek sutiktų išleisti iš karto, su remontu */ riba: number | null; baigta: boolean; /** Atsakymai atėjo kodu iš kito telefono */ kodu?: boolean }
 export interface Pora { zmones: [Zmogus, Zmogus]; /** Ką žmonės patys pažymėjo apie būstą, kai programa nežino */ bustai: Record<string, Record<string, 'taip' | 'ne'>> }
 export const tuscias = (): Zmogus => ({ vardas: '', ats: {}, riba: null, baigta: false });
 export const naujaPora = (): Pora => ({ zmones: [tuscias(), tuscias()], bustai: {} });
@@ -57,7 +57,7 @@ export function isKodo(s: string): Pick<Zmogus, 'ats' | 'riba'> | null {
 export function skaitytiPora(x: unknown): Pora | null {
   const o = (y: unknown) => (y && typeof y === 'object' && !Array.isArray(y) ? (y as Record<string, unknown>) : {}), z = o(x).zmones;
   if (!Array.isArray(z) || z.length !== 2) return null;
-  const zm = z.map((y): Zmogus => { const q = o(y), a = o(q.ats), r = q.riba; return { vardas: typeof q.vardas === 'string' ? q.vardas.slice(0, 30) : '', ats: Object.fromEntries(KRITERIJAI.filter((k) => typeof a[k.id] === 'string' && Object.hasOwn(LAIPSNIS, a[k.id] as string)).map((k) => [k.id, a[k.id] as Svarba])), riba: typeof r === 'number' && r > 0 && r < 1e9 ? r : null, baigta: q.baigta === true }; });
+  const zm = z.map((y): Zmogus => { const q = o(y), a = o(q.ats), r = q.riba; return { vardas: typeof q.vardas === 'string' ? q.vardas.slice(0, 30) : '', ats: Object.fromEntries(KRITERIJAI.filter((k) => typeof a[k.id] === 'string' && Object.hasOwn(LAIPSNIS, a[k.id] as string)).map((k) => [k.id, a[k.id] as Svarba])), riba: typeof r === 'number' && r > 0 && r < 1e9 ? r : null, baigta: q.baigta === true, ...(q.kodu === true ? { kodu: true } : {}) }; });
   const b = Object.entries(o(o(x).bustai)).filter(([id]) => /^[\w-]{1,64}$/.test(id) && id !== '__proto__').slice(0, 200).map(([id, v]) => [id, Object.fromEntries(KRITERIJAI.filter((k) => ['taip', 'ne'].includes(o(v)[k.id] as string)).map((k) => [k.id, o(v)[k.id]]))]);
   return { zmones: zm as [Zmogus, Zmogus], bustai: Object.fromEntries(b) };
 }
