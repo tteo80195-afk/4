@@ -1,0 +1,138 @@
+import { useRef, useState } from 'preact/hooks';
+import type { Atsakymas, Bustas, Radinys } from '../tipai';
+import { Piesinelis } from '../apziura/Piesiniai';
+import { numatytasTipas, punktaiBustui, TIPAI, VIETOS, type Punktas } from '../apziura/punktai';
+import type { Rizika } from '../apziura/rizika';
+import { pridetiNuotraukas, trintiNuotrauka, useNuotrauka } from '../duomenys/nuotraukos';
+import { keistiBusta } from '../duomenys/saugykla';
+import { linksnis } from '../skaiciai/formatas';
+import { Atsakomybe, Ikona, Lapas, Pasirinkimas, pranesti, SkLaukas } from '../ui/komponentai';
+
+export type Rezimas = 'butini' | 'visi';
+const sarasas = (b: Bustas, r: Rezimas) => punktaiBustui(b).filter((p) => r === 'visi' || p.butina);
+const vietu = (n: number) => `${n} ${linksnis(n, 'vieta', 'vietos', 'vietų')}`;
+
+function rasyti(b: Bustas, id: string, p: Partial<Radinys>) {
+  keistiBusta(b.id, (x) => ({ apziura: { ...x.apziura, [id]: { ...x.apziura[id], ...p } } }));
+}
+
+function Nuotrauka({ id, trinti }: { id: string; trinti: () => void }) {
+  const u = useNuotrauka(id), [d, nust] = useState(false);
+  return <>
+    <button onClick={() => nust(true)} aria-label="Padidinti nuotrauką">{u && <img src={u} alt="Apžiūros nuotrauka" />}</button>
+    {d && <Lapas pav="Nuotrauka" uzdaryti={() => nust(false)}>{u && <img src={u} alt="Apžiūros nuotrauka" style="max-width:100%;display:block;border-radius:8px" />}<button class="myg pavojus" onClick={() => { nust(false); trinti(); }}>Ištrinti nuotrauką</button></Lapas>}
+  </>;
+}
+
+export function Irodymai({ b, p }: { b: Bustas; p: Punktas }) {
+  const r = b.apziura[p.id] ?? {}, f = useRef<HTMLInputElement>(null), [dirba, nust] = useState(false);
+  const deti = async (x: FileList | null) => {
+    if (!x?.length) return;
+    nust(true);
+    try { await pridetiNuotraukas(b.id, p.id, x); } catch { pranesti('Nepavyko išsaugoti nuotraukos. Gal baigėsi vieta telefone?'); }
+    nust(false); if (f.current) f.current.value = '';
+  };
+  return (
+    <div class="tarpai">
+      <input ref={f} type="file" accept="image/*" multiple class="tik-skaitytuvui" tabIndex={-1} aria-label="Pridėti nuotrauką" onChange={(e) => deti(e.currentTarget.files)} />
+      <button class="myg plotis" disabled={dirba} onClick={() => f.current?.click()}><Ikona v="foto" /> {dirba ? 'Saugoma…' : 'Nufotografuoti'}</button>
+      {!!r.nuotraukos?.length && <div class="nuotraukos">{r.nuotraukos.map((n) => <Nuotrauka key={n} id={n} trinti={() => trintiNuotrauka(b.id, p.id, n)} />)}</div>}
+      <div class="laukas"><label for={`p-${p.id}`}>Pastaba</label><textarea id={`p-${p.id}`} style="min-height:76px" maxLength={500} value={r.pastaba ?? ''} placeholder="Pvz., virš lango dėmė, savininkas sako, kad sena" onInput={(e) => rasyti(b, p.id, { pastaba: e.currentTarget.value })} /></div>
+      {r.atsakymas === 'blogai' && <SkLaukas key={`s-${p.id}`} pav="Meistro sąmata, jei jau turite" vnt="€" v={r.samata ?? null} keisti={(samata) => rasyti(b, p.id, { samata })} pagalba={p.elementas && p.svoris < 3 ? 'Kol jos nėra, imame rinkos kainų ruožą.' : 'Patikimos kainos neturime, todėl be sąmatos į sumą neskaičiuosime.'} />}
+    </div>
+  );
+}
+
+export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: string }) {
+  const s = sarasas(b, rezimas);
+  let i = s.findIndex((p) => p.id === id);
+  if (i < 0) {
+    const vieta = b.apziurosVieta?.rezimas === rezimas ? s.findIndex((p) => p.id === b.apziurosVieta!.id) : -1;
+    i = vieta >= 0 ? vieta : Math.max(0, s.findIndex((p) => !b.apziura[p.id]?.atsakymas));
+  }
+  const p = s[i], r = b.apziura[p.id] ?? {}, v = VIETOS.find((x) => x.id === p.vieta)!;
+  const nauja = i === 0 || s[i - 1].vieta !== p.vieta;
+  const eiti = (n: number) => {
+    const k = s[n];
+    keistiBusta(b.id, { apziurosVieta: k ? { rezimas, id: k.id } : null });
+    location.replace(k ? `#/b/${b.id}/vedlys/${rezimas}/${k.id}` : `#/b/${b.id}/apziura`);
+  };
+  const atsakyti = (a: Atsakymas) => {
+    rasyti(b, p.id, { atsakymas: a });
+    if (a !== 'blogai') setTimeout(() => eiti(i + 1), 140);
+    else keistiBusta(b.id, { apziurosVieta: { rezimas, id: p.id } });
+  };
+  return (
+    <div class="vedlys">
+      <div>
+        <div class="eile" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:6px"><b>{v.pav}</b><span class="pilka sk">{i + 1} iš {s.length}</span></div>
+        <div class="eiga" role="progressbar" aria-valuemin={0} aria-valuemax={s.length} aria-valuenow={i + 1} aria-label="Apžiūros eiga"><i style={{ width: `${((i + 1) / s.length) * 100}%` }} /></div>
+      </div>
+      <div class="piesinys"><Piesinelis v={p.piesinys} zyma={p.zyma} apie={p.klausimas} /></div>
+      <div><h1 style="font-size:28px">{p.klausimas}</h1><p style="margin-top:6px">{p.kaip}</p>{nauja && <p class="pilka maza" style="margin-top:6px">{v.patarimas}</p>}</div>
+      {r.atsakymas === 'blogai' && <div class="blokas tarpai">
+        <p class={`pastaba ${p.svoris === 3 ? 'blogai' : ''}`}><b>{p.svoris === 3 ? 'Sustokite: reikia specialisto. ' : p.svoris === 2 ? 'Tai kainuos. ' : 'Verta žinoti. '}</b>{p.blogai}</p>
+        <Irodymai b={b} p={p} />
+      </div>}
+      <div class="atsakymu-juosta">
+        <div class="atsakymai">
+          <button class="ats g" aria-pressed={r.atsakymas === 'gerai'} onClick={() => atsakyti('gerai')}>Gerai</button>
+          <button class="ats b" aria-pressed={r.atsakymas === 'blogai'} onClick={() => atsakyti('blogai')}>Blogai</button>
+          <button class="ats n" aria-pressed={r.atsakymas === 'nematau'} onClick={() => atsakyti('nematau')}>Nematau</button>
+          {r.atsakymas === 'blogai' ? <button class="ats" style="background:var(--rulete);border-color:var(--rulete)" onClick={() => eiti(i + 1)}>{i + 1 < s.length ? 'Toliau' : 'Baigti'}</button> : <button class="ats n" onClick={() => eiti(i + 1)}>Praleisti</button>}
+        </div>
+        <div class="eile" style="justify-content:space-between;flex-wrap:nowrap"><button class="nuoroda" disabled={i === 0} style={i === 0 ? 'visibility:hidden' : ''} onClick={() => eiti(i - 1)}>Atgal</button><a class="nuoroda" style="display:flex;align-items:center" href={`#/b/${b.id}/apziura`}>Baigti dabar</a></div>
+      </div>
+    </div>
+  );
+}
+
+const ATS = { gerai: ['Gerai', 'gerai'], blogai: ['Blogai', 'blogai'], nematau: ['Nematau', ''] } as const;
+
+export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
+  const t = numatytasTipas(b), but = sarasas(b, 'butini'), visi = sarasas(b, 'visi');
+  const pradeta = Object.values(b.apziura).some((r) => r.atsakymas), viet = b.apziurosVieta;
+  const zyma = riz.lygis === 'didele' ? 'blogai' : riz.lygis === 'maza' ? 'gerai' : '';
+  return (
+    <div class="stulpeliai du">
+      <div class="krastas">
+        {pradeta ? <section class="blokas tarpai">
+          <h1>{riz.pav}</h1>
+          <p class={`pastaba ${zyma || 'pilk'}`}>{riz.kodel}</p>
+          <p class="pilka">Pamatėte {riz.patikrinta} iš {riz.viso} vietų, iš jų {riz.butinuPatikrinta} iš {riz.butinu} būtiniausių.</p>
+          <div class="eile">
+            {viet ? <a class="myg pagr" href={`#/b/${b.id}/vedlys/${viet.rezimas}/${viet.id}`}>Tęsti apžiūrą</a> : riz.neatsakyti.length > 0 && <a class="myg pagr" href={`#/b/${b.id}/vedlys/visi/${riz.neatsakyti[0].id}`}>Tikrinti likusias ({riz.neatsakyti.length})</a>}
+            <a class="myg" href={`#/b/${b.id}/klausimai`}>Klausimai pardavėjui</a>
+          </div>
+        </section> : <section class="blokas tarpai">
+          <h1>Apžiūra vietoje</h1>
+          <p>Po vieną klausimą, einant per namą. Pieštuko nereikia: spauskite „Gerai“, „Blogai“ arba „Nematau“. Pasiimkite žibintuvėlį, popieriaus lapą ir rutuliuką.</p>
+          <div class="eile"><a class="myg pagr" href={`#/b/${b.id}/vedlys/butini`}>Pradėti apžiūrą ({vietu(but.length)})</a><a class="myg" href={`#/b/${b.id}/vedlys/visi`}>Pilna apžiūra ({vietu(visi.length)})</a></div>
+          <p class="maza pilka">Trumpa užtrunka apie 12 minučių. Galite sustoti bet kada: tęsite nuo tos pačios vietos.</p>
+        </section>}
+        {riz.blogi.length > 0 && <section class="blokas"><h2>Rasti trūkumai</h2>
+          {riz.blogi.map((p) => <div class="radinys tarpai" key={p.id}>
+            <div class="eile" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><h3>{p.radinys}</h3><span class={`zyma ${p.svoris === 3 ? 'blogai' : p.svoris === 2 ? 'prielaida' : ''}`}>{p.svoris === 3 ? 'stop' : p.svoris === 2 ? 'kainuos' : 'žinoti'}</span></div>
+            <p>{p.blogai}</p>
+            <details><summary>Nuotraukos, pastaba, sąmata{b.apziura[p.id].nuotraukos?.length ? ` (${b.apziura[p.id].nuotraukos!.length})` : ''}</summary><Irodymai b={b} p={p} /></details>
+          </div>)}
+        </section>}
+        {riz.nematyti.length > 0 && <section class="blokas"><h2>Nepavyko pamatyti</h2><p class="pilka">Tai nereiškia „gerai“. Įtraukėme į klausimus pardavėjui.</p>
+          <ul class="tarpai" style="margin-top:12px">{riz.nematyti.map((p) => <li><a href={`#/b/${b.id}/vedlys/visi/${p.id}`}>{p.radinys}</a></li>)}</ul></section>}
+      </div>
+      <div class="krastas">
+        <section class="blokas tarpai">
+          <Pasirinkimas pav="Koks tai pastatas?" v={t} keisti={(apziurosTipas) => keistiBusta(b.id, { apziurosTipas, apziurosVieta: null })} is={TIPAI.map((x) => [x.id, x.pav] as const)} />
+          <p class="pastaba">{TIPAI.find((x) => x.id === t)!.apie}</p>
+        </section>
+        <section class="blokas"><h2>Visos vietos</h2>
+          {VIETOS.map((v) => { const s = visi.filter((p) => p.vieta === v.id); return s.length > 0 && (
+            <details><summary>{v.pav} <span class="pilka" style="font-weight:400">{s.filter((p) => b.apziura[p.id]?.atsakymas).length} iš {s.length}</span></summary>
+              <ul>{s.map((p) => { const a = b.apziura[p.id]?.atsakymas; return <li style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linija)"><a href={`#/b/${b.id}/vedlys/visi/${p.id}`}>{p.klausimas}</a>{a && <span class={`zyma ${ATS[a][1]}`} style="align-self:start">{ATS[a][0]}</span>}</li>; })}</ul>
+            </details>); })}
+        </section>
+      </div>
+      <Atsakomybe papildomai="Apžiūros patarimai yra bendra statybų praktika, ne ekspertizė." />
+    </div>
+  );
+}

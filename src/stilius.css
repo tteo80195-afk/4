@@ -74,6 +74,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tarpai > * + * { margin-top: 12px; }
 @media (min-width: 900px) { .blokas { padding: 24px; } }
 .pastaba { background: var(--zinoti-f); border-radius: var(--r); padding: 12px 14px; }
+.blokas > * + .pastaba, .saskaita + p { margin-top: 12px; }
 .pastaba.blogai { background: var(--blogai-f); }
 .pastaba.gerai { background: var(--gerai-f); }
 .pastaba.pilk { background: #e1e5e2; }
@@ -111,6 +112,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .rulete .etik { position: absolute; font-size: 14px; line-height: 1.2; white-space: nowrap; }
 
 /* Dviejų stulpelių sąskaita */
+p + .saskaita, .eile + .saskaita { margin-top: 14px; }
 .saskaita { width: 100%; border-collapse: collapse; }
 .saskaita th, .saskaita td { padding: 11px 0; vertical-align: top; border-bottom: 1px solid var(--linija); font-weight: 400; text-align: left; }
 .saskaita thead th { font-size: 14px; color: var(--pilka); padding-top: 0; }
@@ -142,6 +144,9 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .pasirinkimai input:focus-visible + span { outline: 3px solid #1d63c9; outline-offset: 2px; }
 .pora { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .pora > * { min-width: 0; }
+.pora > .laukas { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+.pora { row-gap: 0; }
+.pora > .laukas > label { align-self: end; }
 @media (min-width: 900px) { .forma.placiai { grid-template-columns: 1fr 1fr; gap: 22px 28px; } .forma.placiai > .pilnas { grid-column: 1 / -1; } }
 .varnele { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; min-height: 48px; }
 .varnele input { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--rasalas); flex: none; }
@@ -184,7 +189,7 @@ dialog::backdrop { background: #171a1c99; }
 .bustas-k .tikroji { font: 600 30px/1.1 var(--sf); margin-top: 10px; }
 
 /* Vedlys */
-.vedlys { display: flex; flex-direction: column; gap: 14px; max-width: 760px; margin: 0 auto; }
+.vedlys { display: flex; flex-direction: column; gap: 14px; max-width: 760px; margin: 0 auto; min-height: calc(100dvh - 54px - 60px - env(safe-area-inset-top)); }
 .eiga { height: 8px; background: #d3d8d5; border-radius: 4px; overflow: hidden; }
 .eiga i { display: block; height: 100%; background: var(--rulete); }
 .piesinys { background: var(--popierius); border-radius: var(--r); overflow: hidden; }
@@ -194,7 +199,7 @@ dialog::backdrop { background: #171a1c99; }
 .ats.g { border-color: var(--gerai); color: var(--gerai); } .ats.g[aria-pressed='true'] { background: var(--gerai); color: #fff; }
 .ats.b { border-color: var(--blogai); color: var(--blogai); } .ats.b[aria-pressed='true'] { background: var(--blogai); color: #fff; }
 .ats.n[aria-pressed='true'] { background: var(--rasalas); border-color: var(--rasalas); color: #fff; }
-.atsakymu-juosta { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--fonas) 14px); padding: 18px 0 calc(12px + env(safe-area-inset-bottom)); margin-bottom: -12px; }
+.atsakymu-juosta { margin-top: auto; position: sticky; bottom: 0; background: linear-gradient(transparent, var(--fonas) 14px); padding: 18px 0 calc(12px + env(safe-area-inset-bottom)); margin-bottom: -12px; }
 .nuotraukos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .nuotraukos button { border: 0; padding: 0; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #dfe3e0; }
 .nuotraukos img { width: 100%; height: 100%; object-fit: cover; display: block; }

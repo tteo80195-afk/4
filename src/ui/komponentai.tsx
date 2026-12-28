@@ -40,7 +40,7 @@ export function Saltiniai({ i }: { i: Ikainis }) {
   return (
     <p class="maza pilka">
       {i.saltiniai.length ? <>Šaltinis: {i.saltiniai.map((s, n) => <>{n > 0 && ', '}<a href={s} target="_blank" rel="noopener noreferrer">{domenas(s)}</a></>)}. </> : i.tipas === 'prielaida' ? 'Šaltinio nėra, tai mūsų prielaida. ' : ''}
-      {i.tipas !== 'savas' && `Tikrinta ${i.patikrinta}. `}{i.pastaba}
+      {i.tipas !== 'savas' && <span class="sk">Tikrinta {i.patikrinta}. </span>}{i.pastaba}
     </p>
   );
 }

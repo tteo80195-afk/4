@@ -1,0 +1,81 @@
+import type { Bustas } from '../tipai';
+import { isnarstyti } from '../skaiciai/skelbimas';
+import { renovacijaGalima } from '../skaiciai/kaina';
+import { numatytasTipas } from './punktai';
+import { rizika } from './rizika';
+
+export interface Klausimas { id: string; tekstas: string; kodel?: string; grupe: string }
+export interface Dokumentas { id: string; pav: string; ko: string; kas: string; kaina?: string }
+
+/** Klausimai priklauso nuo pastato, nuo to, ko nežinome, ir nuo to, kas apžiūroje liko „Nematau“ arba „Blogai“. */
+export function klausimai(b: Bustas): Klausimas[] {
+  const k: Klausimas[] = [], t = numatytasTipas(b), r = rizika(b);
+  const d = (grupe: string, id: string, tekstas: string, kodel?: string) => k.push({ id, tekstas, kodel, grupe });
+  const A = 'Iš apžiūros';
+  for (const p of r.blogi) d(A, `b_${p.id}`, p.klausti, `Rasta: ${p.radinys.toLowerCase()}.`);
+  for (const p of r.nematyti) d(A, `n_${p.id}`, p.klausti, 'Apžiūroje pamatyti nepavyko.');
+  for (const s of isnarstyti(b.skelbimas).signalai.filter((x) => x.svoris >= 2)) d('Iš skelbimo', `s_${s.id}`, ({
+    dalis: 'Kokia dalis parduodama ir ar yra notaro patvirtinta naudojimosi tvarka?', arestas: 'Ar turtas įkeistas arba areštuotas, kas ir kada tai panaikins?', neiregistruota: 'Kas neįregistruota arba nebaigta, ir ar tai sutvarkysite iki sandorio?',
+    nuomininkai: 'Kada išsikels nuomininkai ir ar galite atsiųsti nuomos sutartį?', sodai: 'Ar pastatas registruotas gyvenamuoju, kas žiemą valo kelią?', patalpos: 'Kokia registruota patalpų paskirtis, ar galima deklaruoti gyvenamąją vietą?',
+    tik_grynais: 'Kodėl neparduodate su banko paskola?', pelesis: 'Kur buvo drėgmė ar pelėsis ir kaip pašalinta priežastis?',
+  } as Record<string, string>)[s.id] ?? s.tekstas, `Skelbime: „${s.citata}“.`);
+  const P = 'Apie pinigus';
+  if (!b.sildymasMetams) d(P, 'saskaitos', 'Ar galite atsiųsti praėjusios žiemos (lapkričio–kovo) šildymo sąskaitas?', 'Tai tiksliau už energinę klasę.');
+  if (b.tipas === 'butas') {
+    if (b.bendrijosMokestis === null) d(P, 'mokestis', 'Kiek per mėnesį mokate bendrijai ar administratoriui, įskaitant kaupimą?');
+    if (b.bendrijosSkola === null) d(P, 'skola', 'Ar namas ir butas neturi skolų bendrijai, ar bendrija turi paskolų?');
+    if (b.renovuotas === 'taip' && !b.renovMetai) d(P, 'renov_liko', 'Kokia renovacijos įmoka per mėnesį ir kiek metų liko mokėti?', 'Įmokas po pirkimo mokėsite jūs.');
+    if (renovacijaGalima(b)) d(P, 'renov_plan', 'Ar butų savininkai svarstė renovaciją, kada buvo balsuota?');
+  }
+  d(P, 'kaina', 'Kiek laiko skelbimas skelbiamas ir ar kaina jau keista?');
+  d(P, 'priezastis', 'Kodėl parduodate ir kada galėtumėte perduoti raktus?');
+  const N = 'Apie pastatą';
+  if (!b.metai) d(N, 'metai', 'Kelintais metais pastatytas namas?');
+  if (b.bukle === 'nezinoma') d(N, 'remontas', 'Kada ir kas remontuota, ar turite sąskaitas?');
+  if (t === 'naujas') {
+    d(N, 'garantija', 'Iki kada galioja statinio garantija ir kas taiso defektus?', 'Statytojas atsako už paslėptus darbus ilgiau nei už matomus.');
+    d(N, 'apdaila', 'Kas tiksliai įeina į kainą: apdaila, parkavimas, sandėliukas, rekuperatorius?');
+  }
+  if (t === 'karkasinis') d(N, 'nuotraukos', 'Ar turite statybos nuotraukų su sandarinimu ir sandarumo bandymo protokolą?');
+  if (t === 'medinis') { d(N, 'saugoma', 'Ar namas nėra kultūros paveldas arba saugomoje teritorijoje?', 'Tada net langų keitimą reikia derinti.'); d(N, 'draudimas', 'Ar namas buvo apdraustas ir kiek kainavo?', 'Medinius namus draudžia ne visos įmonės.'); }
+  if (t === 'blokinis' || t === 'murinis') d(N, 'vamzdziai_metai', 'Kada keisti vamzdžiai, stovai ir elektros laidai?');
+  if (t !== 'naujas') {
+    d(N, 'uzlieta', 'Ar būstas ar kaimynai buvo užlieti, kada ir kas sutvarkyta?');
+    d(N, 'sienos_g', 'Ar griautos arba perstumtos sienos, ar yra projektas?', 'Neįteisintas pakeitimas tampa jūsų rūpesčiu.');
+  }
+  if (b.tipas === 'namas') {
+    d(N, 'vanduo', 'Iš kur vanduo ir kur teka nuotekos, ar prijungta prie miesto tinklų?');
+    d(N, 'kelias', 'Kam priklauso privažiavimas ir kas jį prižiūri žiemą?');
+  } else d(N, 'kaimynai', 'Kas gyvena virš buto, šalia ir po juo, ar buvo ginčų?');
+  d('Apie sandorį', 'savininkai', 'Kas yra visi savininkai ir ar visi sutinka parduoti?', 'Reikia visų savininkų, o šeimos turtui ir sutuoktinio sutikimo.');
+  d('Apie sandorį', 'gyventojai', 'Kas dabar deklaravęs gyvenamąją vietą ir kada išsiregistruos?');
+  d('Apie sandorį', 'lieka', 'Kokie baldai ir technika lieka, ar įrašysime juos į sutartį?');
+  return k;
+}
+
+export function dokumentai(b: Bustas): Dokumentas[] {
+  const t = numatytasTipas(b), nam = b.tipas === 'namas', d: Dokumentas[] = [
+    { id: 'ntr', pav: 'Nekilnojamojo turto registro išrašas', ko: 'Kas savininkas, ar nėra hipotekos, arešto, nuomos ar servituto. Paskirtis turi būti gyvenamoji, baigtumas 100 %. Išrašas turi būti šviežias.', kas: 'Registrų centras. Užsisakyti galite patys, savininko sutikimo nereikia.', kaina: 'elektroninis apie 2,64 €' },
+    { id: 'kadastras', pav: 'Kadastro byla su planu', ko: 'Palyginkite planą su tikrove: sienos, durys, vonia, plotas. Skirtumas reiškia neįteisintą perplanavimą.', kas: 'Pardavėjas arba Registrų centras savininko prašymu.', kaina: '1,45–2,90 € už lapą' },
+    { id: 'sertifikatas', pav: 'Energinio naudingumo sertifikatas', ko: 'Klasė ir šilumos poreikis kWh/m² per metus. Įrašykite jį duomenyse. Pasitikrinkite galiojimo datą.', kas: 'Pardavėjas privalo turėti. Išduoda atestuotas ekspertas.' },
+    { id: 'saskaitos_d', pav: 'Šildymo ir komunalinės sąskaitos už žiemą', ko: 'Lapkričio–kovo sumos ir ar nėra skolos.', kas: 'Pardavėjas.' },
+  ];
+  if (!nam) d.push(
+    { id: 'bendrija_d', pav: 'Bendrijos ar administratoriaus pažyma', ko: 'Buto skola, bendrijos paskolos, sukauptos lėšos, renovacijos likutis ir mėnesio įmoka.', kas: 'Bendrijos pirmininkas arba administratorius.' },
+    { id: 'planas_d', pav: 'Namo ilgalaikis darbų planas ir paskutinio susirinkimo protokolas', ko: 'Ar planuojamas stogas, liftas, vamzdynai, renovacija, ir kiek tai kainuos butui.', kas: 'Bendrija arba administratorius.' });
+  if (nam) d.push(
+    { id: 'sklypas', pav: 'Sklypo dokumentai', ko: 'Ar matavimai kadastriniai, ar nuosava, ar nuomojama žemė, kelio servitutas, apsaugos zonos.', kas: 'Registrų centras.' },
+    { id: 'tinklai', pav: 'Vandens, nuotekų, dujų ir elektros sutartys', ko: 'Leistinoji galia, kas prižiūri nuotekų įrenginį, vandens tyrimas.', kas: 'Pardavėjas ir tinklų įmonės.' });
+  if (t === 'naujas' || t === 'karkasinis') d.push(
+    { id: 'leidimas', pav: 'Statybos leidimas ir statybos užbaigimo dokumentas', ko: 'Ar statyba teisėtai baigta, ar registre baigtumas 100 %. Leidimą pagal adresą galite rasti patys sistemoje „Infostatyba“.', kas: 'Pardavėjas arba infostatyba.lt.' },
+    { id: 'sandarumas_d', pav: 'Sandarumo bandymo protokolas', ko: 'Ar rezultatas atitinka deklaruotą energinę klasę.', kas: 'Pardavėjas arba statytojas.' });
+  if (t === 'naujas') d.push({ id: 'perdavimas', pav: 'Perdavimo–priėmimo aktas', ko: 'Visus trūkumus surašykite prieš pasirašydami.', kas: 'Statytojas.' });
+  if (t === 'medinis') d.push({ id: 'paveldas', pav: 'Kultūros vertybių registro patikra', ko: 'Ar pastatas ar vietovė nesaugoma.', kas: 'Patikrinkite patys: kvr.kpd.lt.' });
+  if (nam || t === 'medinis') d.push({ id: 'kaminas_d', pav: 'Kaminkrėčio ir šildymo įrenginio priežiūros aktai', ko: 'Paskutinio valymo ir patikros data.', kas: 'Pardavėjas.' });
+  d.push(
+    { id: 'bankas_d', pav: 'Pardavėjo banko sutikimas, jei registre yra hipoteka', ko: 'Skolos likutis ir tvarka, kaip hipoteka bus nuimta.', kas: 'Pardavėjo bankas.' },
+    { id: 'seima_d', pav: 'Sutuoktinio sutikimas, kartais ir teismo leidimas', ko: 'Teismo leidimo gali reikėti, jei tai šeimos būstas ir yra nepilnamečių vaikų. Notaro klauskite iš anksto.', kas: 'Pardavėjas, teismas.' },
+  );
+  d.push({ id: 'preliminari', pav: 'Preliminarioji sutartis prieš avansą', ko: 'Turi būti parašyta, kada grąžinamas avansas: jei bankas neduos paskolos, jei registre atsiras areštas, jei paaiškės neįteisinti pakeitimai.', kas: 'Paruošia šalys. Saugiau pas notarą.' });
+  return d;
+}

@@ -180,7 +180,7 @@ export const PUNKTAI: Punktas[] = [
     klausimas: 'Ar palėpėje sausa, pro dangą nešviečia dangus?', kaip: 'Pašvieskite į gegnes ir šiltinimą: ar nėra vandens dėmių ir šlapios vatos.',
     radinys: 'Stogas leidžia vandenį', blogai: 'Reikės keisti dangą, o gal ir dalį gegnių.', klausti: 'Ar stogas tekėjo, kas ir kada taisyta?' },
   { id: 'kaminas', vieta: 'rusys', butina: true, svoris: 3, piesinys: 'palepe', zyma: 'kaminas', bustas: 'namas',
-    klausimas: 'Ar kaminas be plyšių ir suodžių dėmių?', kaip: 'Apžiūrėkite kaminą palėpėje. Medis neturi liestis prie kamino. Jei kamino nėra, praleiskite.',
+    klausimas: 'Ar kaminas be plyšių ir suodžių dėmių?', kaip: 'Apžiūrėkite kaminą palėpėje: medis neturi prie jo liestis. Jei kamino nėra, praleiskite.',
     radinys: 'Įtrūkęs kaminas', blogai: 'Gaisro ir apsinuodijimo pavojus.', klausti: 'Ar turite kaminkrėčio aktą?' },
   { id: 'katilas', vieta: 'katiline', butina: true, svoris: 2, piesinys: 'katiline', zyma: 'katilas', bustas: 'namas', elementas: 'katilas',
     klausimas: 'Ar šildymo įrenginys jaunesnis nei 12 metų ir prižiūrėtas?', kaip: 'Nufotografuokite lentelę su metais ir modeliu. Paprašykite priežiūros įrašų.',

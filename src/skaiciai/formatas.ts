@@ -5,7 +5,7 @@ const TARPAS = '\u00a0';
 /** Apvalina tiek, kad skaičius neatrodytų tikslesnis, nei yra. */
 export function apvalinti(x: number): number {
   const a = Math.abs(x);
-  const z = a < 20 ? 1 : a < 200 ? 5 : a < 1000 ? 10 : a < 10000 ? 100 : a < 100000 ? 500 : 1000;
+  const z = a < 20 ? 1 : a < 200 ? 5 : a < 1000 ? 10 : a < 5000 ? 50 : a < 10000 ? 100 : a < 100000 ? 500 : 1000;
   return Math.round(x / z) * z || 0;
 }
 
