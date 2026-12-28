@@ -611,12 +611,14 @@
    "vienetas": "€/m² per mėn.",
    "tipas": "prielaida",
    "saltiniai": [
-    "https://apvis.apva.lt/paskelbti_kvietimai/daugiabuciu-namu-modernizavimo-projektu-14-kvietimas",
-    "https://sveikiatvyke.lt/remontas/kiek-kainuoja-renovacija-vienam-butui-ir-kaip-nepermoketi-dvigubai/"
+    "https://sveikiatvyke.lt/remontas/kiek-kainuoja-renovacija-vienam-butui-ir-kaip-nepermoketi-dvigubai/",
+    "https://welovelithuania.com/siaulieciams-palankiausias-metas-renovuoti-daugiabucius-namus/",
+    "https://finonamai.lt/informacija/kaip-vyksta-renovacija/"
    ],
    "patikrinta": "2026-12-28",
-   "prielaida": true,
-   "pastaba": "Mūsų skaičiavimas: 20 metų paskola. Apatinė riba: 584 €/m², 30 % parama, 3 %. Viršutinė: 647 €/m², 15 % parama, po 5 metų palūkanos 3 % + Euribor (APVA 14 kvietimas). Seniau renovuotuose namuose tikra įmoka dažnai 0,6–1,6 €."
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Suskaičiuota: kaina po paramos, 20 metų, 3 % palūkanos. Jos fiksuotos tik 5 metus, todėl viršus pakeltas. Seniau renovuotuose namuose įmoka 0,6–1,6 €/m².",
+   "prielaida": true
   },
   "renovacija_terminas": {
    "grupe": "namas",
@@ -1400,17 +1402,78 @@
   },
   "nt_mokestis_pagrindinis": {
    "grupe": "pirkimas",
-   "pavadinimas": "NT mokestis: pagrindinis būstas",
-   "nuo": 0,
-   "iki": 0.1,
-   "vienetas": "% vertės virš 450 000 €",
+   "pavadinimas": "NT mokestis: būstas, kuriame deklaruosite gyvenamąją vietą",
+   "nuo": 0.1,
+   "iki": 1,
+   "vienetas": "% mokestinės vertės dalies virš 450000 € per metus",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://finmin.lrv.lt/lt/veiklos-sritys/mokesciai/pagrindiniai-mokesciai/nekilnojamojo-turto-mokestis/",
+    "https://kpmg.com/lt/lt/izvalgos/mokesciu-ir-teises-naujienlaiskiai/2026-sausis.html"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Iki 450 000 € mokestinės vertės mokesčio nėra. Kol savivaldybė tarifo nenustatė, taikoma 0,1 %. Mokestinę vertę nustato Registrų centras, ji nelygi kainai.",
+   "prielaida": false
+  },
+  "nt_mokestis_kitas": {
+   "grupe": "pirkimas",
+   "pavadinimas": "NT mokestis: antras būstas ar nedeklaruotas",
+   "nuo": 0.2,
+   "iki": 1,
+   "vienetas": "% per metus, laipsniais",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://kpmg.com/lt/lt/izvalgos/mokesciu-ir-teises-naujienlaiskiai/2025/2025-gruodis.html"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Visų jūsų būstų, kuriuose gyvenamosios vietos nedeklaravote, vertės sudedamos. Iki 50 000 € mokesčio nėra, toliau 0,2 %, nuo 200 000 € 0,4 %, nuo 400 000 € 0,6 %, nuo 600 000 € 0,8 %, nuo 1 000 000 € 1 %.",
+   "prielaida": false
+  },
+  "nuotekio_rele": {
+   "grupe": "remontas",
+   "pavadinimas": "Nuotėkio relės įrengimas skydelyje",
+   "nuo": 40,
+   "iki": 150,
+   "vienetas": "€",
+   "tipas": "prielaida",
+   "saltiniai": [
+    "https://paslaugos.lt/nuotekio-reles-pajungimas/kaune"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Pats prijungimas kainuoja 8–30 €. Relės kaina, atvykimas ir galimas skydelio pertvarkymas yra prielaida.",
+   "prielaida": true
+  },
+  "saskaita_senas": {
+   "grupe": "siluma",
+   "pavadinimas": "Tikra sąskaita: neapšiltintas daugiabutis, šalies vidurkis",
+   "nuo": 1.56,
+   "iki": 2.18,
+   "vienetas": "€/m² per šildymo mėn. su PVM",
    "tipas": "apklausa",
    "saltiniai": [
-    "https://brokerisvilniuje.lt/lt/nekilnojamo-turto-mokestis-2026"
+    "https://lsta.lt/aktualijos/lsta-pranesimas-2025-2026-metu-sildymo-sezonui-besibaigiant/"
    ],
    "patikrinta": "2026-12-28",
    "skaityta": "visas puslapis",
-   "pastaba": "Iki 450 000 € vertės mokesčio nėra, jei būste deklaravote gyvenamąją vietą. Savivaldybė gali taikyti iki 1 %. Su VMI nesutikrinta.",
+   "pastaba": "Lapkričio–kovo sąskaitų vidurkis: pernai ir šią, šaltesnę, žiemą. Padeda pasitikrinti, į sumas neįeina.",
+   "prielaida": false
+  },
+  "saskaita_renovuotas": {
+   "grupe": "siluma",
+   "pavadinimas": "Tikra sąskaita: renovuotas daugiabutis, šalies vidurkis",
+   "nuo": 0.55,
+   "iki": 0.91,
+   "vienetas": "€/m² per šildymo mėn. su PVM",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://lsta.lt/aktualijos/lsta-pranesimas-2025-2026-metu-sildymo-sezonui-besibaigiant/"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "visas puslapis",
+   "pastaba": "Lapkričio–kovo sąskaitų vidurkis: pernai ir šią, šaltesnę, žiemą. Padeda pasitikrinti, į sumas neįeina.",
    "prielaida": false
   }
  }

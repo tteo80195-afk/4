@@ -12,7 +12,7 @@ export const pavad = (s: readonly (readonly [string, string])[], v: string) => s
 export function trumpai(b: Bustas): string {
   return [
     b.kambariai ? `${b.kambariai} kamb.` : '', b.plotas ? `${skaicius(b.plotas, b.plotas % 1 ? 1 : 0)} m²` : '', b.metai ? `${b.metai} m.` : '',
-    b.aukstas && b.aukstu ? `${b.aukstas}/${b.aukstu} a.` : '', b.sienos !== 'nezinoma' ? pavad(SIENOS, b.sienos).toLowerCase() : '',
+    b.tipas === 'butas' && b.aukstas && b.aukstu ? `${b.aukstas}/${b.aukstu} a.` : '', b.sienos !== 'nezinoma' ? pavad(SIENOS, b.sienos).toLowerCase() : '',
   ].filter(Boolean).join(', ');
 }
 export const vardas = (b: Bustas) => b.pavadinimas || b.vieta || (b.tipas === 'namas' ? 'Namas be pavadinimo' : 'Butas be pavadinimo');

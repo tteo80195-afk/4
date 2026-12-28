@@ -44,10 +44,19 @@ export function linksnis(n: number, vienas: string, keli: string, daug: string):
   return daug;
 }
 
-/** Skaito lietuviškai įrašytą skaičių: „89 000,50“. */
-export function skaityti(s: string): number | null {
-  const t = s.replace(/[\s\u00a0€]/g, '').replace(',', '.');
+/** Skaito lietuviškai įrašytą skaičių: „89 000,50“, „51,3 m²“. `pinigai`: „2.400“ ir „2,400“ yra du tūkstančiai, o ne du eurai. */
+export function skaityti(s: string, pinigai = false): number | null {
+  let t = s.replace(/[\s\u00a0\u202f]/g, '').replace(/^€/, '').replace(/(€.*|eur\w*\.?|m²|m2|kv\.?m\.?|kvm|%|m\.?)$/i, '');
+  if (pinigai && /^\d{1,3}([.,'’]\d{3})+([.,]\d{1,2})?$/.test(t)) t = t.replace(/[.,'’](?=\d{3})/g, '');
+  else if (/^\d{1,3}(\.\d{3})+,\d+$/.test(t)) t = t.replace(/\./g, '');
+  t = t.replace(',', '.');
   if (!t) return null;
   const n = Number(t);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
+
+/** „iki 2 500 €“, kai apatinis galas nulis */
+export const ikiArba = (i: Intervalas) => (apvalinti(i.nuo) === 0 && i.iki > 0 ? `iki ${eurai(i.iki)}` : intervalas(i));
+
+/** Banko sumas apvaliname žemyn iki tūkstančio: tai ne pažadas. */
+export const zemyn = (x: number) => Math.floor(x / 1000) * 1000;

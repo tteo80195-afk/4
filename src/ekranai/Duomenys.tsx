@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import type { Bustas, Elementas } from '../tipai';
 import { keistiBusta, trintiBusta } from '../duomenys/saugykla';
 import { elementaiPagalTipa, elementoPav } from '../skaiciai/kaina';
@@ -8,6 +9,7 @@ export function Duomenys({ b }: { b: Bustas }) {
   const k = (p: Partial<Bustas>) => keistiBusta(b.id, p);
   const siemet = new Date().getFullYear();
   const gerai = !!b.kaina && !!b.plotas;
+  const [atv] = useState(() => ({ el: Object.keys(b.elementai).length > 0, sumos: !!(b.sildymasMetams || b.kwhM2 || b.bendrijosMokestis || b.bendrijosSkola || b.vertinimas || b.objektai || b.notaras !== 'pirkejas' || b.gyvens !== 'nezinoma' || b.mokestineVerte) }));
   const senas = !b.metai || b.metai < 2010;
   return (
     <div class="krastas-tarpai">
@@ -20,7 +22,7 @@ export function Duomenys({ b }: { b: Bustas }) {
         <div class="pora"><SkLaukas pav="Statybos metai" v={b.metai} po={0} keisti={(metai) => k({ metai })} pvz="1978" klaida={b.metai && (b.metai < 1700 || b.metai > siemet + 5) ? 'Patikrinkite metus.' : null} />
           <SkLaukas pav="Kambariai" v={b.kambariai} po={0} keisti={(kambariai) => k({ kambariai })} pvz="2" /></div>
         <div class="pora">{b.tipas === 'butas' && <SkLaukas pav="Aukštas" v={b.aukstas} po={0} keisti={(aukstas) => k({ aukstas })} pvz="3" />}
-          <SkLaukas pav="Aukštų name" v={b.aukstu} po={0} keisti={(aukstu) => k({ aukstu })} pvz={b.tipas === 'namas' ? '1' : '5'} klaida={b.aukstas && b.aukstu && b.aukstas > b.aukstu ? 'Mažiau nei buto aukštas.' : null} /></div>
+          <SkLaukas pav="Aukštų name" v={b.aukstu} po={0} keisti={(aukstu) => k({ aukstu })} pvz={b.tipas === 'namas' ? '1' : '5'} klaida={b.tipas === 'butas' && b.aukstas && b.aukstu && b.aukstas > b.aukstu ? 'Mažiau nei buto aukštas.' : null} /></div>
         <TekstoLaukas pav="Miestas ar rajonas" v={b.vieta} keisti={(vieta) => k({ vieta })} pvz="Kaunas, Eiguliai" pagalba="Pagal miestą parenkama šilumos kaina ir nuoma." />
         <TekstoLaukas pav="Kaip pavadinti šį būstą" v={b.pavadinimas} keisti={(pavadinimas) => k({ pavadinimas })} pvz="Butas prie parko" />
       </div>
@@ -35,13 +37,13 @@ export function Duomenys({ b }: { b: Bustas }) {
         {b.tipas === 'butas' && b.renovuotas === 'taip' && <div class="pora"><SkLaukas pav="Renovacijos įmoka" vnt="€/mėn." nulis v={b.renovImoka} keisti={(renovImoka) => k({ renovImoka })} pvz="45" /><SkLaukas pav="Liko mokėti" vnt="m." nulis v={b.renovMetai} keisti={(renovMetai) => k({ renovMetai })} pvz="12" /></div>}
         {b.tipas === 'butas' && senas && b.renovuotas !== 'taip' && <Pasirinkimas pav="Ar butų savininkai jau nubalsavo už renovaciją?" v={b.renovacijaPlanuojama} keisti={(renovacijaPlanuojama) => k({ renovacijaPlanuojama })} is={TAIP} />}
       </div>
-      <details class="blokas" open={Object.keys(b.elementai).length > 0}>
+      <details class="blokas" open={atv.el}>
         <summary>Kas jau pakeista (susiaurina remonto ruožą)</summary>
         <div class="forma placiai" style="margin-top:12px">
           {elementaiPagalTipa(b.tipas).map((e: Elementas) => <Pasirinkimas pav={elementoPav(e)} v={b.elementai[e] ?? 'nezinoma'} keisti={(v) => k({ elementai: { ...b.elementai, [e]: v } })} is={[['pakeista', 'Tvarkinga'], ['sena', 'Sena'], ['nezinoma', 'Nežinau']]} />)}
         </div>
       </details>
-      <details class="blokas" open={!!(b.sildymasMetams || b.kwhM2 || b.bendrijosMokestis || b.bendrijosSkola || b.vertinimas || b.objektai || b.notaras !== 'pirkejas')}>
+      <details class="blokas" open={atv.sumos}>
         <summary>Tikros sumos iš sąskaitų ir dokumentų</summary>
         <div class="forma placiai" style="margin-top:12px">
           <SkLaukas pav="Šildymas per metus pagal sąskaitas" vnt="€" v={b.sildymasMetams} keisti={(sildymasMetams) => k({ sildymasMetams })} pagalba="Tiksliau už energinę klasę. Paprašykite lapkričio–kovo sąskaitų." />
@@ -51,6 +53,8 @@ export function Duomenys({ b }: { b: Bustas }) {
           <SkLaukas pav="Banko vertintojo nustatyta vertė" vnt="€" v={b.vertinimas} keisti={(vertinimas) => k({ vertinimas })} pagalba="Įnašas skaičiuojamas nuo mažesnės: kainos arba šios vertės." />
           <SkLaukas pav="Kiek registro objektų perkate" vnt="vnt." po={0} v={b.objektai} keisti={(objektai) => k({ objektai })} pvz={b.tipas === 'namas' ? '2' : '1'} pagalba="Butas, sandėliukas ir garažas gali būti trys objektai." />
           <Pasirinkimas pav="Kas moka notarui už sutartį" v={b.notaras} keisti={(notaras) => k({ notaras })} is={[['pirkejas', 'Pirkėjas'], ['per_puse', 'Per pusę']]} />
+          <Pasirinkimas pav="Ar čia deklaruosite gyvenamąją vietą?" v={b.gyvens} keisti={(gyvens) => k({ gyvens })} is={TAIP} pagalba="Jei ne, nuo 50 000 € vertės kasmet mokėsite nekilnojamojo turto mokestį." />
+          <SkLaukas pav="Mokestinė vertė" vnt="€" v={b.mokestineVerte} keisti={(mokestineVerte) => k({ mokestineVerte })} pagalba="Rasite Registrų centro puslapyje. Tuščia: imame kainą." />
         </div>
       </details>
       <div class="eile">

@@ -1,10 +1,10 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { Bustas, Eilute, Finansai } from '../tipai';
 import { euraiTiksliai, intervalas, skaicius, tikslus } from '../skaiciai/formatas';
 import type { Metai } from '../skaiciai/kaina';
 import type { Suvestine } from '../skaiciai/viskas';
 import { keistiIkaini } from '../duomenys/saugykla';
-import type { Ikainiai } from '../tipai';
+import type { Ikainiai, Intervalas } from '../tipai';
 import { Siaurinti } from './Siaurinti';
 import { Atsakomybe, Perjungiklis, Rulete, Saskaita, Skaicius, SkLaukas } from '../ui/komponentai';
 
@@ -21,6 +21,14 @@ export const laikotarpioEilute = (s: Suvestine, n: Metai): Eilute => {
     ikainiai: [], pastaba: 'Paskolos grąžinimas antrą kartą nepridedamas: jis jau yra būsto kainoje. Pridedamos tik palūkanos.',
   };
 };
+
+function Brangimas({ g }: { g: Intervalas }) {
+  const [a, nustA] = useState<number | null>(g.nuo), [z, nustZ] = useState<number | null>(g.iki);
+  useEffect(() => { nustA(g.nuo); nustZ(g.iki); }, [g.nuo, g.iki]);
+  const irasyti = (nuo: number | null, iki: number | null) => { nustA(nuo); nustZ(iki); if (nuo !== null && iki !== null && nuo <= iki) keistiIkaini('kainu_augimas', { nuo, iki }); };
+  return <div class="pora" style="margin-top:12px"><SkLaukas pav="Palankiai" vnt="%" nulis maks={20} v={a} keisti={(v) => irasyti(v, z)} />
+    <SkLaukas pav="Blogai" vnt="%" nulis maks={20} v={z} keisti={(v) => irasyti(a, v)} klaida={a !== null && z !== null && a > z ? 'Turi būti ne mažiau nei palankiai.' : null} /></div>;
+}
 
 export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; ik: Ikainiai }) {
   const [n, nust] = useState<Metai>(10);
@@ -63,7 +71,7 @@ export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
         </section>
         <details class="blokas"><summary>Kiek brangs šildymas ir mokesčiai?</summary>
           <p class="maza pilka">Niekas to nežino, todėl spręskite patys. Dabar skaičiuojame {tikslus(g.nuo)}–{tikslus(g.iki)} % per metus.</p>
-          <div class="pora" style="margin-top:12px"><SkLaukas pav="Palankiai" vnt="%" nulis v={g.nuo} keisti={(v) => v !== null && v <= 20 && keistiIkaini('kainu_augimas', { nuo: v, iki: Math.max(v, g.iki) })} /><SkLaukas pav="Blogai" vnt="%" nulis v={g.iki} keisti={(v) => v !== null && v <= 20 && keistiIkaini('kainu_augimas', { nuo: Math.min(v, g.nuo), iki: v })} /></div>
+          <Brangimas g={g} />
           {g.tipas === 'savas' && <button class="nuoroda" onClick={() => keistiIkaini('kainu_augimas', null)}>Grąžinti pradinę prielaidą</button>}
         </details>
       </div>

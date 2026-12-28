@@ -1,20 +1,23 @@
-// Patikra tikroje naršyklėje: vedlys, tęsimas, nuotrauka, be interneto, PDF, kopija. Paleidimas: npx vite build && node irankiai/patikra.mjs [aplankas]
+// Patikra tikroje naršyklėje: vedlys, tęsimas, nuotrauka, be interneto, PDF, kopija. Paleidimas: npx vite build && [NARSYKLE=firefox|webkit] node irankiai/patikra.mjs [aplankas]
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { preview } from 'vite';
-const { chromium } = createRequire('/')('playwright');
+const kuri = process.env.NARSYKLE ?? 'chromium', nars = createRequire('/')('playwright')[kuri];
 const ap = process.argv[2] ?? 'nuotraukos-tmp'; mkdirSync(ap, { recursive: true });
 let blogai = 0; const ok = (p, s, d = '') => { if (!s) blogai++; console.log(`${s ? 'gerai ' : 'BLOGAI'} ${p}${d !== '' ? ` (${d})` : ''}`); };
 const srv = await preview({ preview: { port: 0 }, logLevel: 'error' }), url = srv.resolvedUrls.local[0];
-const nr = await chromium.launch(), c = await nr.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
+const nr = await nars.launch(), c = await nr.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, acceptDownloads: true, ...(kuri === 'firefox' ? {} : { isMobile: true }), ...(kuri === 'chromium' ? { permissions: ['clipboard-read', 'clipboard-write'] } : {}) });
+// Skaityti iškarpinę leidžia ne visos naršyklės, todėl užsirašome, ką programa į ją įdėjo.
+await c.addInitScript(() => { const w = navigator.clipboard?.writeText.bind(navigator.clipboard); if (w) navigator.clipboard.writeText = async (t) => { await w(t); window.__iskarpa = t; }; });
 const p = await c.newPage(), kl = []; p.setDefaultTimeout(6000);
 p.on('pageerror', (e) => kl.push(e.message)); p.on('console', (m) => m.type() === 'error' && kl.push(m.text()));
 const siuntinys = async (f, v) => { const [d] = await Promise.all([p.waitForEvent('download'), f()]); const k = join(ap, v); await d.saveAs(k); return k; };
 try {
   await p.goto(url); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 8000 });
-  await c.setOffline(true); await srv.close();
+  // WebKit įrankis išjungus tinklą atmeta ir puslapius iš saugyklos, todėl ten tiesiog sustabdome serverį: rezultatas tas pats.
+  if (kuri !== 'webkit') await c.setOffline(true); srv.httpServer.closeAllConnections(); await srv.close(); ok('serveris tikrai išjungtas', await fetch(url).then(() => false, () => true));
   await p.reload(); ok('be interneto atsidaro', !!(await p.waitForSelector('h1').catch(() => 0)));
   await p.click('text=Pažiūrėti pavyzdį'); await p.waitForSelector('.didelis'); const id = p.url().match(/b\/([^/]+)/)[1];
   const kaina = await p.textContent('.didelis');
@@ -33,8 +36,8 @@ try {
   for (let i = 3; i < 40 && await p.$('.vedlys'); i++) { const n = await p.textContent('.vedlys .sk'), h = await p.textContent('h1'); await p.click(/laidai|elektr|skydel/i.test(h) ? '.ats.b' : ats[i % 3]); if (/laidai|elektr|skydel/i.test(h)) await p.click('.ats:last-child'); await p.waitForFunction((n) => document.querySelector('.vedlys .sk')?.textContent !== n, n); }
   ok('užbaigus grįžta į apžiūros suvestinę', p.url().endsWith('/apziura'), await p.textContent('h1'));
   await p.screenshot({ path: join(ap, 'apziura-baigta.png'), fullPage: true });
-  await p.goto(`${url}#/b/${id}/klausimai`); await p.click('text=Kopijuoti viską'); const zin = await p.evaluate(() => navigator.clipboard.readText()); ok('klausimai nukopijuoti', zin.includes('1. ') && zin.length > 400, `${zin.length} ženklų`);
-  await p.goto(`${url}#/b/${id}/derybos`); await p.click('text=Kopijuoti žinutę'); const pas = await p.evaluate(() => navigator.clipboard.readText()); ok('radus pavojų žinutė prašo specialisto, o ne siūlo kainą', pas.includes('specialistas') && !pas.includes('€'));
+  await p.goto(`${url}#/b/${id}/klausimai`); await p.click('text=Kopijuoti viską'); const zin = await p.waitForFunction(() => window.__iskarpa).then(() => p.evaluate(() => { const t = window.__iskarpa; window.__iskarpa = ''; return t; })); ok('klausimai nukopijuoti', zin.includes('1. ') && zin.length > 400, `${zin.length} ženklų`);
+  await p.goto(`${url}#/b/${id}/derybos`); await p.click('text=Kopijuoti žinutę'); const pas = await p.waitForFunction(() => window.__iskarpa).then(() => p.evaluate(() => { const t = window.__iskarpa; window.__iskarpa = ''; return t; })); ok('radus pavojų žinutė prašo specialisto, o ne siūlo kainą', pas.includes('specialistas') && !pas.includes('€'));
   await p.goto(`${url}#/b/${id}/kaina`); const k2 = (await p.textContent('.didelis')).replace(/\u00a0/g, ' '); ok('apžiūra pakeitė tikrąją kainą', k2 !== kaina.replace(/\u00a0/g, ' '), `${kaina} -> ${k2}`);
   await p.goto(`${url}#/b/${id}/ataskaita`); const f1 = await siuntinys(() => p.click('text=Atsisiųsti PDF'), 'seimai.pdf'), t1 = execFileSync('pdftotext', ['-layout', f1, '-']).toString();
   ok('PDF be interneto, tekstas ir skaičiai kaip ekrane', t1.includes(k2) && t1.includes('šiaurinio kampo'), `${Math.round(statSync(f1).size / 1024)} KB`);

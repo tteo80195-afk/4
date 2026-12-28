@@ -54,11 +54,11 @@ export function siaurinimai(b: Bustas, f: Finansai, ik: Ikainiai, siemet = new D
     const e = eil('bukle')!;
     if (!b.remontoSamata && e.iki - e.nuo > 0) skaicius('remontas', 'Kiek meistras prašytų už bendrą remontą?', 'Nusiųskite meistrui PDF su nuotraukomis ir paprašykite sąmatos.', [e.nuo, (e.nuo + e.iki) / 2, e.iki], { pav: 'Meistro sąmata', vnt: '€', pvz: '12 000', i: (n) => ({ bustas: { remontoSamata: n } }) });
   }
-  const ap = apziurosPoveikis(b), blogi = rizika(b).blogi;
+  const ap = apziurosPoveikis(b, ik), blogi = rizika(b).blogi;
   for (const el of elementaiPagalTipa(b.tipas)) {
     const e = eil(el); if (!e) continue;
     const p = blogi.find((x) => x.elementas === el && !b.apziura[x.id]?.samata);
-    if (ap.elementai[el] === 'sena' && p) skaicius(`samata_${el}`, `Kiek kainuotų sutvarkyti: ${elementoPav(el).toLowerCase()}?`, 'Trūkumą jau radote. Paprašykite meistro sąmatos.', [e.nuo, (e.nuo + e.iki) / 2, e.iki], { pav: 'Meistro sąmata', vnt: '€', pvz: '2 000', i: (n) => ({ radinys: { id: p.id, p: { samata: n } } }) });
+    if ((ap.elementai[el] === 'sena' || ap.elementai[el] === 'gali') && p) skaicius(`samata_${el}`, `Kiek kainuotų sutvarkyti: ${elementoPav(el).toLowerCase()}?`, 'Trūkumą jau radote. Paprašykite meistro sąmatos.', [e.nuo, (e.nuo + e.iki) / 2, e.iki], { pav: 'Meistro sąmata', vnt: '€', pvz: '2 000', i: (n) => ({ radinys: { id: p.id, p: { samata: n } } }) });
     else if ((b.elementai[el] ?? 'nezinoma') === 'nezinoma' && !ap.elementai[el]) rinktis(el, KAS[el][0], KAS[el][1], [['Taip, tvarkinga', { bustas: { elementai: { ...b.elementai, [el]: 'pakeista' } } }], ['Ne, sena', { bustas: { elementai: { ...b.elementai, [el]: 'sena' } } }]]);
   }
   const sil = dabar.tk.laikotarpis[10].eilutes.eilutes.find((e) => e.id === 'sildymas')!;

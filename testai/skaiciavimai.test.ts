@@ -5,8 +5,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NUMATYTIEJI, TIK_ZINIAI } from '../src/skaiciai/ikainiai';
-import { augantiSuma, anuitetas, bendrija, galiPrisideti, pirkimoIslaidos, remontas, renovacija, renovacijosRizika, sildymas, sildymasMetams, tikrojiKaina } from '../src/skaiciai/kaina';
+import { augantiSuma, anuitetas, bendrija, galiPrisideti, ntKitas, ntMokestis, pirkimoIslaidos, remontas, renovacija, renovacijosRizika, sildymas, sildymasMetams, tikrojiKaina } from '../src/skaiciai/kaina';
 import { bankoTestas, bustoMenuo, imokosEilute, liekaGyventi, likutis, linijinis, maksPaskola, pagrindas, palukanosPer } from '../src/skaiciai/paskola';
+import { apziurosPoveikis } from '../src/apziura/rizika';
+import { skaityti, zemyn } from '../src/skaiciai/formatas';
 import { kiekSiulyti } from '../src/skaiciai/derybos';
 import { nuomaPriesPirkima } from '../src/skaiciai/nuoma';
 import { suvestine } from '../src/skaiciai/viskas';
@@ -120,7 +122,7 @@ describe('Viskas kartu', () => {
 });
 
 describe('Kiek siūlyti', () => {
-  const blogai = (...id: string[]) => Object.fromEntries(id.map((i) => [i, { atsakymas: 'blogai' as const }]));
+  const blogai = (...id: string[]) => Object.fromEntries(id.map((i) => [i, { atsakymas: 'blogai' as const, apimtis: 'viskas' as const }]));
   it('42. be radinių pasiūlymo nėra', () => expect(kiekSiulyti(butas(), ik, S).pasiulymas).toBeNull());
   it('43. langai, vonia ir elektra: 900+2 500+1 400 = 4 800 … 2 520+9 000+3 500 = 15 020', () => {
     const p = kiekSiulyti(butas({ apziura: blogai('langai', 'plyteles', 'skydelis') }), ik, S);
@@ -131,6 +133,15 @@ describe('Kiek siūlyti', () => {
     lygu(kiekSiulyti(butas({ apziura: { balkonas: { atsakymas: 'blogai', samata: 3000 } } }), ik, S).suma, 3000, 3000);
   });
   it('45. dvi žymės apie tą pačią elektrą skaičiuojamos vieną kartą', () => lygu(kiekSiulyti(butas({ apziura: blogai('skydelis', 'nuotekio_rele') }), ik, S).suma, 1400, 3500));
+  it('45a. vien nuotėkio relė: 40–150 €, ne visa instaliacija', () => { const x = butas({ apziura: { nuotekio_rele: { atsakymas: 'blogai' } } }); lygu(kiekSiulyti(x, ik, S).suma, 40, 150); expect(apziurosPoveikis(x, ik).elementai.elektra).toBeUndefined(); expect(apziurosPoveikis(x, ik).papildomi[0]).toMatchObject({ nuo: 40, iki: 150 }); });
+  it('45b. langai „smulku“: 0 € ir „be kainos“, tikrojoje kainoje langų keitimo nebėra', () => {
+    const x = butas({ apziura: { langai: { atsakymas: 'blogai', apimtis: 'smulku' } } }), d = kiekSiulyti(x, ik, S), p = apziurosPoveikis(x, ik);
+    expect(d.pasiulymas).toBeNull(); expect(d.argumentai[0].verte).toBeNull(); expect(p.beKainos.map((q) => q.id)).toEqual(['langai']); expect(remontas(x, ik, S, p.elementai).eilutes.map((e) => e.id)).not.toContain('langai');
+  });
+  it('45c. nežinau: nuo nulio iki viso, o su relės trūkumu nuo relės kainos', () => {
+    lygu(kiekSiulyti(butas({ apziura: { langai: { atsakymas: 'blogai' } } }), ik, S).suma, 0, 2520);
+    lygu(kiekSiulyti(butas({ apziura: { skydelis: { atsakymas: 'blogai', apimtis: 'nezinau' }, nuotekio_rele: { atsakymas: 'blogai' } } }), ik, S).suma, 40, 3500);
+  });
   it('46. kapitalinis remontas nurodytas: elektros antrą kartą neatimame', () => expect(kiekSiulyti(butas({ bukle: 'kapitalinis', apziura: blogai('skydelis') }), ik, S).pasiulymas).toBeNull());
 });
 
@@ -194,4 +205,21 @@ describe('Įkainių lentelė', () => {
   it('kiekvienas turi datą, tvarkingą ruožą ir šaltinį arba žymą „prielaida“', () => {
     for (const [id, x] of Object.entries(NUMATYTIEJI)) { expect(x.patikrinta, id).toMatch(/^20\d\d-\d\d-\d\d$/); expect(x.nuo, id).toBeLessThanOrEqual(x.iki); expect(x.prielaida || x.saltiniai.length > 0, id).toBe(true); }
   });
+});
+
+describe('NT mokestis (vadovo 14 užduotis) ir banko ribos (15)', () => {
+  const nt = (p: Partial<Bustas>) => ntMokestis(butas(p), ik);
+  it('120 000 nedeklaruota 140; 300 000 nedeklaruota 700; 500 000 deklaruota nuo 50', () => {
+    lygu(nt({ kaina: 120000, gyvens: 'ne' }), 140, 140); lygu(nt({ kaina: 300000, gyvens: 'ne' }), 700, 700); lygu(nt({ kaina: 500000, gyvens: 'taip' }), 50, 500); lygu(nt({ kaina: 400000, gyvens: 'taip' }), 0, 0);
+    lygu(nt({ kaina: 120000 }), 0, 140); lygu(nt({ kaina: 300000, mokestineVerte: 120000, gyvens: 'ne' }), 140, 140);
+  });
+  it('virš milijono: 300 + 800 + 1 200 + 3 200 + 1 % dalies virš', () => expect(ntKitas(1100000)).toBeCloseTo(300 + 800 + 1200 + 3200 + 1000, 6));
+  it('pajamos 2 000, kitos 200, 30 m.: rodome 133 000, tikslus 133 433', () => {
+    const f: Finansai = { ...TUSCI_FINANSAI, pajamos: 2000, kitosImokos: 200 }, t = bankoTestas(pagrindas(butas(), f, ik), f, ik)!;
+    expect(Math.floor(t.maks)).toBe(133433); expect(zemyn(t.maks)).toBe(133000); expect(t.maksKaina).toBeCloseTo(t.maks / 0.9, 6);
+    const g = { ...f, pradinis: 10000 }; expect(bankoTestas(pagrindas(butas(), g, ik), g, ik)!.maksKaina).toBeCloseTo(100000, 6);
+  });
+});
+describe('Skaičių skaitymas', () => {
+  it.each([['2.400', true, 2400], ['20.000', true, 20000], ['89.000,50', true, 89000.5], ['89 000 Eur', true, 89000], ['89,000', true, 89000], ['1.234.567', true, 1234567], ['12,5', true, 12.5], ['51,3 m²', false, 51.3], ['3,16 %', false, 3.16], ['3.156', false, 3.156], ['51.3', false, 51.3], ['abc', true, null], ['', true, null]] as const)('„%s“ (pinigai: %s) → %s', (a, p, n) => expect(skaityti(a, p)).toBe(n));
 });

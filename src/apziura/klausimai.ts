@@ -12,8 +12,8 @@ export function klausimai(b: Bustas): Klausimas[] {
   const k: Klausimas[] = [], t = numatytasTipas(b), r = rizika(b);
   const d = (grupe: string, id: string, tekstas: string, kodel?: string) => k.push({ id, tekstas, kodel, grupe });
   const A = 'Iš apžiūros';
-  for (const p of r.blogi) d(A, `b_${p.id}`, p.klausti, `Rasta: ${p.radinys.toLowerCase()}.`);
-  for (const p of r.nematyti) d(A, `n_${p.id}`, p.klausti, 'Apžiūroje pamatyti nepavyko.');
+  for (const p of r.blogi) d(A, `p_${p.id}`, p.klausti, `Rasta: ${p.radinys.toLowerCase()}.`);
+  for (const p of r.nematyti) d(A, `p_${p.id}`, p.klausti, 'Apžiūroje pamatyti nepavyko.');
   for (const s of isnarstyti(b.skelbimas).signalai.filter((x) => x.svoris >= 2)) d('Iš skelbimo', `s_${s.id}`, ({
     dalis: 'Kokia dalis parduodama ir ar yra notaro patvirtinta naudojimosi tvarka?', arestas: 'Ar turtas įkeistas arba areštuotas, kas ir kada tai panaikins?', neiregistruota: 'Kas neįregistruota arba nebaigta, ir ar tai sutvarkysite iki sandorio?',
     nuomininkai: 'Kada išsikels nuomininkai ir ar galite atsiųsti nuomos sutartį?', sodai: 'Ar pastatas registruotas gyvenamuoju, kas žiemą valo kelią?', patalpos: 'Kokia registruota patalpų paskirtis, ar galima deklaruoti gyvenamąją vietą?',

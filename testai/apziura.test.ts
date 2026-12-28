@@ -37,7 +37,7 @@ describe('Rizika', () => {
 describe('Klausimai', () => {
   it('„nematau“ ir „blogai“ atsiranda klausimuose ir žinutėje', () => {
     const x = b({ apziura: { rusys: { atsakymas: 'nematau' }, langai: { atsakymas: 'blogai' } } });
-    expect(klausimai(x).map((k) => k.id)).toEqual(expect.arrayContaining(['n_rusys', 'b_langai']));
+    expect(klausimai(x).map((k) => k.id)).toEqual(expect.arrayContaining(['p_rusys', 'p_langai']));
     expect(zinute(x)).toContain('Ar rūsys buvo užlietas');
   });
   it('naujas butas ir senas medinis namas gauna skirtingus sąrašus', () => {

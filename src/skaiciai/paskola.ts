@@ -159,5 +159,6 @@ export function bankoTestas(p: PaskolosPagrindas, f: Finansai, ik: Ikainiai) {
   const imoka = pirmaImoka(p.suma, proc, p.menesiu, f.budas);
   const maksImoka = Math.max(0, (f.pajamos * ik.dsti.iki) / 100 - kitos);
   const maks = f.budas === 'linijinis' ? maksImoka / (1 / p.menesiu + proc / 1200) : maksPaskola(maksImoka, proc, p.menesiu);
-  return { proc, imoka, dalis: ((imoka + kitos) / f.pajamos) * 100, riba: ik.dsti.iki, maksImoka, maks, telpa: imoka <= maksImoka + 0.005, inasasTinka: p.pradinis >= p.minimalus };
+  const pr = p.minProc / 100, maksKaina = f.pradinis === null ? maks / (1 - pr) : Math.min(maks + f.pradinis, f.pradinis / pr);
+  return { maksKaina, proc, imoka, dalis: ((imoka + kitos) / f.pajamos) * 100, riba: ik.dsti.iki, maksImoka, maks, telpa: imoka <= maksImoka + 0.005, inasasTinka: p.pradinis >= p.minimalus };
 }

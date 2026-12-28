@@ -7,7 +7,7 @@ import { kiekSiulyti } from './derybos';
 /** Visi vieno būsto rezultatai iš vienos vietos, kad ekranai, palyginimas ir PDF rodytų tą patį. */
 export function suvestine(b: Bustas, f: Finansai, ik: Ikainiai, siemet = new Date().getFullYear()) {
   const pg = pagrindas(b, f, ik);
-  const ap = apziurosPoveikis(b);
+  const ap = apziurosPoveikis(b, ik);
   const tk = tikrojiKaina(b, ik, siemet, pg.suma, ap.elementai, ap.papildomi, (n) => palukanuEilute(pg, f, n), f.jaunaSeima && f.eile === 'pirmas');
   const riz = rizika(b);
   const imoka = imokosEilute(pg, f.budas, 0, f);

@@ -4,7 +4,7 @@ import type { Ikainiai } from '../tipai';
 export const NUMATYTIEJI = failas.ikainiai as Ikainiai;
 export const IKAINIU_DATA = failas.versija;
 /** Rodomi dėl konteksto, bet į jokį skaičiavimą neįeina, todėl jų keisti neleidžiame. */
-export const TIK_ZINIAI = new Set(['derybu_nuolaida', 'renovacija_m2', 'renovacija_parama', 'fasadas_vata', 'cokolis', 'nt_mokestis_pagrindinis', 'euribor6', 'patikra', 'latakai', 'elektra', 'terminas']);
+export const TIK_ZINIAI = new Set(['derybu_nuolaida', 'renovacija_m2', 'renovacija_parama', 'fasadas_vata', 'cokolis', 'nt_mokestis_kitas', 'saskaita_senas', 'saskaita_renovuotas', 'euribor6', 'patikra', 'latakai', 'elektra', 'terminas']);
 export const IKAINIU_GRUPES = failas.grupes as { id: string; pav: string }[];
 
 /** Numatytieji įkainiai, pakeisti tais, kuriuos žmogus įrašė pats. */

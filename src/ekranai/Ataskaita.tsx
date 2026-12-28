@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Bustas, Finansai, Ikainiai } from '../tipai';
 import type { Suvestine } from '../skaiciai/viskas';
 import { ataskaita, type Blokas, type Kam } from '../ataskaita/modelis';
@@ -24,7 +24,10 @@ function B({ b }: { b: Blokas }) {
 }
 
 export function Ataskaita({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; ik: Ikainiai }) {
-  const [kam, nustKam] = useState<Kam>('seimai'), [paj, nustPaj] = useState(false), [dirba, nustD] = useState(false);
+  const [kam, nustKam] = useState<Kam>('seimai'), [paj, nustPaj] = useState(false), [dirba, nustD] = useState(false), [paruostas, nustPar] = useState<File | null>(null);
+  // Safari leidžia dalintis tik iš karto po paspaudimo: jei PDF ruošėsi per ilgai, prašome paspausti dar kartą.
+  const siusti = async (failas: File) => { try { await navigator.share({ files: [failas] }); nustPar(null); } catch (e) { if ((e as Error).name === 'NotAllowedError') nustPar(failas); else if ((e as Error).name !== 'AbortError') { atsisiusti(failas, failas.name); pranesti('PDF atsisiųstas.'); } } };
+  useEffect(() => nustPar(null), [kam, paj, b, f]);
   const a = useMemo(() => ataskaita(b, f, s, ik, kam, paj), [b, f, ik, kam, paj]);
   const daryti = async (dalintis: boolean) => {
     nustD(true);
@@ -33,9 +36,9 @@ export function Ataskaita({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestin
       const sriftai = await Promise.all(SRIFTAI.map(async (u) => iBase64(await (await fetch(u)).arrayBuffer()))) as [string, string];
       const blob = (await pdf(a, { sriftai, nuotrauka })).output('blob'), vardas = kam === 'meistrui' ? 'uzduotis-meistrui.pdf' : 'busto-patikra.pdf';
       const failas = new File([blob], vardas, { type: 'application/pdf' });
-      if (dalintis && navigator.canShare?.({ files: [failas] })) await navigator.share({ files: [failas] });
+      if (dalintis && navigator.canShare?.({ files: [failas] })) await siusti(failas);
       else { atsisiusti(blob, vardas); pranesti('PDF atsisiųstas.'); }
-    } catch (e) { if ((e as Error).name !== 'AbortError') pranesti('PDF padaryti nepavyko. Bandykite dar kartą.'); }
+    } catch { pranesti('PDF padaryti nepavyko. Bandykite dar kartą.'); }
     nustD(false);
   };
   return (
@@ -44,7 +47,7 @@ export function Ataskaita({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestin
         <Perjungiklis pav="Kam skirta" v={kam} keisti={nustKam} is={[['seimai', 'Šeimai'], ['meistrui', 'Meistrui']]} />
         <p class="pilka">{kam === 'seimai' ? 'Visi skaičiai, apžiūra, klausimai ir šaltiniai.' : 'Tik radiniai su nuotraukomis ir vieta sąmatai. Kainos ir jūsų pinigų čia nėra.'}</p>
         {kam === 'seimai' && f.pajamos !== null && <label class="varnele"><input type="checkbox" checked={paj} onChange={(e) => nustPaj(e.currentTarget.checked)} /><span>Įdėti mano pajamas ir banko testą</span></label>}
-        <div class="eile"><button class="myg pagr" disabled={dirba} onClick={() => daryti(false)}>{dirba ? 'Ruošiama…' : 'Atsisiųsti PDF'}</button>{'canShare' in navigator && <button class="myg" disabled={dirba} onClick={() => daryti(true)}>Siųsti PDF</button>}</div>
+        <div class="eile"><button class="myg pagr" disabled={dirba} onClick={() => daryti(false)}>{dirba ? 'Ruošiama…' : 'Atsisiųsti PDF'}</button>{'canShare' in navigator && <button class="myg" disabled={dirba} onClick={() => (paruostas ? siusti(paruostas) : daryti(true))}>{paruostas ? 'PDF paruoštas: siųsti' : 'Siųsti PDF'}</button>}</div>
       </div>
       <article class="blokas popierius tarpai" aria-label="Ataskaitos peržiūra"><div><p class="dyd">{a.antraste}</p><p class="pilka maza">{a.po} · {a.data}</p></div>{a.blokai.map((x, i) => <B key={i} b={x} />)}</article>
       <Atsakomybe />

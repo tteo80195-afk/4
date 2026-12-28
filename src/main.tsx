@@ -25,10 +25,11 @@ import { Klausimai } from './ekranai/Klausimai';
 const MENIU: [string, string][] = [['kaina', 'Kaina'], ['paskola', 'Paskola'], ['apziura', 'Apžiūra'], ['klausimai', 'Klausimai'], ['derybos', 'Kiek siūlyti'], ['nuoma', 'Pirkti ar nuomotis'], ['ataskaita', 'PDF ataskaita'], ['duomenys', 'Duomenys'], ['daugiau', 'Daugiau']];
 const TELEFONE = ['kaina', 'paskola', 'apziura', 'klausimai', 'daugiau'];
 
-let naujaVersija: (f: () => void) => void = () => {};
+let laukia: (() => void) | null = null, perpiesti = () => {};
+const naujaVersija = (f: () => void) => { laukia = f; perpiesti(); };
 function Atnaujinimas() {
-  const [f, nust] = useState<(() => void) | null>(null);
-  useEffect(() => { naujaVersija = (x) => nust(() => x); }, []);
+  const [, nust] = useState(0), f = laukia;
+  useEffect(() => { perpiesti = () => nust((x) => x + 1); perpiesti(); return () => { perpiesti = () => {}; }; }, []);
   return f && <p class="pastaba eile" style="justify-content:space-between;margin-bottom:16px">Yra nauja programos versija.<button class="myg" onClick={f}>Atnaujinti</button></p>;
 }
 
@@ -50,17 +51,19 @@ function Programa() {
   else if (a === 'b' && !b) vidus = <div class="tarpai"><h1>Tokio būsto nėra</h1><p>Gal jį ištrynėte arba atidarėte nuorodą kitame įrenginyje.</p><a class="myg" href="#/">Mano būstai</a></div>;
   else if (b) {
     if (ek === 'tekstas') vidus = <Naujas id={b.id} />;
-    else if (ek === 'vedlys') vidus = <Vedlys key={p2} b={b} rezimas={(p1 === 'visi' ? 'visi' : 'butini') as Rezimas} id={p2} />;
+    else if (ek === 'vedlys') vidus = <Vedlys key={p2} b={b} rezimas={(p1 === 'visi' || p1 === 'likusios' ? p1 : 'butini') as Rezimas} id={p2} />;
     else {
       meniu = true;
       if (ek === 'daugiau') vidus = <Daugiau b={b} />;
       else if (ek === 'klausimai') vidus = <Klausimai b={b} />;
       else if (ek === 'apziura') vidus = <Apziura b={b} riz={rizika(b)} />;
-      else if (ek === 'duomenys' || truksta(b).length) vidus = <Duomenys key={b.id} b={b} />;
+      else if (ek === 'duomenys') vidus = <Duomenys key={b.id} b={b} />;
+      // Ne forma: kitaip įrašius pirmą skaitmenį ekranas peršoktų į rezultatą.
+      else if (truksta(b).length) vidus = <div class="blokas tarpai"><h1>Dar trūksta duomenų</h1><p>Įrašykite: {truksta(b).join(' ir ')}. Tada bus galima skaičiuoti.</p><a class="myg pagr" href={`#/b/${b.id}/duomenys`}>Įrašyti duomenis</a></div>;
       else {
         const sv = suvestine(b, s.finansai, s.ik);
-        vidus = ek === 'paskola' ? <Paskola s={sv} f={s.finansai} ik={s.ik} /> : ek === 'derybos' ? <Derybos b={b} s={sv} /> : ek === 'nuoma' ? <Nuoma b={b} f={s.finansai} s={sv} ik={s.ik} />
-          : ek === 'ataskaita' ? <Ataskaita b={b} f={s.finansai} s={sv} ik={s.ik} /> : <Kaina b={b} f={s.finansai} s={sv} ik={s.ik} />;
+        vidus = ek === 'paskola' ? <Paskola s={sv} f={s.finansai} ik={s.ik} /> : ek === 'derybos' ? <Derybos key={b.id} b={b} s={sv} /> : ek === 'nuoma' ? <Nuoma b={b} f={s.finansai} s={sv} ik={s.ik} />
+          : ek === 'ataskaita' ? <Ataskaita b={b} f={s.finansai} s={sv} ik={s.ik} /> : <Kaina key={b.id} b={b} f={s.finansai} s={sv} ik={s.ik} />;
       }
     }
   } else vidus = <Pradzia />;
@@ -87,9 +90,13 @@ ikelti();
 render(<Programa />, document.getElementById('app')!);
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   const buvo = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('./sw.js').then((r) => r.addEventListener('updatefound', () => {
-    const n = r.installing;
-    n?.addEventListener('statechange', () => { if (n.state === 'installed' && buvo) naujaVersija(() => n.postMessage('atnaujinti')); });
-  })).catch(() => {});
+  navigator.serviceWorker.register('./sw.js').then((r) => {
+    const siulyti = (n: ServiceWorker) => naujaVersija(() => n.postMessage('atnaujinti'));
+    if (r.waiting && buvo) siulyti(r.waiting);
+    r.addEventListener('updatefound', () => {
+      const n = r.installing;
+      n?.addEventListener('statechange', () => { if (n.state === 'installed' && buvo) siulyti(n); });
+    });
+  }).catch(() => {});
   if (buvo) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
 }

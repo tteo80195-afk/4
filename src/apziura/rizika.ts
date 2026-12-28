@@ -1,6 +1,12 @@
-import type { Bustas, Eilute, ElementoBusena, Elementas } from '../tipai';
+import type { Apimtis, Bustas, Eilute, ElementoBusena, Elementas, Ikainiai } from '../tipai';
 import { APIMA, elementaiPagalTipa } from '../skaiciai/kaina';
 import { punktaiBustui, type Punktas } from './punktai';
+
+/** Darbo apimtis svarbi tik ten, kur turime viso elemento kainą. */
+export const apimtis = (b: Bustas, p: Punktas): Apimtis => b.apziura[p.id]?.apimtis ?? 'nezinau';
+export const klausiaApimties = (p: Punktas) => !!p.elementas && !p.darbas && p.svoris < 3;
+/** Smulkus darbas (nuotėkio relė) atskirai neskaičiuojamas, jei vis tiek keisime visą elementą. */
+export const ieinaIDidesni = (b: Bustas, p: Punktas, blogi: Punktas[]) => blogi.some((x) => x !== p && !x.darbas && x.elementas === p.elementas && (b.apziura[x.id]?.samata || apimtis(b, x) !== 'smulku'));
 
 export type Lygis = 'neaisku' | 'maza' | 'vidutine' | 'didele';
 export interface Rizika {
@@ -19,7 +25,7 @@ export function rizika(b: Bustas): Rizika {
     blogi, nematyti: pagal('nematau'), neatsakyti: pagal(undefined), viso: p.length, patikrinta: p.filter(matyta).length,
     butinu: but.length, butinuPatikrinta: but.filter(matyta).length,
   };
-  const rimti = blogi.filter((x) => x.svoris === 3), taskai = blogi.reduce((a, x) => a + x.svoris, 0);
+  const rimti = blogi.filter((x) => x.svoris === 3), taskai = blogi.reduce((a, x) => a + (klausiaApimties(x) && apimtis(b, x) === 'smulku' ? 1 : x.svoris), 0);
   // Rimtas radinys svarbus iš karto; gerą išvadą leidžiame tik pamačius daugumą būtiniausių vietų.
   if (rimti.length) return { ...r, lygis: 'didele', pav: 'Sustokite: reikia specialisto', kodel: `${rimti[0].radinys}. Avanso nemokėkite, kol specialistas neįvertino.` };
   if (taskai >= 10) return { ...r, lygis: 'didele', pav: 'Didelė rizika', kodel: 'Rimtų požymių nėra, bet trūkumų daug, kartu jie kainuos brangiai.' };
@@ -29,17 +35,30 @@ export function rizika(b: Bustas): Rizika {
 }
 
 /** Kaip apžiūra pakeičia tikrąją kainą: seni elementai ir žmogaus įrašytos meistrų sąmatos. Savo kainų neišgalvojame. */
-export function apziurosPoveikis(b: Bustas): { elementai: Partial<Record<Elementas, ElementoBusena>>; papildomi: Eilute[]; beKainos: Punktas[] } {
+export function apziurosPoveikis(b: Bustas, ik: Ikainiai): { elementai: Partial<Record<Elementas, ElementoBusena>>; papildomi: Eilute[]; beKainos: Punktas[] } {
   const elementai: Partial<Record<Elementas, ElementoBusena>> = {};
-  const papildomi: Eilute[] = [], beKainos: Punktas[] = [], gali = elementaiPagalTipa(b.tipas);
-  for (const p of rizika(b).blogi) {
-    const s = b.apziura[p.id]?.samata;
-    if (s && p.elementas && APIMA[b.bukle]?.includes(p.elementas)) continue; // jau yra bendrame remonte
+  const papildomi: Eilute[] = [], beKainos: Punktas[] = [], gali = elementaiPagalTipa(b.tipas), sum = new Set<Elementas>();
+  const { blogi } = rizika(b);
+  for (const p of blogi) {
+    const s = b.apziura[p.id]?.samata, el = p.elementas;
+    if (s && el && APIMA[b.bukle]?.includes(el)) continue; // jau yra bendrame remonte
     if (s) {
       papildomi.push({ id: `samata_${p.id}`, pav: p.radinys, vnt: '€', nuo: s, iki: s, formule: 'jūsų įrašyta meistro sąmata', zingsniai: [{ pav: 'Iš apžiūros', reiksme: p.klausimas }], ikainiai: [] });
-      if (p.elementas) elementai[p.elementas] = 'pakeista'; // sąmata pakeičia mūsų ruožą
-    } else if (p.elementas && gali.includes(p.elementas)) elementai[p.elementas] ??= 'sena';
-    else beKainos.push(p);
+      if (el && !p.darbas) sum.add(el); // sąmata pakeičia mūsų ruožą
+    } else if (p.darbas) { if (b.bukle !== 'nezinoma' && !APIMA[b.bukle]?.includes(el!) && !ieinaIDidesni(b, p, blogi)) papildomi.push(darboEilute(p, ik)); }
+    else if (el && gali.includes(el)) {
+      const a = apimtis(b, p);
+      if (a === 'smulku') beKainos.push(p);
+      else if (a === 'viskas') elementai[el] = 'sena';
+      else elementai[el] ??= 'gali';
+    } else beKainos.push(p);
+  }
+  for (const el of sum) elementai[el] = 'pakeista';
+  // Patys pamatėte, kad tvarkinga: keisti dabar nereikia. Žmogaus įrašas duomenyse svarbiau.
+  for (const el of gali) {
+    const p = punktaiBustui(b).filter((x) => x.elementas === el && x.irodo);
+    if (p.length && !elementai[el] && (b.elementai[el] ?? 'nezinoma') === 'nezinoma' && p.every((x) => { const r = b.apziura[x.id]; return r?.atsakymas === 'gerai' || (r?.atsakymas === 'blogai' && r.apimtis === 'smulku'); })) elementai[el] = 'tvarkinga';
   }
   return { elementai, papildomi, beKainos };
 }
+export const darboEilute = (p: Punktas, ik: Ikainiai): Eilute => ({ id: `darbas_${p.id}`, pav: p.radinys, vnt: '€', nuo: ik[p.darbas!].nuo, iki: ik[p.darbas!].iki, formule: 'viena suma už darbą su medžiagomis', zingsniai: [{ pav: 'Iš apžiūros', reiksme: p.klausimas }], ikainiai: [p.darbas!] });

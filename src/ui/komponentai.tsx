@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Eilute, Grupe, Ikainis, Intervalas } from '../tipai';
 import { apvalinti, intervalas, intervalasTiksliai, skaicius, skaityti } from '../skaiciai/formatas';
 
@@ -119,23 +119,26 @@ export function Rulete({ kaina, i, kainosPav = 'Skelbime' }: { kaina: number; i:
 }
 
 // ---------- Formos ----------
-export function SkLaukas({ pav, vnt, v, keisti, pagalba, pvz, nulis, klaida, po = 2 }: { pav: string; vnt?: string; v: number | null; keisti: (n: number | null) => void; pagalba?: ComponentChildren; pvz?: string; nulis?: boolean; klaida?: string | null; po?: number }) {
+export function SkLaukas({ pav, vnt, v, keisti, pagalba, pvz, nulis, klaida, po = 2, maks }: { pav: string; vnt?: string; v: number | null; keisti: (n: number | null) => void; pagalba?: ComponentChildren; pvz?: string; nulis?: boolean; klaida?: string | null; po?: number; /** Didesnio skaičiaus nepriimame ir tai pasakome */ maks?: number }) {
   const id = useId();
   const rodyk = (n: number | null) => (n === null ? '' : po === 0 && n < 10000 ? String(n) : String(+n.toFixed(po)).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d)(?:,|$))/g, ' '));
   const [t, nust] = useState(rodyk(v));
   const paskutinis = useRef(v);
-  useEffect(() => { if (v !== paskutinis.current) { paskutinis.current = v; nust(rodyk(v)); } }, [v]);
-  const n = skaityti(t), bloga = t.trim() !== '' && n === null;
+  // Iš karto po piešimo, o ne vėliau: kitaip greitai rašant pavėlavęs senas skaičius ištrintų naują ženklą.
+  useLayoutEffect(() => { if (v !== paskutinis.current) { paskutinis.current = v; nust(rodyk(v)); } }, [v]);
+  const skaito = (s: string) => skaityti(s, !!vnt?.startsWith('€'));
+  const n = skaito(t), bloga = t.trim() !== '' && n === null, perDaug = maks !== undefined && n !== null && n > maks;
+  const zinia = bloga ? 'Įrašykite tik skaičių, pvz., 89 000.' : perDaug ? `Daugiausia ${rodyk(maks!)}. Palikome ankstesnį skaičių.` : klaida;
   return (
     <div class="laukas">
       <label for={id}>{pav}</label>
       <div class="ivestis">
-        <input id={id} inputMode="decimal" autoComplete="off" value={t} placeholder={pvz} aria-invalid={bloga || !!klaida} aria-describedby={`${id}p`}
-          onInput={(e) => { const s = e.currentTarget.value; nust(s); const m = skaityti(s); if (s.trim() === '' || m !== null) { const g = m === 0 && !nulis ? null : m; paskutinis.current = g; keisti(g); } }}
+        <input id={id} inputMode="decimal" autoComplete="off" value={t} placeholder={pvz} aria-invalid={!!zinia} aria-describedby={`${id}p`}
+          onInput={(e) => { const s = e.currentTarget.value; nust(s); const m = skaito(s); if ((s.trim() === '' || m !== null) && !(maks !== undefined && m !== null && m > maks)) { const g = m === 0 && !nulis ? null : m; paskutinis.current = g; keisti(g); } }}
           onBlur={() => { if (!bloga) nust(rodyk(n)); }} />
         {vnt && <span>{vnt}</span>}
       </div>
-      <div id={`${id}p`}>{bloga || klaida ? <p class="klaida-t">{bloga ? 'Įrašykite tik skaičių, pvz., 89 000.' : klaida}</p> : pagalba ? <p class="pagalba">{pagalba}</p> : null}</div>
+      <div id={`${id}p`}>{zinia ? <p class="klaida-t">{zinia}</p> : pagalba ? <p class="pagalba">{pagalba}</p> : null}</div>
     </div>
   );
 }

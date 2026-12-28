@@ -56,6 +56,7 @@ describe('Kryptis: blogesnė sąlyga niekada negerina rezultato (10 būstų)', (
   blogyn('remonto sąmata', [1000, 9000, 40000].map((remontoSamata) => ({ b: { remontoSamata } })));
   blogyn('kainų brangimas', [0, 2, 5].map((iki) => ({ ik: { kainu_augimas: { nuo: 0, iki } } })));
   blogyn('kitų paskolų įmokos', [0, 200, 900].map((kitosImokos) => ({ f: { kitosImokos } })));
+  for (const id of ['langai', 'skydelis', 'plyteles', 'karstas_vanduo'] as const) blogyn(`apimtis: ${id}`, [{ b: { apziura: { [id]: { atsakymas: 'gerai' } } } }, ...(['smulku', 'nezinau', 'viskas'] as const).map((apimtis) => ({ b: { apziura: { [id]: { atsakymas: 'blogai' as const, apimtis } } } }))]);
   it('kiekvienas pažymėtas trūkumas nepigina būsto, nemažina rizikos ir nedidina siūlomos kainos', () => {
     const L = ['maza', 'neaisku', 'vidutine', 'didele'];
     for (const [v, p] of B) for (const x of punktaiBustui(naujasBustas(p))) {

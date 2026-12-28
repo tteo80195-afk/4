@@ -2,7 +2,7 @@
 Paleidimas: git show origin/uzduotys:DUOMENYS/ikainiai.json | python3 irankiai/perkelti-duomenis.py
 Mūsų papildomi įkainiai lieka; sutampantys id perrašomi, išskyrus SKIRIASI (priežastys SPRENDIMAI.md)."""
 import json, sys
-SKIRIASI = {'euribor6', 'renovacija_imoka'}
+SKIRIASI = {'euribor6'}
 PASTABOS = {  # vadovo darbinės pastabos, perrašytos žmogui, kuris skaito įkainių puslapį
     'notaras_pirkimas': 'Mažesnis skaičius be PVM, didesnis su 21 % PVM.',
     'notaras_hipoteka': 'Mažesnis skaičius be PVM, didesnis su 21 % PVM. Jauna šeima už pirmą būstą iki 120 000 € nemoka.',
@@ -23,7 +23,12 @@ PASTABOS = {  # vadovo darbinės pastabos, perrašytos žmogui, kuris skaito įk
     'elektra_m2': 'Mažesnis skaičius: vieno rangovo kaina už m². Didesnis: viso buto kaina, padalyta iš ploto.',
     'vonia': 'Didesnė kaina be PVM.',
     'stogas_m2': 'Gegnių keitimas atskirai. Šiferyje gali būti asbesto: jį šalina tik licencijuoti vežėjai.',
-    'nt_mokestis_pagrindinis': 'Iki 450 000 € vertės mokesčio nėra, jei būste deklaravote gyvenamąją vietą. Savivaldybė gali taikyti iki 1 %. Su VMI nesutikrinta.',
+    'nt_mokestis_pagrindinis': 'Iki 450 000 € mokestinės vertės mokesčio nėra. Kol savivaldybė tarifo nenustatė, taikoma 0,1 %. Mokestinę vertę nustato Registrų centras, ji nelygi kainai.',
+    'nt_mokestis_kitas': 'Visų jūsų būstų, kuriuose gyvenamosios vietos nedeklaravote, vertės sudedamos. Iki 50 000 € mokesčio nėra, toliau 0,2 %, nuo 200 000 € 0,4 %, nuo 400 000 € 0,6 %, nuo 600 000 € 0,8 %, nuo 1 000 000 € 1 %.',
+    'nuotekio_rele': 'Pats prijungimas kainuoja 8–30 €. Relės kaina, atvykimas ir galimas skydelio pertvarkymas yra prielaida.',
+    'saskaita_senas': 'Lapkričio–kovo sąskaitų vidurkis: pernai ir šią, šaltesnę, žiemą. Padeda pasitikrinti, į sumas neįeina.',
+    'saskaita_renovuotas': 'Lapkričio–kovo sąskaitų vidurkis: pernai ir šią, šaltesnę, žiemą. Padeda pasitikrinti, į sumas neįeina.',
+    'renovacija_imoka': 'Suskaičiuota: kaina po paramos, 20 metų, 3 % palūkanos. Jos fiksuotos tik 5 metus, todėl viršus pakeltas. Seniau renovuotuose namuose įmoka 0,6–1,6 €/m².',
     'kwh_naujas': 'Skaičiuojama iš mėnesio sąnaudų: nuo 5 pilnų šildymo mėnesių iki 6 (su spaliu ir balandžiu). Mėnesių skaičius yra prielaida.',
     'kwh_vidutinis': 'Skaičiuojama iš mėnesio sąnaudų: nuo 5 pilnų šildymo mėnesių iki 6 (su spaliu ir balandžiu). Mėnesių skaičius yra prielaida.',
     'kwh_senas': 'Skaičiuojama iš mėnesio sąnaudų: nuo 5 pilnų šildymo mėnesių iki 6 (su spaliu ir balandžiu). Mėnesių skaičius yra prielaida.',
@@ -34,8 +39,8 @@ PASTABOS = {  # vadovo darbinės pastabos, perrašytos žmogui, kuris skaito įk
     'siluma_siauliai': 'Mažesnis skaičius: praėjusio sezono vidurkis. Didesnis: blogiausia šio sezono prognozė (VERT). Abu su 21 % PVM.',
     'siluma_panevezys': 'Mažesnis skaičius: praėjusio sezono vidurkis. Didesnis: blogiausia šio sezono prognozė (VERT). Abu su 21 % PVM.',
 }
-GRUPES = [('pirkimas', ('notaras', 'rc_', 'vertinimas', 'banko', 'draudimas', 'patikra', 'nt_')),
-          ('siluma', ('siluma', 'kwh', 'en_', 'naud', 'sil_', 'kainu_augimas', 'saskaitos')),
+GRUPES = [('pirkimas', ('notaras', 'rc_', 'vertinimas', 'banko', 'draudimas', 'patikra', 'nt_', 'nt_mokestis')),
+          ('siluma', ('siluma', 'kwh', 'en_', 'naud', 'sil_', 'kainu_augimas', 'saskait')),
           ('namas', ('renovacija', 'bendrija', 'namo_')),
           ('paskola', ('dsti', 'inasas', 'terminas', 'euribor', 'marza', 'gyvenimas', 'kiti_')),
           ('nuoma', ('nuomos', 'busto_', 'kapitalo', 'pardavimo', 'derybu')), ('remontas', ('',))]

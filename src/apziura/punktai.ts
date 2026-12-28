@@ -27,6 +27,10 @@ export interface Punktas {
   zyma: string;
   /** Darbas, kurio kainą turime įkainiuose. Jei nėra, kainos neišgalvojame. */
   elementas?: Elementas;
+  /** Jei čia „gerai“ arba tik smulkmena, viso elemento dabar keisti nereikia */
+  irodo?: boolean;
+  /** Pavienis smulkus darbas su sava kaina įkainiuose; į viso elemento keitimą jis įeina */
+  darbas?: string;
 }
 
 export const VIETOS: { id: Vieta; pav: string; patarimas: string }[] = [
@@ -80,7 +84,7 @@ export const PUNKTAI: Punktas[] = [
   { id: 'lietvamzdziai', vieta: 'kiemas', butina: true, svoris: 2, piesinys: 'medinis', zyma: 'lietvamzdis', tipai: ['medinis', 'karkasinis', 'murinis', 'naujas'], bustas: 'namas',
     klausimas: 'Ar latakai sveiki ir vanduo teka nuo namo?', kaip: 'Pažiūrėkite į latakų sandūras ir į žemę po lietvamzdžiu. Prie sienos neturi stovėti balos.',
     radinys: 'Netvarkingi latakai, vanduo teka prie namo', blogai: 'Vanduo plauna pamatus ir drėkina sienas.', klausti: 'Kur nuvedamas lietaus vanduo, ar yra drenažas?' },
-  { id: 'stogas_lauke', vieta: 'kiemas', butina: true, svoris: 2, piesinys: 'palepe', zyma: 'danga', bustas: 'namas', elementas: 'stogas',
+  { id: 'stogas_lauke', vieta: 'kiemas', butina: true, svoris: 2, piesinys: 'palepe', zyma: 'danga', bustas: 'namas', elementas: 'stogas', irodo: true,
     klausimas: 'Ar stogas lygus, be lopų ir samanų?', kaip: 'Pažiūrėkite iš toliau, ar kraigas neįlinkęs. Seno šiferio nelaužykite: jame gali būti asbesto.',
     radinys: 'Nusidėvėjusi stogo danga', blogai: 'Stogo keitimas yra vienas brangiausių darbų.', klausti: 'Kiek metų stogo dangai, ar ji keista?' },
   { id: 'naujas_fasadas', vieta: 'kiemas', butina: true, svoris: 2, piesinys: 'naujas', zyma: 'fasadas', tipai: ['naujas'],
@@ -101,7 +105,7 @@ export const PUNKTAI: Punktas[] = [
   { id: 'skydelis', vieta: 'koridorius', butina: true, svoris: 2, piesinys: 'skydine', zyma: 'automatai', elementas: 'elektra',
     klausimas: 'Ar skydelyje automatiniai jungikliai, be apdegimo žymių?', kaip: 'Atidarykite dureles ir tik pažiūrėkite. Keraminiai kamščiai reiškia seną instaliaciją.',
     radinys: 'Sena elektros instaliacija', blogai: 'Instaliaciją reikės keisti, ypač jei bus kaitlentė.', klausti: 'Ar keista visa elektros instaliacija, ar tik lizdai?' },
-  { id: 'nuotekio_rele', vieta: 'koridorius', butina: false, svoris: 2, piesinys: 'skydine', zyma: 'rele', elementas: 'elektra',
+  { id: 'nuotekio_rele', vieta: 'koridorius', butina: false, svoris: 2, piesinys: 'skydine', zyma: 'rele', elementas: 'elektra', darbas: 'nuotekio_rele',
     klausimas: 'Ar yra nuotėkio relė su mygtuku „T“?', kaip: 'Ieškokite platesnio jungiklio su „T“ arba „Test“ mygtuku. Jo nespauskite be savininko.',
     radinys: 'Nėra nuotėkio relės', blogai: 'Vonioje ir virtuvėje nėra apsaugos nuo srovės.', klausti: 'Ar vonios ir virtuvės lizdai apsaugoti nuotėkio rele?' },
   { id: 'aliuminis', vieta: 'koridorius', butina: false, svoris: 2, piesinys: 'skydine', zyma: 'laidai', tipai: ['blokinis', 'murinis'], elementas: 'elektra',
@@ -116,7 +120,7 @@ export const PUNKTAI: Punktas[] = [
   { id: 'po_plautuve', vieta: 'virtuve', butina: false, svoris: 1, piesinys: 'virtuve', zyma: 'plautuve',
     klausimas: 'Ar po plautuve sausa?', kaip: 'Atidarykite spintelę ir perbraukite ranka per sifoną ir spintelės dugną.',
     radinys: 'Drėgna po plautuve', blogai: 'Laša sifonas arba sandūros, gali būti supuvęs baldas ir grindys.', klausti: 'Ar buvo užlieti kaimynai apačioje?' },
-  { id: 'plyteles', vieta: 'vonia', butina: true, svoris: 2, piesinys: 'vonia', zyma: 'plyteles', elementas: 'vonia',
+  { id: 'plyteles', vieta: 'vonia', butina: true, svoris: 2, piesinys: 'vonia', zyma: 'plyteles', elementas: 'vonia', irodo: true,
     klausimas: 'Ar plytelės laikosi tvirtai, siūlės be juodų dėmių?', kaip: 'Pabelskite į plyteles prie dušo ir pažiūrėkite po vonia. Duslus garsas reiškia, kad plytelė atšokusi.',
     radinys: 'Atšokusios plytelės, drėgna vonia', blogai: 'Po plytelėmis gali būti drėgmė, vonią reikės perdaryti.', klausti: 'Ar daryta vonios hidroizoliacija ir kada?' },
   { id: 'trauka', vieta: 'vonia', butina: true, svoris: 2, piesinys: 'vonia', zyma: 'ventiliacija',
@@ -128,7 +132,7 @@ export const PUNKTAI: Punktas[] = [
   { id: 'kampai', vieta: 'kambariai', butina: true, svoris: 2, piesinys: 'kambarys', zyma: 'kampas',
     klausimas: 'Ar lauko sienų kampai sausi, be tamsių dėmių?', kaip: 'Pažiūrėkite už spintos ir užuolaidų, palieskite sieną. Ar nudažyta tik viena siena?',
     radinys: 'Drėgmė arba pelėsis kampuose', blogai: 'Šalta siena arba blogas vėdinimas. Uždažytas pelėsis grįžta per vieną žiemą.', klausti: 'Ar kampuose buvo pelėsio, kaip ir kada jis pašalintas?' },
-  { id: 'langai', vieta: 'kambariai', butina: true, svoris: 2, piesinys: 'langas', zyma: 'remas', elementas: 'langai',
+  { id: 'langai', vieta: 'kambariai', butina: true, svoris: 2, piesinys: 'langas', zyma: 'remas', elementas: 'langai', irodo: true,
     klausimas: 'Ar visi langai lengvai užsidaro ir nepučia?', kaip: 'Atidarykite kiekvieną. Prispauskite lange popieriaus lapą: jei išslysta lengvai, langas nesandarus.',
     radinys: 'Nesandarūs arba seni langai', blogai: 'Langus reikės reguliuoti arba keisti.', klausti: 'Kelinti metai langams, ar jie reguliuoti?' },
   { id: 'rasa', vieta: 'kambariai', butina: false, svoris: 1, piesinys: 'langas', zyma: 'stiklas',
@@ -176,16 +180,16 @@ export const PUNKTAI: Punktas[] = [
   { id: 'rusio_vamzdziai', vieta: 'rusys', butina: false, svoris: 2, piesinys: 'rusys', zyma: 'vamzdis', tipai: ['blokinis', 'murinis'], bustas: 'butas',
     klausimas: 'Ar vamzdžiai rūsyje be rūdžių ir apkabų?', kaip: 'Nauji vamzdžiai plastikiniai arba blizgūs ir apšiltinti.',
     radinys: 'Seni bendri vamzdžiai rūsyje', blogai: 'Namui teks keisti magistralinius vamzdžius iš bendrų pinigų.', klausti: 'Ar bendrijos darbų plane numatytas vamzdynų keitimas?' },
-  { id: 'palepe', vieta: 'rusys', butina: true, svoris: 2, piesinys: 'palepe', zyma: 'gegnes', bustas: 'namas', elementas: 'stogas',
+  { id: 'palepe', vieta: 'rusys', butina: true, svoris: 2, piesinys: 'palepe', zyma: 'gegnes', bustas: 'namas', elementas: 'stogas', irodo: true,
     klausimas: 'Ar palėpėje sausa, pro dangą nešviečia dangus?', kaip: 'Pašvieskite į gegnes ir šiltinimą: ar nėra vandens dėmių ir šlapios vatos.',
     radinys: 'Stogas leidžia vandenį', blogai: 'Reikės keisti dangą, o gal ir dalį gegnių.', klausti: 'Ar stogas tekėjo, kas ir kada taisyta?' },
   { id: 'kaminas', vieta: 'rusys', butina: true, svoris: 3, piesinys: 'palepe', zyma: 'kaminas', bustas: 'namas',
     klausimas: 'Ar kaminas be plyšių ir suodžių dėmių?', kaip: 'Apžiūrėkite kaminą palėpėje: medis neturi prie jo liestis. Jei kamino nėra, praleiskite.',
     radinys: 'Įtrūkęs kaminas', blogai: 'Gaisro ir apsinuodijimo pavojus.', klausti: 'Ar turite kaminkrėčio aktą?' },
-  { id: 'katilas', vieta: 'katiline', butina: true, svoris: 2, piesinys: 'katiline', zyma: 'katilas', bustas: 'namas', elementas: 'katilas',
+  { id: 'katilas', vieta: 'katiline', butina: true, svoris: 2, piesinys: 'katiline', zyma: 'katilas', bustas: 'namas', elementas: 'katilas', irodo: true,
     klausimas: 'Ar šildymo įrenginys jaunesnis nei 12 metų ir prižiūrėtas?', kaip: 'Nufotografuokite lentelę su metais ir modeliu. Paprašykite priežiūros įrašų.',
     radinys: 'Senas šildymo įrenginys', blogai: 'Įrenginį greitai teks keisti.', klausti: 'Kas prižiūri katilą ar siurblį, kada paskutinį kartą?' },
-  { id: 'nuotekos', vieta: 'katiline', butina: true, svoris: 2, piesinys: 'sklypas', zyma: 'vanduo', bustas: 'namas', elementas: 'nuotekos',
+  { id: 'nuotekos', vieta: 'katiline', butina: true, svoris: 2, piesinys: 'sklypas', zyma: 'vanduo', bustas: 'namas', elementas: 'nuotekos', irodo: true,
     klausimas: 'Ar vanduo ir nuotekos prijungti prie miesto tinklų arba tvarkingi?', kaip: 'Paklauskite, kur teka nuotekos, ir paprašykite vandens tyrimo.',
     radinys: 'Netvarkingas vanduo arba nuotekos', blogai: 'Reikės naujo gręžinio ar valymo įrenginio.', klausti: 'Ar turite vandens tyrimą ir nuotekų įrenginio dokumentus?' },
   { id: 'triuksmas', vieta: 'aplinka', butina: false, svoris: 1, piesinys: 'sklypas', zyma: 'kelias',

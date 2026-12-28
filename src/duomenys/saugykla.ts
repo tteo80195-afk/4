@@ -19,19 +19,34 @@ export function naujasBustas(p: Partial<Bustas> = {}): Bustas {
     id: naujasId(), sukurta: d, pakeista: d, pavadinimas: '', tipas: 'butas', kaina: null, plotas: null, metai: null, kambariai: null,
     aukstas: null, aukstu: null, sienos: 'nezinoma', sildymas: 'nezinoma', klase: 'nezinoma', bukle: 'nezinoma', vieta: '',
     renovuotas: 'nezinoma', renovacijaPlanuojama: 'nezinoma', renovImoka: null, renovMetai: null, bendrijosSkola: null, bendrijosMokestis: null,
-    sildymasMetams: null, kwhM2: null, objektai: null, vertinimas: null, remontoSamata: null, notaras: 'pirkejas', elementai: {}, skelbimas: '', apziurosTipas: null, apziura: {}, apziurosVieta: null, klausimai: {}, panasus: [], nuoma: null, ...p,
+    sildymasMetams: null, kwhM2: null, objektai: null, vertinimas: null, remontoSamata: null, notaras: 'pirkejas', gyvens: 'nezinoma', mokestineVerte: null, elementai: {}, skelbimas: '', apziurosTipas: null, apziura: {}, apziurosVieta: null, klausimai: {}, panasus: [], nuoma: null, ...p,
   };
 }
 
 let b: Busena = { ikelta: false, klaida: null, bustai: [], finansai: TUSCI_FINANSAI, savi: {} };
 const klausytojai = new Set<() => void>();
 function keisti(p: Partial<Busena>) { b = { ...b, ...p }; klausytojai.forEach((k) => k()); }
-const rasyti = (p: Promise<unknown>) => p.catch((e) => keisti({ klaida: `Nepavyko išsaugoti: ${e?.message ?? e}. Laisvinkite vietą įrenginyje arba atsisiųskite atsarginę kopiją.` }));
+// Kitas programos langas turi matyti naujausius duomenis, kitaip įrašytų savo senus.
+let pakeitimu = 0;
+const kanalas = typeof BroadcastChannel === 'undefined' || typeof document === 'undefined' ? null : new BroadcastChannel('ar-verta-pirkti');
+if (kanalas) kanalas.onmessage = () => void ikelti();
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden && b.ikelta && !b.klaida) void ikelti(); });
+const rasyti = (p: Promise<unknown>) => { pakeitimu++; return p.then(() => kanalas?.postMessage(1)).catch((e) => keisti({ klaida: `Nepavyko išsaugoti: ${e?.message ?? e}. Laisvinkite vietą įrenginyje arba atsisiųskite atsarginę kopiją.` })); };
+export const pranestiLangams = () => kanalas?.postMessage(1);
+
+/** Seniau atsakymai apie apžiūros radinius turėjo du raktus (n_ ir b_), todėl pakeitus „Nematau“ į „Blogai“ atsakymas dingdavo. */
+export function vienodiRaktai(k: Bustas['klausimai']): Bustas['klausimai'] {
+  const r: Bustas['klausimai'] = {};
+  for (const [id, v] of Object.entries(k)) { const n = id.replace(/^[nb]_/, 'p_'); r[n] = { gauta: r[n]?.gauta || v.gauta, atsakymas: r[n]?.atsakymas || v.atsakymas }; }
+  return r;
+}
 
 export async function ikelti() {
   try {
-    const [bustai, f, s] = await Promise.all([visi<Bustas>('bustai'), gauti<Finansai>('kita', 'finansai'), gauti<Savi>('kita', 'savi')]);
-    keisti({ ikelta: true, bustai: bustai.map((x) => ({ ...naujasBustas(), ...x })).sort((a, c) => c.sukurta - a.sukurta), finansai: { ...TUSCI_FINANSAI, ...f }, savi: s ?? {} });
+    let bustai: Bustas[], f: Finansai | undefined, s: Savi | undefined, k: number;
+    // Jei skaitant žmogus ką nors įrašė, skaitome iš naujo, kad naujausio įrašo neperrašytų senas.
+    do { k = pakeitimu; [bustai, f, s] = await Promise.all([visi<Bustas>('bustai'), gauti<Finansai>('kita', 'finansai'), gauti<Savi>('kita', 'savi')]); } while (k !== pakeitimu);
+    keisti({ ikelta: true, bustai: bustai.map((x) => ({ ...naujasBustas(), ...x, klausimai: vienodiRaktai(x.klausimai ?? {}) })).sort((a, c) => c.sukurta - a.sukurta), finansai: { ...TUSCI_FINANSAI, ...f }, savi: s ?? {} });
   } catch {
     keisti({ ikelta: true, klaida: 'Naršyklė neleidžia saugoti duomenų (galbūt privatus langas). Įvesti duomenys dings uždarius puslapį.' });
   }

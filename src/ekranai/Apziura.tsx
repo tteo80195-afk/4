@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Atsakymas, Bustas, Radinys } from '../tipai';
+import type { Apimtis, Atsakymas, Bustas, Radinys } from '../tipai';
 import { Piesinelis } from '../apziura/Piesiniai';
 import { numatytasTipas, punktaiBustui, TIPAI, VIETOS, type Punktas } from '../apziura/punktai';
-import type { Rizika } from '../apziura/rizika';
+import { klausiaApimties, type Rizika } from '../apziura/rizika';
 import { pridetiNuotraukas, trintiNuotrauka, useNuotrauka } from '../duomenys/nuotraukos';
 import { keistiBusta } from '../duomenys/saugykla';
 import { linksnis } from '../skaiciai/formatas';
 import { Atsakomybe, Ikona, Lapas, Pasirinkimas, pranesti, SkLaukas } from '../ui/komponentai';
 
-export type Rezimas = 'butini' | 'visi';
-const sarasas = (b: Bustas, r: Rezimas) => punktaiBustui(b).filter((p) => r === 'visi' || p.butina);
+export type Rezimas = 'butini' | 'visi' | 'likusios';
+const sarasas = (b: Bustas, r: Rezimas) => punktaiBustui(b).filter((p) => r !== 'butini' || p.butina);
 const vietu = (n: number) => `${n} ${linksnis(n, 'vieta', 'vietos', 'vietų')}`;
 
 function rasyti(b: Bustas, id: string, p: Partial<Radinys>) {
@@ -39,7 +39,21 @@ export function Irodymai({ b, p }: { b: Bustas; p: Punktas }) {
       <div class="foto-eile"><button class="myg" disabled={dirba} onClick={() => f.current?.click()}><Ikona v="foto" /> {dirba ? 'Saugoma…' : 'Nufotografuoti'}</button><button class="myg" disabled={dirba} onClick={() => g.current?.click()}>Iš galerijos</button></div>
       {!!r.nuotraukos?.length && <div class="nuotraukos">{r.nuotraukos.map((n) => <Nuotrauka key={n} id={n} trinti={() => trintiNuotrauka(b.id, p.id, n)} />)}</div>}
       <div class="laukas"><label for={`p-${p.id}`}>Pastaba</label><textarea id={`p-${p.id}`} style="min-height:76px" maxLength={500} value={r.pastaba ?? ''} placeholder="Pvz., virš lango dėmė, savininkas sako, kad sena" onInput={(e) => rasyti(b, p.id, { pastaba: e.currentTarget.value })} /></div>
-      {r.atsakymas === 'blogai' && <SkLaukas key={`s-${p.id}`} pav="Meistro sąmata, jei jau turite" vnt="€" v={r.samata ?? null} keisti={(samata) => rasyti(b, p.id, { samata })} pagalba={p.elementas && p.svoris < 3 ? 'Kol jos nėra, imame rinkos kainų ruožą.' : 'Patikimos kainos neturime, todėl be sąmatos į sumą neskaičiuosime.'} />}
+      {r.atsakymas === 'blogai' && <SkLaukas key={`s-${p.id}`} pav="Meistro sąmata, jei jau turite" vnt="€" v={r.samata ?? null} keisti={(samata) => rasyti(b, p.id, { samata })} pagalba={p.darbas || (p.elementas && p.svoris < 3) ? 'Kol jos nėra, imame rinkos kainų ruožą.' : 'Patikimos kainos neturime, todėl be sąmatos į sumą neskaičiuosime.'} />}
+    </div>
+  );
+}
+
+const APIMTYS: [Apimtis, string][] = [['smulku', 'Smulku'], ['viskas', 'Keisti viską'], ['nezinau', 'Nežinau']];
+/** Viena smulkmena neturi virsti viso darbo kaina, todėl paklausiame. */
+function ApimtiesKlausimas({ b, p }: { b: Bustas; p: Punktas }) {
+  if (!klausiaApimties(p)) return null;
+  const v = b.apziura[p.id]?.apimtis;
+  return (
+    <div role="group" aria-label="Kiek čia darbo?">
+      <h3 style="margin-bottom:8px">Kiek čia darbo?</h3>
+      <div class="trys">{APIMTYS.map(([k, t]) => <button class="myg" aria-pressed={v === k} onClick={() => rasyti(b, p.id, { apimtis: v === k ? undefined : k })}>{t}</button>)}</div>
+      <p class="maza pilka" style="margin-top:8px">{v === 'smulku' ? 'Smulkaus darbo kainos neturime, todėl į sumą nieko nededame.' : v === 'viskas' ? 'Skaičiuosime viso darbo kainą.' : 'Skaičiuosime nuo nulio iki viso darbo kainos.'}</p>
     </div>
   );
 }
@@ -69,9 +83,13 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
     keistiBusta(b.id, { apziurosVieta: k ? { rezimas, id: k.id } : null });
     location.replace(k ? `#/b/${b.id}/vedlys/${rezimas}/${k.id}` : `#/b/${b.id}/apziura`);
   };
+  /** „Tikrinti likusias“: toliau eina prie kitos neatsakytos vietos, o ne prie šalia esančios. */
+  const toliau = () => eiti(rezimas === 'likusios' ? s.findIndex((x, k) => k > i && !b.apziura[x.id]?.atsakymas) : i + 1);
+  const klausimas = useRef<HTMLHeadingElement>(null);
+  useEffect(() => klausimas.current?.focus({ preventScroll: true }), [p.id]);
   const atsakyti = (a: Atsakymas) => {
     rasyti(b, p.id, { atsakymas: a });
-    if (a !== 'blogai') setTimeout(() => eiti(i + 1), 140);
+    if (a !== 'blogai') setTimeout(() => { if (location.hash.includes('/vedlys/')) toliau(); }, 140) /* jei per tą laiką išėjo kitur, negrąžiname */;
     else keistiBusta(b.id, { apziurosVieta: { rezimas, id: p.id } });
   };
   return (
@@ -81,9 +99,10 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
         <div class="eiga" role="progressbar" aria-valuemin={0} aria-valuemax={s.length} aria-valuenow={i + 1} aria-label="Apžiūros eiga"><i style={{ width: `${((i + 1) / s.length) * 100}%` }} /></div>
       </div>
       <div class="piesinys"><Piesinelis v={p.piesinys} zyma={p.zyma} apie={p.klausimas} /></div>
-      <div><h1 style="font-size:28px">{p.klausimas}</h1><p style="margin-top:6px">{p.kaip}</p>{nauja && <p class="pilka maza" style="margin-top:6px">{v.patarimas}</p>}</div>
+      <div><h1 ref={klausimas} tabIndex={-1} style="font-size:28px;outline:none">{p.klausimas}</h1><p style="margin-top:6px">{p.kaip}</p>{nauja && <p class="pilka maza" style="margin-top:6px">{v.patarimas}</p>}</div>
       {r.atsakymas === 'blogai' && <div class="blokas tarpai">
         <p class={`pastaba ${p.svoris === 3 ? 'blogai' : ''}`}><b>{p.svoris === 3 ? 'Sustokite: reikia specialisto. ' : p.svoris === 2 ? 'Tai kainuos. ' : 'Verta žinoti. '}</b>{p.blogai}</p>
+        <ApimtiesKlausimas b={b} p={p} />
         <Irodymai b={b} p={p} />
       </div>}
       <div class="atsakymu-juosta">
@@ -91,7 +110,7 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
           <button class="ats g" aria-pressed={r.atsakymas === 'gerai'} onClick={() => atsakyti('gerai')}>Gerai</button>
           <button class="ats b" aria-pressed={r.atsakymas === 'blogai'} onClick={() => atsakyti('blogai')}>Blogai</button>
           <button class="ats n" aria-pressed={r.atsakymas === 'nematau'} onClick={() => atsakyti('nematau')}>Nematau</button>
-          {r.atsakymas === 'blogai' ? <button class="ats" style="background:var(--rulete);border-color:var(--rulete)" onClick={() => eiti(i + 1)}>{i + 1 < s.length ? 'Toliau' : 'Baigti'}</button> : <button class="ats n" onClick={() => eiti(i + 1)}>Praleisti</button>}
+          {r.atsakymas === 'blogai' ? <button class="ats" style="background:var(--rulete);border-color:var(--rulete)" onClick={toliau}>{i + 1 < s.length ? 'Toliau' : 'Baigti'}</button> : <button class="ats n" onClick={toliau}>Praleisti</button>}
         </div>
         <div class="eile" style="justify-content:space-between;flex-wrap:nowrap"><button class="nuoroda" disabled={i === 0} style={i === 0 ? 'visibility:hidden' : ''} onClick={() => eiti(i - 1)}>Atgal</button><a class="nuoroda" style="display:flex;align-items:center" href={`#/b/${b.id}/apziura`}>Baigti dabar</a></div>
       </div>
@@ -113,7 +132,7 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
           <p class={`pastaba ${zyma || 'pilk'}`}>{riz.kodel}</p>
           <p class="pilka">Pamatėte {riz.patikrinta} iš {riz.viso} vietų, iš jų {riz.butinuPatikrinta} iš {riz.butinu} būtiniausių.</p>
           <div class="eile">
-            {viet ? <a class="myg pagr" href={`#/b/${b.id}/vedlys/${viet.rezimas}/${viet.id}`}>Tęsti apžiūrą</a> : riz.neatsakyti.length > 0 && <a class="myg pagr" href={`#/b/${b.id}/vedlys/visi/${riz.neatsakyti[0].id}`}>Tikrinti likusias ({riz.neatsakyti.length})</a>}
+            {viet ? <a class="myg pagr" href={`#/b/${b.id}/vedlys/${viet.rezimas}/${viet.id}`}>Tęsti apžiūrą</a> : riz.neatsakyti.length > 0 && <a class="myg pagr" href={`#/b/${b.id}/vedlys/likusios/${visi.find((p) => !b.apziura[p.id]?.atsakymas)!.id}`}>Tikrinti likusias ({riz.neatsakyti.length})</a>}
             <a class="myg" href={`#/b/${b.id}/klausimai`}>Klausimai pardavėjui</a>
           </div>
         </section> : <section class="blokas tarpai">
@@ -126,6 +145,7 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
           {riz.blogi.map((p) => <div class="radinys tarpai" key={p.id}>
             <div class="eile" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><h3>{p.radinys}</h3><span class={`zyma ${p.svoris === 3 ? 'blogai' : p.svoris === 2 ? 'prielaida' : ''}`}>{p.svoris === 3 ? 'stop' : p.svoris === 2 ? 'kainuos' : 'žinoti'}</span></div>
             <p>{p.blogai}</p>
+            <ApimtiesKlausimas b={b} p={p} />
             <details><summary>Nuotraukos, pastaba, sąmata{b.apziura[p.id].nuotraukos?.length ? ` (${b.apziura[p.id].nuotraukos!.length})` : ''}</summary><Irodymai b={b} p={p} /></details>
           </div>)}
         </section>}

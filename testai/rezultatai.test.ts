@@ -27,7 +27,7 @@ describe('Palyginimas', () => {
 describe('Kiek siūlyti', () => {
   it('be radinių nuolaidos nėra', () => { const d = S(B()).siulyti; expect(d.pasiulymas).toBeNull(); expect(d.suma).toEqual({ nuo: 0, iki: 0 }); });
   it('trys radiniai: suma lygi radinių sumai, o žinutėje nėra naujų skaičių', () => {
-    const b = B({ apziura: { langai: { atsakymas: 'blogai' }, skydelis: { atsakymas: 'blogai' }, plyteles: { atsakymas: 'blogai', samata: 4321 }, balkonas: { atsakymas: 'blogai' } } }), d = S(b).siulyti;
+    const b = B({ apziura: { langai: { atsakymas: 'blogai', apimtis: 'viskas' }, skydelis: { atsakymas: 'blogai', apimtis: 'viskas' }, plyteles: { atsakymas: 'blogai', samata: 4321 }, balkonas: { atsakymas: 'blogai' } } }), d = S(b).siulyti;
     const v = d.argumentai.flatMap((a) => (a.verte ? [a.verte] : [])); expect(v).toHaveLength(3);
     expect(d.suma.nuo).toBeCloseTo(v.reduce((x, y) => x + y.nuo, 0)); expect(d.suma.iki).toBeCloseTo(v.reduce((x, y) => x + y.iki, 0));
     expect(d.pasiulymas!.iki).toBeCloseTo(89000 - d.suma.nuo);
@@ -38,11 +38,11 @@ describe('Kiek siūlyti', () => {
 });
 describe('Apžiūra svarbiau už skelbimą', () => {
   it('„naujai įrengtas“, bet skydelis blogas: elektra patenka ir į kainą, ir į derybas', () => {
-    const s = S(B({ bukle: 'naujas', apziura: { skydelis: { atsakymas: 'blogai' } } }));
+    const s = S(B({ bukle: 'naujas', apziura: { skydelis: { atsakymas: 'blogai', apimtis: 'viskas' } } }));
     expect(s.tk.remontas.eilutes.find((e) => e.id === 'elektra')!.nuo).toBeCloseTo(51 * ik.elektra_m2.nuo); expect(s.siulyti.suma.nuo).toBeCloseTo(51 * ik.elektra_m2.nuo);
   });
   it('kapitalinis remontas elektrą jau apima: antrą kartą neskaičiuojama', () => {
-    const s = S(B({ bukle: 'kapitalinis', apziura: { skydelis: { atsakymas: 'blogai' } } }));
+    const s = S(B({ bukle: 'kapitalinis', apziura: { skydelis: { atsakymas: 'blogai', apimtis: 'viskas' } } }));
     expect(s.tk.remontas.eilutes.some((e) => e.id === 'elektra')).toBe(false); expect(s.siulyti.suma.iki).toBe(0);
   });
 });

@@ -1,6 +1,6 @@
 import type { Bustas, Eilute, Elementas, Ikainiai, Intervalas } from '../tipai';
 import type { Punktas } from '../apziura/punktai';
-import { rizika } from '../apziura/rizika';
+import { apimtis, darboEilute, ieinaIDidesni, rizika } from '../apziura/rizika';
 import { euraiTiksliai, intervalas } from './formatas';
 import { APIMA, remontas, elementoPav } from './kaina';
 
@@ -28,19 +28,21 @@ export function kiekSiulyti(b: Bustas, ik: Ikainiai, siemet = new Date().getFull
   const blogi = rizika(b).blogi;
   const arg: Argumentas[] = [];
   const pagalEl = new Map<Elementas, Punktas[]>();
-  const suSamata = new Set(blogi.filter((p) => b.apziura[p.id]?.samata && p.elementas).map((p) => p.elementas));
+  const suSamata = new Set(blogi.filter((p) => b.apziura[p.id]?.samata && p.elementas && !p.darbas).map((p) => p.elementas));
   for (const p of blogi) {
     const s = b.apziura[p.id]?.samata;
     if (s && !(p.elementas && APIMA[b.bukle]?.includes(p.elementas))) {
       const e: Eilute = { id: p.id, pav: p.radinys, vnt: '€', nuo: s, iki: s, formule: 'jūsų įrašyta meistro sąmata', zingsniai: [], ikainiai: [] };
       arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: { nuo: s, iki: s }, ikainiai: [], eilute: e });
     } else if (p.svoris === 3) arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: 'Sustokite: kainą gali pasakyti tik specialistas. Įrašykite jo sąmatą apžiūroje.', ikainiai: [] });
+    else if (p.darbas && !ieinaIDidesni(b, p, blogi) && !APIMA[b.bukle]?.includes(p.elementas!)) { const e = darboEilute(p, ik); arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: { nuo: e.nuo, iki: e.iki }, ikainiai: e.ikainiai, eilute: e }); }
     else if (p.elementas && suSamata.has(p.elementas)) arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: 'Įeina į sąmatą, kurią jau įrašėte tam pačiam darbui.', ikainiai: [] });
+    else if (p.elementas && !p.darbas && apimtis(b, p) === 'smulku') arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: 'Pažymėjote, kad darbas smulkus. Tokio darbo kainos neturime, todėl nieko neatimame.', ikainiai: [] });
     else if (p.elementas) pagalEl.set(p.elementas, [...(pagalEl.get(p.elementas) ?? []), p]);
     else arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: 'Patikimos kainos neturime. Paprašykite meistro sąmatos ir įrašykite ją apžiūroje.', ikainiai: [] });
   }
   // Elemento kaina be bendro remonto, lygiai tokia, kokia būtų tikrojoje kainoje.
-  const visos = remontas({ ...b, bukle: 'tvarkingas', elementai: {} }, ik, siemet, Object.fromEntries([...pagalEl.keys()].map((e) => [e, 'sena']))).eilutes;
+  const visos = remontas({ ...b, bukle: 'tvarkingas', elementai: {} }, ik, siemet, Object.fromEntries([...pagalEl].map(([e, p]) => [e, p.some((x) => apimtis(b, x) === 'viskas') ? 'sena' : 'gali']))).eilutes;
   for (const [el, punktai] of pagalEl) {
     const e = visos.find((x) => x.id === el);
     const jau = APIMA[b.bukle]?.includes(el);

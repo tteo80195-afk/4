@@ -9,15 +9,19 @@ function db(): Promise<IDBDatabase> {
       r.result.createObjectStore('nuotraukos', { keyPath: 'id' });
       r.result.createObjectStore('kita');
     };
-    r.onsuccess = () => gerai(r.result);
+    r.onsuccess = () => { r.result.onclose = () => { atidaryta = null; }; gerai(r.result); };
     r.onerror = () => { atidaryta = null; blogai(r.error); };
   });
   return atidaryta;
 }
+/** Telefonas gali nutraukti ryšį, kai programa pabūna fone: tada atidarome iš naujo ir bandome dar kartą. */
+async function operacija(s: Saugykla | Saugykla[], rezimas: IDBTransactionMode): Promise<IDBTransaction> {
+  try { return (await db()).transaction(s, rezimas); } catch (e) { if ((e as Error).name !== 'InvalidStateError') throw e; atidaryta = null; return (await db()).transaction(s, rezimas); }
+}
 type Saugykla = 'bustai' | 'nuotraukos' | 'kita';
 
 async function veiksmas<T>(s: Saugykla, rezimas: IDBTransactionMode, f: (o: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const t = (await db()).transaction(s, rezimas);
+  const t = await operacija(s, rezimas);
   const r = f(t.objectStore(s));
   return new Promise((gerai, blogai) => {
     if (rezimas === 'readonly') r.onsuccess = () => gerai(r.result);
@@ -32,7 +36,7 @@ export const trinti = (s: Saugykla, k: string) => veiksmas(s, 'readwrite', (o) =
 
 /** Importas viena operacija: arba įrašoma viskas, arba nieko. */
 export async function irasytiVisa(bustai: { id: string }[], nuotraukos: Nuotrauka[], kita: [string, unknown][], trintiNuotraukas: string[]) {
-  const t = (await db()).transaction(['bustai', 'nuotraukos', 'kita'], 'readwrite');
+  const t = await operacija(['bustai', 'nuotraukos', 'kita'], 'readwrite');
   for (const id of trintiNuotraukas) t.objectStore('nuotraukos').delete(id);
   for (const b of bustai) t.objectStore('bustai').put(b);
   for (const n of nuotraukos) t.objectStore('nuotraukos').put(n);

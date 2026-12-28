@@ -156,9 +156,9 @@ function elementoKaina(el: Elementas, b: Bustas, ik: Ikainiai): { v: Intervalas;
 
 /** Ar šio elemento keitimas patektų į sąskaitą atskira eilute (kai bendras remontas jo neapima). */
 function reikesKeisti(b: Bustas, el: Elementas, ik: Ikainiai, siemet: number, busena: ElementoBusena): boolean {
-  if (busena === 'pakeista') return false;
+  if (busena === 'pakeista' || busena === 'tvarkinga') return false;
   if (el === 'katilas' && b.sildymas === 'centrinis') return false;
-  if (busena === 'sena') return true;
+  if (busena === 'sena' || busena === 'gali') return true;
   // Šiltinimas yra pasirinkimas, o ne būtinas darbas, kol niekas nepasakė, kad sienos blogos: rodome prie „gali prisidėti“.
   if (el === 'fasadas') return false;
   // Naujesnis už trumpiausią tarnavimo laiką ir nėra ženklų, kad blogas: išlaidų nenumatome.
@@ -225,17 +225,33 @@ export function remontas(b: Bustas, ik: Ikainiai, siemet: number, radiniai: Part
     if (apima.includes(el) || viduje.includes(el) || !reikesKeisti(b, el, ik, siemet, busena)) continue;
     const d = elementoKaina(el, b, ik);
     e.push({
-      id: el, pav: ELEMENTU_PAV[el], vnt: '€', nuo: busena === 'sena' ? d.v.nuo : 0, iki: d.v.iki,
+      id: el, pav: ELEMENTU_PAV[el], vnt: '€', nuo: busena === 'sena' ? d.v.nuo : busena === 'gali' && el === 'elektra' && b.apziura.nuotekio_rele?.atsakymas === 'blogai' ? ik.nuotekio_rele.nuo : 0, iki: d.v.iki,
       formule: d.formule,
       zingsniai: [
         ...d.z,
-        { pav: 'Būsena', reiksme: busena === 'sena' ? 'sena, keisti reikės' : 'nežinoma: palankiu atveju 0 €, blogu visa suma' },
+        { pav: 'Būsena', reiksme: busena === 'sena' ? 'sena, keisti reikės' : busena === 'gali' ? 'radote trūkumą: palankiu atveju smulkmena, blogu keisti viską' : 'nežinoma: palankiu atveju 0 €, blogu visa suma' },
         ...(amzius !== null ? [{ pav: 'Namo amžius', reiksme: `${amzius} m.` }] : []),
       ],
       ikainiai: [...d.ids, `trukme_${el}`], pastaba: d.pastaba,
     });
   }
   return grupe('remontas', 'Remontas', e);
+}
+
+/** Antro ar nedeklaruoto būsto mokestis: kiekviena vertės dalis savo tarifu. Laipsniai iš įstatymo (nt_mokestis_kitas). */
+const NT_LAIPSNIAI: [number, number][] = [[50000, 0.2], [200000, 0.4], [400000, 0.6], [600000, 0.8], [1000000, 1]];
+export const ntKitas = (v: number) => NT_LAIPSNIAI.reduce((a, [nuo, t], i) => a + (Math.max(0, Math.min(v, NT_LAIPSNIAI[i + 1]?.[0] ?? Infinity) - nuo) * t) / 100, 0);
+/** Metinis nekilnojamojo turto mokestis. */
+export function ntMokestis(b: Bustas, ik: Ikainiai): Eilute {
+  const V = b.mokestineVerte ?? b.kaina ?? 0, p = ik.nt_mokestis_pagrindinis, virs = Math.max(0, V - 450000);
+  const cia = { nuo: (virs * p.nuo) / 100, iki: (virs * p.iki) / 100 }, k = ntKitas(V);
+  const v = b.gyvens === 'taip' ? cia : b.gyvens === 'ne' ? { nuo: k, iki: k } : { nuo: Math.min(cia.nuo, k), iki: Math.max(cia.iki, k) };
+  return {
+    id: 'nt1', pav: 'NT mokestis per metus', vnt: '€', ...v, formule: b.gyvens === 'taip' ? '(mokestinė vertė − 450 000 €) × tarifas' : 'vertės dalis virš 50 000 € × laipsniškas tarifas',
+    zingsniai: [{ pav: 'Vertė', reiksme: `${euraiTiksliai(V)}${b.mokestineVerte ? '' : ' (kaina, nes mokestinės vertės nežinome)'}` }, { pav: 'Per metus', reiksme: `${intervalasTiksliai(v, '€', 0)}` }, { pav: 'Gyvenamąją vietą deklaruosite', reiksme: b.gyvens === 'taip' ? 'taip' : b.gyvens === 'ne' ? 'ne' : 'neatsakyta: nuo atvejo „taip“ iki „ne“' }],
+    ikainiai: b.gyvens === 'taip' ? ['nt_mokestis_pagrindinis'] : b.gyvens === 'ne' ? ['nt_mokestis_kitas'] : ['nt_mokestis_pagrindinis', 'nt_mokestis_kitas'],
+    pastaba: 'Mokestinę vertę nustato Registrų centras, ji dažnai mažesnė už kainą. Jei turite daugiau tokių būstų, vertės sudedamos ir mokestis didesnis.',
+  };
 }
 
 /** Tikros, bet į sumą neįtrauktos išlaidos: priklauso nuo pasirinkimo arba nuo to, kiek dar tarnaus. */
@@ -247,11 +263,11 @@ export function galiPrisideti(b: Bustas, ik: Ikainiai, siemet: number, paskola: 
   }
   const seno = elementaiPagalTipa(b.tipas).flatMap((el) => {
     const busena = elementoBusena(b, el, radiniai), tr = ik[`trukme_${el}`];
-    if (amzius === null || el === 'fasadas' || busena !== 'nezinoma' || (el === 'katilas' && b.sildymas === 'centrinis')) return [];
+    if (amzius === null || el === 'fasadas' || (busena !== 'nezinoma' && busena !== 'tvarkinga') || (el === 'katilas' && b.sildymas === 'centrinis')) return [];
     const a = b.bukle === 'naujas' || APIMA[b.bukle]?.includes(el) ? 0 : amzius;
-    if (a >= tr.nuo || a + n < tr.nuo) return []; // senas jau yra prie remonto, naujam dar ne laikas
+    if ((a >= tr.nuo && busena !== 'tvarkinga') || a + n < tr.nuo) return []; // senas jau yra prie remonto, naujam dar ne laikas
     const v = elementoKaina(el, b, ik).v;
-    return [{ el, a, tr, v: { nuo: a + n >= tr.iki ? v.nuo : 0, iki: v.iki } }];
+    return [{ el, a, tr, v: { nuo: a + n >= tr.iki && busena !== 'tvarkinga' ? v.nuo : 0, iki: v.iki } }];
   });
   if (seno.length) {
     e.push({
@@ -264,6 +280,8 @@ export function galiPrisideti(b: Bustas, ik: Ikainiai, siemet: number, paskola: 
     const d = elementoKaina('fasadas', b, ik);
     e.push({ id: 'siltinimas', pav: 'Sienų šiltinimas, jei nuspręsite', vnt: '€', nuo: 0, iki: d.v.iki, formule: d.formule, zingsniai: d.z, ikainiai: [...d.ids, 'trukme_fasadas'], pastaba: 'Apšiltinus šildymas atpigtų, todėl šios sumos prie blogiausio šildymo nepridedame.' });
   }
+  const nt = ntMokestis(b, ik);
+  if (nt.iki > 0) e.push({ ...nt, id: 'nt_mokestis', pav: `NT mokestis per ${n} metų`, vnt: '€', nuo: nt.nuo * n, iki: nt.iki * n });
   const x = ik.notaras_projektas;
   e.push({ id: 'notaras_projektas', pav: 'Notaro sutarties projektas ir aktas', vnt: '€', nuo: x.nuo, iki: x.iki, formule: 'viena suma pagal įkainį', zingsniai: [], ikainiai: ['notaras_projektas'], pastaba: 'Reikia ne kiekvienam sandoriui. Paklauskite notaro iš anksto.' });
   return grupe('galimos', 'Dar gali prisidėti', e);

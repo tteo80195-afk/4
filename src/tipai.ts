@@ -5,7 +5,9 @@ export type Klase = 'A++' | 'A+' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'ne
 export type Bukle = 'naujas' | 'tvarkingas' | 'kosmetinis' | 'vidutinis' | 'kapitalinis' | 'daline' | 'nezinoma';
 export type Taip = 'taip' | 'ne' | 'nezinoma';
 export type Elementas = 'langai' | 'elektra' | 'vamzdynai' | 'vonia' | 'stogas' | 'katilas' | 'fasadas' | 'nuotekos';
-export type ElementoBusena = 'pakeista' | 'sena' | 'nezinoma';
+/** „tvarkinga“ ir „gali“ (gal keisti, gal ne) ateina tik iš apžiūros */
+export type ElementoBusena = 'pakeista' | 'sena' | 'nezinoma' | 'tvarkinga' | 'gali';
+export type Apimtis = 'smulku' | 'viskas' | 'nezinau';
 export type Atsakymas = 'gerai' | 'blogai' | 'nematau';
 export type ApziurosTipas = 'blokinis' | 'murinis' | 'karkasinis' | 'medinis' | 'naujas';
 
@@ -15,6 +17,8 @@ export interface Radinys {
   nuotraukos?: string[];
   /** Meistro sąmata, kurią žmogus įrašė pats, € */
   samata?: number | null;
+  /** Ar taisyti smulkmeną, ar keisti viską; be atsakymo laikome, kad nežinia */
+  apimtis?: Apimtis;
 }
 
 export interface Bustas {
@@ -56,12 +60,16 @@ export interface Bustas {
   /** Banko vertintojo nustatyta vertė, € */
   vertinimas: number | null;
   notaras: 'per_puse' | 'pirkejas';
+  /** Ar pirkėjas čia deklaruos gyvenamąją vietą (nuo to priklauso NT mokestis) */
+  gyvens: Taip;
+  /** Registrų centro mokestinė vertė, € */
+  mokestineVerte: number | null;
   elementai: Partial<Record<Elementas, ElementoBusena>>;
   skelbimas: string;
   apziurosTipas: ApziurosTipas | null;
   apziura: Record<string, Radinys>;
   /** Kur sustota vedlyje */
-  apziurosVieta: { rezimas: 'butini' | 'visi'; id: string } | null;
+  apziurosVieta: { rezimas: 'butini' | 'visi' | 'likusios'; id: string } | null;
   /** Klausimų ir dokumentų būsena */
   klausimai: Record<string, { gauta?: boolean; atsakymas?: string }>;
   /** Panašių būstų kainos už m², kurias žmogus surado pats */
