@@ -28,3 +28,10 @@ Skaičiai: `ikainiai.json`. Čia – taisyklės ir spąstai. Patikrinta 2026-12-
 ## Remontas
 - Radinys apžiūroje → konkretus darbas iš lentelės. „Kapitalinis“ jau apima elektrą, vamzdynus ir vonią: kartu su jais sumuoti NEGALIMA.
 - Dalis rangovų kainas skelbia be PVM. Viršutiniai galai gali būti ~21 % per maži: rodyti pastabą.
+
+## Kontrolė pagal tikras sąskaitas (1 ratas)
+LŠTA, 2025–2026 m. sezonas, su PVM (https://lsta.lt/aktualijos/lsta-pranesimas-2025-2026-metu-sildymo-sezonui-besibaigiant/):
+neapšiltintas namas ~2,18 €/m², renovuotas ~0,91 €/m² (pernai 1,56 ir 0,55). Suprantu tai kaip vidutinį šildymo mėnesį: puslapio santraukoje parašyta „sezonui“, bet sezonui suma būtų neįmanomai maža.
+- Neapšiltintas, 5 mėn.: 7,8–10,9 €/m² per metus. Mūsų Kauno ruožas 8,8–19,5: telpa, bet viršus platus.
+- Renovuotas, 5 mėn.: 2,8–4,6 €/m². Mūsų 4,1–8,7: apatinis galas tinka, viršutinis per atsargus.
+Išvada: šildymo ruožas greičiau per brangus nei per pigus. Dėl to tikrų sąskaitų prašymas – svarbiausias būdas ruožui susiaurinti. Grupių nekeičiu, kol neturiu sezono kWh/m².

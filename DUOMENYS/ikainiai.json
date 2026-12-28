@@ -421,16 +421,17 @@
    "id": "renovacija_imoka",
    "pavadinimas": "Renovacijos įmoka po paramos",
    "nuo": 2.27,
-   "iki": 3.05,
+   "iki": 3.5,
    "vienetas": "€/m² per mėn.",
    "tipas": "prielaida",
    "saltiniai": [
     "https://sveikiatvyke.lt/remontas/kiek-kainuoja-renovacija-vienam-butui-ir-kaip-nepermoketi-dvigubai/",
-    "https://welovelithuania.com/siaulieciams-palankiausias-metas-renovuoti-daugiabucius-namus/"
+    "https://welovelithuania.com/siaulieciams-palankiausias-metas-renovuoti-daugiabucius-namus/",
+    "https://finonamai.lt/informacija/kaip-vyksta-renovacija/"
    ],
    "patikrinta": "2026-12-28",
    "skaityta": "paieškos ištrauka",
-   "pastaba": "Mano skaičiavimas: likusi kaina, 20 m., 3 % palūkanos (palūkanos – NEPATIKRINTA prielaida). Seniau renovuotuose namuose tikra įmoka 0,6–1,6 €: visada pirma klausti tikros sumos"
+   "pastaba": "Mano skaičiavimas: likusi kaina, 20 m., 3 % palūkanos (fiksuotos tik pirmus 5 metus, todėl viršus pakeltas nuo 3,05 iki 3,5 Code siūlymu). Seniau renovuotuose namuose tikra įmoka 0,6–1,6 €: visada pirma klausti tikros sumos"
   },
   {
    "id": "remontas_kosmetinis",
@@ -628,17 +629,74 @@
   },
   {
    "id": "nt_mokestis_pagrindinis",
-   "pavadinimas": "NT mokestis: pagrindinis būstas",
-   "nuo": 0,
-   "iki": 0.1,
-   "vienetas": "% vertės virš 450000 €",
+   "pavadinimas": "NT mokestis: būstas, kuriame deklaruosite gyvenamąją vietą",
+   "nuo": 0.1,
+   "iki": 1,
+   "vienetas": "% mokestinės vertės dalies virš 450000 € per metus",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://finmin.lrv.lt/lt/veiklos-sritys/mokesciai/pagrindiniai-mokesciai/nekilnojamojo-turto-mokestis/",
+    "https://kpmg.com/lt/lt/izvalgos/mokesciu-ir-teises-naujienlaiskiai/2026-sausis.html"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Iki 450000 € mokestis 0. Jei savivaldybė tarifo nenustatė, 0,1 %. Skaičiuojama nuo Registrų centro mokestinės vertės, ne nuo kainos"
+  },
+  {
+   "id": "nt_mokestis_kitas",
+   "pavadinimas": "NT mokestis: antras būstas ar nedeklaruotas",
+   "nuo": 0.2,
+   "iki": 1,
+   "vienetas": "% per metus, laipsniais",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://kpmg.com/lt/lt/izvalgos/mokesciu-ir-teises-naujienlaiskiai/2025/2025-gruodis.html"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Visų tokių būstų vertės sudedamos: iki 50000 € 0; 50–200 tūkst. 0,2 %; 200–400 tūkst. 0,4 %; 400–600 tūkst. 0,6 %; 600 tūkst.–1 mln. 0,8 %; virš 1 mln. 1 %"
+  },
+  {
+   "id": "nuotekio_rele",
+   "pavadinimas": "Nuotėkio relės įrengimas skydelyje",
+   "nuo": 40,
+   "iki": 150,
+   "vienetas": "€",
+   "tipas": "prielaida",
+   "saltiniai": [
+    "https://paslaugos.lt/nuotekio-reles-pajungimas/kaune"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Prijungimo darbas 8–30 €, pati relė, atvykimas ir galimas skydelio pertvarkymas – mano prielaida"
+  },
+  {
+   "id": "saskaita_senas",
+   "pavadinimas": "Tikra sąskaita: neapšiltintas daugiabutis, šalies vidurkis",
+   "nuo": 1.56,
+   "iki": 2.18,
+   "vienetas": "€/m² per šildymo mėn. su PVM",
    "tipas": "apklausa",
    "saltiniai": [
-    "https://brokerisvilniuje.lt/lt/nekilnojamo-turto-mokestis-2026"
+    "https://lsta.lt/aktualijos/lsta-pranesimas-2025-2026-metu-sildymo-sezonui-besibaigiant/"
    ],
    "patikrinta": "2026-12-28",
    "skaityta": "visas puslapis",
-   "pastaba": "Iki 450000 € – 0. Gyvenamoji vieta turi būti deklaruota; savivaldybė gali taikyti iki 1 %. Šaltinis – NT brokerio puslapis, tikrinsiu VMI"
+   "pastaba": "2024–2025 ir šaltas 2025–2026 sezonas (lapkritis–kovas). Kontrolei, ne sumai"
+  },
+  {
+   "id": "saskaita_renovuotas",
+   "pavadinimas": "Tikra sąskaita: renovuotas daugiabutis, šalies vidurkis",
+   "nuo": 0.55,
+   "iki": 0.91,
+   "vienetas": "€/m² per šildymo mėn. su PVM",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://lsta.lt/aktualijos/lsta-pranesimas-2025-2026-metu-sildymo-sezonui-besibaigiant/"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "visas puslapis",
+   "pastaba": "Tas pats šaltinis. Kontrolei, ne sumai"
   }
  ]
 }
