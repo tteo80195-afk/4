@@ -34,7 +34,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .virsus > div { height: 54px; display: flex; align-items: center; gap: 12px; max-width: calc(1240px - 2 * var(--t)); margin: 0 auto; }
 .virsus a { text-decoration: none; }
 .virsus .atgal { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; margin-left: -8px; padding: 0 8px; font-weight: 600; white-space: nowrap; }
-.virsus .vardas { flex: 1; min-width: 0; font: 600 20px/1 var(--sf); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.virsus .vardas { flex: 1; min-width: 0; font: 600 20px/1.35 var(--sf); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .virsus nav { display: none; gap: 4px; }
 .virsus nav a { padding: 10px 12px; border-radius: 8px; }
 .virsus nav a:hover { background: #ffffff1c; }

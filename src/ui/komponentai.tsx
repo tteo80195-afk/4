@@ -94,7 +94,7 @@ export function Saskaita({ grupe, viso }: { grupe: Grupe; viso: string }) {
     const lygus = apvalinti(e.nuo) === apvalinti(e.iki);
     return (
       <tr class={`spaud ${klase}`} onClick={() => paaiskinti(e)}>
-        <th scope="row"><button onClick={(x) => { x.stopPropagation(); paaiskinti(e); }}><span class="pavad">{e.pav}</span></button></th>
+        <th scope="row"><button onClick={(x) => { x.stopPropagation(); paaiskinti(e); }}><span class="pavad">{e.pav.replace(/(\d) (?=met)/, '$1\u00a0')}</span></button></th>
         {lygus ? <td class="r sk" colSpan={2}>{skaicius(apvalinti(e.nuo))}</td> : <><td class="r sk">{skaicius(apvalinti(e.nuo))}</td><td class="r sk">{skaicius(apvalinti(e.iki))}</td></>}
       </tr>
     );
