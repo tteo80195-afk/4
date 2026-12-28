@@ -26,7 +26,7 @@ export function Dviese() {
     return (
       <div class="krastas-tarpai siaura"><h1 ref={h} tabIndex={-1}>{pav(i)}: kas svarbu?</h1><p>Atsakykite vieni. {pav(1 - i)} jūsų atsakymus pamatys tik tada, kai baigs savo.</p>
         <section class="blokas">{KRITERIJAI.map((k) => <fieldset class="laukas krit" key={k.id}><legend>{k.pav}</legend><div class="pasirinkimai trys">{SVARBOS.map(([v, t]) => <label key={v}><input type="radio" name={`k-${k.id}`} checked={x.ats[k.id] === v} onChange={() => zm(i, { kodu: false, ats: { ...x.ats, [k.id]: v } })} /><span>{t}</span></label>)}</div></fieldset>)}
-          <SkLaukas pav="Daugiausia, kiek savų pinigų skirčiau" vnt="€" v={x.riba} keisti={(v) => zm(i, { riba: v })} pvz="20 000" po={0} maks={99999999} pagalba="Įnašui, sandoriui ir remontui. Paskolos neskaičiuokite. Galite palikti tuščią." /></section>
+          <SkLaukas pav="Daugiausia, kiek savų pinigų skirčiau" vnt="€" v={x.riba} keisti={(v) => zm(i, { riba: v })} pvz="20 000" po={0} pagalba="Įnašui, sandoriui ir remontui. Paskolos neskaičiuokite. Galite palikti tuščią." /></section>
         <button class="myg pagr plotis" disabled={liko > 0} onClick={() => { zm(i, { baigta: true }); nustP(null); }}>{liko ? `Liko atsakyti: ${liko}` : 'Baigiau'}</button>
         <Atsakomybe papildomai="Atsakymai lieka šiame įrenginyje." /></div>);
   }

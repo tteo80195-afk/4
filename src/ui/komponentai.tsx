@@ -123,7 +123,7 @@ export function Rulete({ kaina, i, kainosPav = 'Skelbime' }: { kaina: number; i:
 }
 
 // ---------- Formos ----------
-export function SkLaukas({ pav, vnt, v, keisti, pagalba, pvz, nulis, klaida, po = 2, maks }: { pav: string; vnt?: string; v: number | null; keisti: (n: number | null) => void; pagalba?: ComponentChildren; pvz?: string; nulis?: boolean; klaida?: string | null; po?: number; /** Didesnio skaičiaus nepriimame ir tai pasakome */ maks?: number }) {
+export function SkLaukas({ pav, vnt, v, keisti, pagalba, pvz, nulis, klaida, po = 2, maks = 99999999 }: { pav: string; vnt?: string; v: number | null; keisti: (n: number | null) => void; pagalba?: ComponentChildren; pvz?: string; nulis?: boolean; klaida?: string | null; po?: number; /** Didesnio skaičiaus nepriimame ir tai pasakome */ maks?: number }) {
   const id = useId();
   const rodyk = (n: number | null) => (n === null ? '' : po === 0 && n < 10000 ? String(n) : String(+n.toFixed(po)).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d)(?:,|$))/g, ' '));
   const [t, nust] = useState(rodyk(v));

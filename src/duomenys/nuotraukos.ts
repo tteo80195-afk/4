@@ -25,7 +25,9 @@ export async function pridetiNuotraukas(bustas: string, punktas: string, failai:
     if (!duomenys) { blogi++; continue; }
     const n: Nuotrauka = { id: naujasId(), bustas, punktas, laikas: Date.now(), tipas: 'image/jpeg', duomenys };
     await deti('nuotraukos', n);
-    keistiBusta(bustas, (b) => ({ apziura: { ...b.apziura, [punktas]: { ...b.apziura[punktas], nuotraukos: [...(b.apziura[punktas]?.nuotraukos ?? []), n.id] } } }));
+    let yra = false; // kol ruošėme, būstą galėjo ištrinti
+    keistiBusta(bustas, (b) => { yra = true; return { apziura: { ...b.apziura, [punktas]: { ...b.apziura[punktas], nuotraukos: [...(b.apziura[punktas]?.nuotraukos ?? []), n.id] } } }; });
+    if (!yra) await trinti('nuotraukos', n.id);
   }
   return blogi;
 }
