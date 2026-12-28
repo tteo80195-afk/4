@@ -85,6 +85,7 @@ function bustas(y: unknown, yraNuotrauka: (id: string, bustas: string) => boolea
     if (['gerai', 'blogai', 'nematau', ...(galiNebuti ? ['nera'] : [])].includes(r.atsakymas as string)) n.atsakymas = r.atsakymas as Radinys['atsakymas'];
     if (tx(r.pastaba, 500)) n.pastaba = tx(r.pastaba, 500);
     if (sk(r.samata) !== null) n.samata = sk(r.samata);
+    if (r.saugu === true) n.saugu = true;
     if (['smulku', 'viskas', 'nezinau'].includes(r.apimtis as string)) n.apimtis = r.apimtis as Radinys['apimtis'];
     if ([1, 2, 3].includes(r.svarba as number)) n.svarba = r.svarba as Radinys['svarba'];
     if (Array.isArray(r.nuotraukos)) n.nuotraukos = r.nuotraukos.filter((i): i is string => typeof i === 'string' && yraNuotrauka(i, x.id as string)).filter((i, k, v) => v.indexOf(i) === k);

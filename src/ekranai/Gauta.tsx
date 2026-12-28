@@ -44,7 +44,7 @@ export function Gauta({ kodas, ik }: { kodas: string; ik: Ikainiai }) {
         <p class="maza pilka" style="margin-top:12px">{apziurosBusena(s)}</p>
       </section>
       <div class="tarpai"><button class="myg pagr" onClick={irasyti}>Įsirašyti pas save</button>
-        <p class="maza pilka">Jūsų paskolos nustatymų nekeičiame, todėl įrašius sumos gali šiek tiek skirtis.</p></div>
+        <p class="maza pilka">Siuntėjo pajamų ir santaupų nuorodoje nėra, todėl ar jam užteks pinigų, čia nesimato. Jūsų paskolos nustatymų nekeičiame, todėl įrašius sumos gali šiek tiek skirtis.</p></div>
       <Atsakomybe papildomai="Skaičiai yra apytiksliai ruožai pagal siuntėjo įvestus duomenis ir viešus įkainius." />
     </div>
   );

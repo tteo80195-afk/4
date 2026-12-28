@@ -131,7 +131,7 @@ export function skirtumoEilute(p: NuomosPalyginimas, n: number): Eilute {
     id: `skirtumas${n}`, kryptis: 'daugiau', pav: `Pirkus, palyginti su nuoma, po ${n} metų`, vnt: '€', nuo: Math.min(...a), iki: Math.max(...a),
     formule: 'pirkusiojo turtas − nuomininko turtas',
     zingsniai: [
-      { pav: 'Turtas pirkus', reiksme: intervalas({ nuo: p.blogas.eile[n - 1].pirkti, iki: p.palankus.eile[n - 1].pirkti }) },
+      { pav: 'Turtas pirkus', reiksme: intervalas({ nuo: Math.min(p.blogas.eile[n - 1].pirkti, p.palankus.eile[n - 1].pirkti), iki: Math.max(p.blogas.eile[n - 1].pirkti, p.palankus.eile[n - 1].pirkti) }) },
       { pav: 'Turtas nuomojantis (palankiai pirkimui / nepalankiai)', reiksme: `${eurai(p.palankus.eile[n - 1].nuomotis)} / ${eurai(p.blogas.eile[n - 1].nuomotis)}` },
       { pav: 'Nuoma dabar', reiksme: `${eurai(pr.palankus.nuoma)} / ${eurai(pr.blogas.nuoma)}` },
       { pav: 'Nuoma brangsta per metus', reiksme: po('nuomosAug') }, { pav: 'Būstas brangsta per metus', reiksme: po('bustoAug') },

@@ -4,6 +4,7 @@ import { PUNKTAI } from '../apziura/punktai';
 import { perskaityti, PROGRAMA, VERSIJA } from '../duomenys/kopija';
 import { naujasBustas, TUSCI_FINANSAI } from '../duomenys/saugykla';
 import { miestas } from './ikainiai';
+import { issiaiskinta } from './nuosprendis';
 import { truksta } from './kaina';
 import { MIESTAI, RAJONAI } from './vietos';
 
@@ -57,14 +58,14 @@ function apziuraTrumpai(a: Bustas['apziura']): Obj {
     const x = a[id];
     if (!x) continue;
     if (x.atsakymas) { const k = TRUMPAI[x.atsakymas]; r[k] = r[k] ? `${r[k]} ${id}` : id; }
-    const s: Radinys = { ...(x.samata != null && { samata: x.samata }), ...(x.apimtis && { apimtis: x.apimtis }), ...(x.svarba && { svarba: x.svarba }) };
+    const s: Radinys = { ...(x.samata != null && { samata: x.samata }), ...(x.apimtis && { apimtis: x.apimtis }), ...(x.svarba && { svarba: x.svarba }), ...(x.saugu && { saugu: true }) };
     if (Object.keys(s).length) d[id] = s;
   }
   return { ...r, ...(Object.keys(d).length && { d }) };
 }
 function apziuraPilnai(y: unknown): Obj {
   const x = obj(y), r = new Map<string, Obj>();
-  for (const [id, s] of Object.entries(obj(x.d))) r.set(id, { samata: obj(s).samata, apimtis: obj(s).apimtis, svarba: obj(s).svarba });
+  for (const [id, s] of Object.entries(obj(x.d))) r.set(id, { samata: obj(s).samata, apimtis: obj(s).apimtis, svarba: obj(s).svarba, saugu: obj(s).saugu });
   for (const [a, k] of Object.entries(TRUMPAI)) if (typeof x[k] === 'string') for (const id of (x[k] as string).split(' ')) r.set(id, { ...r.get(id), atsakymas: a });
   return Object.fromEntries(r);
 }
@@ -74,6 +75,7 @@ function apziuraPilnai(y: unknown): Obj {
 const ZENKLAI: Record<string, string> = {
   dalis: 'Parduodama 1/2 dalis.', arestas: 'Turtas areštuotas arba įkeistas.', neiregistruota: 'Pastatas neįregistruotas.', neuzbaigta: 'Butas, baigtumas 90 %.', bankrotas: 'Bankrotas.', uzufruktas: 'Uzufruktas.', aukcionas: 'Aukcionas.', patalpos: 'Negyvenamosios patalpos.', tik_grynais: 'Tik grynais.', nuomininkai: 'Gyvena nuomininkai.', sodai: 'Sodo namas.', pelesis: 'Pelėsis.', servitutas: 'Servitutas.',
 };
+const ZINO = ['d_ntr', 'd_dalis_d'];
 export const ZENKLU_VARDAI = Object.keys(ZENKLAI);
 const zenkluTekstas = (y: unknown) => (typeof y === 'string' ? y.split(' ').slice(0, 13).filter((k) => Object.hasOwn(ZENKLAI, k)).map((k) => `Siuntėjo skelbime: ${ZENKLAI[k]}`).join('\n') : '');
 
@@ -87,6 +89,9 @@ export function sukurtiKoda(b: Bustas, f: Finansai, suAdresu: boolean): string {
   if (Object.keys(a).length) x.apziura = a;
   const zen = b.skelbimas ? isnarstyti(b.skelbimas).signalai.map((q) => q.id).filter((q) => Object.hasOwn(ZENKLAI, q)) : [];
   if (zen.length) x.zenklai = zen.join(' ');
+  // Kas jau išsiaiškinta, siunčiame tik vardais, be atsakymų: kitaip šeima matytų griežtesnį sakinį nei siuntėjas.
+  const zino = [...zen.filter((q) => issiaiskinta(b, q)).map((q) => `s_${q}`), ...ZINO.filter((q) => b.klausimai[q]?.gauta)];
+  if (zino.length) x.zino = zino.join(' ');
   return iKoda(JSON.stringify({ v: NUORODOS_VERSIJA, b: x, f: pakeisti(f, TUSCI_FINANSAI, FINANSU) }));
 }
 
@@ -104,7 +109,7 @@ export function skaitytiKoda(kodas: string): { b: Bustas; f: Finansai } | null {
       bustai: [{ ...tik(y, BUSTO), pavadinimas: y.pavadinimas, vieta: y.vieta, dalis: y.dalis, apziura: apziuraPilnai(y.apziura), id: 'gauta', sukurta: Date.now(), pakeista: Date.now() }],
     }));
     const b = k.bustai[0], f = k.finansai;
-    if (b) b.skelbimas = zenkluTekstas(y.zenklai);
+    if (b) { b.skelbimas = zenkluTekstas(y.zenklai); if (typeof y.zino === 'string') for (const q of y.zino.split(' ').slice(0, 20)) if (ZINO.includes(q) || (q.startsWith('s_') && Object.hasOwn(ZENKLAI, q.slice(2)))) b.klausimai[q] = { gauta: true }; }
     if (!b || !f || truksta(b).length || !tarp(b.kaina, 1, 99999999) || !tarp(b.plotas, 1, 100000) || !tarp(b.metai, 1000, 2100)) return null;
     return { b, f };
   } catch { return null; }

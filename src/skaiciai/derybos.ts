@@ -1,7 +1,7 @@
 import type { Bustas, Eilute, Elementas, Ikainiai, Intervalas } from '../tipai';
 import { dokumentinis, neDarbas, type Punktas } from '../apziura/punktai';
 import { apimtis, darboEilute, ieinaIDidesni, klausiaApimties, nebaigta, rizika } from '../apziura/rizika';
-import { euraiTiksliai, intervalas } from './formatas';
+import { apvalinti, apvalintiZemyn, euraiTiksliai, intervalas } from './formatas';
 import { APIMA, naujasButas, remontas, elementoPav } from './kaina';
 
 export interface Argumentas {
@@ -68,11 +68,11 @@ export function kiekSiulyti(b: Bustas, ik: Ikainiai, siemet = new Date().getFull
   arg.sort((x, y) => (y.verte?.iki ?? (y.gali ? 0 : -1)) - (x.verte?.iki ?? (x.gali ? 0 : -1)));
   const s = arg.reduce((a, x) => ({ nuo: a.nuo + (x.verte?.nuo ?? 0), iki: a.iki + (x.verte?.iki ?? 0) }), { nuo: 0, iki: 0 });
   const v = b.panasus.length ? mediana(b.panasus) : null;
-  const perDaug = K > 0 && s.iki >= 0.9 * K;
+  const perDaug = K > 0 && s.iki >= 0.9 * K, zemyn = apvalinti(K - s.nuo) > K ? apvalintiZemyn : (x: number) => x;
   return {
     argumentai: arg, suma: s, perDaug,
     pasiulymas: s.iki > 0 && !perDaug ? {
-      id: 'pasiulymas', pav: 'Kiek siūlyti', vnt: '€', nuo: Math.max(0, K - s.iki), iki: Math.max(0, K - s.nuo),
+      id: 'pasiulymas', pav: 'Kiek siūlyti', vnt: '€', nuo: zemyn(Math.max(0, K - s.iki)), iki: zemyn(Math.max(0, K - s.nuo)),
       formule: 'prašoma kaina − apžiūroje rastų ir patvirtintų trūkumų taisymo kaina',
       zingsniai: [{ pav: 'Prašoma kaina', reiksme: euraiTiksliai(K) }, { pav: 'Trūkumų suma', reiksme: intervalas(s) }],
       ikainiai: [...new Set(arg.flatMap((a) => (a.verte ? a.ikainiai : [])))],

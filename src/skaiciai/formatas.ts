@@ -5,9 +5,11 @@ const TARPAS = '\u00a0';
 /** Apvalina tiek, kad skaičius neatrodytų tikslesnis, nei yra. */
 export function apvalinti(x: number): number {
   const a = Math.abs(x);
-  const z = a < 20 ? 1 : a < 200 ? 5 : a < 1000 ? 10 : a < 5000 ? 50 : a < 10000 ? 100 : a < 100000 ? 500 : 1000;
+  const z = zingsnis(a);
   return Math.round(x / z) * z || 0;
 }
+/** Tas pats žingsnis, bet niekada į viršų: siūloma suma negali viršyti prašomos ar ribos. */
+export const apvalintiZemyn = (x: number) => { const z = zingsnis(Math.abs(x)); return Math.floor(x / z) * z || 0; };
 
 export function skaicius(x: number, po = 0): string {
   const [s, d] = Math.abs(x).toFixed(po).split('.');
@@ -60,3 +62,4 @@ export const ikiArba = (i: Intervalas) => (apvalinti(i.nuo) === 0 && i.iki > 0 ?
 
 /** Banko sumas apvaliname žemyn iki tūkstančio: tai ne pažadas. */
 export const zemyn = (x: number) => Math.floor(x / 1000) * 1000;
+function zingsnis(a: number) { return a < 20 ? 1 : a < 200 ? 5 : a < 1000 ? 10 : a < 5000 ? 50 : a < 10000 ? 100 : a < 100000 ? 500 : 1000; }

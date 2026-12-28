@@ -1,3 +1,4 @@
+import { leistina } from '../skaiciai/nuosprendis';
 import { nuosprendis } from '../skaiciai/nuosprendis';
 import type { Bustas, Eilute, Finansai, Grupe, Ikainiai, Ikainis } from '../tipai';
 import { dokumentai, klausimai } from '../apziura/klausimai';
@@ -91,19 +92,20 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     }
     sk('Apžiūra'); a.push({ t: 'pastraipa', tekstas: `${s.riz.pav}. ${s.riz.kodel} Iš viso pamatyta ${s.riz.patikrinta} iš ${s.riz.viso}.` }); radiniai();
     const zod = zodziai(b); if (zod.length) a.push({ t: 'pastraipa', tekstas: `Savininko žodžiais: ${zod.map((z) => z.tekstas.replace(/\.$/, '')).join(', ')}. Paprašykite darbų sąskaitų.` });
-    const d = s.siulyti, stop = reikiaSpecialisto(d); sk('Kiek siūlyti');
+    const { siulyti: d, kol } = leistina(b, f, ik, s), stop = reikiaSpecialisto(d); sk('Kiek siūlyti');
     if (stop.length) a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: 'Kainos dar nesiūlykite' }, { t: 'svarbu', tekstas: `Pirma ${stop.every((x) => x.punktai.every(dokumentinis)) ? 'dokumentai' : 'specialistas'}, tada kaina: ${stop.map((x) => x.tekstas.toLowerCase()).join(', ')}. Kol tai neišspręsta, tikros sumos niekas nežino.` });
     d.argumentai.forEach((x) => x.verte && x.ikainiai.forEach((i) => panaudoti.add(i)));
     const be = beSumos(b, d);
     if (!stop.length) {
       if (d.pasiulymas) a.push({ t: 'didelis', pav: 'Prašoma kaina be rastų trūkumų taisymo', tekstas: intervalas(d.pasiulymas) });
-      else if (d.perDaug) a.push({ t: 'pastraipa', tekstas: `Sumos nesiūlome: rasti darbai kainuotų ${ikiArba(d.suma)}, beveik tiek, kiek prašoma, arba daugiau.` });
+      else if (d.perDaug && kol?.tipas !== 'stop') a.push({ t: 'pastraipa', tekstas: `Sumos nesiūlome: rasti darbai kainuotų ${ikiArba(d.suma)}, beveik tiek, kiek prašoma, arba daugiau.` });
+      else if (kol) a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: kol.tekstas.replace(/\.$/, '') }, { t: 'svarbu', tekstas: kol.kodel });
       else if (tikslintini(d).length) a.push({ t: 'pastraipa', tekstas: 'Kol kas be sumos: radinių apimtis dar neaiški.' });
       else a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: be.pav }, { t: 'pastraipa', tekstas: be.tekstas });
       if (!s.riz.uztenka && (d.pasiulymas || d.perDaug || tikslintini(d).length)) a.push({ t: 'pastraipa', tekstas: nebaigta(s.riz) });
     }
     if (tikslintini(d).length) a.push({ t: 'pastraipa', tekstas: `Dar patikslinti, ar smulkmena, ar keisti viską: ${tikslintini(d).map((p) => p.radinys.toLowerCase()).join(', ')}. Į sumą neįeina.` });
-    if (stop.length && d.suma.iki > 0) a.push({ t: 'pastraipa', tekstas: 'Kitų rastų trūkumų taisymas. Tai dar ne pasiūlymas: minėtų dalykų kainos šioje sumoje nėra.' });
+    if ((stop.length || (kol && (!d.perDaug || kol.tipas === 'stop'))) && d.suma.iki > 0) a.push({ t: 'pastraipa', tekstas: stop.length ? 'Kitų rastų trūkumų taisymas. Tai dar ne pasiūlymas: minėtų dalykų kainos šioje sumoje nėra.' : 'Rastų trūkumų taisymas. Tai dar ne pasiūlymas.' });
     if (d.suma.iki > 0) a.push({ t: 'lentele', antraste: ['Argumentas, eurais', 'palankiai', 'blogai'], eil: d.argumentai.filter((x) => x.verte).map((x) => [x.tekstas, skaicius(apvalinti(x.verte!.nuo)), skaicius(apvalinti(x.verte!.iki))]), suma: ['Iš viso', skaicius(apvalinti(d.suma.nuo)), skaicius(apvalinti(d.suma.iki))] });
     const np = nuomosPalyginimas(b, f, ik, s.tk, MAKS), n = Math.min(MAKS, Math.max(1, f.metai)), sr = skirtumoEilute(np, n);
     e(sr); e(nuomosEilute(b, ik));

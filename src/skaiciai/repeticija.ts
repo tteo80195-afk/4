@@ -3,6 +3,7 @@ import { dokumentinis } from '../apziura/punktai';
 import { nebaigta } from '../apziura/rizika';
 import type { Argumentas } from './derybos';
 import { apvalinti, euraiTiksliai, ikiArba, skaicius } from './formatas';
+import type { Nuosprendis } from './nuosprendis';
 import type { Suvestine } from './viskas';
 
 export type Poveikis = 'stipru' | 'silpna' | 'rizika';
@@ -16,7 +17,7 @@ const radinys = (a: Argumentas) => mazas(a.punktai[0]?.radinys ?? a.tekstas);
  * Šešios pardavėjo frazės ir po tris atsakymus. Visos sumos ateina tik iš šio būsto: jo kainos, radinių, sąmatų ir žmogaus surastų skelbimų.
  * Jei sumos neturime, atsakymas remiasi klausimu arba dokumentu, o ne skaičiumi.
  */
-export function repeticija(b: Bustas, f: Finansai, s: Suvestine): Scena[] {
+export function repeticija(b: Bustas, f: Finansai, s: Suvestine & { kol?: Nuosprendis | null }): Scena[] {
   const d = s.siulyti, K = euraiTiksliai(b.kaina!), u = `#/b/${b.id}`, namas = b.tipas === 'namas';
   const suSuma = d.argumentai.filter((a) => a.verte), stop = d.argumentai.filter((a) => !a.verte && a.punktai.some((p) => p.svoris === 3)), neaisku = d.argumentai.filter((a) => a.tikslinti?.length);
   const kaina = (a: Argumentas) => `${radinys(a)} (${ikiArba(a.verte!)})`, didz = suSuma[0], sarasas = sujungti(suSuma.slice(0, 3).map(kaina)), rusis = stop.filter((a) => !a.punktai.every(dokumentinis)), stopas = sujungti((rusis.length ? rusis : stop).slice(0, 2).map(radinys));
@@ -25,7 +26,8 @@ export function repeticija(b: Bustas, f: Finansai, s: Suvestine): Scena[] {
   const siulau = !stop.length && d.pasiulymas ? euraiTiksliai(apvalinti(d.pasiulymas.nuo)) : '', visa = ikiArba(d.suma);
   /** Ko dar nežinome, kai sumos nėra. */
   const klausimas = neaisku[0]?.tikslinti![0].klausti ?? 'Ar galite parodyti registro išrašą ir paskutines šildymo sąskaitas?';
-  const pat = stop.length ? { tekstas: popierius ? 'Pirma reikia dokumentų. Sužinoję, kiek kainuos sutvarkyti, įrašykite sumą: atsakymai pasikeis.' : 'Pirma reikia specialisto išvados. Gavę sąmatą, įrašykite ją: atsakymai pasikeis.', mygtukas: 'Apžiūra', nuoroda: `${u}/apziura` }
+  const pat = stop.length ? { tekstas: popierius ? 'Pirma reikia dokumentų. Sužinoję, kiek kainuos sutvarkyti, įrašykite sumą: atsakymai pasikeis.' : 'Pirma reikia specialisto išvados. Gavę sąmatą, įrašykite ją ir pažymėkite, kad saugu: atsakymai pasikeis.', mygtukas: 'Apžiūra', nuoroda: `${u}/apziura` }
+    : s.kol && !d.perDaug ? { tekstas: `${s.kol.tekstas} ${s.kol.kodel}`, mygtukas: 'Kiek siūlyti', nuoroda: `${u}/derybos` }
     : neaisku.length ? { tekstas: `Neaišku, ar smulkmena, ar viską keisti: ${sujungti(neaisku.slice(0, 2).map(radinys))}. ${suSuma.length ? 'Atsakius suma bus tikslesnė.' : 'Atsakius čia atsiras suma.'}`, mygtukas: 'Patikslinti', nuoroda: `${u}/derybos` }
     : !suSuma.length ? { tekstas: s.riz.uztenka ? 'Apžiūroje sumos vertų trūkumų neradote, todėl atsakymai remiasi klausimais.' : s.riz.patikrinta ? `${nebaigta(s.riz)} Baigus čia bus jūsų radiniai ir sumos.` : 'Apžiūros dar nedarėte. Po jos čia bus jūsų radiniai ir sumos.', mygtukas: 'Apžiūra', nuoroda: `${u}/apziura` } : undefined;
   const A = (id: string, poveikis: Poveikis, tekstas: string, kodel: string, reakcija: string): Atsakymas => ({ id, poveikis, tekstas, kodel, reakcija });
@@ -35,7 +37,7 @@ export function repeticija(b: Bustas, f: Finansai, s: Suvestine): Scena[] {
   r.push({ id: 'pirkejas', pav: 'Kitas pirkėjas', sako: 'Turiu kitą pirkėją, jis rytoj atvažiuoja su pinigais.', patarimas: pat, atsakymai: [
     siulau ? A('galioja', 'stipru', `Suprantu. Mano pasiūlymas ${siulau} galioja. Kitas pirkėjas ras tą patį: ${sarasas}. Jei su juo nepavyks, paskambinkite.`, 'Ar tas pirkėjas yra, nepatikrinsite, o radiniai niekur nedings. Jūs nesivaržote ir paliekate duris atviras.', 'Na, gerai, jūsų pasiūlymą užsirašau.')
       : stop.length ? A('galioja', 'stipru', popierius ? `Suprantu. Bet kol nesutvarkyta štai kas: ${stopas}, nei aš, nei jis nežinome, ką perkame. Kada parodysite dokumentus?` : `Suprantu. Bet kol specialistas neapžiūrėjo, kas čia per bėda (${stopas}), nei aš, nei jis nežinome, kiek tai kainuos. Kada galima atvykti su specialistu?`, 'Toks radinys galioja visiems pirkėjams. Prašote ne nuolaidos, o atsakymo, todėl atsisakyti sunku.', popierius ? 'Gerai, paieškosiu dokumentų.' : 'Gerai, tegul specialistas atvažiuoja.')
-      : didz ? A('galioja', 'stipru', `Suprantu. Kitas pirkėjas ras tą patį: ${sarasas}. Pirma noriu suprasti, kaip į tai atsižvelgėte nustatydami kainą. Jei su juo nepavyks, paskambinkite.`, 'Darbai kainuotų beveik tiek, kiek prašoma, arba daugiau, todėl savo sumos nesakote. Tegul pirmas paaiškina pardavėjas.', 'Na, kaina paskaičiuota su būkle…')
+      : didz ? A('galioja', 'stipru', `Suprantu. Kitas pirkėjas ras tą patį: ${sarasas}. Pirma noriu suprasti, kaip į tai atsižvelgėte nustatydami kainą. Jei su juo nepavyks, paskambinkite.`, s.kol && !d.perDaug ? 'Savo sumos dar nesakote, nes ne viskas aišku. Tegul pirmas paaiškina pardavėjas.' : 'Darbai kainuotų beveik tiek, kiek prašoma, arba daugiau, todėl savo sumos nesakote. Tegul pirmas paaiškina pardavėjas.', 'Na, kaina paskaičiuota su būkle…')
       : A('galioja', 'stipru', `Suprantu. Aš sprendžiu, kai gaunu atsakymus. ${klausimas} Jei su juo nepavyks, paskambinkite.`, 'Nepasiduodate skubai ir parodote, ko trūksta sprendimui. Rimtas pardavėjas atsakymą turi.', 'Gerai, dokumentus atsiųsiu.'),
     sutinka('visa', `Gerai, tada moku visus ${K}.`),
     A('netikiu', 'silpna', 'Netikiu, jokio kito pirkėjo nėra. Visi pardavėjai taip sako, kad tik greičiau sutikčiau.', 'Įrodyti negalite, o pardavėjas įsižeis. Pokalbis pakryps nuo būsto į jus.', 'Tai skambinkite, kai apsispręsite.'),

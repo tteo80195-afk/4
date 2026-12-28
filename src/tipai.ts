@@ -25,6 +25,8 @@ export interface Radinys {
   samata?: number | null;
   /** Ar taisyti smulkmeną, ar keisti viską; be atsakymo laikome, kad nežinia */
   apimtis?: Apimtis;
+  /** Specialistas raštu patvirtino, kad sutvarkius bus saugu (tik pavojingiems radiniams) */
+  saugu?: boolean;
   /** Meistro nustatyta svarba; be jos galioja sąrašo svoris */
   svarba?: 1 | 2 | 3;
 }

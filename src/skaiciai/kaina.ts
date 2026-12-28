@@ -41,7 +41,7 @@ const procentas = (sumaEur: number, pr: Intervalas, min: Intervalas, maks: Inter
 /** `jauna`: jauna šeima įkeičia pirmą būstą, tada iki 120 000 € vertės notarui už hipoteką nemoka. */
 export const PRIEDAI: [Priedas, string][] = [['virtuve', 'Virtuvės baldai ir technika'], ['parkavimas', 'Parkavimo vieta'], ['sandeliukas', 'Sandėliukas']];
 /** Butas ką tik pastatytame name: apdaila dalinė arba namui ne daugiau kaip dveji metai. */
-export const naujasButas = (b: Bustas, siemet = new Date().getFullYear()) => b.tipas === 'butas' && (b.bukle === 'daline' || (b.metai ? b.metai >= siemet - 2 : /\bnauj(?:as but|os statyb|ame nam)|baigtumas|statytoj/i.test(b.skelbimas)));
+export const naujasButas = (b: Bustas, siemet = new Date().getFullYear()) => b.tipas === 'butas' && ((b.bukle === 'daline' && (!b.metai || b.metai >= siemet - 5)) || (b.metai ? b.metai >= siemet - 2 : /\bnauj(?:as but|os statyb|ame nam)|baigtumas|statytoj/i.test(b.skelbimas)));
 /** Ko naujo buto kainoje dažnai nėra. Tik virtuvė po dalinės apdailos skaičiuojama nepaklausus: jos ten tikrai nėra. */
 export function priedai(b: Bustas, ik: Ikainiai, siemet?: number): Eilute[] {
   if (b.tipas !== 'butas') return [];
