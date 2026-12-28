@@ -25,6 +25,13 @@ import { Klausimai } from './ekranai/Klausimai';
 const MENIU: [string, string][] = [['kaina', 'Kaina'], ['paskola', 'Paskola'], ['apziura', 'Apžiūra'], ['klausimai', 'Klausimai'], ['derybos', 'Kiek siūlyti'], ['nuoma', 'Pirkti ar nuomotis'], ['ataskaita', 'PDF ataskaita'], ['duomenys', 'Duomenys'], ['daugiau', 'Daugiau']];
 const TELEFONE = ['kaina', 'paskola', 'apziura', 'klausimai', 'daugiau'];
 
+let naujaVersija: (f: () => void) => void = () => {};
+function Atnaujinimas() {
+  const [f, nust] = useState<(() => void) | null>(null);
+  useEffect(() => { naujaVersija = (x) => nust(() => x); }, []);
+  return f && <p class="pastaba eile" style="justify-content:space-between;margin-bottom:16px">Yra nauja programos versija.<button class="myg" onClick={f}>Atnaujinti</button></p>;
+}
+
 function useKelias() {
   const [k, nust] = useState(location.hash);
   useEffect(() => { const f = () => { nust(location.hash); scrollTo(0, 0); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
@@ -69,7 +76,7 @@ function Programa() {
       </div></header>
       <div class={`turinys ${meniu ? 'su-meniu' : 'be-meniu'}`}>
         {meniu && <nav class="meniu" aria-label="Būsto dalys"><ul>{MENIU.map(([k, p]) => <li class={TELEFONE.includes(k) ? '' : 'tik-placiai'}><a href={`#/b/${id}/${k}`} aria-current={aktyvus(k)}><Ikona v={k} d={22} /><span>{p}</span></a></li>)}</ul></nav>}
-        <main>{s.klaida && <p class="pastaba blogai" role="alert">{s.klaida} <button class="nuoroda" onClick={uzdarytiKlaida}>Supratau</button></p>}{vidus}</main>
+        <main>{ek !== 'vedlys' && <Atnaujinimas />}{s.klaida && <p class="pastaba blogai" role="alert">{s.klaida} <button class="nuoroda" onClick={uzdarytiKlaida}>Supratau</button></p>}{vidus}</main>
       </div>
       <PaaiskinimoVieta ik={s.ik} /><PranesimoVieta />
     </div>
@@ -78,4 +85,11 @@ function Programa() {
 
 ikelti();
 render(<Programa />, document.getElementById('app')!);
-if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  const buvo = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('./sw.js').then((r) => r.addEventListener('updatefound', () => {
+    const n = r.installing;
+    n?.addEventListener('statechange', () => { if (n.state === 'installed' && buvo) naujaVersija(() => n.postMessage('atnaujinti')); });
+  })).catch(() => {});
+  if (buvo) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+}

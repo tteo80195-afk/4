@@ -29,7 +29,7 @@ function rasti(t: string, taisykles: RegExp[], tinka: (n: number, m: RegExpExecA
 const citata = (m: { 0: string }) => m[0].replace(/\s+/g, ' ').trim();
 
 export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): Isnarstyta {
-  const t = tekstas.replace(/\u00a0/g, ' ').replace(/m2|kv\.?\s*m\b\.?|kvadrat\w*\s+metr\w*/giu, 'm²').replace(/\beur(?:\.|ų|ai|us)?(?![\p{L}])/giu, '€');
+  const t = tekstas.replace(/\u00a0/g, ' ').replace(/m2|kv\.?\s*\/?\s*m\b\.?|kvadrat\w*\s+metr\w*/giu, 'm²').replace(/\beur(?:\.|ų|ai|us)?(?![\p{L}])/giu, '€');
   const radimai: Radimas[] = [];
   const deti = (laukas: keyof Bustas, pav: string, reiksme: Radimas['reiksme'], rodyti: string, c: string) => radimai.push({ laukas, pav, reiksme, rodyti, citata: c });
 
@@ -40,11 +40,11 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   if (k) { const v = k.m[2] ? k.n * 1000 : k.n; deti('kaina', 'Kaina', v, `${v.toLocaleString('lt-LT')} €`, citata(k.m)); }
 
   // Plotas: sklypas ir balkonas atmetami.
-  const p = rasti(t, [i(String.raw`(?:bendras\s+|naudingas\s+|gyvenamasis\s+|buto\s+|namo\s+)?plotas\s*[:\-–]?\s*(${SK})\s*m²`), i(String.raw`(?<!(?:balkon|teras|sandėliuk|loži|lodž|sklyp|garaž|rūs)\p{L}*[^\d.;\n]{0,15})(${SK})\s*m²(?!\s*(?:ploto\s+)?(?:balkon|teras|sandėl|lodž|loži|sklyp|garaž|rūs))`)],
+  const p = rasti(t, [i(String.raw`bendras\s+(?:plotas\s*)?[:\-–]?\s*(${SK})\s*m²`), i(String.raw`(${SK})\s*\/\s*[\d.,]+(?:\s*\/\s*[\d.,]+)?\s*m²`), i(String.raw`(?:bendras\s+|naudingas\s+|gyvenamasis\s+|buto\s+|namo\s+)?plotas\s*[:\-–]?\s*(${SK})\s*m²`), i(String.raw`(?<!(?:balkon|teras|sandėliuk|loži|lodž|sklyp|garaž|rūs)\p{L}*[^\d.;\n]{0,15})(${SK})\s*m²(?!\s*(?:ploto\s+)?(?:balkon|teras|sandėl|lodž|loži|sklyp|garaž|rūs))`)],
     (n, m) => { const pries = t.slice(Math.max(0, m.index - 3), m.index); return n >= 10 && n <= 1000 && !/[/€]\s*$/.test(pries); });
   if (p) deti('plotas', 'Plotas', p.n, `${String(p.n).replace('.', ',')} m²`, citata(p.m));
 
-  const mt = rasti(t, [i(String.raw`(?:statybos\s+)?metai\s*[:\-–]?\s*((?:18|19|20)\d\d)`), i(String.raw`((?:18|19|20)\d\d)\s*(?:m\.?|metų|metais)?\s*(?:statyb|statyt|pastatyt)`), i(String.raw`(?:statyt|pastatyt|statyb)\p{L}*\s*[:\-–]?\s*((?:18|19|20)\d\d)`)],
+  const mt = rasti(t, [i(String.raw`(?:statybos\s+)?metai\s*[:\-–]?\s*((?:18|19|20)\d\d)`), i(String.raw`((?:18|19|20)\d\d)\s*(?:m\.?|metų|metais)?\s*(?:statyb|statyt|pastatyt|st\.)`), i(String.raw`(?:statyt|pastatyt|statyb)\p{L}*\s*(?:pabaiga\s*)?[:\-–]?\s*((?:18|19|20)\d\d)`), i(String.raw`nam(?:as|e|o)\s*,?\s*((?:18|19|20)\d\d)\s*m`)],
     (n) => n >= 1800 && n <= siemet + 3);
   if (mt) deti('metai', 'Statybos metai', mt.n, String(mt.n), citata(mt.m));
 
@@ -55,8 +55,10 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
     if (z) { const n = { v: 1, d: 2, t: 3, k: 4, p: 5 }[z[1][0].toLowerCase()]!; deti('kambariai', 'Kambariai', n, String(n), citata(z)); }
   }
 
-  const au = /(\d{1,2})\s*(?:\/|\s+iš\s+)\s*(\d{1,2})\s*(?:a\b|aukšt)/iu.exec(t) ?? /aukštas\s*[:\-–]?\s*(\d{1,2})\s*(?:\/|iš)\s*(\d{1,2})/iu.exec(t) ?? /(\d{1,2})\s*aukšte\s+(\d{1,2})\s*(?:-?\p{L}{0,3}\s*)?aukšt/iu.exec(t);
+  const au = /(\d{1,2})\s*(?:\/|\s+iš\s+)\s*(\d{1,2})\s*(?:a\b|aukšt)/iu.exec(t) ?? /(\d{1,2})\s*aukšt(?:as|e)\s+iš\s+(\d{1,2})/iu.exec(t) ?? /aukštas\s*[:\-–]?\s*(\d{1,2})\s*(?:\/|iš)\s*(\d{1,2})/iu.exec(t) ?? /(\d{1,2})\s*aukšte\s+(\d{1,2})\s*(?:-?\p{L}{0,3}\s*)?aukšt/iu.exec(t);
+  const zau = /(?<!\p{L})(pirm|antr|treč|ketvirt|penkt|šešt|septint|aštunt|devint)(?:as|ame|iame|ias)\s+aukšt(?:as|e)(?!\p{L})/iu.exec(t);
   if (au && +au[1] <= +au[2]) { deti('aukstas', 'Aukštas', +au[1], au[1], citata(au)); deti('aukstu', 'Aukštų name', +au[2], au[2], citata(au)); }
+  else if (zau) { deti('aukstas', 'Aukštas', EIL.findIndex((e) => zau[1].toLowerCase().startsWith(e)) + 1, zau[1], citata(zau)); }
   else {
     const a1 = /aukštas\s*[:\-–]?\s*(\d{1,2})(?!\d)/iu.exec(t) ?? /(\d{1,2})(?:-?(?:ame|iame))?\s+aukšte/iu.exec(t);
     if (a1) deti('aukstas', 'Aukštas', +a1[1], a1[1], citata(a1));
@@ -70,8 +72,8 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   };
   // „Pastato tipas: mūrinis“ svarbiau už atsitiktinį žodį tekste.
   const sTipai: [string, Sienos, string][] = [
-    ['blo(?:k|ck)in|bloknam|blokin|stambiaplokš|plokštin', 'blokinis', 'Blokinis'], ['mūrin|mūro|plytin|plytų\\s+(?:mūr|nam|sien)', 'murinis', 'Mūrinis'],
-    ['monolit', 'monolitinis', 'Monolitinis'], ['karkas', 'karkasinis', 'Karkasinis'], ['rąstin|rąstų|medin\\p{L}*\\s+(?:nam|pastat|sien|sod)', 'medinis', 'Medinis'],
+    ['blo(?:k|ck)in|bloknam|blokin|stambiaplokš|plokštin', 'blokinis', 'Blokinis'], ['mūrin|mūro|mūr\\.|plytin|plytų\\s+(?:mūr|nam|sien)', 'murinis', 'Mūrinis'],
+    ['monolit|(?<!\\p{L})mon\\.', 'monolitinis', 'Monolitinis'], ['karkas', 'karkasinis', 'Karkasinis'], ['rąstin|rąstų|medin\\p{L}*\\s+(?:nam|pastat|sien|sod)', 'medinis', 'Medinis'],
   ];
   const s = pirmas<Sienos>([
     ...sTipai.map(([r, v, n]) => [i(String.raw`(?:pastato\s+tipas|namo\s+tipas|sienos|konstrukcija)\s*[:\-–]?\s*(?:${r}|${v === 'medinis' ? 'medin' : r})\p{L}*`), v, n] as [RegExp, Sienos, string]),
@@ -81,7 +83,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
 
   const sl = pirmas<Sildymas>([
     [i(String.raw`oras[\s–\-/]*vandu\p{L}*|šilumos\s+siurbl\p{L}*|geotermin\p{L}*|oro\s+siurbl\p{L}*`), 'siurblys', 'Šilumos siurblys'],
-    [i(String.raw`šildymas\s*[:\-–]?\s*(?:centrin|miesto|kolektorin)\p{L}*|centrin\p{L}*\s+(?:\p{L}+\s+)?šildym\p{L}*|centralizuot\p{L}*\s+šildym\p{L}*|miesto\s+šildym\p{L}*`), 'centrinis', 'Centrinis'],
+    [i(String.raw`šildymas\s*[:\-–]?\s*(?:centrin|miesto|kolektorin)\p{L}*|centrin\p{L}*\s+(?:\p{L}+\s+)?šildym\p{L}*|centralizuot\p{L}*\s+šildym\p{L}*|miesto\s+šildym\p{L}*|centr\.\s*šild\p{L}*`), 'centrinis', 'Centrinis'],
     [i(String.raw`šildymas\s*[:\-–]?\s*(?:autonominis\s+)?duj\p{L}*|duj\p{L}*\s+(?:šildym|katil)\p{L}*|šildom\p{L}*\s+dujomis`), 'dujos', 'Dujos'],
     [i(String.raw`šildymas\s*[:\-–]?\s*(?:kiet\p{L}*\s+kur|malk|krosn|granul|anglim|pečius)\p{L}*|kiet\p{L}*\s+kur\p{L}*|krosnin\p{L}*|pečin\p{L}*|granulin\p{L}*\s+katil\p{L}*`), 'kietas', 'Kietas kuras'],
     [i(String.raw`šildymas\s*[:\-–]?\s*elektr\p{L}*|elektr\p{L}*\s+šildym\p{L}*|šildom\p{L}*\s+elektra`), 'elektra', 'Elektra'],
@@ -100,17 +102,17 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   ]);
   if (bk) deti('bukle', 'Būklė', bk.v, bk.pav, citata(bk.m));
 
-  const neR = /(?:ne|dar\s+ne)(?:renovuot|modernizuot|apšiltint)\p{L}*/iu.exec(t);
+  const neR = /(?:ne|dar\s+ne)(?:renovuot|modernizuot|apšiltint)\p{L}*|(?:renovuot|modernizuot)\p{L}*\s+(?:nebuvo|nėra)|renovacij\p{L}*\s+(?:nebuvo|neatlikt|nedaryt)\p{L}*|(?:nebuvo|nėra)\s+(?:renovuot|modernizuot)\p{L}*/iu.exec(t);
   const planR = /(?:planuojam|numatom|patvirtint|vyks|laukia|bus)\p{L}*\s+(?:namo\s+|daugiabučio\s+)?(?:renovacij|modernizav|renovuo)\p{L}*|(?:renovacij|modernizacij|modernizavim)\p{L}*\s+(?:planuojam|numatom|jau\s+patvirtint|patvirtint)\p{L}*/iu.exec(t);
-  const taipR = /(?<!ne)(?:renovuot|modernizuot|apšiltint)(?:as|ame|ą|a|o)[^.\n]{0,20}|(?:19|20)\d\d\s*(?:m\.?\s*)?renovacij\p{L}*|po\s+renovacijos/iu.exec(t);
+  const taipR = /(?<!ne)(?:renovuot|modernizuot|apšiltint)(?:as|ame|ą|a|o)[^.\n]{0,20}|(?:19|20)\d\d\s*(?:m\.?\s*)?renovacij\p{L}*|po\s+renovacijos|(?:atlikt|padaryt|baigt)\p{L}*\s+(?:namo\s+)?renovacij\p{L}*/iu.exec(t);
   if (planR) { deti('renovacijaPlanuojama', 'Renovacija', 'taip', 'Planuojama', citata(planR)); }
   if (neR) deti('renovuotas', 'Namas renovuotas', 'ne', 'Ne', citata(neR));
   else if (taipR && !planR) deti('renovuotas', 'Namas renovuotas', 'taip', 'Taip', citata(taipR));
 
   const tipas = /(?:parduodam\p{L}*|siūlom\p{L}*)[^.\n]{0,60}?(?<![\p{L}])(but\p{L}*|nam(?:as|ą|o\s+dalis|elis)|kotedž\p{L}*|sodyb\p{L}*|sodo\s+nam\p{L}*)/iu.exec(t);
   if (tipas) { const nm = !/^but/iu.test(tipas[1]); deti('tipas', 'Tipas', nm ? 'namas' : 'butas', nm ? 'Namas' : 'Butas', citata({ 0: tipas[1] })); }
-  else if (/(?<![\p{L}])but(?:as|ą|o)(?![\p{L}])/iu.test(t)) deti('tipas', 'Tipas', 'butas', 'Butas', /(?<![\p{L}])but(?:as|ą|o)(?![\p{L}])/iu.exec(t)![0]);
-  else if (/(?:sodyba|kotedžas|gyvenamasis namas)/iu.test(t)) deti('tipas', 'Tipas', 'namas', 'Namas', /(?:sodyba|kotedžas|gyvenamasis namas)/iu.exec(t)![0]);
+  else if (/(?<![\p{L}])but(?:as|ą|o|e)(?![\p{L}])/iu.test(t)) deti('tipas', 'Tipas', 'butas', 'Butas', /(?<![\p{L}])but(?:as|ą|o|e)(?![\p{L}])/iu.exec(t)![0]);
+  else if (/(?:sodyb|kotedž|(?:gyvenamas\p{L}*|rąstin\p{L}*|medin\p{L}*|mūrin\p{L}*|karkasin\p{L}*)\s+nam)\p{L}*/iu.test(t)) deti('tipas', 'Tipas', 'namas', 'Namas', /(?:sodyb|kotedž|(?:gyvenamas\p{L}*|rąstin\p{L}*|medin\p{L}*|mūrin\p{L}*|karkasin\p{L}*)\s+nam)\p{L}*/iu.exec(t)![0]);
 
   const mk = rasti(t, [i(String.raw`(?:mokes\p{L}*|bendrij\p{L}*|administrav\p{L}*)[^.\n€]{0,40}?(${SK})\s*€\s*(?:\/|per)?\s*mėn`)], (n) => n >= 2 && n <= 400);
   if (mk && b2(mk.m[0])) deti('bendrijosMokestis', 'Mokestis bendrijai', mk.n, `${mk.n} €/mėn.`, citata(mk.m));
@@ -118,7 +120,9 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   if (ri) deti('renovImoka', 'Renovacijos įmoka', ri.n, `${ri.n} €/mėn.`, citata(ri.m));
 
   const v = /(?:adresas|vieta|gyvenvietė|miestas)\s*[:\-–]\s*([^\n]{3,60})/iu.exec(t);
+  const raj = /(?<!\p{L})(\p{Lu}\p{L}+(?:io|ės|os|ų|aus|o))\s+(?:raj\p{L}*\.?|r\.)(?!\p{L})/u.exec(t);
   if (v) deti('vieta', 'Vieta', v[1].trim(), v[1].trim(), citata(v));
+  else if (raj) deti('vieta', 'Vieta', `${raj[1]} r.`, `${raj[1]} r.`, citata(raj));
   else {
     const m = /(?<![\p{L}])(Viln(?:ius|iuje|iaus)|Kaun(?:as|e|o)|Klaipėd(?:a|oje|os)|Šiauli(?:ai|uose|ų)|Panevėž(?:ys|yje|io)|Alyt(?:us|uje|aus)|Marijampol(?:ė|ėje|ės)|Mažeiki(?:ai|uose|ų)|Jonav(?:a|oje|os)|Uten(?:a|oje|os)|Palang(?:a|oje|os))(?![\p{L}])/u.exec(t);
     if (m) { const g = MIESTAI.find((x) => m[1].startsWith(x.slice(0, -2))) ?? m[1]; deti('vieta', 'Vieta', g, g, m[1]); }
@@ -126,6 +130,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   return { radimai, signalai: signalai(t) };
 }
 const b2 = (x: string) => !/renovacij|šildym/iu.test(x);
+const EIL = ['pirm', 'antr', 'treč', 'ketvirt', 'penkt', 'šešt', 'septint', 'aštunt', 'devint'];
 const MIESTAI = ['Vilnius', 'Kaunas', 'Klaipėda', 'Šiauliai', 'Panevėžys', 'Alytus', 'Marijampolė', 'Mažeikiai', 'Jonava', 'Utena', 'Palanga'];
 
 const SIGNALAI: [string, RegExp, string, 1 | 2 | 3][] = [

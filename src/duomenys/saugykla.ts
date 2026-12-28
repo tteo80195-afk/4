@@ -37,7 +37,10 @@ export async function ikelti() {
   }
 }
 
-export function pridetiBusta(x: Bustas) { keisti({ bustai: [x, ...b.bustai] }); rasyti(deti('bustai', x)); return x.id; }
+export function pridetiBusta(x: Bustas) {
+  // Prašome naršyklės netrinti duomenų, kai trūksta vietos.
+  globalThis.navigator?.storage?.persist?.().catch(() => {});
+  keisti({ bustai: [x, ...b.bustai] }); rasyti(deti('bustai', x)); return x.id; }
 export function keistiBusta(id: string, p: Partial<Bustas> | ((x: Bustas) => Partial<Bustas>)) {
   const s = b.bustai.find((x) => x.id === id);
   if (!s) return;

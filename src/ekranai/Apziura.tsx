@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Atsakymas, Bustas, Radinys } from '../tipai';
 import { Piesinelis } from '../apziura/Piesiniai';
 import { numatytasTipas, punktaiBustui, TIPAI, VIETOS, type Punktas } from '../apziura/punktai';
@@ -43,7 +43,18 @@ export function Irodymai({ b, p }: { b: Bustas; p: Punktas }) {
   );
 }
 
+/** Kol einama per namą, ekranas neužgęsta. */
+function useNeuzmigti() {
+  useEffect(() => {
+    let l: WakeLockSentinel | undefined, gyva = true;
+    const f = () => { if (!document.hidden) navigator.wakeLock?.request('screen').then((x) => { if (gyva) l = x; else x.release(); }).catch(() => {}); };
+    f(); document.addEventListener('visibilitychange', f);
+    return () => { gyva = false; document.removeEventListener('visibilitychange', f); l?.release(); };
+  }, []);
+}
+
 export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: string }) {
+  useNeuzmigti();
   const s = sarasas(b, rezimas);
   let i = s.findIndex((p) => p.id === id);
   if (i < 0) {

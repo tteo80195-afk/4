@@ -21,6 +21,7 @@
     "@fontsource/barlow-condensed": "^6.0.1",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.12",
+    "axe-core": "^4.14.1",
     "fake-indexeddb": "^6.2.9",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",

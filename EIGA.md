@@ -1,6 +1,6 @@
 # EIGA
 
-Atnaujinta: 2026-12-28, 14 val. (Vilnius)
+Atnaujinta: 2026-12-28, 13:55 (Vilnius)
 
 ## Veikia ir patikrinta
 | Vadovo užduotis | Būsena | Kaip tikrinta |
@@ -15,9 +15,12 @@ Atnaujinta: 2026-12-28, 14 val. (Vilnius)
 | 8. PDF | PATIKRINTI | tekstas ištrauktas `pdftotext`; atsakomybė kiekviename lape; su 10 nuotraukų 1,3 MB |
 | Nuoma prieš pirkimą | PATIKRINTI | testas, kad nepalankus atvejis niekada ne geresnis |
 
-90 testų ir 17 patikrų tikroje naršyklėje (`irankiai/patikra.mjs`) praeina.
+96 testai ir 17 patikrų tikroje naršyklėje (`irankiai/patikra.mjs`) praeina.
+
+Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lėtesnis procesorius, pirmas vaizdas po 1,0 s, 118 KB. axe pažeidimų nėra, puslapis neslenka į šoną nuo 320 px pločio.
 
 ## Rasta ir pataisyta
+- Skelbimo skaitytuvas „renovuotas nebuvo“ suprasdavo kaip „renovuotas“, o „Klaipėdos raj.“ kaip Klaipėdos miestą.
 - Be interneto programa neatsidarydavo, jei serveris siunčia `Vary` antraštę. Rasta tik tikroje naršyklėje.
 - Radus pavojingą trūkumą programa liepdavo nesiūlyti kainos, bet čia pat duodavo žinutę su kaina.
 
@@ -25,4 +28,3 @@ Atnaujinta: 2026-12-28, 14 val. (Vilnius)
 - Nebandyta tikrame telefone: tik Chromium su telefono ekrano dydžiu. Safari ir Firefox nebandyti.
 - Trukmė „apie 12 minučių“ yra įvertis pagal punktų skaičių, su žmogumi nematuota.
 - Programa niekur nepaskelbta.
-- Greitis ir prieinamumas dar nematuoti.

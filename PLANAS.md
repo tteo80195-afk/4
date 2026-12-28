@@ -31,8 +31,8 @@ Būsto pirkėjo patikra Lietuvoje. TypeScript PWA, veikia be interneto, duomenys
 ## 5 etapas: dizainas ir greitis
 - [x] Veikimas be interneto patikrintas naršyklėje
 - [x] Nuotraukos 390x844 ir 1440x900 visų ekranų, peržiūrėtos akimis
-- [ ] Prieinamumas: klaviatūra, kontrastas, etiketės
-- [ ] Greitis telefone: dydis, pirmo ekrano laikas
+- [x] Prieinamumas: klaviatūra, kontrastas, etiketės
+- [x] Greitis telefone: dydis, pirmo ekrano laikas
 
 ## Papildomai, jei lieka laiko
 - [x] Atsarginė kopija (eksportas ir importas į failą)
