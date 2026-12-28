@@ -19,7 +19,8 @@ Atnaujinta: 2026-12-28 13:20 (Vilnius)
 ## 1. Tikroji kaina per 10 ir 20 metų, su atskiriamomis dalimis
 **Kodėl svarbu:** tai pagrindinis programos pažadas. Pirkėjas lygina skelbimo kainas, o skirtumą padaro šildymas, remontas ir renovacija.
 **Ką padaryti:** suma = kaina + sandorio išlaidos + būtinas remontas + šildymas per N metų + bendrija ir kaupimas per N metų + renovacijos įmokos per N metų + paskolos palūkanos per N metų (jei perkama su paskola). Paskolos grąžinamos dalies antrą kartą NEPRIDĖTI (ji jau kainoje). Kiekviena dalis atskira eilute, nuo–iki. Kainų augimas – aiški prielaida, kurią žmogus gali pakeisti: suma = C × ((1+g)^N − 1)/g, kai g = 0, tai C × N.
-**Kaip tikrinsiu:** 10 skirtingų būstų suskaičiuosiu atskirai; kiekviena eilutė ir bendra suma turi sutapti 1 € tikslumu abiejuose intervalo galuose. Dvigubo skaičiavimo (paskolos kūnas, renovacija bendrijos mokestyje) – nulis.
+Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.md`, įkainiai: `DUOMENYS/ikainiai.json` (galima kopijuoti tiesiai).
+**Kaip tikrinsiu:** 10 skirtingų būstų suskaičiuosiu atskirai (3 paskelbti, 7 ne); kiekviena eilutė ir bendra suma turi sutapti 1 € tikslumu abiejuose intervalo galuose. Dvigubo skaičiavimo (paskolos kūnas, renovacija bendrijos mokestyje) – nulis.
 **Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
 
 ## 2. Paskolos testas pagal NUO 2026-08-01 galiojančias taisykles
@@ -30,7 +31,7 @@ Atnaujinta: 2026-12-28 13:20 (Vilnius)
 
 ## 3. Apžiūros vedlys telefonui, pagal pastato tipą
 **Kodėl svarbu:** žmogus stovi bute 20 minučių, šalia pardavėjas, viena ranka laiko telefoną. Jei vedlys lėtas ar ilgas, jo niekas nenaudos.
-**Ką padaryti:** 5 tipai: blokinis 1960–1990, mūrinis, karkasinis, senas medinis, nauja statyba. Vienas klausimas ekrane, dideli mygtukai „Gerai / Blogai / Nematau / Praleisti“, trumpas „kur žiūrėti“ ir „ką tai reiškia“, nuotrauka ir pastaba vietoje. Maršrutas pagal kambarius (laiptinė → virtuvė → vonia → kambariai → rūsys/stogas), ne pagal temas. Būsena išlieka uždarius naršyklę. „Nematau“ nėra „gerai“: patenka į neišsiaiškintų sąrašą ir į klausimus pardavėjui.
+**Ką padaryti:** 5 tipai: blokinis 1960–1990, mūrinis, karkasinis, senas medinis, nauja statyba. Vienas klausimas ekrane, dideli mygtukai „Gerai / Blogai / Nematau / Praleisti“, trumpas „kur žiūrėti“ ir „ką tai reiškia“, nuotrauka ir pastaba vietoje. Turinys: `DUOMENYS/04-apziura-bledos.md`. Maršrutas pagal kambarius (laiptinė → virtuvė → vonia → kambariai → rūsys/stogas), ne pagal temas. Būsena išlieka uždarius naršyklę. „Nematau“ nėra „gerai“: patenka į neišsiaiškintų sąrašą ir į klausimus pardavėjui.
 **Kaip tikrinsiu:** 390×844, viena ranka: nuo „Pradėti apžiūrą“ iki pirmo atsakymo ≤ 2 paspaudimai; mygtukai ≥ 48 px; būtiniausi punktai per ≤ 15 min.; perkrovus puslapį tęsiama nuo tos pačios vietos; veikia išjungus internetą.
 **Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
 
@@ -48,7 +49,7 @@ Atnaujinta: 2026-12-28 13:20 (Vilnius)
 
 ## 6. Klausimai pardavėjui ir dokumentų sąrašas
 **Kodėl svarbu:** brangiausios klaidos būna dokumentuose (areštas, neįteisintas perplanavimas, bendrijos skola), ne sienose.
-**Ką padaryti:** klausimai pagal pastato tipą ir pagal tai, kas apžiūroje liko „Nematau“ ar „Blogai“. Dokumentų sąrašas su „ko ieškoti“ ir „kas išduoda“. Nukopijuoti viską vienu paspaudimu į žinutę.
+**Ką padaryti:** turinys `DUOMENYS/06-dokumentai-klausimai.md`; klausimai pagal pastato tipą ir pagal tai, kas apžiūroje liko „Nematau“ ar „Blogai“. Dokumentų sąrašas su „ko ieškoti“ ir „kas išduoda“. Nukopijuoti viską vienu paspaudimu į žinutę.
 **Kaip tikrinsiu:** du būstai (naujas butas ir senas medinis namas) duoda skirtingus sąrašus; apžiūroje pažymėtas „Nematau“ atsiranda klausimuose.
 **Svarba:** 2 · **Būsena:** NEATLIKTA
 
@@ -66,6 +67,9 @@ Atnaujinta: 2026-12-28 13:20 (Vilnius)
 
 ---
 ## Vadovo sprendimai
+- 2026-12-28: šilumai skaičiuojamas 21 % PVM (9 % lengvata baigėsi 2025-12-31); energinė klasė niekur nerodoma kaip tikslus kWh/m² skaičius.
+- 2026-12-28: 🔴 apžiūros radinys nevirsta nuolaida eurais, nes jo kainos nežinome.
+- 2026-12-28: augimo prielaida 0–3 % per metus, žmogus gali pakeisti.
 - 2026-12-28: paskolos riba – tik naujoji (50 % su ≥ 6 %), nes Lietuvos banko puslapiai ją skelbia galiojančia nuo 2026-08-01.
 - 2026-12-28: PVM notarui – intervalo galai (be PVM / su 21 %), nes įkainių sąrašas nurodo sumas be PVM.
 - 2026-12-28: paskolos kūnas į tikrąją kainą antrą kartą neskaičiuojamas, tik palūkanos: kitaip kaina būtų dviguba.

@@ -1,6 +1,6 @@
 # 04. Apžiūros vedlio turinys: blėdos pagal pastato tipą
 
-Šaltinių žyma: **[P]** – bendra statybų praktika, surašė projekto vadovas, meistras NEPATVIRTINO (programoje rodyti „patarimas, ne ekspertizė“). Šaltiniai pildomi.
+Šaltinių žyma: **[P]** – bendra statybų praktika, surašė projekto vadovas, meistras NEPATVIRTINO (programoje rodyti „patarimas, ne ekspertizė“). Atramos: medis – https://www.vsaa.lt/naujas/wp-content/uploads/2015/12/Rekomendacijos-d%C4%97l-medini%C5%B3-pastat%C5%B3-prie%C5%BEi%C5%ABros-ir-atnaujinimo.pdf (apatiniai sienojai keičiami maždaug po 30–50 metų, stogas tvarkomas kas 3–5); blokinių siūlės, balkonai – https://finonamai.lt/informacija/ka-reikia-zinoti-perkant-ne-naujos-statybos-nama/; aliuminio laidai ir plieniniai vamzdžiai sovietiniuose namuose – https://meba.lt/blogas/sovietinio-buto-remonto-kaina-vilniuje. Skaitytos paieškos ištraukos.
 Radinio pasekmė: 🔴 sustok ir kviesk specialistą · 🟠 kainuos, derėkis · 🟡 žinok.
 Stulpelis „Darbas“ – id iš `ikainiai.json`; „—“ reiškia, kad kainos neturime ir programa jos neišgalvoja.
 
