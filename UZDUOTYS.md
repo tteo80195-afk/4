@@ -5,7 +5,7 @@ ir savo eigą rašo į EIGA.md savo šakoje. Duomenys su šaltiniais: aplankas `
 Būsenos: NEATLIKTA · DAROMA · PATIKRINTI (Code sako, kad baigė) · ATLIKTA (patikrinau pats) · GRĄŽINTA (rasta klaida).
 Būseną ATLIKTA rašau tik aš, po savo patikros.
 
-Atnaujinta: 2026-12-28 16:35 (Vilnius), po 4 rato. Tikrinta Code versija 7ea3f5c
+Atnaujinta: 2026-12-28 16:20 (Vilnius), po 4 rato. Tikrinta Code versija 7ea3f5c
 
 ## Bendros taisyklės (galioja visoms užduotims)
 - Kiekvienas skaičius rodomas intervalu nuo–iki, su šaltiniu ir data; jei šaltinio nėra, matoma žyma „prielaida“.
@@ -225,6 +225,7 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 
 ---
 ## Vadovo sprendimai
+- 2026-12-28 (4 ratas), papildoma patikra: kenkėjiškas tekstas pavadinime, skelbime ir faile nepaleidžiamas; išorinių užklausų 0; du atviri langai vienas kito duomenų neištrina; neteisingos nuorodos nelūžta. Firefox ir WebKit pats patikrinti negaliu (mano aplinka jų neatsisiunčia): remiuosi Code patikra.
 - 2026-12-28 (4 ratas): perėmiau Code audito įkainius (vonia, elektra, stogas, naujo namo šiluma): jie turi šaltinius, o LŠTA sąskaitos rodo, kad mano šildymo viršus buvo per didelis.
 - 2026-12-28 (3 ratas): naujų funkcijų iš savo pusės nebeužsakau. Iki 17:50 svarbiausia – apžiūros vedlys, tikslūs duomenys ir kad niekas nesugestų.
 - 2026-12-28 (2 ratas): namo eilutės „Namas ir sklypas“ (matavimai, patikros, nuotekos) įeina į tikrąją kainą – pritariu; viską žinant lieka tik patikros 0–700 €. Kontroliniai namai B07 ir B08 su šia eilute sutampa.
