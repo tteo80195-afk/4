@@ -29,7 +29,7 @@ const PIES: Record<Exclude<Sienos, 'nezinoma'>, ComponentChildren> = {
 };
 
 const TIPAI: { id: Exclude<Sienos, 'nezinoma'>; pav: string; pozymis: string; dar: string }[] = [
-  { id: 'blokinis', pav: 'Blokinis', pozymis: 'Fasade didelis siūlių tinklelis: ties kiekvienu aukštu ir kambariu.', dar: 'Statyti apie 1960–1993 m., balkonai vienodi. Pabeldus siena kieta ir dusli.' },
+  { id: 'blokinis', pav: 'Blokinis', pozymis: 'Fasade didelis siūlių tinklelis: ties kiekvienu aukštu ir kambariu.', dar: 'Statyti apie 1960–1992 m., balkonai vienodi. Pabeldus siena kieta ir dusli.' },
   { id: 'murinis', pav: 'Mūrinis', pozymis: 'Matyti plytų eilės, o palangė gili, dažnai apie pusę metro.', dar: 'Didelių siūlių nėra. Naujame name plytos gali būti tik apdaila.' },
   { id: 'monolitinis', pav: 'Monolitinis', pozymis: 'Siūlių nėra, ties aukštais matyti ištisinės betono juostos.', dar: 'Dažniausiai naujesni namai: dideli langai, įvairūs balkonai, viduje kartais kyšo kolonos.' },
   { id: 'karkasinis', pav: 'Karkasinis', pozymis: 'Siena plona, pabeldus skamba tuščiai: viduje mediniai statramsčiai ir vata.', dar: 'Dažniausiai vieno ar dviejų aukštų namai, statyti po 2000 m.' },

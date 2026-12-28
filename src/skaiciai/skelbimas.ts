@@ -1,4 +1,5 @@
 import type { Bukle, Bustas, Elementas, Klase, Nuotekos, Sienos, Sildymas, Vanduo } from '../tipai';
+import { linksnis } from './formatas';
 import { MIESTAI, MIKRORAJONAI, RAJONAI } from './vietos';
 
 /** Vienas iš teksto ištrauktas dalykas: kas rasta ir kurioje teksto vietoje. */
@@ -259,7 +260,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
     if (g.length === 1) deti(laukas, pav, g[0].v, g[0].p, c(g[0].m));
     else if (g.length > 1) klausti(laukas, pav, klausimas, g.map((x) => ({ pav: x.p, reiksme: x.v })), g.map((x) => c(x.m)).join('“ ir „'));
   }
-  rinktis<Sienos>('sienos', 'Sienos', 'Skelbime minimos kelios sienos. Iš ko pastatytas namas?', [
+  rinktis<Sienos>('sienos', 'Sienos', 'Skelbime minimos kelios medžiagos. Iš ko pastatytas namas?', [
     ['blokinis', 'Blokinis', /\bblok[iy]n\w*|\bblokas\b|\bbl\.\s*n\w*\.?|\bblok\.|stambiaplok\w*|\bplokstin\w*|\bbloknam\w*/], ['murinis', 'Mūrinis', /\bmur[iy]n\w*\b(?!\s*(?:garaz|ukin|pirt|tvor|sandel|priestat|rus|zidin))|\bmuryt\w*|\bmur\.|\bmuro\b|\bmuras\b|\bplyt\b\.?|\bsienos\s*[:\-]?\s*plyt\w*|\bplyt[iyu]n?\w*\s*(?:nam\w*)?(?<!plyteles?|plyteliu|plytelem\w*)|silikatin\w*|keramzit\w*|\bblokeli\w*|akyt\w*\s*beton\w*/],
     ['monolitinis', 'Monolitinis', /\bmonolit\w*|\bmon\./], ['karkasinis', 'Karkasinis', /\bkarkas\w*/], ['medinis', 'Medinis', /\brastin\w*|\bis\s+rastu\b|\bmediniai\s+rastai\b|\brastu\s+(?:nam|sien|sodyb|konstr)\w*|\bmedini(?:s|ame|o|u)\b(?!\s*(?:karkas|balk|dur|lang|tur|laipt|grind|fasad|sandel|tvor|garaz|ukin|pavesin|teras|apdail|pirt|lauko))|sienos\s*[:\-]?\s*medin\w*(?!\w*\s+karkas)|\bmedin\w*\s+(?:nam|sodyb|pastat|sien)\w*/],
   ], /(?:pastato\s+tipas|namo\s+tipas|sienos|konstrukcija|\bnamas)\s*:\s*[^\n.]{3,30}/,
@@ -346,7 +347,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
     if (!s.length && vien) {
       const v = +vien[1], a = radimai.some((x) => x.laukas === 'aukstu');
       if (v > 3 || a) deti('sklypas', 'Sklypas', v, `${v} a`, c(vien));
-      else if (v) { klausti('aukstu', 'Aukštai', `„${c(vien)}“: ar tai aukštai, ar sklypo arai?`, [{ pav: `${v} aukštai`, reiksme: v }], c(vien)); klausti('sklypas', 'Sklypas', `Koks sklypas? „${c(vien)}“ gali būti ir aukštai.`, [{ pav: `${v} arai`, reiksme: v }], c(vien)); }
+      else if (v) { klausti('aukstu', 'Aukštai', `„${c(vien)}“: ar tai aukštai, ar sklypo arai?`, [{ pav: `${v} ${linksnis(v, 'aukštas', 'aukštai', 'aukštų')}`, reiksme: v }], c(vien)); klausti('sklypas', 'Sklypas', `Koks sklypas? „${c(vien)}“ gali būti ir aukštai.`, [{ pav: `${v} ${linksnis(v, 'aras', 'arai', 'arų')}`, reiksme: v }], c(vien)); }
     }
     if (s.length === 1) deti('sklypas', 'Sklypas', s[0].v, `${lt(s[0].v)} a`, cit(s[0].i, s[0].g));
     else if (s.length > 1) klausti('sklypas', 'Sklypas', 'Skelbime skirtingi sklypo plotai. Koks yra dokumentuose?', s.slice(0, 4).map((x) => ({ pav: `${lt(x.v)} a`, reiksme: x.v })), s.slice(0, 3).map((x) => cit(x.i, x.g)).join('“ ir „'));
@@ -407,7 +408,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const nuoma = yra(/\b(?:is)?nuomoj(?:am|u|a)\w*|\bnuomai\b/);
   if (nuoma && !/\bparduo|\bpirk/.test(f) && !kand.length) return { radimai: [], abejones: [], signalai: [], perspejimas: { id: 'nuoma', tekstas: 'Tai nuomos skelbimas. Ši programa skaičiuoja, kiek kainuoja pirkti, todėl iš jo nieko neperkeliame.' } };
   const svet = [...f.matchAll(/\b(?:for\s+sale|apartment|flat|house|rooms?|bedrooms?|built|heating|price|floor|balcony|wohnung|zimmer|mieszkanie|pokoj\w*)\b/g)].length + [...f.matchAll(/[а-я]{4,}/g)].length, liet = [...f.matchAll(/\b(?:parduod|but[aou]|kamb|nam[aeou]|aukst|sildym|statyb|kain|plot|bukl|remont)\w*/g)].length;
-  const perspejimas = svet >= 2 && svet > liet ? { perspejimas: { id: 'kalba' as const, tekstas: 'Tekstas ne lietuviškas, todėl dalies dalykų nesupratome. Patikrinkite viską ir trūkstamus įrašykite ranka.' } } : {};
+  const perspejimas = svet >= 2 && svet > liet ? { perspejimas: { id: 'kalba' as const, tekstas: 'Tekstas nelietuviškas, todėl dalies dalykų nesupratome. Patikrinkite viską ir trūkstamus įrašykite ranka.' } } : {};
   return { ...perspejimas, radimai, abejones, signalai: sg.sort((a, b) => b.svoris - a.svoris) };
 }
 const RENOV: Abejone['variantai'] = [{ pav: 'Visas namas', reiksme: 'taip' }, { pav: 'Tik butas', reiksme: 'ne' }];

@@ -30,7 +30,7 @@ export async function eksportas(id?: string): Promise<string> {
   const { bustai, finansai, savi, pora, meistras } = dabar(), b = id ? bustai.filter((x) => x.id === id) : bustai, ids = new Set(b.map((x) => x.id));
   const n = (await visi<Nuotrauka>('nuotraukos')).filter((x) => ids.has(x.bustas));
   const kl = !!id && b.every((x) => x.uzsakymas); // Kliento būsto faile meistro asmeninių pinigų ir savų įkainių neturi būti.
-  const f = kl ? undefined : id ? { ...finansai, pajamos: null, kitosImokos: null, gyvenimas: null, asmenys: null } : finansai;
+  const f = kl ? undefined : id ? { ...finansai, pajamos: null, kitosImokos: null, turiu: null, gyvenimas: null, asmenys: null } : finansai;
   return JSON.stringify({
     programa: PROGRAMA, versija: VERSIJA, sukurta: new Date().toISOString(), apimtis: id ? 'vienas' : 'visi',
     pastaba: 'Tai ne turto vertinimas ir ne finansinė konsultacija.', bustai: b, finansai: f, savi: kl ? undefined : savi, ...(id || !pora ? {} : { pora }), ...(id || !meistras.vardas ? {} : { meistras }),
@@ -121,7 +121,7 @@ export function perskaityti(tekstas: string): Kopija {
     const f = obj(x.finansai), n = (k: string) => sk(f[k]);
     finansai = {
       pradinis: n('pradinis'), terminas: Math.min(30, Math.max(1, n('terminas') ?? 30)), euribor: n('euribor'), marza: n('marza'), budas: is(f.budas, ['anuitetas', 'linijinis'], 'anuitetas'), eile: is(f.eile, ['pirmas', 'turi', 'antra'], 'pirmas'), jaunaSeima: f.jaunaSeima === true,
-      pajamos: n('pajamos'), kitosImokos: n('kitosImokos'), gyvenimas: n('gyvenimas'), asmenys: Math.min(12, Math.max(1, n('asmenys') ?? 2)), suPaskola: f.suPaskola !== false, metai: Math.min(25, Math.max(1, n('metai') ?? 10)),
+      pajamos: n('pajamos'), kitosImokos: n('kitosImokos'), turiu: n('turiu'), gyvenimas: n('gyvenimas'), asmenys: Math.min(12, Math.max(1, n('asmenys') ?? 2)), suPaskola: f.suPaskola !== false, metai: Math.min(25, Math.max(1, n('metai') ?? 10)),
       spejimai: Object.fromEntries((['bustoAug', 'nuomosAug', 'graza'] as const).flatMap((k) => { const v = obj(f.spejimai)[k]; return typeof v === 'number' && v >= -5 && v <= 15 ? [[k, v]] : []; })),
     };
   }
@@ -138,7 +138,7 @@ export async function importuoti(k: Kopija, esami: 'keisti' | 'palikti', suFinan
   const nuotraukos = k.nuotraukos.filter((n) => ids.has(n.bustas)).map((n) => { if (!svetimos.has(n.id)) return n; const id = naujasId(); kita.set(n.id, id); return { ...n, id }; });
   if (kita.size) for (const x of b) for (const r of Object.values(x.apziura)) if (r.nuotraukos) r.nuotraukos = r.nuotraukos.map((i) => kita.get(i) ?? i);
   // Vieno būsto faile pajamų nėra: savų neištriname.
-  const d = dabar().finansai, f = k.finansai && { ...k.finansai, asmenys: k.beAsmenu ? d.asmenys : k.finansai.asmenys, pajamos: k.finansai.pajamos ?? d.pajamos, kitosImokos: k.finansai.kitosImokos ?? d.kitosImokos, gyvenimas: k.finansai.gyvenimas ?? d.gyvenimas };
+  const d = dabar().finansai, f = k.finansai && { ...k.finansai, asmenys: k.beAsmenu ? d.asmenys : k.finansai.asmenys, pajamos: k.finansai.pajamos ?? d.pajamos, kitosImokos: k.finansai.kitosImokos ?? d.kitosImokos, turiu: k.finansai.turiu ?? d.turiu, gyvenimas: k.finansai.gyvenimas ?? d.gyvenimas };
   // Meistro vardas: tuščią užpildome visada, savo pakeičiame tik paprašius.
   const mv = k.meistras && (suFinansais || !dabar().meistras.vardas.trim()) ? [['meistras', k.meistras] as [string, unknown]] : [];
   await irasytiVisa(b, nuotraukos, [...mv, ...(suFinansais ? [...(f ? [['finansai', f] as [string, unknown]] : []), ...(k.pora ? [['pora', k.pora] as [string, unknown]] : []), ...(k.savi ? [['savi', k.savi] as [string, unknown]] : []), ] : [])], trinti);

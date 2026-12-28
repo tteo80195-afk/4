@@ -35,7 +35,7 @@ export function Kopija() {
       <section class="blokas tarpai"><h2>Atsisiųsti</h2>
         <p class="pilka">Faile bus būstai, apžiūros, nuotraukos, paskolos duomenys su pajamomis, poros atsakymai ir visi rezultatai. Laikykite jį sau.</p>
         <button class="myg pagr plotis" disabled={!bustai.length} onClick={() => atsisiustiKopija()}>Atsisiųsti viską ({bustu(bustai.length)})</button>
-        {bustai.length > 0 && <details><summary>Tik vieną būstą</summary><p class="maza pilka">Tinka siųsti kitam žmogui: pajamų ir kitų paskolų faile nėra.</p>{bustai.map((b) => <button class="nuoroda" style="display:block" onClick={() => atsisiustiKopija(b.id, vardas(b))}>{vardas(b)}</button>)}</details>}
+        {bustai.length > 0 && <details><summary>Tik vieną būstą</summary><p class="maza pilka">Tinka siųsti kitam žmogui: be pajamų ir kitų paskolų, bet su jūsų įnašu.</p>{bustai.map((b) => <button class="nuoroda" style="display:block" onClick={() => atsisiustiKopija(b.id, vardas(b))}>{vardas(b)}</button>)}</details>}
       </section>
       <section class="blokas tarpai"><h2>Įkelti</h2>
         <input ref={f} id="kop" type="file" accept=".json,application/json" class="tik-skaitytuvui" tabIndex={-1} aria-label="Kopijos failas" onChange={(e) => skaityti(e.currentTarget.files?.[0])} />

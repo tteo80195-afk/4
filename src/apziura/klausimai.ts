@@ -32,7 +32,7 @@ export function klausimai(b: Bustas): Klausimas[] {
     if (b.renovuotas === 'taip' && !b.renovMetai) d(P, 'renov_liko', 'Kokia renovacijos įmoka per mėnesį ir kiek metų liko mokėti?', 'Įmokas po pirkimo mokėsite jūs.');
     if (renovacijaGalima(b)) d(P, 'renov_plan', 'Ar butų savininkai svarstė renovaciją, kada buvo balsuota?');
   }
-  d(P, 'kaina', 'Kiek laiko skelbimas skelbiamas ir ar kaina jau keista?');
+  d(P, 'kaina', 'Kiek laiko parduodate ir ar kaina jau keista?');
   d(P, 'priezastis', 'Kodėl parduodate ir kada galėtumėte perduoti raktus?');
   const N = 'Apie pastatą';
   if (!b.metai) d(N, 'metai', 'Kelintais metais pastatytas namas?');
@@ -45,7 +45,7 @@ export function klausimai(b: Bustas): Klausimas[] {
   if (t === 'medinis') { d(N, 'saugoma', 'Ar namas nėra kultūros paveldas arba saugomoje teritorijoje?', 'Tada net langų keitimą reikia derinti.'); d(N, 'draudimas', 'Ar namas buvo apdraustas ir kiek kainavo?', 'Medinius namus draudžia ne visos įmonės.'); }
   if ((t === 'blokinis' || t === 'murinis') && !['elektra', 'vamzdynai'].every((e) => zod.some((z) => z.el === e && z.metai))) d(N, 'vamzdziai_metai', b.tipas === 'namas' ? 'Kada keisti vamzdžiai ir elektros laidai?' : 'Kada keisti vamzdžiai, stovai ir elektros laidai?');
   if (t !== 'naujas') {
-    d(N, 'uzlieta', b.tipas === 'namas' ? 'Ar kada bėgo stogas arba trūko vamzdis, kas sutvarkyta?' : 'Ar būstas ar kaimynai buvo užlieti, kada ir kas sutvarkyta?');
+    d(N, 'uzlieta', b.tipas === 'namas' ? 'Ar kada kiuro stogas arba trūko vamzdis, kas sutvarkyta?' : 'Ar būstas ar kaimynai buvo užlieti, kada ir kas sutvarkyta?');
     d(N, 'sienos_g', 'Ar griautos arba perstumtos sienos, ar yra projektas?', 'Neįteisintas pakeitimas tampa jūsų rūpesčiu.');
   }
   if (b.tipas === 'namas') {
@@ -87,7 +87,7 @@ export function dokumentai(b: Bustas): Dokumentas[] {
     { id: 'leidimas', pav: 'Statybos leidimas ir statybos užbaigimo dokumentas', ko: 'Ar statyba teisėtai baigta, ar registre baigtumas 100 %. Leidimą pagal adresą galite rasti patys sistemoje „Infostatyba“.', kas: 'Pardavėjas arba infostatyba.lt.' },
     { id: 'sandarumas_d', pav: 'Sandarumo bandymo protokolas', ko: 'Ar rezultatas atitinka deklaruotą energinę klasę.', kas: 'Pardavėjas arba statytojas.' });
   if (t === 'naujas') d.push({ id: 'perdavimas', pav: 'Perdavimo–priėmimo aktas', ko: 'Visus trūkumus surašykite prieš pasirašydami.', kas: 'Statytojas.' });
-  if (t === 'medinis') d.push({ id: 'paveldas', pav: 'Kultūros vertybių registro patikra', ko: 'Ar pastatas ar vietovė nesaugoma.', kas: 'Patikrinkite patys: kvr.kpd.lt.' });
+  if (t === 'medinis') d.push({ id: 'paveldas', pav: 'Kultūros vertybių registro patikra', ko: 'Ar pastatas ir vietovė nesaugomi.', kas: 'Patikrinkite patys: kvr.kpd.lt.' });
   if ((nam && !BE_DEGIMO.has(b.sildymas)) || t === 'medinis') d.push({ id: 'kaminas_d', pav: 'Kaminkrėčio ir šildymo įrenginio priežiūros aktai', ko: 'Paskutinio valymo ir patikros data.', kas: 'Pardavėjas.' });
   d.push(
     { id: 'bankas_d', pav: 'Pardavėjo banko sutikimas, jei registre yra hipoteka', ko: 'Skolos likutis ir tvarka, kaip hipoteka bus nuimta.', kas: 'Pardavėjo bankas.' },

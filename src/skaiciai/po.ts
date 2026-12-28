@@ -68,7 +68,7 @@ export function poPlanas(b: Bustas, f: Finansai, ik: Ikainiai, sandoris: string)
 const TVARKA: [string, string, string, string[]][] = [
   ['popieriai', 'Dokumentai', 'Be jų nežinote, ką galima statyti ir griauti.', ['matavimai', 'uzbaigimas', 'ribos', 'kelias_t', 'uzbaigimas_n', 'priestatai']],
   ['sauga', 'Saugumas', 'Gaisras, griūtis ir dujos laukti negali.', ['elektra', 'nuotekio_rele', 'kaminas', 'dujos_kvapas']],
-  ['vanduo', 'Vanduo iš lauko', 'Kol varva stogas ar rūsys, vidaus remontas bus sugadintas.', ['stogas', 'fasadas', 'rusys', 'uzliejimas', 'latakai', 'siules', 'balkonas']],
+  ['vanduo', 'Vanduo iš lauko', 'Kol į namą bėga vanduo, vidaus remontas bus sugadintas.', ['stogas', 'fasadas', 'rusys', 'uzliejimas', 'latakai', 'siules', 'balkonas']],
   ['langai', 'Langai', 'Keičiami prieš tinką ir dažymą, nes apgadina angokraščius.', ['langai']],
   ['vamzdziai', 'Vamzdžiai, vanduo ir nuotekos', 'Paslepiami sienose ir grindyse, todėl prieš plyteles.', ['vamzdynai', 'vanduo', 'nuotekos', 'vanduo_s']],
   ['siluma', 'Šildymas', 'Galingumą rinkitės, kai langai ir stogas jau sutvarkyti.', ['katilas']],

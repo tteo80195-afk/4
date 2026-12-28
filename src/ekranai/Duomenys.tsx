@@ -31,7 +31,7 @@ export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
       </div>
       <div class="blokas forma">
         <h2>Kaip pirksite</h2>
-        <Pasirinkimas pav="Už ką" v={f.suPaskola ? 'taip' : 'ne'} keisti={(v) => keistiFinansus({ suPaskola: v === 'taip' })} is={[['taip', 'Su paskola'], ['ne', 'Už savo pinigus']]} />
+        <Pasirinkimas pav="Kaip perkate" v={f.suPaskola ? 'taip' : 'ne'} keisti={(v) => keistiFinansus({ suPaskola: v === 'taip' })} is={[['taip', 'Su paskola'], ['ne', 'Už savo pinigus']]} />
         {f.suPaskola && <Pasirinkimas pav="Ar jau turite būstą, garažą ar žemę?" v={f.eile} keisti={(eile) => keistiFinansus({ eile })} is={[['pirmas', 'Ne'], ['turi', 'Taip, be paskolos'], ['antra', 'Taip, su paskola']]} pagalba="Nuo to priklauso mažiausias įnašas. Galioja visiems jūsų būstams." />}
       </div>
       <div class="blokas forma">
@@ -62,7 +62,7 @@ export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
       <details class="blokas" open={atv.el}>
         <summary>Kas jau pakeista (susiaurina remonto ruožą)</summary>
         <div class="forma placiai" style="margin-top:12px">
-          {elementaiPagalTipa(b.tipas).filter((e) => !(e === 'vanduo' && b.vanduo === 'miesto') && !(e === 'nuotekos' && b.nuoteku === 'miesto') && !(e === 'katilas' && b.sildymas === 'centrinis')).map((e: Elementas) => <Pasirinkimas pav={elementoPav(e)} v={b.elementai[e] ?? 'nezinoma'} keisti={(v) => k({ elementai: { ...b.elementai, [e]: v } })} is={[['pakeista', 'Tvarkinga'], ['sena', 'Sena'], ['nezinoma', 'Nežinau']]} pagalba={((z) => z && `Savininko žodžiais: ${z.tekstas.replace(/\.$/, '')}. Paprašykite sąskaitos.`)(zodziai(b).find((z) => z.el === e))} />)}
+          {elementaiPagalTipa(b.tipas).filter((e) => !(e === 'vanduo' && b.vanduo === 'miesto') && !(e === 'nuotekos' && b.nuoteku === 'miesto') && !(e === 'katilas' && b.sildymas === 'centrinis')).map((e: Elementas) => <Pasirinkimas pav={elementoPav(e)} v={b.elementai[e] ?? 'nezinoma'} keisti={(v) => k({ elementai: { ...b.elementai, [e]: v } })} is={[['pakeista', 'Pakeista'], ['sena', 'Sena'], ['nezinoma', 'Nežinau']]} pagalba={((z) => z && `Savininko žodžiais: ${z.tekstas.replace(/\.$/, '')}. Paprašykite sąskaitos.`)(zodziai(b).find((z) => z.el === e))} />)}
         </div>
       </details>
       <details class="blokas" open={atv.sumos}>
@@ -83,7 +83,7 @@ export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
         {gerai ? <a class="myg pagr" href={`#/b/${b.id}/kaina`}>Rodyti tikrąją kainą</a> : <p class="pastaba">Įrašykite kainą ir plotą, tada bus galima skaičiuoti.</p>}
         <a class="myg" href={`#/b/${b.id}/tekstas`}>Įklijuoti skelbimo tekstą</a>
       </div>
-      <button class="nuoroda" style="color:var(--blogai)" onClick={() => { if (confirm(`Ištrinti „${vardas(b)}“ su visomis nuotraukomis? Atkurti nebus galima.`)) { trintiBusta(b.id); location.hash = '#/'; } }}>Ištrinti šį būstą</button>
+      <button class="nuoroda" style="color:var(--blogai)" onClick={() => { if (confirm(`Ištrinti „${vardas(b)}“ su visomis nuotraukomis? Atkurti galėsite tik iš kopijos.`)) { trintiBusta(b.id); location.hash = '#/'; } }}>Ištrinti šį būstą</button>
     </div>
   );
 }

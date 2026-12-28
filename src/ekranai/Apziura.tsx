@@ -32,7 +32,7 @@ export function Irodymai({ b, p, meistro }: { b: Bustas; p: Pick<Punktas, 'id'> 
   const deti = async (el: HTMLInputElement) => {
     if (!el.files?.length) return;
     nust(true);
-    try { const n = await pridetiNuotraukas(b.id, p.id, el.files); if (n) pranesti(n === 1 ? 'Vieno failo perskaityti nepavyko. Kitos nuotraukos įdėtos.' : `Nepavyko perskaityti ${n} failų.`); } catch { pranesti('Nepavyko išsaugoti nuotraukos. Gal baigėsi vieta telefone?'); }
+    try { const n = await pridetiNuotraukas(b.id, p.id, el.files); if (n) pranesti(n === 1 ? 'Vieno failo perskaityti nepavyko.' : `Nepavyko perskaityti ${n} failų.`); } catch { pranesti('Nepavyko išsaugoti nuotraukos. Gal baigėsi vieta telefone?'); }
     nust(false); el.value = '';
   };
   return (
@@ -165,6 +165,8 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
   const t = numatytasTipas(b), but = sarasas(b, 'butini'), visi = sarasas(b, 'visi');
   const pradeta = Object.values(b.apziura).some((r) => r.atsakymas), viet = b.apziurosVieta;
   const kitas = <p><a href={`#/b/${b.id}/kitam`}>{b.siusta ? 'Įrašyti kito žmogaus atsakymą' : 'Negalite nuvažiuoti? Paprašykite kito apžiūrėti'}</a></p>;
+  const nezinia = !b.apziurosTipas && b.sienos === 'nezinoma' && t === 'murinis';
+  const koks = <Pasirinkimas pav="Koks tai pastatas?" v={nezinia ? '' : t} keisti={(apziurosTipas) => apziurosTipas && keistiBusta(b.id, { apziurosTipas, apziurosVieta: null })} is={TIPAI.map((x) => [x.id, x.pav] as [string, string]) as [typeof t | '', string][]} pagalba={nezinia ? 'Nuo to priklauso klausimai. Nežinote? Pradėkite taip: klausime kaip mūriniame.' : undefined} />;
   const liko = pradeta && !viet ? kambariai(b, but).filter((k) => k.liko) : [], sav = klausiaSavininko(b);
   const zyma = riz.lygis === 'didele' ? 'blogai' : riz.lygis === 'maza' ? 'gerai' : '';
   return (
@@ -173,7 +175,7 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
         {pradeta ? <section class="blokas tarpai">
           <h1>{riz.pav}</h1>
           <p class={`pastaba ${zyma || 'pilk'}`}>{riz.kodel}</p>
-          <p class="pilka">Pamatėte {riz.patikrinta} iš {riz.viso} vietų, iš jų {riz.butinuPatikrinta} iš {riz.butinu} būtiniausių.</p>
+          <p class="pilka">Vietų pamatėte {riz.patikrinta} iš {riz.viso}, būtiniausių {riz.butinuPatikrinta} iš {riz.butinu}.</p>
           <div class="eile">
             {viet ? <a class="myg pagr" href={`#/b/${b.id}/vedlys/${viet.rezimas}/${viet.id}`}>Tęsti apžiūrą</a> : riz.neatsakyti.length > 0 && <a class="myg pagr" href={`#/b/${b.id}/vedlys/likusios/${visi.find((p) => !b.apziura[p.id]?.atsakymas)!.id}`}>Tikrinti likusias ({riz.neatsakyti.length})</a>}
             <a class="myg" href={`#/b/${b.id}/klausimai`}>Klausimai pardavėjui</a>
@@ -182,14 +184,15 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
           {kitas}
         </section> : <section class="blokas tarpai">
           <h1>Apžiūra vietoje</h1>
-          <p>Po vieną klausimą, einant per namą. Pieštuko nereikia: spauskite „Gerai“, „Blogai“ arba „Nematau“. Pasiimkite žibintuvėlį, popieriaus lapą ir rutuliuką.</p>
+          {koks}
+          <p>Einate per būstą ir spaudžiate „Gerai“, „Blogai“ arba „Nematau“. Pasiimkite žibintuvėlį, popieriaus lapą ir rutuliuką.</p>
           <div class="eile"><a class="myg pagr" href={`#/b/${b.id}/vedlys/butini`}>Pradėti apžiūrą ({vietu(but.length)})</a><a class="myg" href={`#/b/${b.id}/vedlys/visi`}>Pilna apžiūra ({vietu(visi.length)})</a></div>
-          <p class="maza pilka">Trumpa užtrunka apie {Math.round(but.length * 0.7)} minučių. Galite sustoti bet kada: tęsite nuo tos pačios vietos.</p>
+          <p class="maza pilka">Trumpa užtrunka apie {Math.round(but.length * 0.7)} min. Galite sustoti bet kada: tęsite nuo tos pačios vietos.</p>
           {kitas}
         </section>}
         {riz.blogi.length > 0 && <section class="blokas"><h2>Rasti trūkumai</h2>
           {riz.blogi.map((p) => <div class="radinys tarpai" key={p.id}>
-            <div class="eile" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><h3>{p.radinys}</h3><span class={`zyma ${p.svoris === 3 ? 'blogai' : p.svoris === 2 ? 'prielaida' : ''}`}>{p.svoris === 3 ? 'stop' : p.svoris === 2 ? 'kainuos' : 'žinoti'}</span></div>
+            <div class="eile" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><h3>{p.radinys}</h3><span class={`zyma ${p.svoris === 3 ? 'blogai' : p.svoris === 2 ? 'prielaida' : ''}`}>{p.svoris === 3 ? 'rimta' : p.svoris === 2 ? 'kainuos' : 'žinoti'}</span></div>
             <p>{p.blogai}</p>
             <PatarimoSaltinis p={p} />
             <ApimtiesKlausimas b={b} p={p} />
@@ -201,10 +204,10 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
       </div>
       <div class="krastas">
         {pradeta && <details class="blokas"><summary>Ką jau keitė savininkas</summary><div class="tarpai" style="margin-top:12px">{sav.map((el) => <SavininkoZodis key={el} b={b} el={el} />)}</div></details>}
-        <section class="blokas tarpai">
-          <Pasirinkimas pav="Koks tai pastatas?" v={t} keisti={(apziurosTipas) => keistiBusta(b.id, { apziurosTipas, apziurosVieta: null })} is={TIPAI.map((x) => [x.id, x.pav] as const)} />
-          <p class="pastaba">{TIPAI.find((x) => x.id === t)!.apie}</p>
-        </section>
+        {pradeta && <section class="blokas tarpai">
+          {koks}
+          {!nezinia && <p class="pastaba">{TIPAI.find((x) => x.id === t)!.apie}</p>}
+        </section>}
         <section class="blokas"><h2>Visos vietos</h2>
           {VIETOS.map((v) => { const s = visi.filter((p) => p.vieta === v.id); return s.length > 0 && (
             <details><summary>{v.pav} <span class="pilka" style="font-weight:400">{s.filter((p) => b.apziura[p.id]?.atsakymas).length} iš {s.length}</span></summary>

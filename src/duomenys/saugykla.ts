@@ -10,7 +10,7 @@ interface Busena { ikelta: boolean; klaida: string | null; bustai: Bustas[]; fin
 
 export const TUSCI_FINANSAI: Finansai = {
   pradinis: null, terminas: 30, euribor: null, marza: null, budas: 'anuitetas', eile: 'pirmas', jaunaSeima: false, pajamos: null,
-  kitosImokos: null, gyvenimas: null, asmenys: 2, suPaskola: true, metai: 10, spejimai: {},
+  kitosImokos: null, turiu: null, gyvenimas: null, asmenys: 2, suPaskola: true, metai: 10, spejimai: {},
 };
 
 export const TUSCIAS_MEISTRAS: Meistras = { vardas: '', kontaktai: '', kvalifikacija: '' };

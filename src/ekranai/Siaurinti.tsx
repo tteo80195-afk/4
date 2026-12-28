@@ -21,7 +21,7 @@ export function Atsakyti({ b, s, uzdaryti }: { b: Bustas; s: Siaurinimas; uzdary
       {s.laukas ? <form class="tarpai" onSubmit={(e) => { e.preventDefault(); if (n !== null) irasyti(s.laukas!.i(n)); }}>
         <SkLaukas pav={s.laukas.pav} vnt={s.laukas.vnt} v={n} nulis={s.laukas.nulis} pvz={s.laukas.pvz} keisti={nust} />
         <button class="myg pagr plotis" disabled={n === null}>Įrašyti</button>
-        <p class="maza pilka">Atsakymas patikslins 10 metų sumą {siaures(s)}.</p>
+        <p class="maza pilka">10 metų ruožas susiaurės {siaures(s)}.</p>
       </form> : <div class="pasirinkti">{s.atsakymai.map((a) => <button class="myg plotis" onClick={() => irasyti(a.pokytis)}>{a.pav}</button>)}</div>}
       <p class="atsakomybe">{ATSAKOMYBE}</p>
     </Lapas>
@@ -36,7 +36,7 @@ export function Siaurinti({ b, f, ik }: { b: Bustas; f: Finansai; ik: Ikainiai }
     <section class="blokas">
       <h2>Ką sužinoti, kad suma būtų tikslesnė</h2>
       <p class="maza pilka">Sužinokite, paspauskite ir įrašykite. Viršuje suma iš karto pasikeis.</p>
-      <ol class="siaurinti">{s.slice(0, 3).map((x) => <li key={x.id}><button onClick={() => nust(x.id)}><span><span class="kl-t">{x.klausimas}</span><br /><span class="maza pilka">patikslins 10 metų sumą {siaures(x)}</span></span><Ikona v="atgal" d={18} /></button></li>)}</ol>
+      <ol class="siaurinti">{s.slice(0, 3).map((x) => <li key={x.id}><button onClick={() => nust(x.id)}><span><span class="kl-t">{x.klausimas}</span><br /><span class="maza pilka">10 metų ruožas susiaurės {siaures(x)}</span></span><Ikona v="atgal" d={18} /></button></li>)}</ol>
       {a && <Atsakyti key={a.id} b={b} s={a} uzdaryti={() => nust(null)} />}
     </section>
   );

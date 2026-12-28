@@ -22,5 +22,5 @@ describe('Lūžio nuoma (vadovo 18)', () => {
     expect(l({ bustoAug: 4 })).toBeLessThan(l({ bustoAug: 1 })); expect(l({ nuomosAug: 5 })).toBeLessThan(l({ nuomosAug: 1 })); expect(l({ graza: 7 })).toBeGreaterThan(l({ graza: 2 }));
     for (let i = 0; i < 25; i++) { const d = (k: 'palankus' | 'vidutinis' | 'blogas') => x[k].eile[i].pirkti - x[k].eile[i].nuomotis; expect(d('palankus')).toBeGreaterThanOrEqual(d('vidutinis')); expect(d('vidutinis')).toBeGreaterThanOrEqual(d('blogas')); }
   });
-  it('sakinys su skaičiumi ir be pažado', () => { const t = luzioSakinys(p(BUSTAI[0][1], {}), 10); expect(t).toMatch(/brangiau nei [\d\s–]+€ per mėnesį\.$/); expect(luzioSakinys(p(BUSTAI[0][1], { spejimai: { bustoAug: 15 } }), 10)).toContain('prie bet kokios nuomos'); });
+  it('sakinys su skaičiumi ir be pažado', () => { const t = luzioSakinys(p(BUSTAI[0][1], {}), 10); expect(t).toMatch(/brangiau nei [\d\s–]+€ per mėnesį\.$/); expect(luzioSakinys(p(BUSTAI[0][1], { spejimai: { bustoAug: 15 } }), 10)).toContain('kad ir kokia būtų nuoma'); });
 });

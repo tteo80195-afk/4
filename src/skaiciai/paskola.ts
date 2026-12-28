@@ -76,7 +76,7 @@ export function imokosEilute(p: PaskolosPagrindas, budas: Finansai['budas'], pri
   const pr = { nuo: p.proc.nuo + priedas, iki: p.proc.iki + priedas };
   return {
     id: `imoka${priedas}`, vnt: '€/mėn.',
-    pav: priedas ? `Įmoka, jei Euribor +${priedas} proc. punktai` : budas === 'linijinis' ? 'Pirma mėnesio įmoka' : 'Mėnesio įmoka',
+    pav: priedas ? `Įmoka, jei Euribor +${priedas} proc. p.` : budas === 'linijinis' ? 'Pirma mėnesio įmoka' : 'Mėnesio įmoka',
     nuo: pirmaImoka(p.suma, pr.nuo, p.menesiu, budas), iki: pirmaImoka(p.suma, pr.iki, p.menesiu, budas),
     formule: budas === 'linijinis'
       ? 'paskola ÷ mėnesių skaičius + paskola × mėnesio palūkanos; vėliau įmoka mažėja'
@@ -128,7 +128,7 @@ export function liekaGyventi(f: Finansai, imoka: Eilute, busto: Eilute): Eilute 
   if (!f.pajamos) return null;
   const k = f.kitosImokos ?? 0;
   return {
-    id: 'lieka', pav: 'Lieka gyventi', vnt: '€/mėn.',
+    id: 'lieka', pav: 'Lieka išlaidoms', vnt: '€/mėn.',
     nuo: f.pajamos - imoka.iki - k - busto.iki, iki: f.pajamos - imoka.nuo - k - busto.nuo,
     formule: 'šeimos pajamos į rankas − būsto įmoka − kitos įmokos − būsto mokesčiai',
     zingsniai: [

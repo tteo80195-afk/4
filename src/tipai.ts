@@ -116,6 +116,8 @@ export interface Finansai {
   jaunaSeima: boolean;
   pajamos: number | null;
   kitosImokos: number | null;
+  /** Kiek iš viso turi savų pinigų: įnašui, notarui ir remontui */
+  turiu: number | null;
   gyvenimas: number | null;
   asmenys: number;
   suPaskola: boolean;
@@ -160,5 +162,7 @@ export interface Eilute extends Intervalas {
   zingsniai: { pav: string; reiksme: string }[];
   ikainiai: string[];
   pastaba?: string;
+  /** Kai didesnis skaičius geriau (likutis) arba nei geriau, nei blogiau (nuoma) */
+  kryptis?: 'daugiau' | 'jokia';
 }
 export interface Grupe extends Intervalas { id: string; pav: string; eilutes: Eilute[] }

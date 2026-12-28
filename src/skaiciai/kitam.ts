@@ -7,15 +7,15 @@ export const kitamPunktai = (b: Bustas): Punktas[] => punktaiBustui(b).filter((p
 
 /** Žinutė, kuriai atsakyti nereikia programos: užtenka parašyti numerį ir žodį. */
 export const zinuteKitam = (b: Bustas, p: Punktas[]): string => [
-  `Labas! Ar galėtum už mane apžiūrėti ${b.tipas === 'namas' ? 'namą' : 'butą'}${b.vieta ? ` (${b.vieta})` : ''}?`,
-  `Prie kiekvieno numerio parašyk vieną žodį: gerai, blogai arba nemačiau. Jei blogai, trumpai kas, ir nufotografuok.`,
+  `Labas! Ar galėtumėte už mane apžiūrėti ${b.tipas === 'namas' ? 'namą' : 'butą'}${b.vieta ? ` (${b.vieta})` : ''}?`,
+  `Prie kiekvieno numerio parašykite vieną žodį: gerai, blogai arba nemačiau. Jei blogai, trumpai kas, ir nufotografuokite.`,
   '',
   ...p.map((x, i) => `${i + 1}. ${x.klausimas} ${x.kaip}`),
   '',
   PAVYZDYS,
 ].join('\n');
 
-const PAVYZDYS = 'Atsakyk taip: 1 gerai, 2 blogai dėmė kampe, 3 nemačiau';
+const PAVYZDYS = 'Atsakykite taip: 1 gerai, 2 blogai dėmė kampe, 3 nemačiau';
 export interface Atsake { nr: number; atsakymas: Atsakymas; pastaba: string }
 /** Klausimai sudaryti taip, kad „taip“ reiškia gerai, todėl suprantame ir „taip“ / „ne“. */
 const ZODIS: [RegExp, Atsakymas][] = [[/^(?:nema[ct]|nezin|nepat|neaisk|\?)/, 'nematau'], [/^(?:blog|ne$|b$)/, 'blogai'], [/^(?:ger|taip|ok|g$)/, 'gerai']];
@@ -28,7 +28,7 @@ const beNeiginiu = (s: string) => s.replace(/\b(?:nera|be|jokiu|nematau|nemaciau
 /** Kas neaišku, to nespėjame: tokie numeriai grąžinami atskirai, kad pirkėjas atsakymą pažymėtų pats. */
 export function skaitytiZinute(t: string, kiek: number): { atsake: Atsake[]; neaisku: number[] } {
   // Atsakydami žmonės dažnai palieka visą gautą žinutę: mūsų pavyzdys ir adresas joje nėra atsakymas.
-  t = t.replace(PAVYZDYS, '').replace(/Ar galėtum už mane apžiūrėti[^\n]*/g, '');
+  t = t.replace(PAVYZDYS, '').replace(/Ar galėtum(?:ėte)? už mane apžiūrėti[^\n]*/g, '');
   const f = suvienodinti(t), neaisku = new Set<number>(), tinka = (n: number) => n >= 1 && n <= kiek;
   // „Gerai 1, blogai 2“: žodis prieš numerį. Skaitome tik tada, kai taip parašyta visa žinutė.
   if (new RegExp(String.raw`^\s*${Z}\s+\d{1,2}\s*(?:[,;.\n]|\s${Z}|$)`).test(f) && !/^\s*\d/.test(f)) {

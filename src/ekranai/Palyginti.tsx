@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Bustas, Eilute, Ikainiai } from '../tipai';
 import { nuomosEilute } from '../skaiciai/nuoma';
-import { euraiTiksliai, intervalas, linksnis, skaicius } from '../skaiciai/formatas';
+import { euraiTiksliai, intervalas, linksnis, skaicius, tikslus } from '../skaiciai/formatas';
 import { truksta } from '../skaiciai/kaina';
 import { neaiskumai, palyginti } from '../skaiciai/palyginimas';
 import { suvestine, type Suvestine } from '../skaiciai/viskas';
@@ -16,7 +16,10 @@ export function skirtingiVardai(b: Bustas[]): Map<string, string> {
   return new Map(b.map((x) => [x.id, kiek(vardas, vardas(x)) < 2 ? vardas(x) : kiek(su, su(x)) < 2 ? su(x) : `${su(x)}, ${euraiTiksliai(x.kaina ?? 0)}`]));
 }
 /** Nuoma, atėmus paskolos įmoką. Mokesčių neatimame: dalį jų moka nuomininkas, o kurią, priklauso nuo sutarties. */
-const nuomaPoImokos = (b: Bustas, s: Suvestine, ik: Ikainiai): Eilute => { const n = nuomosEilute(b, ik); return { id: 'nuoma_po', pav: 'Nuoma atėmus paskolos įmoką', vnt: '€/mėn.', nuo: n.nuo - s.imoka.iki, iki: n.iki - s.imoka.nuo, formule: 'panašaus būsto nuoma − paskolos įmoka', zingsniai: [{ pav: n.pav, reiksme: intervalas(n) }, { pav: 'Paskolos įmoka', reiksme: intervalas(s.imoka) }], ikainiai: [...n.ikainiai, ...s.imoka.ikainiai], pastaba: 'Neatimta: mokesčiai, kuriuos moka savininkas, mėnesiai be nuomininko, remontas ir pajamų mokestis.' }; };
+const nuomaPoImokos = (b: Bustas, s: Suvestine, ik: Ikainiai): Eilute => { const n = nuomosEilute(b, ik); return { id: 'nuoma_po', kryptis: 'daugiau', pav: 'Nuoma atėmus paskolos įmoką', vnt: '€/mėn.', nuo: n.nuo - s.imoka.iki, iki: n.iki - s.imoka.nuo, formule: 'panašaus būsto nuoma − paskolos įmoka', zingsniai: [{ pav: n.pav, reiksme: intervalas(n) }, { pav: 'Paskolos įmoka', reiksme: intervalas(s.imoka) }], ikainiai: [...n.ikainiai, ...s.imoka.ikainiai], pastaba: 'Neatimta: mokesčiai, kuriuos moka savininkas, mėnesiai be nuomininko, remontas ir pajamų mokestis.' }; };
+
+/** Metinė nuoma nuo tikrosios pirkimo kainos: vienintelis nuomotojo skaičius, kurį galima suskaičiuoti be spėjimų apie sutartį. */
+const nuomosDalis = (b: Bustas, s: Suvestine, ik: Ikainiai): Eilute => { const n = nuomosEilute(b, ik); return { id: 'nuomos_dalis', kryptis: 'daugiau', pav: 'Metų nuoma nuo tikrosios kainos', vnt: '%', nuo: (n.nuo * 1200) / s.tk.isKarto.iki, iki: (n.iki * 1200) / s.tk.isKarto.nuo, formule: 'mėnesio nuoma × 12 ÷ tikroji pirkimo kaina', zingsniai: [{ pav: n.pav, reiksme: intervalas(n) }, { pav: 'Tikroji pirkimo kaina', reiksme: intervalas(s.tk.isKarto) }], ikainiai: n.ikainiai, pastaba: 'Dar neatimta: mokesčiai, paskolos įmoka, mėnesiai be nuomininko, remontas ir pajamų mokestis.' }; };
 
 type L = 0 | 10 | 20;
 const eil = (s: Suvestine, l: L): Eilute => (l === 0 ? isKartoEilute(s) : laikotarpioEilute(s, l));
@@ -25,7 +28,7 @@ export function Palyginti() {
   const vs = skirtingiVardai(tinka), V = (b: Bustas) => vs.get(b.id)!;
   const [l, nustL] = useState<L>(10), [pas, nustP] = useState<string[]>(() => tinka.slice(0, 5).map((b) => b.id));
   const x = tinka.filter((b) => pas.includes(b.id)).map((b) => { const s = suvestine(b, finansai, ik); return { b, s, n: neaiskumai(b, s), e: [0, 10, 20].map((k) => eil(s, k as L)) }; });
-  if (tinka.length < 2) return <div class="tarpai"><h1>Palyginimas</h1><p>Palyginimui reikia bent dviejų būstų su kaina, plotu ir tipu. Dabar {tinka.length === 1 ? 'yra vienas' : 'jų nėra'}.</p><div class="eile"><a class="myg pagr" href="#/naujas">Pridėti būstą</a></div></div>;
+  if (tinka.length < 2) return <div class="tarpai"><h1>Palyginimas</h1><p>Palyginimui reikia bent dviejų būstų su kaina ir plotu. Dabar {tinka.length === 1 ? 'yra vienas' : 'jų nėra'}.</p><div class="eile"><a class="myg pagr" href="#/naujas">Pridėti būstą</a></div></div>;
   const k = l === 0 ? 0 : l === 10 ? 1 : 2, r = x.map((q) => q.e[k]), isv = palyginti(r);
   const min = Math.min(...r.map((e) => e.nuo)) * 0.95, maks = Math.max(...r.map((e) => e.iki)) * 1.02, px = (v: number) => `${((v - min) / (maks - min)) * 100}%`;
   const laik = l === 0 ? 'perkant' : `per ${l} metų`;
@@ -35,6 +38,7 @@ export function Palyginti() {
     ['Tikroji kaina už m²', (q) => <Skaicius e={{ ...q.e[0], pav: 'Tikroji kaina už m²', vnt: '€/m²', nuo: q.e[0].nuo / q.b.plotas!, iki: q.e[0].iki / q.b.plotas!, formule: 'tikroji pirkimo kaina ÷ plotas' }} />],
     ['Per mėnesį', (q) => <Skaicius e={menesioEilute(q.s)} />], ['Remontas', (q) => intervalas(q.s.tk.remontas)],
     ['Panašaus būsto nuoma', (q) => <Skaicius e={nuomosEilute(q.b, ik)} />], ['Nuoma atėmus paskolos įmoką', (q) => <Skaicius e={nuomaPoImokos(q.b, q.s, ik)} />],
+    ['Metų nuoma nuo tikrosios kainos', (q) => { const e = nuomosDalis(q.b, q.s, ik); return <Skaicius e={e}>{tikslus(e.nuo, 1)}–{tikslus(e.iki, 1)}{'\u00a0'}%</Skaicius>; }],
     ['Apžiūra', (q) => <span class={`zyma ${q.s.riz.lygis === 'didele' ? 'blogai' : q.s.riz.lygis === 'maza' ? 'gerai' : ''}`} style="white-space:normal">{q.s.riz.pav}</span>],
     ['Dar neaišku', (q) => (q.n.length ? <span class="maza">{q.n.slice(0, 5).join(', ')}{q.n.length > 5 && ` ir dar ${q.n.length - 5}`}</span> : 'nieko svarbaus')],
   ];

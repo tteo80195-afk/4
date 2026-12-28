@@ -85,10 +85,10 @@ await bandyti('repeticija', async (c, p) => {
   ok('repeticija nueina iki galo', !!(await p.waitForSelector('text=Repeticija baigta')) && (await p.textContent('.tekstas-ziniutei')).split('„').length === 7);
 });
 await bandyti('po pirkimo', async (c, p) => {
-  const id = await pavyzdys(p); await p.goto(`${url}#/b/${id}/po`); ok('be datos kalendorius neaktyvus', await p.isDisabled('text=Įkelti datas'));
+  const id = await pavyzdys(p); await p.goto(`${url}#/b/${id}/po`); ok('be datos kalendorius neaktyvus', await p.isDisabled('text=Atsisiųsti datas'));
   await p.fill('#sand', '2027-01-31'); await p.getByLabel('Apdrausti būstą').check(); await p.getByLabel('Elektra, kWh').fill('012345'); await p.waitForTimeout(400); const b = await bazeje(p, id);
   ok('data, varnelė ir rodmenys išlieka', b.po.data === '2027-01-31' && b.po.atlikta.draudimas && b.po.rodmenys.elektra === '012345', await p.textContent('.rezultatas .didelis')); ok('deklaravimas per mėnesį nuo sausio 31 d.', (await p.textContent('main')).includes('vasario 28'));
-  const [f] = await Promise.all([p.waitForEvent('download'), p.click('text=Įkelti datas')]); ok('kalendoriaus failas', f.suggestedFilename() === 'po-pirkimo.ics');
+  const [f] = await Promise.all([p.waitForEvent('download'), p.click('text=Atsisiųsti datas')]); ok('kalendoriaus failas', f.suggestedFilename() === 'po-pirkimo.ics');
 });
 await bandyti('dviese', async (c, p) => {
   await p.goto(`${url}#/dviese`); await pora(p, 1); await p.waitForSelector('text=Dabar eilė: Jonas'); const t = await p.textContent('main'); ok('pirmojo atsakymų antras nemato', !/25\s?000|būtina/.test(t));

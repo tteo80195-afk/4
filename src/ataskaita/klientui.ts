@@ -1,3 +1,4 @@
+import { daiktas } from '../apziura/vardai';
 import type { Bustas, Meistras } from '../tipai';
 import { numatytasTipas, punktaiBustui, TIPAI, VIETOS } from '../apziura/punktai';
 import { linksnis, skaicius } from '../skaiciai/formatas';
@@ -36,7 +37,7 @@ export function klientoAtaskaita(b: Bustas, m0: Meistras): Ataskaita {
   if (su.length) a.push({ t: 'lentele', antraste: ['Taisymo sąmata', '', 'eurais'], eil: su.map((x) => [x.pav, '', skaicius(x.samata!, po)]), suma: ['Iš viso', '', skaicius(su.reduce((s, x) => s + x.samata!, 0), po)] });
   if (su.length && su.length < rad.length) a.push({ t: 'maza', tekstas: `Be sąmatos liko: ${rad.filter((x) => !x.samata).map((x) => (x.id.startsWith('sav_') ? x.pav : mazoji(x.pav))).join(', ')}. Į sumą neįeina.` });
   if (rad.length) { sk('Rasti trūkumai'); for (const x of rad) a.push({ t: 'radinys', pav: x.pav, zyma: SVARBA[x.svarba], tekstas: [x.vieta, x.apie, x.pastaba && `Pastaba: ${x.pastaba}`].filter(Boolean).join('\n'), nuotraukos: x.nuotraukos, samata: x.samata ? `${skaicius(x.samata, po)}\u00a0€` : undefined }); }
-  const sar = (pav: string, ps: typeof p, apie?: string) => { if (!ps.length) return; sk(pav); if (apie) a.push({ t: 'maza', tekstas: apie }); a.push({ t: 'sarasas', is: ps.map((x) => x.klausimas) }); };
+  const sar = (pav: string, ps: typeof p, apie?: string) => { if (!ps.length) return; sk(pav); if (apie) a.push({ t: 'maza', tekstas: apie }); a.push({ t: 'sarasas', is: ps.map((x) => daiktas(x, b.tipas === 'namas')) }); };
   sar('Patikrinta, trūkumų nerasta', geri);
   sar('Nepavyko apžiūrėti', nemate, 'Apie šias vietas išvados nėra: gali būti ir trūkumų.');
   sar('Netikrinta', liko, 'Į šią apžiūrą neįėjo.');

@@ -15,9 +15,13 @@ export interface NuomosPrielaidos {
   savininko: number; pardavimas: number;
 }
 
+/** Kambariai nenurodyti: sprendžiame pagal plotą, o ties riba imame abu atvejus. */
+export const spejamiKambariai = (b: Bustas): number[] => (b.kambariai ? [b.kambariai] : !b.plotas ? [2] : b.plotas < 33 ? [1] : b.plotas < 44 ? [1, 2] : b.plotas < 54 ? [2] : b.plotas < 66 ? [2, 3] : [3]);
+const apimti = (x: readonly (readonly number[])[]) => [Math.min(...x.map((k) => k[0])), Math.max(...x.map((k) => k[1]))] as const;
+
 export function nuomosKaina(b: Bustas, ik: Ikainiai): Intervalas {
   if (b.nuoma) return { nuo: b.nuoma, iki: b.nuoma };
-  const m = miestas(b.vieta), kn = m && b.tipas === 'butas' ? MIESTAI.kainos[m].nuoma[Math.min(3, Math.max(1, b.kambariai ?? 2)) - 1] : null;
+  const m = miestas(b.vieta), kn = m && b.tipas === 'butas' ? apimti(spejamiKambariai(b).map((k) => MIESTAI.kainos[m].nuoma[Math.min(3, Math.max(1, k)) - 1])) : null;
   const K = b.kaina ?? 0;
   // Lentelėje daugiausia trys kambariai: didesniam butui viršų keliame iki mažiausios įprastos dalies nuo kainos.
   if (kn) return { nuo: kn[0], iki: (b.kambariai ?? 2) > 3 ? Math.max(kn[1], (K * ik.nuomos_graza.nuo) / 100 / 12) : kn[1] };
@@ -80,7 +84,7 @@ export function nuomosPalyginimas(b: Bustas, f: Finansai, ik: Ikainiai, tk: Tikr
 
 /**
  * Lūžio nuoma: nuo kokios mėnesio nuomos po n metų pirkti geriau. Prielaidos vidurinės, o ruožą sudaro tik šio būsto
- * neaiškumai: remontas, pirkimo išlaidos ir mokesčiai. 0: pirkti apsimoka prie bet kokios nuomos.
+ * neaiškumai: remontas, pirkimo išlaidos ir mokesčiai. 0: pirkti apsimoka, kad ir kokia būtų nuoma.
  */
 export function luzioNuoma(p: NuomosPalyginimas, n: number): Intervalas & { vidurys: number } {
   const { palankus, vidutinis, blogas } = p.prielaidos, pg = p.pagrindas;
@@ -96,13 +100,13 @@ export function luzioNuoma(p: NuomosPalyginimas, n: number): Intervalas & { vidu
 }
 export function luzioEilute(p: NuomosPalyginimas, n: number): Eilute {
   const l = luzioNuoma(p, n), v = p.prielaidos.vidutinis, { palankus, blogas } = p.prielaidos;
-  return { id: 'luzio_nuoma', pav: `Nuo kokios nuomos pirkti geriau po ${n} metų`, vnt: '€/mėn.', nuo: l.nuo, iki: l.iki, formule: 'nuoma, su kuria pirkusiojo ir nuomininko turtas susilygina',
+  return { id: 'luzio_nuoma', pav: `Nuo kokios nuomos pirkti apsimoka po ${n} metų`, vnt: '€/mėn.', nuo: l.nuo, iki: l.iki, formule: 'nuoma, su kuria pirkusiojo ir nuomininko turtas susilygina',
     zingsniai: [{ pav: 'Viduryje', reiksme: `${skaicius(l.vidurys)} €` }, { pav: 'Pradžiai reikia', reiksme: intervalas({ nuo: palankus.pradzia, iki: blogas.pradzia }) }, { pav: 'Savininko mokesčiai per metus', reiksme: intervalas({ nuo: palankus.savininko, iki: blogas.savininko }) }, { pav: 'Būstas brangsta per metus', reiksme: `${tikslus(v.bustoAug)} %` }, { pav: 'Nuoma brangsta per metus', reiksme: `${tikslus(v.nuomosAug)} %` }, { pav: 'Santaupos uždirba per metus', reiksme: `${tikslus(v.graza)} %` }, { pav: 'Paskolos palūkanos', reiksme: `${tikslus(v.proc)} %` }, { pav: 'Pardavimo išlaidos', reiksme: `${tikslus(v.pardavimas)} %` }],
     ikainiai: ['busto_augimas', 'nuomos_augimas', 'kapitalo_graza', 'pardavimo_islaidos'], pastaba: 'Kainų ir palūkanų prielaidos čia vidurinės. Ruožas atsiranda tik dėl šio būsto: kiek kainuos remontas, pirkimas ir mokesčiai.' };
 }
 export function luzioSakinys(p: NuomosPalyginimas, n: number): string {
   const e = luzioEilute(p, n), k = `Jei gyvensite ${n} ${linksnis(n, 'metus', 'metus', 'metų')}, `;
-  if (e.iki === 0) return `${k}pirkti apsimoka prie bet kokios nuomos.`;
+  if (e.iki === 0) return `${k}pirkti apsimoka, kad ir kokia būtų nuoma.`;
   if (e.nuo === 0) return `${k}pirkti apsimoka, jei panašus būstas nuomojamas brangiau nei ${eurai(e.iki)} per mėnesį, o palankiu atveju ir pigiau.`;
   return `${k}pirkti apsimoka, kai panašus būstas nuomojamas brangiau nei ${intervalas(e)} per mėnesį.`;
 }
@@ -112,9 +116,9 @@ export type NuomosPalyginimas = ReturnType<typeof nuomosPalyginimas>;
 export function nuomosEilute(b: Bustas, ik: Ikainiai): Eilute {
   const n = nuomosKaina(b, ik), m = miestas(b.vieta), sav = !!b.nuoma, lent = !sav && !!m && b.tipas === 'butas', didelis = lent && (b.kambariai ?? 2) > 3;
   return {
-    id: 'nuoma', pav: 'Panašaus būsto nuoma', vnt: '€/mėn.', ...n,
+    id: 'nuoma', kryptis: 'jokia', pav: 'Panašaus būsto nuoma', vnt: '€/mėn.', ...n,
     formule: sav ? 'jūsų įrašyta suma' : lent ? 'buto nuoma pagal miestą ir kambarių skaičių' : 'būsto kaina × metinė nuomos dalis ÷ 12',
-    zingsniai: sav ? [] : lent ? [{ pav: 'Miestas', reiksme: m! }, { pav: 'Kambariai', reiksme: b.kambariai ? String(b.kambariai) : 'nenurodyta, imame 2' }] : [{ pav: 'Kaina', reiksme: eurai(b.kaina ?? 0) }, { pav: 'Metinė nuoma', reiksme: `${intervalasTiksliai(ik.nuomos_graza, '')} % kainos` }],
+    zingsniai: sav ? [] : lent ? [{ pav: 'Miestas', reiksme: m! }, { pav: 'Kambariai', reiksme: b.kambariai ? String(b.kambariai) : `nenurodyta, pagal plotą ${spejamiKambariai(b).join(' arba ')}` }] : [{ pav: 'Kaina', reiksme: eurai(b.kaina ?? 0) }, { pav: 'Metinė nuoma', reiksme: `${intervalasTiksliai(ik.nuomos_graza, '')} % kainos` }],
     ikainiai: sav || (lent && !didelis) ? [] : ['nuomos_graza'],
     pastaba: lent ? `${didelis ? 'Šaltinyje daugiausia trys kambariai, todėl viršų pakėlėme pagal kainą. ' : ''}Šaltinis: ${MIESTAI.saltinis}, ${MIESTAI.data}. Pigiausi ir brangiausi rajonai skiriasi, todėl geriau įrašykite nuomą, kurią mokėtumėte iš tikrųjų.` : undefined,
   };
@@ -125,7 +129,7 @@ export function skirtumoEilute(p: NuomosPalyginimas, n: number): Eilute {
   const d = (k: 'palankus' | 'vidutinis' | 'blogas') => { const e = p[k].eile[n - 1]; return e.pirkti - e.nuomotis; };
   const pr = p.prielaidos, a = [d('palankus'), d('blogas')], po = (k: keyof NuomosPrielaidos, v = ' %') => `${tikslus(pr.palankus[k], 1)} / ${tikslus(pr.blogas[k], 1)}${v}`;
   return {
-    id: `skirtumas${n}`, pav: `Pirkus, palyginti su nuoma, po ${n} metų`, vnt: '€', nuo: Math.min(...a), iki: Math.max(...a),
+    id: `skirtumas${n}`, kryptis: 'daugiau', pav: `Pirkus, palyginti su nuoma, po ${n} metų`, vnt: '€', nuo: Math.min(...a), iki: Math.max(...a),
     formule: 'pirkusiojo turtas − nuomininko turtas',
     zingsniai: [
       { pav: 'Turtas pirkus', reiksme: intervalas({ nuo: p.blogas.eile[n - 1].pirkti, iki: p.palankus.eile[n - 1].pirkti }) },

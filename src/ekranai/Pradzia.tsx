@@ -22,7 +22,7 @@ export function Pradzia() {
     return (
       <div class="pradzia">
         <h1>Kiek iš tikrųjų kainuos būstas, kurį norite pirkti?</h1>
-        <div class="rezultatas"><p>Butas skelbime už <b class="sk">{euraiTiksliai(PAVYZDYS.kaina!)}</b> su remontu ir mokesčiais gali kainuoti</p><p class="didelis sk">{intervalas(p)}</p><Rulete kaina={PAVYZDYS.kaina!} i={p} /></div>
+        <div class="rezultatas"><p>Butas skelbime už <b class="sk">{euraiTiksliai(PAVYZDYS.kaina!)}</b> su remontu ir išlaidomis gali kainuoti</p><p class="didelis sk">{intervalas(p)}</p><Rulete kaina={PAVYZDYS.kaina!} i={p} /></div>
         <a class="myg gelt plotis didysis" href="#/greitai">Greitas atsakymas</a>
         <p class="pilka centre">5 laukai, viena minutė. Nemokamai, be registracijos.</p>
         <nav class="kiti" aria-label="Kiti keliai"><a href="#/naujas">Turiu skelbimo tekstą</a><button onClick={pavyzdys}>Pažiūrėti pavyzdį</button><a href="#/meistras">{klientams ? 'Mano apžiūros klientams' : 'Apžiūriu būstus klientams'}</a><a href="#/dviese">Renkamės dviese</a><a href="#/kopija">Įkelti atsarginę kopiją</a></nav>

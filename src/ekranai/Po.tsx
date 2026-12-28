@@ -38,7 +38,7 @@ export function Po({ b, f, ik, s }: { b: Bustas; f: Finansai; ik: Ikainiai; s: S
                 </div>
               </li>))}</ul>
           </section>))}
-        <button class="myg plotis" disabled={!po.data || !liko.length} onClick={() => { atsisiusti(new Blob([kalendorius(p, po.atlikta, vardas(b), b.id)], { type: 'text/calendar' }), 'po-pirkimo.ics'); pranesti('Kalendoriaus failas atsisiųstas.'); }}>Įkelti datas į kalendorių</button>
+        <button class="myg plotis" disabled={!po.data || !liko.length} onClick={() => { atsisiusti(new Blob([kalendorius(p, po.atlikta, vardas(b), b.id)], { type: 'text/calendar' }), 'po-pirkimo.ics'); pranesti('Kalendoriaus failas atsisiųstas.'); }}>Atsisiųsti datas kalendoriui</button>
         {!po.data && <p class="maza pilka">Pirma įrašykite perdavimo dieną.</p>}
       </div>
       <div class="krastas">

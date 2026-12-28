@@ -6,7 +6,7 @@ export function neaiskumai(b: Bustas, s: Suvestine): string[] {
   const n: string[] = [];
   if (b.bukle === 'nezinoma') n.push('kokia būklė');
   if (!b.metai) n.push('statybos metai');
-  if (s.riz.patikrinta === 0) n.push('neatlikta apžiūra');
+  if (s.riz.patikrinta === 0) n.push('apžiūros rezultatai');
   else for (const p of s.riz.nematyti) n.push(p.klausimas[0].toLowerCase() + p.klausimas.slice(1).replace(/\?$/, ''));
   if (!b.sildymasMetams && !b.kwhM2 && b.klase === 'nezinoma') n.push('šildymo sąskaitos');
   if (b.tipas === 'butas') {

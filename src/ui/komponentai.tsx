@@ -56,8 +56,8 @@ export function PaaiskinimoVieta({ ik }: { ik: Record<string, Ikainis> }) {
   const ikainiai = [...new Set(e.ikainiai)].filter((id) => ik[id]);
   return (
     <Lapas pav={e.pav} uzdaryti={() => nustatyti(null)}>
-      <p class="sk" style="font:600 34px/1.1 var(--sf)">{intervalas(e, e.vnt)}</p>
-      {apvalinti(e.nuo) !== apvalinti(e.iki) && <p class="pilka maza">Mažesnis skaičius palankiu atveju, didesnis blogu. Suapvalinta.</p>}
+      <p class="sk" style="font:600 34px/1.1 var(--sf)">{e.vnt === '%' ? intervalasTiksliai(e, '%', 1) : intervalas(e, e.vnt)}</p>
+      {apvalinti(e.nuo) !== apvalinti(e.iki) && <p class="pilka maza">{e.kryptis === 'jokia' ? '' : e.kryptis === 'daugiau' ? 'Mažesnis skaičius blogu atveju, didesnis palankiu. ' : 'Mažesnis skaičius palankiu atveju, didesnis blogu. '}Suapvalinta.</p>}
       <div><h3>Kaip suskaičiuota</h3><p>{e.formule}</p></div>
       {e.zingsniai.length > 0 && <dl class="poros">{e.zingsniai.map((z) => <div><dt>{z.pav}</dt><dd>{z.reiksme}</dd></div>)}</dl>}
       {e.pastaba && <p class="pastaba">{e.pastaba}</p>}

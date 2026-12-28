@@ -32,7 +32,7 @@ export function rizika(b: Bustas): Rizika {
   if (rimti.length && rimti.every(dokumentinis)) return { ...r, lygis: 'didele', pav: 'Sustokite: pirma dokumentai', kodel: `${rimti[0].radinys}. Avanso nemokėkite, kol tai nesutvarkyta.` };
   if (rimti.length) return { ...r, lygis: 'didele', pav: 'Sustokite: reikia specialisto', kodel: `${rimti[0].radinys}. Avanso nemokėkite, kol specialistas neįvertino.` };
   if (taskai >= 10) return { ...r, lygis: 'didele', pav: 'Didelė rizika', kodel: 'Rimtų požymių nėra, bet trūkumų daug, kartu jie kainuos brangiai.' };
-  if (r.butinuPatikrinta < r.butinu * 0.7) return { ...r, lygis: 'neaisku', pav: 'Dar per anksti spręsti', kodel: `Pamatėte ${r.butinuPatikrinta} iš ${r.butinu} būtiniausių vietų. Išvadai reikia bent ${Math.ceil(r.butinu * 0.7)}.` };
+  if (r.butinuPatikrinta < r.butinu * 0.7) return { ...r, lygis: 'neaisku', pav: 'Dar per anksti spręsti', kodel: `Būtiniausių vietų pamatėte ${r.butinuPatikrinta} iš ${r.butinu}. Išvadai reikia bent ${Math.ceil(r.butinu * 0.7)}.` };
   if (taskai >= 3) return { ...r, lygis: 'vidutine', pav: 'Vidutinė rizika', kodel: 'Yra ką taisyti. Tai argumentai derybose.' };
   return { ...r, lygis: 'maza', pav: 'Maža rizika', kodel: 'Rimtų trūkumų nepastebėjote. Paslėptų dalykų apžiūra neparodo.' };
 }

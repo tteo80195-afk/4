@@ -51,7 +51,7 @@ export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
         <section class="rezultatas">
           <h1 class="kas" style="font:600 17px/1.3 Barlow">Tikroji pirkimo kaina</h1>
           <Skaicius e={isKartoEilute(s)} klase="didelis" />
-          <p class="maza">Tai {intervalas(pokytis)} daugiau nei skelbime.{plat.length > 0 && <> Daugiausia lemia {plat.map((e, i) => <>{i > 0 && ', ir '}{e.pav.toLowerCase()}: <Skaicius e={e}>{intervalas(e)}</Skaicius></>)}.</>}</p>
+          <p class="maza">Tai {intervalas(pokytis)} daugiau nei skelbime.{plat.length > 0 && <> Daugiausia lemia {plat.map((e, i) => <>{e.pav.toLowerCase()}: <span class="nl"><Skaicius e={e}>{intervalas(e)}</Skaicius>{i < plat.length - 1 ? ',' : '.'}</span>{i < plat.length - 1 && ' ir '}</>)}</>}</p>
           {be.length > 0 && <p class="maza"><b>Šioje sumoje nėra: {be.join(', ')}.</b> Kainos nežinome, ji gali būti didelė.</p>}
           <dl class="du-sk"><div><dt>Per 10 metų</dt><dd><Skaicius e={laikotarpioEilute(s, 10)} /></dd></div><div><dt>Per mėnesį</dt><dd><Skaicius e={menesioEilute(s)}>{intervalas(menesioEilute(s))}</Skaicius></dd></div>{f.suPaskola && <div class="visas"><dt>Savų pinigų sandoriui, be remonto</dt><dd><Skaicius e={saviSandoriui(s)} /></dd></div>}</dl>
           {svarbu.length > 0 && <><h2 class="pries">Prieš sprendžiant</h2>
@@ -62,7 +62,7 @@ export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
         <Siaurinti b={b} f={f} ik={ik} />
         <section class="blokas"><h2>Pirkimo išlaidos</h2><Saskaita grupe={tk.pirkimas} viso="Iš viso" /></section>
         <section class="blokas"><h2>Remontas</h2><Saskaita grupe={tk.remontas} viso="Iš viso" />
-          {s.ap.beKainos.length > 0 && <p class="pastaba blogai">Neįskaičiuota, nes kainos nežinome: {s.ap.beKainos.map((p) => p.radinys.toLowerCase()).join(', ')}. Gavę meistro sąmatą, įrašykite ją <a href={`#/b/${b.id}/apziura`}>apžiūroje</a>.</p>}
+          {s.ap.beKainos.length > 0 && <p class="pastaba blogai">Neįskaičiuota, nes kainos nežinome: {s.ap.beKainos.map((p) => p.radinys.toLowerCase()).join('; ')}. Gavę meistro sąmatą, įrašykite ją <a href={`#/b/${b.id}/apziura`}>apžiūroje</a>.</p>}
         </section>
         {tk.sklypas && <section class="blokas"><h2>Namas ir sklypas</h2><p class="maza pilka">Ko perkant butą nebūna: vanduo, nuotekos, matavimai, dokumentai, patikros.</p><Saskaita grupe={tk.sklypas} viso="Iš viso" /></section>}
       </div>
