@@ -43,7 +43,7 @@ export function Pradzia() {
               {s ? <>
                 <p class="tikroji sk">{intervalas(s.tk.isKarto)}</p>
                 <p class="maza">tikroji pirkimo kaina, skelbime {euraiTiksliai(b.kaina!)}</p>
-                {s.riz.patikrinta > 0 && <p style="margin-top:8px"><span class={`zyma ${s.riz.lygis === 'didele' ? 'blogai' : s.riz.lygis === 'maza' ? 'gerai' : ''}`}>{s.riz.pav}</span></p>}
+                {s.riz.patikrinta > 0 && <p style="margin-top:8px"><span class={`zyma ${s.riz.spalva}`}>{s.riz.pav}</span></p>}
               </> : <p style="margin-top:10px">Trūksta duomenų: {truksta(b).join(', ')}.</p>}
             </a>
           );

@@ -1,5 +1,6 @@
 import type { Bustas, Finansai } from '../tipai';
 import { dokumentinis } from '../apziura/punktai';
+import { nebaigta } from '../apziura/rizika';
 import type { Argumentas } from './derybos';
 import { apvalinti, euraiTiksliai, ikiArba, skaicius } from './formatas';
 import type { Suvestine } from './viskas';
@@ -26,7 +27,7 @@ export function repeticija(b: Bustas, f: Finansai, s: Suvestine): Scena[] {
   const klausimas = neaisku[0]?.tikslinti![0].klausti ?? 'Ar galite parodyti registro išrašą ir paskutines šildymo sąskaitas?';
   const pat = stop.length ? { tekstas: popierius ? 'Pirma reikia dokumentų. Sužinoję, kiek kainuos sutvarkyti, įrašykite sumą: atsakymai pasikeis.' : 'Pirma reikia specialisto išvados. Gavę sąmatą, įrašykite ją: atsakymai pasikeis.', mygtukas: 'Apžiūra', nuoroda: `${u}/apziura` }
     : neaisku.length ? { tekstas: `Neaišku, ar smulkmena, ar viską keisti: ${sujungti(neaisku.slice(0, 2).map(radinys))}. ${suSuma.length ? 'Atsakius suma bus tikslesnė.' : 'Atsakius čia atsiras suma.'}`, mygtukas: 'Patikslinti', nuoroda: `${u}/derybos` }
-    : !suSuma.length ? { tekstas: s.riz.patikrinta ? 'Apžiūroje sumos vertų trūkumų neradote, todėl atsakymai remiasi klausimais.' : 'Apžiūros dar nedarėte. Po jos čia bus jūsų radiniai ir sumos.', mygtukas: 'Apžiūra', nuoroda: `${u}/apziura` } : undefined;
+    : !suSuma.length ? { tekstas: s.riz.uztenka ? 'Apžiūroje sumos vertų trūkumų neradote, todėl atsakymai remiasi klausimais.' : s.riz.patikrinta ? `${nebaigta(s.riz)} Baigus čia bus jūsų radiniai ir sumos.` : 'Apžiūros dar nedarėte. Po jos čia bus jūsų radiniai ir sumos.', mygtukas: 'Apžiūra', nuoroda: `${u}/apziura` } : undefined;
   const A = (id: string, poveikis: Poveikis, tekstas: string, kodel: string, reakcija: string): Atsakymas => ({ id, poveikis, tekstas, kodel, reakcija });
   const sutinka = (id: string, tekstas: string) => A(id, 'rizika', tekstas, suSuma.length ? `Taip dovanojate ${visa}: tiek kainuotų jūsų rasti darbai. Grįžti prie jų jau nebeišeis.` : 'Sutikus su visa kaina, derėtis nebėra dėl ko, o dalies dalykų dar nežinote.', 'Puiku, tada sutarta.');
 
@@ -44,7 +45,7 @@ export function repeticija(b: Bustas, f: Finansai, s: Suvestine): Scena[] {
     A('prasau', 'silpna', 'O gal vis tiek bent kiek nuleistumėte? Mums labai patiko, bet šiek tiek trūksta iki mūsų ribos.', 'Parodėte, kad labai norite, ir prašote be priežasties. Lengviausia atsakyti „ne“.', 'Sakiau gi: ne.'),
     didz && !stop.length ? A('pasirinkti', 'stipru', `Suprantu. Tada pasirinkite: arba iki sandorio sutvarkote, ką radau: ${kaina(didz)}, arba ta suma mažiname kainą.`, 'Duodate du kelius, ir abu jums tinka. Suma yra iš jūsų radinio, todėl kalbate apie darbą, o ne apie nuolaidą.', 'Tvarkyti neturiu kada. Kiek siūlote?')
       : stop.length ? A('pasirinkti', 'stipru', popierius ? `Kainos dabar mažinti neprašau. Pirma sutvarkykite dokumentus: ${stopas}. Tada ir kalbėsime.` : `Kainos dabar mažinti neprašau. Prašau leisti specialistui pažiūrėti: ${stopas}. Tada ir kalbėsime.`, 'Nesiderate dėl to, ko dar niekas neįvertino. Išvada raštu bus stipresnė už bet kokį prašymą.', popierius ? 'Pasiteirausiu, ką galima padaryti.' : 'Na, pažiūrėti galima.')
-      : A('pasirinkti', 'stipru', 'Suprantu. Ar tada į kainą įeina baldai ir technika, ir ar visus dokumentus sutvarkysite savo lėšomis?', 'Kai pagrindo nuolaidai nėra, derėkitės dėl sąlygų: jos irgi kainuoja pinigus.', 'Dėl baldų galime susitarti.'),
+      : A('pasirinkti', 'stipru', 'Suprantu. Ar tada į kainą įeina baldai ir technika, ir ar visus dokumentus sutvarkysite savo lėšomis?', 'Kol sumos neturite, derėkitės dėl sąlygų: jos irgi kainuoja pinigus.', 'Dėl baldų galime susitarti.'),
     A('iseinu', 'rizika', siulau ? `Arba ${siulau}, arba aš išeinu.` : 'Arba nuleidžiate, arba aš išeinu.', 'Grasinimas be paaiškinimo uždaro duris. Jei neišeisite, kitu žodžiu nebetikės.', 'Kaip norite, viso gero.'),
   ] });
 

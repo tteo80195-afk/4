@@ -1,9 +1,9 @@
 import { useState } from 'preact/hooks';
-import type { Bustas, Elementas } from '../tipai';
-import { elementoPav } from '../skaiciai/kaina';
+import type { Bustas } from '../tipai';
 import { apvalinti, euraiTiksliai, eurai, ikiArba, intervalas, skaicius } from '../skaiciai/formatas';
 import type { Suvestine } from '../skaiciai/viskas';
-import type { Argumentas, Pasiulymas } from '../skaiciai/derybos';
+import { beSumos, type Argumentas, type Pasiulymas } from '../skaiciai/derybos';
+import { nebaigta } from '../apziura/rizika';
 import { dokumentinis } from '../apziura/punktai';
 import { keistiBusta } from '../duomenys/saugykla';
 import { useNuotrauka } from '../duomenys/nuotraukos';
@@ -49,7 +49,7 @@ function Arg({ b, a }: { b: Bustas; a: Argumentas }) {
 export function Derybos({ b, s }: { b: Bustas; s: Suvestine }) {
   const d = s.siulyti, stop = reikiaSpecialisto(d);
   const [sava, nust] = useState<number | null>(null), [m2, nustM2] = useState<number | null>(null), [nr, nustNr] = useState(0);
-  const neaisku = tikslintini(d).length, seni = Object.entries(b.elementai).filter(([, v]) => v === 'sena').map(([k]) => elementoPav(k as Elementas).toLowerCase());
+  const neaisku = tikslintini(d).length, be = beSumos(b, d);
   const suma = sava ?? (d.pasiulymas ? apvalinti(d.pasiulymas.nuo) : 0);
   const t = stop.length ? specialistoZinute(b, d) : d.pasiulymas || d.perDaug || neaisku ? pasiulymoZinute(b, d, suma) : '';
   return (
@@ -59,11 +59,10 @@ export function Derybos({ b, s }: { b: Bustas; s: Suvestine }) {
           <h1 class="kas" style="font:600 17px/1.3 Barlow">Kiek siūlyti</h1>
           {stop.length > 0 ? <><p class="didelis zodziai">Kainos dar nesiūlykite</p><p>{stop.map((a, i) => (i ? a.tekstas.toLowerCase() : a.tekstas)).join(', ')}: kol {stop.every((a) => a.punktai.every(dokumentinis)) ? 'dokumentai nesutvarkyti' : 'specialistas neapžiūrėjo'}, tikros sumos niekas nežino. Avanso nemokėkite.</p>
             {d.suma.iki > 0 && <p class="maza pilka">Kiti rasti trūkumai kainuotų {ikiArba(d.suma)}. Tai dar ne pasiūlymas: minėtų dalykų kainos šioje sumoje nėra.</p>}</>
-            : d.pasiulymas ? <><Skaicius e={d.pasiulymas} klase="didelis" /><p>Prašo {euraiTiksliai(b.kaina!)}. Rasti trūkumai kainuotų {ikiArba(d.suma)}.{neaisku > 0 && ' Kitų radinių apimtis dar neaiški, todėl čia jų nėra: atsakykite prie argumentų.'}</p></>
+            : d.pasiulymas ? <><Skaicius e={d.pasiulymas} klase="didelis" /><p>Prašo {euraiTiksliai(b.kaina!)}. Rasti trūkumai kainuotų {ikiArba(d.suma)}.{neaisku > 0 && ' Kitų radinių apimtis dar neaiški, todėl čia jų nėra: atsakykite prie argumentų.'}</p>{!s.riz.uztenka && <p class="maza pilka">{nebaigta(s.riz)}</p>}</>
             : d.perDaug ? <><p class="didelis zodziai">Sumos nesiūlome</p><p>Prašo {euraiTiksliai(b.kaina!)}, o rasti trūkumai kainuotų {ikiArba(d.suma)}: beveik tiek pat arba daugiau. Tokiu atveju atimti darbų kainą nebeprasminga. Pirma gaukite meistro sąmatą.</p></>
             : neaisku ? <><p class="didelis zodziai">Pirma patikslinkite</p><p>Trūkumų radote, bet nežinia, ar tai smulkmenos, ar reikės viską keisti. Atsakykite prie kiekvieno argumento, ir atsiras suma. Žinutėje pardavėjui kol kas tik klausimai.</p></>
-            : s.riz.patikrinta === 0 ? <><p class="didelis zodziai">Suma bus po apžiūros</p><p>Remontas pagal duomenis gali kainuoti {intervalas(s.tk.remontas)}, bet pardavėjui tai dar ne argumentas. Apžiūroje pažymėkite, ką radote, ir čia atsiras suma su įrodymais.</p></>
-            : <>{seni.length && !d.argumentai.length ? <p class="didelis zodziai">Sumos dar nėra</p> : <p class="didelis" style="text-decoration:none">0 € nuolaidos</p>}<p>{d.argumentai.length ? 'Trūkumų radote, bet nė vieno kainos nežinome. Gavę sąmatas, įrašykite jas apžiūroje.' : seni.length ? `Apžiūroje trūkumų neradote, bet duomenyse pažymėjote, kad sena: ${seni.join(', ')}. Jei tai matyti ir vietoje, apžiūroje spauskite „Blogai“, ir čia atsiras suma.` : 'Apžiūroje trūkumų neradote, todėl pagrindo prašyti nuolaidos programa nemato.'}</p></>}
+            : <><p class="didelis zodziai">{be.pav}</p><p>{be.tekstas}</p>{s.riz.patikrinta === 0 && <p class="maza pilka">Remontas pagal duomenis gali kainuoti {intervalas(s.tk.remontas)}, bet pardavėjui tai dar ne argumentas.</p>}</>}
         </section>
         <section class="blokas"><h2>Argumentai</h2>
           {d.argumentai.length ? d.argumentai.map((a) => <Arg key={a.id} b={b} a={a} />) : <p class="pilka">Argumentai atsiranda iš apžiūros: kiekvienas „Blogai“ su žinoma taisymo kaina.</p>}

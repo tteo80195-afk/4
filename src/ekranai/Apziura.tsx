@@ -117,7 +117,7 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
   /** Pardavėjas veda savo tvarka, todėl einame prie kitos neatsakytos vietos: atsakytos antrą kartą neklausiame, praleistos primenamos pabaigoje. */
   const toliau = () => eiti(s.findIndex((x, k) => k > i && !b.apziura[x.id]?.atsakymas));
   const yraKitas = s.some((x, k) => k > i && !b.apziura[x.id]?.atsakymas), [renkasi, nustRenkasi] = useState(false);
-  useEffect(() => () => clearTimeout(laikas.current), []);
+  useEffect(() => () => { clearTimeout(laikas.current); if (!location.hash.includes('/vedlys/')) takas.raktas = ''; }, []); // baigus ar išėjus kelias užmirštamas
   const klausimas = useRef<HTMLHeadingElement>(null), blogai = useRef<HTMLDivElement>(null);
   useEffect(() => klausimas.current?.focus({ preventScroll: true }), [p.id]);
   const atsakyti = (a: Atsakymas) => {
@@ -168,7 +168,7 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
   const nezinia = !b.apziurosTipas && b.sienos === 'nezinoma' && t === 'murinis';
   const koks = <Pasirinkimas pav="Koks tai pastatas?" v={nezinia ? '' : t} keisti={(apziurosTipas) => apziurosTipas && keistiBusta(b.id, { apziurosTipas, apziurosVieta: null })} is={TIPAI.map((x) => [x.id, x.pav] as [string, string]) as [typeof t | '', string][]} pagalba={nezinia ? 'Nuo to priklauso klausimai. Nežinote? Pradėkite taip: klausime kaip mūriniame.' : undefined} />;
   const liko = pradeta && !viet ? kambariai(b, but).filter((k) => k.liko) : [], sav = klausiaSavininko(b);
-  const zyma = riz.lygis === 'didele' ? 'blogai' : riz.lygis === 'maza' ? 'gerai' : '';
+  const zyma = riz.spalva;
   return (
     <div class="stulpeliai du">
       <div class="krastas">

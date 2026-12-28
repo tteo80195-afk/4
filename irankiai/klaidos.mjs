@@ -33,7 +33,7 @@ await bandyti('derybos', async (c, p) => {
   const id = await pavyzdys(p); await p.goto(`${url}#/b/${id}/vedlys/visi/langai`); await p.click('.ats.b'); await p.click('text=Keisti viską'); await p.goto(`${url}#/b/${id}/derybos`);
   const s = p.getByLabel('Kokią sumą rašyti'); await s.fill('86500'); await s.press('End'); for (let i = 0; i < 8; i++) await s.press('Backspace'); await s.pressSequentially('80000');
   await p.waitForTimeout(150);  const t = await p.textContent('.tekstas-ziniutei'); ok('sumą galima ištrinti ir įrašyti kitą', /siūlome 80\s000\s€/.test(t), t.match(/siūlome[^.]*/)?.[0]);
-  await p.goto(`${url}#/b/${id}/vedlys/visi/langai`); await p.click('text=Smulku'); await p.goto(`${url}#/b/${id}/derybos`); ok('langai „Smulku“: 0 € nuolaidos, be kainos', (await p.textContent('.rezultatas')).includes('0 € nuolaidos') && !!(await p.$('text=be kainos')));
+  await p.goto(`${url}#/b/${id}/vedlys/visi/langai`); await p.click('text=Smulku'); await p.goto(`${url}#/b/${id}/derybos`); ok('langai „Smulku“: be sumos, be kainos', /Suma bus po apžiūros|Sumos dar nėra/.test(await p.textContent('.rezultatas')) && !!(await p.$('text=be kainos')));
   await p.goto(`${url}#/b/${id}/vedlys/visi/balkonas`); await p.click('.ats.b'); await p.goto(`${url}#/b/${id}/kaina`); ok('po suma parašyta, ko joje nėra', (await p.textContent('.rezultatas')).includes('Šioje sumoje nėra: trupantis balkonas')); await p.goto(`${url}#/b/${id}/ataskaita`); await p.waitForSelector('.popierius'); const a = await p.textContent('.popierius'); ok('pavojingas radinys: ataskaitoje „Kainos dar nesiūlykite“', a.includes('Kainos dar nesiūlykite') && !a.includes('Prašoma kaina be rastų'));
 });
 await bandyti('ribos', async (c, p) => {
@@ -104,5 +104,13 @@ if (kuri === 'chromium') await bandyti('kainos pagal datą', async (c, p) => {
   const id = await pavyzdys(p); await p.goto(`${url}#/b/${id}/duomenys`); await p.getByLabel('Dujos', { exact: true }).first().check(); await p.waitForTimeout(300); const r = [];
   for (const d of ['2026-12-30', '2027-01-02', '2027-09-01']) { await p.clock.setFixedTime(new Date(`${d}T12:00:00`)); await p.goto(`${url}#/b/${id}/kaina`); await p.reload(); await p.waitForSelector('.didelis'); r.push((await p.textContent('main')).replace(/\s/g, ' ')); }
   ok('gruodį perspėja apie sausio kainą, sausį nebe', /Nuo 2027-01-01 keičiasi dujų kaina/.test(r[0]) && !/keičiasi dujų kaina/.test(r[1])); ok('rugsėjį sako, kad kaina pasenusi', /pasitikslinkite/i.test(r[2]) && !/pasitikslinkite/i.test(r[1]));
+});
+await bandyti('vedlio „Atgal“', async (c, p) => {
+  const id = await pavyzdys(p), eik = (h) => p.evaluate((h) => { location.hash = h; }, h), kl1 = () => p.textContent('.vedlys h1'), atgal = p.locator('.vedlys button.nuoroda', { hasText: 'Atgal' });
+  const spausk = async () => { const q = await kl1(); await p.click('.ats.g'); await p.waitForFunction((x) => document.querySelector('.vedlys h1')?.textContent !== x, q); };
+  await eik(`#/b/${id}/vedlys/butini`); await p.waitForSelector('.vedlys'); const pirmas = await kl1();
+  for (let i = 0; i < 3; i++) await spausk(); for (let i = 0; i < 3; i++) { const q = await kl1(); await atgal.click(); await p.waitForFunction((x) => document.querySelector('.vedlys h1')?.textContent !== x, q); } ok('„Atgal“ tris kartus grąžina į pirmą klausimą', (await kl1()) === pirmas);
+  for (let i = 0; i < 40 && await p.$('.vedlys'); i++) await spausk(); await p.waitForSelector('text=Rimtų trūkumų nematėte'); await eik(`#/b/${id}/vedlys/visi`); await p.waitForSelector('.vedlys'); await eik(`#/b/${id}/apziura`); await p.waitForSelector('text=Rimtų trūkumų nematėte');
+  await eik(`#/b/${id}/vedlys/butini`); await p.waitForSelector('.vedlys'); ok('baigus ir atidarius iš naujo pirmame klausime „Atgal“ nėra', (await kl1()) === pirmas && !(await atgal.isVisible()), await kl1());
 });
 ok('naršyklės klaidų nėra', !kl.length, kl.join('; ')); await nr.close(); process.exit(blogai ? 1 : 0);

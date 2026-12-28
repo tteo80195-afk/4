@@ -264,6 +264,21 @@
    "prielaida": false,
    "pastaba": "Bigbank ir ELTA apžvalga."
   },
+  "varzytyniu_mokestis": {
+   "grupe": "pirkimas",
+   "pavadinimas": "Dalyvio mokestis antstolio varžytynėse",
+   "nuo": 10,
+   "iki": 10,
+   "vienetas": "% pradinės kainos",
+   "tipas": "apklausa",
+   "saltiniai": [
+    "https://finonamai.lt/informacija/nekilnojamo-turto-pirkimas-is-varzytiniu/",
+    "https://e-justice.europa.eu/pdf-export/1387_lt"
+   ],
+   "patikrinta": "2026-12-28",
+   "prielaida": false,
+   "pastaba": "Tik antstolių varžytynėms, laimėjus įskaitomas į kainą. Kiti aukcionai turi savo taisykles."
+  },
   "remontas_naujas": {
    "grupe": "remontas",
    "pavadinimas": "Smulkūs darbai įrengtame naujame būste",

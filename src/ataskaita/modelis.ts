@@ -2,6 +2,8 @@ import type { Bustas, Eilute, Finansai, Grupe, Ikainiai, Ikainis } from '../tipa
 import { dokumentai, klausimai } from '../apziura/klausimai';
 import { dokumentinis, numatytasTipas, punktaiBustui, TIPAI, VIETOS } from '../apziura/punktai';
 import { teiginioSaltinis } from '../apziura/saltiniai';
+import { nebaigta } from '../apziura/rizika';
+import { beSumos } from '../skaiciai/derybos';
 import { zodziai } from '../skaiciai/savininkas';
 import { ikiArba, euraiTiksliai, eurai, apvalinti, intervalas, intervalasTiksliai, skaicius } from '../skaiciai/formatas';
 import { IKAINIU_DATA } from '../skaiciai/ikainiai';
@@ -51,7 +53,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
   if (kam === 'meistrui') {
     a.push({ t: 'poros', is: bendra });
     sk('Ką radome per apžiūrą');
-    if (s.riz.blogi.length) { a.push({ t: 'pastraipa', tekstas: 'Prašome įvertinti kiekvieną darbą atskirai: medžiagos, darbas, per kiek laiko.' }); radiniai(); } else a.push({ t: 'pastraipa', tekstas: s.riz.patikrinta ? 'Trūkumų nepažymėta.' : 'Apžiūra dar neatlikta.' });
+    if (s.riz.blogi.length) { a.push({ t: 'pastraipa', tekstas: 'Prašome įvertinti kiekvieną darbą atskirai: medžiagos, darbas, per kiek laiko.' }); radiniai(); } else a.push({ t: 'pastraipa', tekstas: !s.riz.patikrinta ? 'Apžiūra dar neatlikta.' : s.riz.uztenka ? 'Trūkumų nepažymėta.' : `Trūkumų nepažymėta. ${nebaigta(s.riz)}` });
     if (s.riz.nematyti.length) { sk('Ko nepavyko pamatyti'); a.push({ t: 'pastraipa', tekstas: 'Jei galite, patikrinkite atvykę.' }, { t: 'sarasas', is: s.riz.nematyti.map((p) => p.klausimas), langeliai: true }); }
     sk('Meistro išvada');
     a.push({ t: 'lentele', antraste: ['Darbas', 'nuo, €', 'iki, €'], eil: [...s.riz.blogi.map((p) => [p.radinys, '', '']), ['', '', ''], ['', '', '']], suma: ['Iš viso', '', ''] }, { t: 'maza', tekstas: 'Pastabos, data, parašas:' });
@@ -72,6 +74,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     g20.eilutes.forEach((x) => x.ikainiai.forEach((i) => panaudoti.add(i)));
     a.push({ t: 'pastraipa', tekstas: 'Dar gali prisidėti, bet į sumas neįtraukta:' }, { t: 'lentele', antraste: ['Eurais', '10 metų', '20 metų'], eil: g20.eilutes.map((x) => { const y = g10.find((z) => z.id === x.id); return [x.pav.replace(/ per 20 metų/, ''), y ? v(y) : '0', v(x)]; }), suma: ['Iš viso', v(s.tk.galimos[10]), v(g20)] });
     if (s.tk.rizika) { e(s.tk.rizika); a.push({ t: 'pastraipa', tekstas: `Neįskaičiuota rizika: jei namą būtų nuspręsta renovuoti, įmoka būtų ${intervalas(s.tk.rizika, s.tk.rizika.vnt)}` }); }
+    if (s.tk.kaupimas) { e(s.tk.kaupimas); a.push({ t: 'pastraipa', tekstas: `Neįskaičiuota rizika: kaupiamoji įmoka gali padidėti iki ${eurai(s.tk.kaupimas.iki)} per mėnesį, jei namas neturi ilgalaikio darbų plano ir jo būklė prasta.` }); }
     { const j = jautrumas(b, f, ik, s); e(j.brangiau); e(j.parduoti); sk('O jei pasisuks blogai?'); a.push({ t: 'pastraipa', tekstas: jautrumoSakinys(j) }); }
     if (f.suPaskola && s.pg.suma > 0) {
       sk('Paskola'); e(s.imoka); e(s.busto);
@@ -88,7 +91,14 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     const d = s.siulyti, stop = reikiaSpecialisto(d); sk('Kiek siūlyti');
     if (stop.length) a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: 'Kainos dar nesiūlykite' }, { t: 'svarbu', tekstas: `Pirma ${stop.every((x) => x.punktai.every(dokumentinis)) ? 'dokumentai' : 'specialistas'}, tada kaina: ${stop.map((x) => x.tekstas.toLowerCase()).join(', ')}. Kol tai neišspręsta, tikros sumos niekas nežino.` });
     d.argumentai.forEach((x) => x.verte && x.ikainiai.forEach((i) => panaudoti.add(i)));
-    if (!stop.length) a.push(d.pasiulymas ? { t: 'didelis', pav: 'Prašoma kaina be rastų trūkumų taisymo', tekstas: intervalas(d.pasiulymas) } : { t: 'pastraipa', tekstas: d.perDaug ? `Sumos nesiūlome: rasti darbai kainuotų ${ikiArba(d.suma)}, beveik tiek, kiek prašoma, arba daugiau.` : tikslintini(d).length ? 'Kol kas be sumos: radinių apimtis dar neaiški.' : 'Pagrindo nuolaidai nėra: apžiūroje nepažymėta trūkumų su žinoma kaina.' });
+    const be = beSumos(b, d);
+    if (!stop.length) {
+      if (d.pasiulymas) a.push({ t: 'didelis', pav: 'Prašoma kaina be rastų trūkumų taisymo', tekstas: intervalas(d.pasiulymas) });
+      else if (d.perDaug) a.push({ t: 'pastraipa', tekstas: `Sumos nesiūlome: rasti darbai kainuotų ${ikiArba(d.suma)}, beveik tiek, kiek prašoma, arba daugiau.` });
+      else if (tikslintini(d).length) a.push({ t: 'pastraipa', tekstas: 'Kol kas be sumos: radinių apimtis dar neaiški.' });
+      else a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: be.pav }, { t: 'pastraipa', tekstas: be.tekstas });
+      if (!s.riz.uztenka && (d.pasiulymas || d.perDaug || tikslintini(d).length)) a.push({ t: 'pastraipa', tekstas: nebaigta(s.riz) });
+    }
     if (tikslintini(d).length) a.push({ t: 'pastraipa', tekstas: `Dar patikslinti, ar smulkmena, ar keisti viską: ${tikslintini(d).map((p) => p.radinys.toLowerCase()).join(', ')}. Į sumą neįeina.` });
     if (stop.length && d.suma.iki > 0) a.push({ t: 'pastraipa', tekstas: 'Kitų rastų trūkumų taisymas. Tai dar ne pasiūlymas: minėtų dalykų kainos šioje sumoje nėra.' });
     if (d.suma.iki > 0) a.push({ t: 'lentele', antraste: ['Argumentas, eurais', 'palankiai', 'blogai'], eil: d.argumentai.filter((x) => x.verte).map((x) => [x.tekstas, skaicius(apvalinti(x.verte!.nuo)), skaicius(apvalinti(x.verte!.iki))]), suma: ['Iš viso', skaicius(apvalinti(d.suma.nuo)), skaicius(apvalinti(d.suma.iki))] });

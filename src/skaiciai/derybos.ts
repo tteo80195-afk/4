@@ -1,6 +1,6 @@
 import type { Bustas, Eilute, Elementas, Ikainiai, Intervalas } from '../tipai';
 import { dokumentinis, type Punktas } from '../apziura/punktai';
-import { apimtis, darboEilute, ieinaIDidesni, klausiaApimties, rizika } from '../apziura/rizika';
+import { apimtis, darboEilute, ieinaIDidesni, klausiaApimties, nebaigta, rizika } from '../apziura/rizika';
 import { euraiTiksliai, intervalas } from './formatas';
 import { APIMA, remontas, elementoPav } from './kaina';
 
@@ -78,4 +78,14 @@ export function kiekSiulyti(b: Bustas, ik: Ikainiai, siemet = new Date().getFull
     } : null,
     panasus: v && P && K ? { vidurkis: v, skirtumasProc: ((K / P - v) / v) * 100 } : null,
   };
+}
+
+/** Ką rodyti, kai sumos nėra: tas pats ekrane ir PDF. Kviesti tik tada, kai nėra nei specialisto reikalaujančių, nei tikslintinų radinių. */
+export function beSumos(b: Bustas, d: Pasiulymas): { pav: string; tekstas: string } {
+  const r = rizika(b), beKainos = 'Trūkumų radote, bet nė vieno kainos nežinome. Gavę sąmatas, įrašykite jas apžiūroje.';
+  const seni = Object.entries(b.elementai).filter(([, v]) => v === 'sena').map(([k]) => elementoPav(k as Elementas).toLowerCase());
+  if (!r.uztenka) return { pav: 'Suma bus po apžiūros', tekstas: `${nebaigta(r)} ${d.argumentai.length ? 'Kol kas rastų trūkumų kainos nežinome.' : 'Pažymėkite, ką radote, ir atsiras suma su įrodymais.'}` };
+  if (d.argumentai.length) return { pav: 'Sumos dar nėra', tekstas: beKainos };
+  if (seni.length) return { pav: 'Sumos dar nėra', tekstas: `Apžiūroje trūkumų neradote, bet duomenyse pažymėjote, kad sena: ${seni.join(', ')}. Jei tai matyti ir vietoje, apžiūroje spauskite „Blogai“, ir atsiras suma.` };
+  return { pav: 'Argumentų nuolaidai neradote', tekstas: 'Trūkumų su kaina apžiūroje nepažymėjote. Derėtis galima ir dėl kainos: palyginkite su panašiais skelbimais tame pačiame rajone.' };
 }

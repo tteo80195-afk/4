@@ -1,5 +1,6 @@
 import type { Bukle, Bustas, Elementas, Klase, Nuotekos, Sienos, Sildymas, Vanduo } from '../tipai';
-import { linksnis } from './formatas';
+import { euraiTiksliai, linksnis } from './formatas';
+import { NUMATYTIEJI } from './ikainiai';
 import { MIESTAI, MIKRORAJONAI, RAJONAI } from './vietos';
 
 /** Vienas iš teksto ištrauktas dalykas: kas rasta ir kurioje teksto vietoje. */
@@ -414,6 +415,9 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   if (!tipas && radimai.length + abejones.length >= 2) { const m = yra(/\bbust\w*|\bparduod\w*/); abejones.unshift({ laukas: 'tipas', pav: 'Tipas', klausimas: 'Ką parduoda: butą ar namą?', variantai: [{ pav: 'Butą', reiksme: 'butas' }, { pav: 'Namą ar jo dalį', reiksme: 'namas' }], citata: m ? c(m) : '' }); }
 
   const sg = signalai(f, cit).filter((x) => !(x.id === 'pirmas' && tipas === 'namas'));
+  // 10 % galioja tik antstolių varžytynėms: kiti aukcionai turi savo taisykles.
+  const auk = sg.find((x) => x.id === 'aukcionas'), prad = radimai.find((x) => x.laukas === 'kaina')?.reiksme;
+  if (auk && /\bantstol/.test(f)) auk.tekstas = `Antstolio varžytynės: dalyvio mokestis paprastai ${NUMATYTIEJI.varzytyniu_mokestis.nuo} % pradinės kainos${typeof prad === 'number' ? `, čia apie ${euraiTiksliai((prad * NUMATYTIEJI.varzytyniu_mokestis.nuo) / 100)}` : ''}. Kaina gali kilti, o bute gali likti gyventojų.`;
   const zyme = (id: string, m: RegExpExecArray | undefined | null, tekstas: string, svoris: 1 | 2 | 3) => { if (m) sg.push({ id, tekstas, svoris, citata: c(m) }); };
   zyme('kaina_nuo', kand.find((x) => x.nuo)?.m, 'Kaina nurodyta „nuo“: jūsų būstas gali kainuoti daugiau.', 2);
   if (!dvi_) zyme('kaina_atskirai', kitos.find((m) => !/\b(?:ieina|iskaiciuot|iskaitant|imtinai|verte)\w*[^.;\n]{0,40}$/.test(pries(m.index, 60)) && /parkavim|garaz|sandeliuk|stovejim|aikstel/.test(pries(m.index, 60) + po(m.index, 60))), 'Ši suma mokama atskirai, į kainą jos neįtraukėme.', 2);
@@ -469,7 +473,7 @@ const SIGNALAI: [string, RegExp, string, 1 | 2 | 3][] = [
   ['arestas', /\barest\w*|\bantstol\w*|\bvarzytyn\w*|\bikeist\w*|\bhipotek\w*/, 'Minimas įkeitimas, areštas ar varžytynės. Būtinas naujas Registrų centro išrašas.', 3],
   ['neiregistruota', /\bneiregistruot\w*|\bneiteisint\w*|\bnelegal\w*|(?<!100\s*(?:%|proc\w*\.?)\s*)\bbaigtum\w*\b(?!\s*(?:yra\s*)?[:\-]?\s*100)|\bnebaigt\w*\s+(?:\w+\s+)?(?:statyb|statyt|nam)\w*|\bneprid(?:uot|avim)\w*/, 'Statyba gali būti nebaigta arba neįteisinta. Bankas gali neduoti paskolos.', 3],
   ['aukcionas', /\baukcion\w*|\bvarzytyn\w*/, 'Parduodama aukcione. Kaina gali kilti, galioja kitos taisyklės ir terminai, todėl pirma perskaitykite sąlygas.', 3],
-  ['nuomininkai', /\bnuominink\w*|\bnuomojam(?:as|a)\s+(?:\w+\s+)?(?:but|nam)\w*|\bisnuomot\w*|\bsu\s+nuomos\s+sutart\w*/, 'Čia gyvena nuomininkai. Sutarkite, kada jie išsikels, ir pažiūrėkite nuomos sutartį.', 2],
+  ['nuomininkai', /\bnuominink\w*|\bnuomojam(?:as|a)\s+(?:\w+\s+)?(?:but|nam)\w*|\bisnuomot\w*|\bsu\s+nuomos\s+sutart\w*/, 'Čia gyvena nuomininkai. Paklauskite, ar sutartis įregistruota, iki kada galioja ir kas perduos depozitą, o ką tai reiškia jums, pasitikslinkite su notaru.', 2],
   ['sodai', /\bsodu\s+(?:bendrij|g\.|gatv)\w*|\bsodo\s+nam\w*|\bsod[oa]s?\s+su\s+nam\w*|\bsb\s+"/, 'Sodų bendrija: pasitikrinkite kelio priežiūrą, vandenį, nuotekas ir ar pastatas įregistruotas gyvenamuoju.', 2],
   ['patalpos', /\bkurybin\w*\s+dirbtuv\w*|\bnegyvenam\w*|\badministracin\w*\s+patalp\w*|\bloft\w*|\bapartament\w*/, 'Paskirtis gali būti negyvenamoji: kitokie mokesčiai, deklaravimas ir paskolos sąlygos.', 3],
   ['pirmas', /\bpirm(?:as|ame)\s+aukst(?:as|e)\b|(?<!\d)1\s*(?:-?as|-?ame)?\s*aukst(?:as|e)\b|(?<![\d.,/])1\s*\/\s*\d{1,2}\s*(?:a\b|aukst)/, 'Pirmas aukštas: patikrinkite rūsį po butu, drėgmę ir triukšmą.', 1],

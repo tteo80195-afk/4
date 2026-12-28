@@ -19,7 +19,7 @@ export function klausimai(b: Bustas): Klausimas[] {
   const jau = new Set([...(b.dalis ? ['dalis'] : []), ...(b.kelias !== 'bendras' && b.kelias !== 'nezinoma' ? ['servitutas'] : []), ...(b.uzbaigta === 'ne' ? ['neiregistruota'] : [])]), rasta = new Set([...r.blogi, ...r.nematyti].map((p) => p.id));
   for (const s of isnarstyti(b.skelbimas).signalai.filter((x) => x.svoris >= 2 && !(b.tipas === 'namas' && jau.has(x.id)))) d('Iš skelbimo', `s_${s.id}`, ({
     dalis: 'Kokia dalis parduodama ir ar yra notaro patvirtinta naudojimosi tvarka?', arestas: 'Ar turtas įkeistas arba areštuotas, kas ir kada tai panaikins?', neiregistruota: 'Kas neįregistruota arba nebaigta, ir ar tai sutvarkysite iki sandorio?',
-    nuomininkai: 'Kada išsikels nuomininkai ir ar galite atsiųsti nuomos sutartį?', sodai: 'Ar pastatas registruotas gyvenamuoju, kas žiemą valo kelią?', patalpos: 'Kokia registruota patalpų paskirtis, ar galima deklaruoti gyvenamąją vietą?',
+    nuomininkai: 'Ar nuomos sutartis įregistruota, iki kada galioja, koks depozitas ir kas jį perduos?', aukcionas: 'Koks dalyvio mokestis, iki kada sumokėti visą kainą ir ar viduje dar kas nors gyvena?', sodai: 'Ar pastatas registruotas gyvenamuoju, kas žiemą valo kelią?', patalpos: 'Kokia registruota patalpų paskirtis, ar galima deklaruoti gyvenamąją vietą?',
     tik_grynais: 'Kodėl neparduodate su banko paskola?', servitutas: 'Kur sklype eina servitutas ir kas juo naudojasi?', pelesis: 'Kur buvo drėgmė ar pelėsis ir kaip pašalinta priežastis?',
   } as Record<string, string>)[s.id] ?? s.tekstas, `Skelbime: „${s.citata}“.`);
   const zod = zodziai(b);

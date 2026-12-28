@@ -1,5 +1,6 @@
 import type { Apimtis, Bustas, Eilute, ElementoBusena, Elementas, Ikainiai } from '../tipai';
 import { APIMA, elementaiPagalTipa } from '../skaiciai/kaina';
+import { daiktas } from './vardai';
 import { dokumentinis, neDarbas, punktaiBustui, type Punktas } from './punktai';
 
 /** Darbo apimtis svarbi tik ten, kur turime viso elemento kainą. */
@@ -11,12 +12,29 @@ export const ieinaIDidesni = (b: Bustas, p: Punktas, blogi: Punktas[]) => blogi.
 export type Lygis = 'neaisku' | 'maza' | 'vidutine' | 'didele';
 export interface Rizika {
   lygis: Lygis; pav: string; kodel: string;
+  /** Ar pamatyta tiek, kad apie būstą jau galima daryti išvadą: ta pati riba visuose ekranuose ir PDF */
+  uztenka: boolean;
+  /** Žalia tik pamačius visas būtiniausias vietas */
+  spalva: 'gerai' | 'blogai' | '';
   /** Pamatyta (gerai arba blogai); „nematau“ nėra patikrinta */
   patikrinta: number; viso: number; butinu: number; butinuPatikrinta: number;
   blogi: Punktas[]; nematyti: Punktas[]; neatsakyti: Punktas[];
 }
 
+const maz = (t: string) => t[0].toLowerCase() + t.slice(1);
+/** Ko apžiūra neparodo ir ko savininkas dar nepasakė: seno namo elektra ir vamzdžiai. */
+function koNezinome(b: Bustas): string {
+  const el = ([['elektra', 'elektra'], ['vamzdynai', 'vamzdžiai']] as const).filter(([e]) => (b.elementai[e] ?? 'nezinoma') === 'nezinoma' && !['taip', 'ne'].includes(b.savininkas?.[e]?.keista ?? '') && (!b.metai || b.metai < 1996)).map(([, x]) => x);
+  return el.length ? ` Iš savininko dar nežinome, ar keista: ${el.join(', ')}.` : '';
+}
+/** „Apžiūra dar nebaigta: būtiniausių vietų pamatėte 1 iš 11.“ */
+export const nebaigta = (r: Rizika) => `Apžiūra dar nebaigta: būtiniausių vietų pamatėte ${r.butinuPatikrinta} iš ${r.butinu}.`;
+
 export function rizika(b: Bustas): Rizika {
+  const r = vertinti(b);
+  return { ...r, uztenka: r.butinuPatikrinta >= r.butinu * 0.7, spalva: r.lygis === 'didele' ? 'blogai' : r.lygis === 'maza' && r.butinuPatikrinta === r.butinu ? 'gerai' : '' };
+}
+function vertinti(b: Bustas): Omit<Rizika, 'uztenka' | 'spalva'> {
   const p = punktaiBustui(b), at = (x: Punktas) => b.apziura[x.id]?.atsakymas;
   const pagal = (a: string | undefined) => p.filter((x) => at(x) === a).sort((c, d) => d.svoris - c.svoris);
   const matyta = (x: Punktas) => at(x) === 'gerai' || at(x) === 'blogai';
@@ -34,7 +52,8 @@ export function rizika(b: Bustas): Rizika {
   if (taskai >= 10) return { ...r, lygis: 'didele', pav: 'Didelė rizika', kodel: 'Rimtų požymių nėra, bet trūkumų daug, kartu jie kainuos brangiai.' };
   if (r.butinuPatikrinta < r.butinu * 0.7) return { ...r, lygis: 'neaisku', pav: 'Dar per anksti spręsti', kodel: `Būtiniausių vietų pamatėte ${r.butinuPatikrinta} iš ${r.butinu}. Išvadai reikia bent ${Math.ceil(r.butinu * 0.7)}.` };
   if (taskai >= 3) return { ...r, lygis: 'vidutine', pav: 'Vidutinė rizika', kodel: 'Yra ką taisyti. Tai argumentai derybose.' };
-  return { ...r, lygis: 'maza', pav: 'Maža rizika', kodel: 'Rimtų trūkumų nepastebėjote. Paslėptų dalykų apžiūra neparodo.' };
+  const liko = but.filter((x) => !matyta(x)).map((x) => maz(daiktas(x, b.tipas === 'namas').split(':')[0]));
+  return { ...r, lygis: 'maza', pav: 'Rimtų trūkumų nematėte', kodel: `${liko.length ? `Dar nematėte: ${liko.slice(0, 3).join(', ')}${liko.length > 3 ? ` ir dar ${liko.length - 3}` : ''}.` : 'Pamatėte visas būtiniausias vietas, bet paslėptų dalykų apžiūra neparodo.'}${koNezinome(b)}` };
 }
 
 /** Kaip apžiūra pakeičia tikrąją kainą: seni elementai ir žmogaus įrašytos meistrų sąmatos. Savo kainų neišgalvojame. */

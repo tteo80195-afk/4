@@ -39,7 +39,7 @@ export function Palyginti() {
     ['Per mėnesį', (q) => <Skaicius e={menesioEilute(q.s)} />], ['Remontas', (q) => intervalas(q.s.tk.remontas)],
     ['Panašaus būsto nuoma', (q) => <Skaicius e={nuomosEilute(q.b, ik)} />], ['Nuoma atėmus paskolos įmoką', (q) => <Skaicius e={nuomaPoImokos(q.b, q.s, ik)} />],
     ['Metų nuoma nuo tikrosios kainos', (q) => { const e = nuomosDalis(q.b, q.s, ik); return <Skaicius e={e}>{tikslus(e.nuo, 1)}–{tikslus(e.iki, 1)}{'\u00a0'}%</Skaicius>; }],
-    ['Apžiūra', (q) => <span class={`zyma ${q.s.riz.lygis === 'didele' ? 'blogai' : q.s.riz.lygis === 'maza' ? 'gerai' : ''}`} style="white-space:normal">{q.s.riz.pav}</span>],
+    ['Apžiūra', (q) => <span class={`zyma ${q.s.riz.spalva}`} style="white-space:normal">{q.s.riz.pav}</span>],
     ['Dar neaišku', (q) => (q.n.length ? <span class="maza">{q.n.slice(0, 5).join(', ')}{q.n.length > 5 && ` ir dar ${q.n.length - 5}`}</span> : 'nieko svarbaus')],
   ];
   const perjungti = (id: string) => nustP(pas.includes(id) ? pas.filter((i) => i !== id) : pas.length < 5 ? [...pas, id] : pas);
