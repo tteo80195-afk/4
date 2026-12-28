@@ -34,6 +34,8 @@ function beKitu(f: string, t: string): string {
   for (const m of f.matchAll(/\b(?:tame\s+pac\w*\s+(?:nam|laiptin|projekt)\w*|taip\s+pat)\s+(?:dar\s+)?(?:turime|parduodam\w*|siulom\w*)\b/g)) {
     const g = /[.!?](?=\s+\p{Lu}|\s*$)|\n|$/u.exec(t.slice(m.index))!.index; f = slepti(f, m.index!, m.index! + Math.min(g, 220));
   }
+  // „Domintų keitimas į 2 k. butą“ yra apie kitą būstą.
+  for (const m of f.matchAll(/\b(?:keitim\w*|keisci\w*|mainai|mainyci\w*)\s+(?:i|su)\b[^.\n]*/g)) f = slepti(f, m.index!, m.index! + m[0].length);
   return f;
 }
 
@@ -53,7 +55,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const skirtingi = <T extends { v: unknown }>(x: T[]) => x.filter((a, k) => x.findIndex((b) => b.v === a.v) === k);
 
   // ---------- Tipas ----------
-  const NAMAS = /\b(?:kotedz\w*|sodyb\w*|vienkiem\w*|sod\w*\s+nam\w*|sod[ao]s?\s+(?:su|ir)\s+\w*\s*nam\w*|namel\w*|puse\s+(?:\w+\s+)?namo|namo\s+(?:dal\w*|puse)|\d\s*\/\s*\d+\s*(?:\w+\s+){0,2}nam[oa]s?\b|(?:parduod\w*|siulo\w*|keic\w*)[^.\n]{0,60}?\bnam(?:as|a|uk\w*)\b)/, BUTAS = /\bbut(?:as|a|o|e|uk\w*|ai|ui|u)\b|\bbut\.|\bbt\b|\bk\.?\s?b\b\.?/;
+  const NAMAS = /\b(?:kotedz\w*|sodyb\w*|vienkiem\w*|sod\w*\s+nam\w*|sod[ao]s?\s+(?:su|ir)\s+\w*\s*nam\w*|namel\w*|puse\s+(?:\w+\s+)?namo|namo\s+(?:dal\w*|puse)|\d\s*\/\s*\d+\s*(?:\w+\s+){0,2}nam[oa]s?\b|(?:parduod\w*|siulo\w*|keic\w*)[^.\n]{0,60}?\bnam(?:as|a|uk\w*)\b)/, BUTAS = /\bbut(?:as|a|o|e|uk\w*|ai|ui)\b|\bbut\.|\bbt\b|\bk\.?\s?b\b\.?/;
   const nm = NAMAS.exec(f), bt = BUTAS.exec(f), nv = /\bnam(?:as|a|ai)\b(?!\s+(?:ne)?(?:renovuot|modernizuot))/.exec(f);
   const aukstoPora = new RegExp(String.raw`(?<![\d.,/+-])(\d{1,2})\s*(?:a\b\.?|auk\w*\.?)?\s*(?:\/|\bis\s*)\s*(\d{1,2})(?![\d/]|[.,]\d)(?!\s*(?:nam[oa]|but|dal|sklyp|kv|m2|eur|€|d\b|val|kambar))`, 'g');
   const poros = ([...f.matchAll(aukstoPora)] as RegExpExecArray[]).filter((m) => +m[1] >= 1 && +m[1] <= +m[2] && +m[2] <= 40);
@@ -98,11 +100,13 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const priesKitas = new RegExp(`${KITAS}\\w*[^\\d\\n;.,]{0,24}$`), poKitas = new RegExp(`^ *(?:ploto\\s+|dydzio\\s+)?${KITAS}`);
   const lentele = new RegExp(`${KITAS}\\w*\\s+plotas\\s*[:\\-]?\\s*$`);
   const pv: Vieta[] = [], bendri: Vieta[] = [], gyv: Vieta[] = [], savi: Vieta[] = [], galbut: Vieta[] = [];
+  const dalisF = yra(/\bvis(?:as|o)\s+nam\w*|\d\s*\/\s*\d\s*(?:nam|dal)/);
   let pora: { a: number; b: number; m: RegExpExecArray } | null = null;
   const uzimta: [number, number][] = [];
   for (const m of visi(String.raw`(?<![\d.,/])(${SK})\s*\/\s*(${SK})(?:\s*\/\s*(${SK}))?\s*${M2}`)) {
     const a = skaiciuoti(m[1]), b = skaiciuoti(m[2]); if (a < 10 || a > 2000) continue;
     uzimta.push([m.index, m.index + m[0].length]);
+    if (/\bkambari\w*(?:\s+\w+)?\s*[:\-(]?\s*$/.test(pries(m.index))) continue;
     if (m[3] || /bendr\w*\s*(?:\/|ir)\s*gyv/.test(pries(m.index))) bendri.push({ v: a, i: m.index, g: m.index + m[0].length, m }); else pora = { a, b, m };
   }
   for (const m of [...visi(String.raw`(?<![\d.,/])(${SK})\s*${M2}`), ...visi(String.raw`\bplotas\s*(?:\(\s*m2\s*\)|,\s*m2)?\s*[:\-]?\s*(${SK})(?![\d]|\s*(?:a\b|ar|ha\b|${M2}))`)]) {
@@ -112,13 +116,17 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
     const p = pries(i), x = { v, i, g, m };
     if (/^[^.\n]{0,6}\(?\s*(?:i\s+)?(?:bendra\w*\s+)?(?:plota\w*\s+)?(?:neieina|neiskaic)/.test(po(g))) continue;
     if (/(?:daliai\s+tenka|jusu\s+dal\w*(?:\s+plot\w*)?|parduodam\w*\s+dal\w*(?:\s+plot\w*)?)[^\d.;\n]{0,14}$/.test(p)) savi.push(x);
-    else if (/bendr\w*(?:\s+(?:nam|but)\w*)?(?:\s+plot\w*)?\s*[:\-]?\s*(?:yra\s*|apie\s*)?$/.test(p) || /^\s*bendr/.test(po(g))) bendri.push(x);
+    else if (/bendr\w*(?:\s+(?:nam|but)\w*)?(?:\s+plot\w*)?\s*[:\-]?\s*(?:yra\s*|apie\s*)?$/.test(p) || /^\s*bendr|^\s*ploto\s+(?:\w+\s+)?(?:but|nam|kotedz)/.test(po(g)) || (/(?:^|\n)\s*(?:namo\s+|buto\s+|busto\s+)?plotas\s*[:\-]?\s*$/.test(p) || /^plotas\s*[:\-]/.test(m[0]) && /(?:^|\n)\s*$/.test(p))) bendri.push(x);
     else if (/gyvenam\w*(?:\s+plot\w*)?\s*[:\-]?\s*$/.test(p)) gyv.push(x);
     else if (!priesKitas.test(p) && !lentele.test(p)) (poKitas.test(po(g)) ? galbut : pv).push(x);
   }
   // „49kv. vonia ir wc atskirai“: jei kito ploto nėra, tai buto plotas.
   if (!pv.length && !bendri.length && !gyv.length && !pora && galbut.length === 1 && galbut[0].v >= 16 && galbut[0].v < 400) pv.push(galbut[0]);
   // „51,3 m²“ ir „51 kv.“ yra tas pats plotas, tik suapvalintas.
+  const didz = Math.max(...pv.map((x) => x.v)), antr = Math.max(0, ...pv.filter((x) => x.v !== didz).map((x) => x.v));
+  // Antraštėje 186 m², o lentelėje 168 m²: tai prieštaravimas. Šalia didelio ploto minimi kambariai: ne.
+  if (bendri.length && !savi.length && !dalisF) bendri.push(...pv.filter((x) => x.i < 160 && x.v > 25 && bendri.every((y) => Math.abs(y.v - x.v) >= 1 && x.v > y.v && x.v < 2 * y.v)));
+  else if (!bendri.length && didz >= 25 && antr && didz >= 2 * antr && !dalisF) bendri.push(...pv.filter((x) => x.v === didz));
   const pk = skirtingi(savi.length ? savi : bendri.length ? bendri : pv).filter((x, _, v) => !v.some((y) => y !== x && Number.isInteger(x.v) && !Number.isInteger(y.v) && Math.abs(x.v - y.v) < 1));
   if (!bendri.length && pora && !pv.length) klausti('plotas', 'Plotas', 'Nurodyti du plotai. Kuris yra bendras būsto plotas?', [pora.a, pora.b].map((v) => ({ pav: `${lt(v)} m²`, reiksme: v })), c(pora.m));
   else if (pk.length === 1 && /^\s*(?:kartu\s+|iskaitant\s+|imtinai\s+)(?:su\s+)?(?:balkon|rusi|teras|lodz|sandel|garaz)/.test(po(pk[0].g))) klausti('plotas', 'Plotas', 'Į šį plotą įeina balkonas ar rūsys. Koks paties būsto plotas?', [{ pav: `Imti ${lt(pk[0].v)} m²`, reiksme: pk[0].v }], cit(pk[0].i, pk[0].g + 26));
@@ -138,11 +146,12 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const stipr: Vieta[] = [], silpn: Vieta[] = [];
   const met = (x: Vieta[], r: string) => { for (const m of visi(r)) { const k = m[0].indexOf(m[1]), i = m.index + k; if (tinka(+m[1]) && (/^\s*(?:m\b\.?|metu)?\s*(?:statyb|pastatyt)/.test(po(i + 4)) || !NES.test(pries(i, 40))) && !/(?<!statyt?|statyto?)\b(?!pastat|statyt)\w{3,}t(?:as|a|i|os|ai)\s*$/.test(pries(i, 25)) && (k > 4 || !NES2.test(po(i + 4, 30)))) x.push({ v: +m[1], i: m.index, g: m.index + m[0].length, m }); } };
   met(stipr, String.raw`(?<!\w)(?:pa)?stat(?:yt|yb)\w*\s*(?:metai|pabaiga|m\.)?\s*[:\-]?\s*${MT}(?!\d)`);
-  met(stipr, String.raw`(?<!\d)${MT}\s*(?:m\b\.?|metu|metais|metai)?\s*(?:statyb|statyt|pastatyt|st\b)`);
+  met(stipr, String.raw`(?<!\d)${MT}\s*(?:m\b\.?|metu|metais|metai)?\s*(?:statyb|statyt|pastatyt|st\b)(?!\w*\s+(?:\w+\s+)?(?:pirt|garaz|ukin|teras|pavesin|siltnam|tvart|sandel|klet|priestat))`);
   for (const m of visi(String.raw`\bstatyb\w*\s+(?:\w+\s+)?(?:uz|pa)?baigt\w*\s*[:\-]?\s*${MT}(?!\d)`)) if (tinka(+m[1])) stipr.push({ v: +m[1], i: m.index, g: m.index + m[0].length, m });
   met(stipr, String.raw`(?<!\d)${MT}\s*(?:m\b\.?|metu)\s*(?:\w+\s+){0,3}nam(?:as|e|o)\b`);
   met(stipr, String.raw`\bmetai\s*[:\-]\s*${MT}(?!\d|\s*(?:m\b\.?)?\s*(?:renov|rekonstr|modern))`);
-  met(stipr, String.raw`\bmetai\s*\n\s*${MT}(?!\d|\s*(?:m\b\.?)?\s*(?:renov|rekonstr|modern))`);
+  met(stipr, String.raw`\bmetai(?:\s*\n\s*| {2,}|\t+)${MT}(?!\d|\s*(?:m\b\.?)?\s*(?:renov|rekonstr|modern))`);
+  for (const m of visi(String.raw`(?<![\d.,])([3-9]\d)\s*(?:m\.?|metu|-?uju)\s*statyb\w*`)) stipr.push({ v: 1900 + +m[1], i: m.index, g: m.index + m[0].length, m });
   met(silpn, String.raw`(?<![\d/])${MT}\s*(?:m\b|metu|metais|metai)`);
   met(silpn, String.raw`(?<=[,;\n(]\s?)${MT}(?=\s*(?:[,;.\n)]|$))`);
   const mk = skirtingi(stipr.length ? stipr : silpn);
@@ -157,7 +166,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const ZOD: Record<string, number> = { vien: 1, du: 2, dvie: 2, trys: 3, trij: 3, ketu: 4, penk: 5, sesi: 6 };
   const kb: Vieta[] = [], pusant = yra(/(?<!\d)(\d)[,.]5\s*k(?:amb\w*|\.)/);
   for (const m of [...visi(String.raw`\bkambari\w*\s*(?:sk\w*\.?|skaicius)?\s*[:\-]\s*(\d{1,2})(?!\d|[.,]\d)`), ...visi(String.raw`\bkambari\w*\s+(?:sk\w*\.?|skaicius)\s*(\d{1,2})(?!\d|[.,]\d)`), ...visi(String.raw`\bkambariai\s+(\d{1,2})(?=\s*(?:[,;\n]|$))`), ...visi(String.raw`(?<![\d/.,])(\d{1,2})[ -]*(?:iu|ju|ieju)?[ ]*(?:kamb\w*|kmb\w*|k\.?\s*(?:bt\b|but\w*|b\b)|k\.\s*(?=nam))`)]) if (+m[1] >= 1 && +m[1] <= 15) kb.push({ v: +m[1], i: m.index, g: m.index + m[0].length, m });
-  for (const m of visi(String.raw`\b(vieno|dvieju|triju|keturiu|penkiu|sesiu|vienas|du|trys|keturi|penki|sesi)\s+(?:\w+\s+)?kambar\w*`)) kb.push({ v: ZOD[m[1].slice(0, 4)], i: m.index, g: m.index + m[0].length, m });
+  for (const m of visi(String.raw`\b(vieno|dvieju|triju|keturiu|penkiu|sesiu|vienas|du|trys|keturi|penki|sesi)\s+(?:(?!voni|sanit|pagalb)\w+\s+)?kambar\w*`)) kb.push({ v: ZOD[m[1].slice(0, 4)], i: m.index, g: m.index + m[0].length, m });
   const kk = skirtingi(kb);
   if (pusant) klausti('kambariai', 'Kambariai', `Parašyta „${c(pusant)}“. Kiek tikrų kambarių?`, [+pusant[1], +pusant[1] + 1].map((v) => ({ pav: String(v), reiksme: v })), c(pusant));
   else if (kk.length === 1) deti('kambariai', 'Kambariai', kk[0].v, String(kk[0].v), cit(kk[0].i, kk[0].g));
@@ -165,20 +174,21 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
 
   // ---------- Aukštai ----------
   const EIL = ['pirm', 'antr', 'trec', 'ketvirt', 'penkt', 'sest', 'septint', 'astunt', 'devint', 'desimt'], KIEK = ['vien', 'dvi', 'tri', 'keturi', 'penki', 'sesi', 'septyni', 'astuoni', 'devyni', 'desim', 'vienuolik', 'dvylik'];
-  const kiek = (s: string) => { if (s === 'du') return 2; if (s === 'trys') return 3; const n = KIEK.map((x, k) => [x, k + 1] as const).filter(([x]) => s.startsWith(x)).sort((a, b) => b[0].length - a[0].length)[0]; return n ? n[1] : 0; };
+  const kiek = (s: string) => { if (s === 'du') return 2; if (s === 'trys') return 3; const n = KIEK.map((x, k) => [x, k + 1] as const).filter(([x]) => s.startsWith(x) || (s.length >= 3 && x === `${s}i`)).sort((a, b) => b[0].length - a[0].length)[0]; return n ? n[1] : 0; };
   const nus = (laukas: 'aukstas' | 'aukstu', v: number, m: RegExpExecArray) => { if (v >= 1 && v <= 40 && !radimai.some((x) => x.laukas === laukas)) deti(laukas, laukas === 'aukstas' ? 'Aukštas' : 'Aukštų name', v, String(v), c(m)); };
-  const visoA = yra(/auks(?:tu|ciu|tai)\s*(?:sk\w*\.?|skaicius)?\s*[:\-]\s*(\d{1,2})(?!\d|[.,]\d)/) ?? yra(/(?<![\d/.,])(\d{1,2})[ ]*(?:-?[ ]*(?:iu|ju)[ ]+)?auks(?:tu|tai|ciu)\b/) ?? yra(/auks(?:tu|tai)\s+(?:sk\w*\.?\s*|skaicius\s*)?(\d{1,2})(?=\s*(?:[,;\n]|$))/), visoZ = yra(/\b(vien\w*|dviej\w*|trij\w*|keturi\w*|penki\w*|sesi\w*|septyni\w*|astuoni\w*|devyni\w*)\s+auks(?:tas|to|tu|tai|ciu)\b/) ?? yra(/\b(du|trys|keturi|penki)\s+auks(?:tai|tus)\b/) ?? yra(/\b(vien|dvi|tri|keturi|penki|sesi|septyni|astuoni|devyni|desimt|dvylik)\w*auks\w*/);
+  const visoA = yra(/auks(?:tu|ciu|tai)\s*(?:sk\w*\.?|skaicius)?\s*[:\-]\s*(\d{1,2})(?!\d|[.,]\d)/) ?? yra(/(?<![\d/.,])(\d{1,2})[ ]*(?:-?[ ]*(?:iu|ju)[ ]+)?auks(?:tu|tai|ciu)\b/) ?? yra(/auks(?:tu|tai)\s+(?:sk\w*\.?\s*|skaicius\s*)?(\d{1,2})(?=\s*(?:[,;\n]|$))/), visoZ = yra(/\b(vien\w*|dviej\w*|trij\w*|keturi\w*|penki\w*|sesi\w*|septyni\w*|astuoni\w*|devyni\w*)\s+auks(?:tas|to|tu|tai|ciu)\b/) ?? yra(/\b(du|trys|keturi|penki)\s+auks(?:tai|tus)\b/) ?? yra(/\b(vien|dvi|tri|keturi?|penki?|sesi?|septyni?|astuoni?|devyni?|desimt|dvylik)a?auks\w*/);
   if (tipas !== 'namas') {
     const zp = yra(/\b(pirm|antr|trec|ketvirt|penkt|sest|septint|astunt|devint|desimt)\w*\s+auks\w*\s+\(?is\s+(\w+)/), po2 = poros.filter((m) => m.index !== undefined);
-    const pasA = yra(/\b(pirm|antr|trec|ketvirt|penkt|sest|septint|astunt|devint|desimt)(?:ias|as|iame|ame)\s*,?\s*(?:ir\s+)?paskutini\w*\s+auks(?:tas|te)\b/), vz = yra(/auks(?:tas|te)\s*[,(]?\s*(?:is\s+)?viso\s*[:\-]?\s*(\d{1,2})/);
+    const pasA = yra(/\b(pirm|antr|trec|ketvirt|penkt|sest|septint|astunt|devint|desimt)(?:ias|as|iame|ame)\s*,?\s*(?:ir\s+)?paskutini\w*\s+auks(?:tas|te)\b/), vz = yra(/auks(?:tas|te)\s*[,(]?\s*(?:is\s+viso|viso|(?<=[,(]\s*)is)\s*[:\-]?\s*(\d{1,2})/);
+    const eile = visi(String.raw`\b(pirm|antr|trec|ketvirt|penkt|sest|septint|astunt|devint|desimt)(?:as|ias|am|iam|ame|iame)\s+(?:paskutini\w*\s+)?auks(?:tas|te)\b(?!\s+(?:yra\s+)?(?:veikia|parduotuv|salon|kavin|komerc|rus))`).filter((m) => !/(?:parduotuv|garaz|sandel|parking|parkavim|mazg|virtuv|svetain|vonia|miegam|salon|kavin|komerc|biur)\w*\s*$/.test(pries(m.index, 24))), ev = skirtingi(eile.map((m) => ({ v: EIL.indexOf(m[1]) + 1, m })));
     const kitur = yra(/\b(pirm|antr|trec|ketvirt|penkt|sest|septint|astunt|devint|desimt)(?:ame|iame)\s+aukste\b/), kn = kitur ? EIL.indexOf(kitur[1]) + 1 : 0;
     if (po2.length && kn && kn !== +po2[0][1]) { klausti('aukstas', 'Aukštas', 'Skelbime du skirtingi aukštai. Kuriame yra butas?', [+po2[0][1], kn].map((v) => ({ pav: `${v} aukšte`, reiksme: v })), `${c(po2[0])}“ ir „${c(kitur!)}`); nus('aukstu', +po2[0][2], po2[0]); }
     else if (po2.length) { nus('aukstas', +po2[0][1], po2[0]); nus('aukstu', +po2[0][2], po2[0]); }
     else if (zp) { nus('aukstas', EIL.indexOf(zp[1]) + 1, zp); nus('aukstu', Number(zp[2]) || kiek(zp[2]), zp); }
     if (visoA) nus('aukstu', +visoA[1], visoA); else if (visoZ) nus('aukstu', kiek(visoZ[1]), visoZ); else if (vz) nus('aukstu', +vz[1], vz); else if (pasA) nus('aukstu', EIL.indexOf(pasA[1]) + 1, pasA);
-    const a1 = yra(/auks(?:tas|te)\s*[:\-]?\s*(\d{1,2})(?!\d| *auks|[.,]\d)/) ?? yra(/(?<![\d/.,])(\d{1,2})[ -]*(?:as|ame|iame)? *auks(?:tas|te)\b/), az = yra(/\b(pirm|antr|trec|ketvirt|penkt|sest|septint|astunt|devint|desimt)(?:as|ame|iame|ias)\s+(?:(?:\w+\s+){1,5}(?=aukste\b))?auks(?:tas|te)\b/), pask = yra(/paskutin\w*\s+auks\w*/), aa = yra(/(?<![\d/.,])(\d{1,2})\s*a\b(?!\.?\s*(?:sklyp|zem|kiem))/);
+    const a1 = yra(/auks(?:tas|te)\s*[:\-]?\s*(\d{1,2})(?!\d| *auks|[.,]\d)/) ?? yra(/(?<![\d/.,\-])(\d{1,2})[ -]*(?:as|ame|iame)? *auks(?:tas|te)\b/), az = yra(/\b(pirm|antr|trec|ketvirt|penkt|sest|septint|astunt|devint|desimt)(?:as|am|iam|ame|iame|ias)\s+(?:(?:\w+,?\s+){1,9}(?=aukste\b))?auks(?:tas|te)\b/), pask = yra(/paskutin\w*\s+auks\w*/), aa = yra(/(?<![\d/.,])(\d{1,2})\s*a\b(?!\.?\s*(?:sklyp|zem|kiem))/);
     const v = radimai.find((x) => x.laukas === 'aukstu');
-    if (abejones.some((x) => x.laukas === 'aukstas')) { /* jau paklausta */ } else if (a1 && pasA && EIL.indexOf(pasA[1]) + 1 !== +a1[1] && !po2.length) klausti('aukstas', 'Aukštas', 'Skelbime du skirtingi aukštai. Kuriame yra butas?', [+a1[1], EIL.indexOf(pasA[1]) + 1].map((v) => ({ pav: `${v} aukšte`, reiksme: v })), `${c(a1)}“ ir „${c(pasA)}`); else if (pasA) nus('aukstas', EIL.indexOf(pasA[1]) + 1, pasA); else if (a1) nus('aukstas', +a1[1], a1); else if (az) nus('aukstas', EIL.indexOf(az[1]) + 1, az); else if (pask && v) nus('aukstas', v.reiksme as number, pask); else if (aa && !/(?:sklyp|zem|kiem)\w*[^\d\n]{0,20}$/.test(pries(aa.index))) nus('aukstas', +aa[1], aa);
+    if (abejones.some((x) => x.laukas === 'aukstas')) { /* jau paklausta */ } else if (a1 && pasA && EIL.indexOf(pasA[1]) + 1 !== +a1[1] && !po2.length) klausti('aukstas', 'Aukštas', 'Skelbime du skirtingi aukštai. Kuriame yra butas?', [+a1[1], EIL.indexOf(pasA[1]) + 1].map((v) => ({ pav: `${v} aukšte`, reiksme: v })), `${c(a1)}“ ir „${c(pasA)}`); else if (pasA) nus('aukstas', EIL.indexOf(pasA[1]) + 1, pasA); else if (!po2.length && !a1 && ev.length > 1) klausti('aukstas', 'Aukštas', 'Skelbime du skirtingi aukštai. Kuriame yra butas?', ev.slice(0, 3).map((x) => ({ pav: `${x.v} aukšte`, reiksme: x.v })), ev.slice(0, 2).map((x) => c(x.m)).join('“ ir „')); else if (a1) nus('aukstas', +a1[1], a1); else if (az) nus('aukstas', EIL.indexOf(az[1]) + 1, az); else if (pask && v) nus('aukstas', v.reiksme as number, pask); else if (aa && !/(?:sklyp|zem|kiem)\w*[^\d\n]{0,20}$/.test(pries(aa.index))) nus('aukstas', +aa[1], aa);
   } else if (visoA) nus('aukstu', +visoA[1], visoA); else if (visoZ) nus('aukstu', kiek(visoZ[1]), visoZ);
 
   // ---------- Iš sąrašo: jei tekste tinka keli, klausiame ----------
@@ -195,32 +205,34 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
     ['monolitinis', 'Monolitinis', /\bmonolit\w*|\bmon\./], ['karkasinis', 'Karkasinis', /\bkarkas\w*/], ['medinis', 'Medinis', /\brastin\w*|\brastu\b|\bmedini(?:s|ame|o|u)\b(?!\s*(?:balk|dur|lang|tur|laipt|grind|fasad|sandel|tvor|garaz|ukin|pavesin|teras|apdail|pirt|lauko))|sienos\s*[:\-]?\s*medin\w*|\bmedin\w*\s+(?:nam|sodyb|pastat|sien)\w*/],
   ], /(?:pastato\s+tipas|namo\s+tipas|sienos|konstrukcija|\bnamas)\s*:\s*[^\n.]{3,30}/);
   rinktis<Sildymas>('sildymas', 'Šildymas', 'Skelbime minimi keli šildymo būdai. Kuris pagrindinis?', [
-    ['siurblys', 'Šilumos siurblys', /oras\s*[-\/ ]\s*(?:vand\w*|or\w*)|silumos\s+siurbl\w*|geotermin\w*|oro\s+siurbl\w*/],
+    ['siurblys', 'Šilumos siurblys', /oras\s*[-\/ ]\s*(?:vand\w*|or\w*)|silumos\s+siurbl\w*|geotermin\w*|aeroterm\w*|oro\s+siurbl\w*/],
     ['centrinis', 'Centrinis', new RegExp(String.raw`${SILD}\s*[:\-]?\s*(?:\w+\s+){0,2}?(?:cen?tr\w*\.?(?!\s*vand)|miesto\b(?!\s*(?:vand|kanal|nuot|komun|tinkl))|kolektorin\w*)|\bcen?tr\w*\.?\s*(?:kolektorin\w*\s+)?${SILD}|centralizuot\w*\s+${SILD}|miesto\s+${SILD}|miesto\s+centrin\w*\s+(?:tinkl|silum)\w*|\bc\s*[\/.]\s*s\b`)],
     ['dujos', 'Dujos', new RegExp(String.raw`${SILD}\s*[:\-]?\s*(?:\w+\s+){0,2}?duj\w*|\bduj\w*\s*(?:${SILD}|katil\w*)|autonomin\w*\s+duj\w*|kuren\w*\s+dujom\w*`)],
     ['kietas', 'Kietas kuras', /kiet\w*\s+kur\w*|\bmalkom\w*\b(?!\s+(?:ne|jau\s+ne)\w*)|\bmalkin(?:is|iu)\b|\bmalku\b|\bkrosn\w*|\bgranul\w*|\bpec(?:ius|iu|in)\w*|\banglim\w*|\bbriket\w*/],
     ['elektra', 'Elektra', new RegExp(String.raw`${SILD}\s*[:\-]?\s*(?:\w+\s+){0,1}?elektr\w*|\belektr\w*\s+(?:${SILD}|grindin\w*)`)],
-  ]);
+  ], /\bsildymas\s*:\s*[^\n.]{3,40}/);
   const kl = skirtingi([...visi(String.raw`\bkl(?:as\w*\b|\.)\s*[:\-]?\s*(a\+\+|a\+|[a-g])(?![a-z+])`), ...visi(String.raw`(?<![a-z\d+]|\d )(a\+\+|a\+|[a-g])\s*(?:-\s*)?(?:energ\w*\.?\s+)?(?:naudingumo\s+)?kl(?:as(?!ik|iu)\w*|\.)`)].map((m) => ({ v: m[1].toUpperCase(), m })));
+  const plika = kl.length ? null : yra(/(?<![\w+])(a\+\+?)(?![\w+])/); if (plika) kl.push({ v: plika[1].toUpperCase(), m: plika });
   if (kl.length === 1) deti('klase', 'Energinė klasė', kl[0].v as Klase, kl[0].v, c(kl[0].m));
   else if (kl.length > 1) klausti('klase', 'Energinė klasė', 'Skelbime kelios energinės klasės. Kuri teisinga?', kl.map((x) => ({ pav: x.v, reiksme: x.v as Klase })), kl.map((x) => c(x.m)).join('“ ir „'));
 
   // ---------- Būklė ----------
   const KAP = String.raw`kap(?:ital\w*|\.)?\s*rem\w*\.?`, bk = (v: Bukle, pav: string, m: RegExpExecArray | null) => { if (m) deti('bukle', 'Būklė', v, pav, c(m)); return !!m; };
   const kapReikia = yra(new RegExp(String.raw`\b(?:reik\w*|butin\w*|prasosi|laukia)\s*(?:\w+\s+){0,2}?${KAP}|(?:${KAP}|kapital\w*)\s+(?:reik|butin)\w*|kapitaliniam\s+remontui|avarin\w*\s+bukl\w*`));
-  const nauja = yra(new RegExp(String.raw`\bnauj\w*\s+(?:irengt|irengim|suremont|isreng)\w*|\bpo\s+${KAP}|${KAP}\s+(?:ka\s+tik\s+)?(?:daryt|atlikt|padaryt)\w*|(?:atlikt|padaryt|daryt)\w*\s+${KAP}|kapitaliskai\s+(?:suremont|sutvark|ireng|atnauj)\w*|niekas\s+negyven\w*`));
+  const nauja = yra(new RegExp(String.raw`\bnauj\w*\s+(?:irengt|irengim|suremont|isreng)\w*|\bpo\s+${KAP}|${KAP}\s+(?:ka\s+tik\s+)?(?:daryt|atlikt|padaryt)\w*|(?:atlikt|padaryt|daryt)\w*\s+(?:${KAP}|kapital\w*\s+\w+\s+remont\w*)|irengt\w*\s+is\s+naujo|kapitaliskai\s+(?:suremont|sutvark|ireng|atnauj)\w*|niekas\s+negyven\w*`));
   const nauja_sena = nauja && /(?:19|20)\d\d/.exec(f.slice(nauja.index, nauja.index + nauja[0].length + 12));
   // „Pilnai įrengtas 2022 m.“ naujas tik tada, kai metai neseni; be metų sakome „tvarkingas“.
   const irg = yra(/\b(?:pilnai|moderniai|kokybiskai|stilingai|skoningai|but(?:as)|namas)\s+(?:\w+\s+)?irengtas\b(?:\s*,?\s*(20\d\d))?/), pilnai = irg?.[1] && +irg[1] >= siemet - 6 ? irg : null;
   const nereik = yra(/remont\w*\s+nereik\w*|nereik\w*\s+(?:\w+\s+)?remont\w*/), kosm = yra(/\bkosm(?:etin\w*|\.)?\s*rem\w*\.?(?!\s*(?:atlikt|padaryt|daryt))/);
   const neaiskus = yra(/\breik\w*\s*(?:\w+\s+){0,2}?rem(?:ont\w*|\.)|\brem(?:ont\w*|\.)\s+reik\w*|remontuotin\w*|(?:sovietin|sen)\w*\s+(?:bukl|irengim|remont)\w*/), kapNeaiskus = yra(new RegExp(String.raw`\b${KAP}`));
   const dalA = yra(/\bdalin\w*\s+apdail\w*|\bbe\s+(?:vidaus\s+)?apdail\w*|\bneirengt(?:as|a|ame)\b(?!\s+(?:palep|mansard|rus|pirt|garaz|antr|sandel|priestat))|\b(?:pilk|balt)\w*\s+apdail\w*|irengimas\s*[:\-]\s*(?:nebaigtas|pamat\w*)/), irAnt = dalA && (nauja ?? yra(/\bpo\s+remonto|\bpirmas\s+aukstas\s+(?:jau\s+)?(?:pilnai\s+)?ireng\w*/));
-  const vid = yra(/\bvidutini\w*\s+remont\w*/);
+  const vidB = yra(/\bbukl\w*\s*[:\-]?\s*(?:yra\s+)?vidutin\w*|\bvidutin\w*\s+bukl\w*/), vid = yra(/\bvidutini\w*\s+remont\w*/);
   if (dalA && irAnt) klausti('bukle', 'Būklė', 'Dalis įrengta, dalis be apdailos. Ko reikės?', [{ pav: 'Baigti įrengti, dalinė apdaila', reiksme: 'daline' }, { pav: 'Vidutinio remonto', reiksme: 'vidutinis' }], `${c(irAnt)}“ ir „${c(dalA)}`);
   else if (!bk('daline', 'Dalinė apdaila', dalA) && !bk('vidutinis', 'Reikia vidutinio remonto', vid) && !bk('kapitalinis', 'Reikia kapitalinio remonto', kapReikia)) {
     if (nauja && nauja_sena && +nauja_sena[0] < siemet - 8) klausti('bukle', 'Būklė', `Remontas darytas ${nauja_sena[0]} m. Kokia būklė dabar?`, [{ pav: 'Tvarkinga, galima gyventi', reiksme: 'tvarkingas' }, { pav: 'Reikia kosmetinio remonto', reiksme: 'kosmetinis' }], c(nauja));
     else if (!bk('naujas', 'Naujai įrengtas', nauja ?? pilnai) && !bk('kosmetinis', 'Reikia kosmetinio remonto', nereik ? null : kosm)) {
       if (neaiskus && !nereik) klausti('bukle', 'Būklė', 'Skelbimas nesako, kokio remonto reikia. Ką matote nuotraukose?', [{ pav: 'Kosmetinio: sienos, grindys', reiksme: 'kosmetinis' }, { pav: 'Vidutinio: dar ir vonia', reiksme: 'vidutinis' }, { pav: 'Kapitalinio: viską, ir laidus su vamzdžiais', reiksme: 'kapitalinis' }], c(neaiskus));
+      else if (vidB) klausti('bukle', 'Būklė', 'Būklė vidutinė. Ko, jūsų nuomone, reikės?', [{ pav: 'Kosmetinio remonto', reiksme: 'kosmetinis' }, { pav: 'Vidutinio: dar ir vonia', reiksme: 'vidutinis' }], c(vidB));
       else if (kapNeaiskus) klausti('bukle', 'Būklė', `„${c(kapNeaiskus)}“: ar remontas jau padarytas, ar jo reikia?`, [{ pav: 'Jau padarytas', reiksme: 'naujas' }, { pav: 'Jo reikia', reiksme: 'kapitalinis' }], c(kapNeaiskus));
       else bk('tvarkingas', 'Tvarkingas', nereik ?? irg ?? yra(/\birengimas\s*[:\-]?\s*irengtas|\btvarking(?!i\b)\w*(?!\s*(?:laiptin|kaimyn|dokument|kiem|aplink|sklyp|stog|rus))|\b(?:labai\s+)?ger\w*\s+bukl\w*|(?<!(?:stog|laiptin|fasad|nam|rus)\w*\s+)\bsuremontuot\w*|galima\s+(?:is\s*kart\w*|is\s+karto|tuoj\w*)?\s*(?:isikelti|gyventi)|kosmetin\w*\s+rem\w*\s+(?:atlikt|padaryt|daryt)\w*/));
     }
@@ -254,13 +266,16 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   if (tipas !== 'butas') {
     const skl: Vieta[] = [], ha = visi(String.raw`(?<![\d.,])(${SK})\s*ha\b(?:\s*(?:ir\s*)?(${SK})\s*(?:a\b|ar\w*))?`);
     for (const m of ha) skl.push({ v: +(skaiciuoti(m[1]) * 100 + (m[2] ? skaiciuoti(m[2]) : 0)).toFixed(2), i: m.index, g: m.index + m[0].length, m });
+    for (let k = skl.length - 1; k >= 0; k--) if (/\bpapildom\w*[^.;\n]{0,45}$/.test(pries(skl[k].i))) skl.splice(k, 1);
     for (const m of visi(String.raw`(?<![\d.,/])(${SK})\s*(aru|arai|aro|arus|ar\b|a\b)\.?`)) {
       const i = m.index, g = i + m[0].length; if (skl.some((x) => i < x.g && g > x.i) || skaiciuoti(m[1]) < 0.5) continue;
-      if (m[2] === 'a' && !/(?:sklyp|zem|kiem)\w*[^\d\n]{0,22}$|dokument\w*\s*:?\s*$/.test(pries(i)) && !/^\s*(?:ploto\s+|dydzio\s+)?(?:nam\w+\s+vald|sklyp|zem|kiem)/.test(po(g))) continue;
+      if (m[2] === 'a' && !/(?:sklyp|zem|kiem)\w*[^\d\n]{0,22}$|\b(?:parduodama|priklauso|tenka)\s*$|dokument\w*\s*:?\s*$/.test(pries(i)) && !/^\s*(?:ploto\s+|dydzio\s+)?(?:nam\w+\s+vald|sklyp|zem|kiem)/.test(po(g))) continue;
+      if (/\b(?:papildom|salia|greta)\w*[^.;\n]{0,45}$/.test(pries(i))) continue;
       skl.push({ v: skaiciuoti(m[1]), i, g, m });
     }
     const sm = visi(String.raw`\bsklyp\w*(?:[^\d\n]{0,20}|\s+plotas\s*)(?<![\d.,])(${SK})\s*${M2}`)[0]; if (sm && !skl.length) skl.push({ v: skaiciuoti(sm[1]) / 100, i: sm.index, g: sm.index + sm[0].length, m: sm });
-    const s = skirtingi(skl), vien = visi(String.raw`(?<![\d.,/])(\d{1,2})\s*a\b\.?(?=\s*(?:[,;\n]|$))`).filter((m) => !poros.some((p) => m.index >= p.index && m.index < p.index + p[0].length))[0];
+    const zymetas = skl.filter((x) => /sklypo\s+plotas\s*[:\-]?\s*$/.test(pries(x.i))), visas = skl.filter((x) => /\bvis(?:as|o)\s+sklyp\w*\s*[:\-]?\s*$/.test(pries(x.i)));
+    const s = skirtingi(zymetas.length ? zymetas : visas.length && skl.length > visas.length ? skl.filter((x) => !visas.includes(x)) : skl), vien = visi(String.raw`(?<![\d.,/])(\d{1,2})\s*a\b\.?(?=\s*(?:[,;\n]|$))`).filter((m) => !poros.some((p) => m.index >= p.index && m.index < p.index + p[0].length))[0];
     if (!s.length && vien) {
       const v = +vien[1], a = radimai.some((x) => x.laukas === 'aukstu');
       if (v > 3 || a) deti('sklypas', 'Sklypas', v, `${v} a`, c(vien));
@@ -270,21 +285,22 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
     else if (s.length > 1) klausti('sklypas', 'Sklypas', 'Skelbime skirtingi sklypo plotai. Koks yra dokumentuose?', s.slice(0, 4).map((x) => ({ pav: `${lt(x.v)} a`, reiksme: x.v })), s.slice(0, 3).map((x) => cit(x.i, x.g)).join('“ ir „'));
     const dl = yra(/(?<![\d/])(\d{1,2})\s*\/\s*(\d{1,3})\s*(?:\w+\s+)?(?:nam[oa]|dal\w*|but[oa]|sodyb\w*|kotedz\w*)/), ps = yra(/\bpuse\s+(?:\w+\s+)?(?:nam\w*|kotedz\w*|sodyb\w*)/);
     if (dl && +dl[1] < +dl[2]) deti('dalis', 'Parduodama dalis', `${dl[1]}/${dl[2]}`, `${dl[1]}/${dl[2]}`, c(dl)); else if (ps) deti('dalis', 'Parduodama dalis', '1/2', '1/2', c(ps));
-    rinktis<Vanduo>('vanduo', 'Vanduo', 'Skelbime minimi keli vandens šaltiniai. Kuris namui tiekia vandenį?', [
-      ['miesto', 'Miesto vandentiekis', /(?:\bmiest\w*\s+(?:\w+\s+(?:ir\s+)?)?(?:vand\w*|komunikac\w*|inzinerin\w*|tinkl\w*)|\bvand\w*(?:(?!grezin|sulin)[^.,;\n]){0,25}?\bmiest\w*|\bcentr\w*\s+vand\w*|\bvandentiek\w*(?!\s*[:\-]?\s*(?:vietin|nera|grezin|sulin))|\bvandens\s+tiekim\w*)(?![^.;\n]{0,30}\b(?:planuoj|numat|zadam|bus\b|galimyb))/],
-      ['grezinys', 'Gręžinys', /\bgrezin\w*/], ['sulinys', 'Šulinys', /(?<!laist\w*\s+(?:\w+\s+){0,2})\bsulin\w*(?!\s+laist)/],
-    ]);
-    const viet = yra(/(?:nuotek\w*|kanalizac\w*)\s*[:\-]?\s*vietin\w*|\bvietin\w*\s+(?:nuotek|kanalizac)\w*/);
-    const n0 = abejones.length + radimai.length;
-    rinktis<Nuotekos>('nuoteku', 'Nuotekos', 'Kur teka nuotekos?', [
-      ['miesto', 'Miesto tinklai', /\bmiest\w*\s+(?:\w+\s+ir\s+(?:\w+\s+)?)?(?:kanaliz\w*|nuotek\w*|komunikac\w*|inzinerin\w*)|\b(?:nuotek\w*|kanalizac\w*)\s*(?:yra\s*)?[:\-]?\s*(?:miest|centr)\w*|\bcentr\w*\s+(?:nuotek|kanaliz)\w*/],
-      ['valymo', 'Valymo įrenginys', /\bvalymo\s+ireng\w*|\bbiologin\w*|\bbiovalykl\w*/], ['septikas', 'Septikas ar duobė', /\bseptik\w*|\bissemiam\w*|\bnuotek\w*\s+(?:duob|rezervuar)\w*|\bsrutu\w*/],
-    ]);
-    if (viet && n0 === abejones.length + radimai.length) klausti('nuoteku', 'Nuotekos', 'Nuotekos vietinės. Kas tiksliai įrengta?', [{ pav: 'Valymo įrenginys', reiksme: 'valymo' }, { pav: 'Septikas ar duobė', reiksme: 'septikas' }], c(viet));
+    const tk = tinklai(f), vv = yra(/\bgrezin\w*/), vs = yra(/(?<!laist\w*\s+(?:\w+\s+){0,2})\bsulin\w*(?!\s+laist)/), nv = yra(/\bvalymo\s+ireng\w*|\bbiologin\w*|\bbiovalykl\w*/), ns = yra(/\bseptik\w*|\bissemiam\w*|\bissiurbiam\w*|\bnuotek\w*\s+(?:duob|rezervuar)\w*|\bsrutu\w*|\bnuotek\w*[^.;\n]{0,40}\btalp\w*|\bkaupimo\s+(?:duob|rezervuar)\w*/);
+    const inz = <T extends string>(laukas: 'vanduo' | 'nuoteku', pav: string, d: TinkluDalis, miesto: [T, string], kiti: [T, string, RegExpExecArray | null][], keli: string, viet: string, neaisku: string) => {
+      const r = kiti.filter((x) => x[2]) as [T, string, RegExpExecArray][];
+      if (d.miesto && !(d.vietinis && !r.length)) r.unshift([...miesto, d.miesto] as [T, string, RegExpExecArray]);
+      const visos = (v: [T, string, unknown][]) => v.map(([reiksme, p]) => ({ pav: p, reiksme }));
+      if (r.length === 1) deti(laukas, pav, r[0][0], r[0][1], c(r[0][2]));
+      else if (r.length > 1) klausti(laukas, pav, keli, visos(r), r.map((x) => c(x[2])).join('“ ir „'));
+      else if (d.vietinis) klausti(laukas, pav, d.miesto ? keli : viet, visos(d.miesto ? [[...miesto, null], ...kiti] : kiti), c(d.vietinis));
+      else if (d.galima ?? d.plikas) klausti(laukas, pav, d.galima ? `Miesto tinklai minimi tik kaip galimybė. ${neaisku}` : neaisku, visos([[...miesto, null], ...kiti]), c((d.galima ?? d.plikas)!));
+    };
+    inz<Vanduo>('vanduo', 'Vanduo', tk.vanduo, ['miesto', 'Miesto vandentiekis'], [['grezinys', 'Gręžinys', vv], ['sulinys', 'Šulinys', vs]], 'Skelbime minimi keli vandens šaltiniai. Kuris namui tiekia vandenį?', 'Vanduo vietinis, ne miesto. Iš kur jis?', 'Iš kur vanduo namui dabar?');
+    inz<Nuotekos>('nuoteku', 'Nuotekos', tk.nuotekos, ['miesto', 'Miesto tinklai'], [['valymo', 'Valymo įrenginys', nv], ['septikas', 'Septikas ar duobė', ns]], 'Kur teka nuotekos?', 'Nuotekos vietinės. Kas tiksliai įrengta?', 'Kur nuotekos teka dabar?');
     const pre = yra(/\bpreliminar\w*\s+matav\w*|\bmatav\w*\s*[:\-]?\s*preliminar\w*/), kad = yra(/\bkadastrin\w*\s+matav\w*|\bmatav\w*\s*[:\-]?\s*kadastrin\w*|\bgeodezin\w*\s+matav\w*/);
     if (pre) deti('matavimai', 'Sklypo matavimai', 'preliminarus', 'Preliminarūs', c(pre)); else if (kad) deti('matavimai', 'Sklypo matavimai', 'kadastriniai', 'Kadastriniai', c(kad));
     // Servitutas „per kaimyną iki jūsų“ yra privažiavimas; „per sklypą eina servitutas“ juo nėra.
-    const ber = yra(/\b(?:be\s+rusio|rusio\s+nera|nera\s+rusio)\b/), rus = yra(/\brus(?:ys|yje|iu|iai|io)\b(?!\s+nera)/), sv = yra(/\b(?:ivazi|privazi)[au]\w*[^.;\n]{0,90}\bservitut\w*|\bservitut\w*[^.;\n]{0,30}\b(?:ivazi|privazi)[au]\w*/);
+    const ber = yra(/\b(?:be\s+rusio|rusio\s+nera|nera\s+rusio)\b/), rus = yra(/\brus(?:ys|yje|iu|iai|io)\b(?!\s+(?:nera|kieme|lauke|sode))/), sv = yra(/\b(?:ivazi|privazi)[au]\w*[^.;\n]{0,90}\bservitut\w*|\b(?:patenk\w*|per\s+kaimyn\w*)[^.;\n]{0,70}\bservitut\w*|\bservitut\w*[^.;\n]{0,30}\b(?:ivazi|privazi)[au]\w*/);
     if (ber) deti('rusys', 'Rūsys', 'ne', 'Nėra', c(ber)); else if (rus) deti('rusys', 'Rūsys', 'taip', 'Yra', c(rus));
     if (sv && !/\b(?:be|nera|neturi)\s+servitut/.test(sv[0])) deti('kelias', 'Privažiavimas', 'servitutas', 'Per svetimą sklypą, yra servitutas', c(sv));
   }
@@ -309,6 +325,39 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   return { radimai, abejones, signalai: sg.sort((a, b) => b.svoris - a.svoris) };
 }
 const RENOV: Abejone['variantai'] = [{ pav: 'Visas namas', reiksme: 'taip' }, { pav: 'Tik butas', reiksme: 'ne' }];
+
+interface TinkluDalis { miesto?: RegExpExecArray; vietinis?: RegExpExecArray; /** Tik galimybė prisijungti */ galima?: RegExpExecArray; /** Paminėta be paaiškinimo */ plikas?: RegExpExecArray }
+/**
+ * „Miesto“ ar „vietinis“ priskiriama vandeniui, nuotekoms arba abiem: „vietinis vandentiekis ir nuotekos“,
+ * „vanduo miesto, kanalizacija vietinė“, „komunikacijos vietinės“. Miesto tinklai gatvėje dar nereiškia, kad namas prijungtas.
+ */
+export function tinklai(f: string): { vanduo: TinkluDalis; nuotekos: TinkluDalis } {
+  const M = String.raw`(?:miest\w*|kaimo(?=\s+vandentiek)|centraliz\w*|centrin\w*|centr\.)`, V = String.raw`(?:vietin\w*|nuosav\w*|savas|sava|savi|savos|autonomin\w*|lokal\w*|individual\w*)`, B = String.raw`(?:${M}|${V})\b`;
+  const D = String.raw`(?:geriam\w*\s+)?(?:vandentiek\w*|vand(?:uo|ens|eni|eniu)\b(?:\s+(?:tiekim\w*|ivad\w*))?|nuotek\w*(?:\s+(?:sistem\w*|salinim\w*|tinkl\w*))?|kanaliz\w*|komunikacij\w*|(?:inzinerin\w*\s+)?tinkl(?:ai|us|u|ais|uose)\b)`;
+  const J = String.raw`\s*(?:,|\/|\+|&|\bir\b|\bbei\b|\bar\b)\s*(?:ir\s+)?`, SALT = String.raw`\s*(?:yra|taip\s+pat|is|irgi|prijungt\w*\s+prie|pajungt\w*\s+prie)?\s*[:\-(]?\s*(?:yra\s+|is\s+|prijungt\w*\s+prie\s+|pajungt\w*\s+prie\s+)?`;
+  // Priekyje stovintis „miesto“ negalioja daiktavardžiui, kuris turi savo paaiškinimą: „miesto vandentiekis, nuotekos vietinės“.
+  const SAVA = String.raw`(?:${B}|septik|valymo|biolog|issiurb|issemia|grezin|sulin)`, G = String.raw`(?:${D}\b(?:${J}${D}\b(?!${SALT}${SAVA}))*)`, G2 = String.raw`(?:${D}\b(?:${J}${D}\b)*)`, r = { vanduo: {} as TinkluDalis, nuotekos: {} as TinkluDalis }, uzimta: [number, number][] = [];
+  const deti = (grupe: string, budas: string, m: RegExpExecArray) => {
+    const i = m.index, g = i + m[0].length; if (uzimta.some(([a, b]) => i < b && g > a)) return; uzimta.push([i, g]);
+    const pries = f.slice(Math.max(0, i - 40), i), po = f.slice(g, g + 45), abu = !/vand|nuotek|kanaliz/.test(grupe);
+    // „Prisijungti galima“, „gatvėje“, „planuojama“: tinklai šalia, namas neprijungtas. „Prijungta“ reiškia, kad jau veikia.
+    const tikGalima = /^miest|^centr/.test(budas) && (/(?:galim\w*|prisijung(?:ti|im\w*)|planuoj\w*|numat\w*|atved\w*\s+iki|bus)\b[^.;\n]{0,28}$/.test(pries) || /^[^.;\n]{0,24}\b(?:planuoj|numat|zadam|bus\b|galim|salia|gatvej|prie\s+(?:sklyp|rib)|netoli|uz\s+\d+\s*m|(?:at|pri)vest\w*\s+iki)/.test(po)) && !/\b(?:prijungt|pajungt|ivest)\w*[^.;\n]{0,20}$/.test(pries);
+    const raktas = tikGalima ? 'galima' : new RegExp('^' + V).test(budas) ? 'vietinis' : 'miesto';
+    if (abu || /vand/.test(grupe)) r.vanduo[raktas] ??= m;
+    if (abu || /nuotek|kanaliz/.test(grupe)) r.nuotekos[raktas] ??= m;
+  };
+  const visi = (x: string) => [...f.matchAll(new RegExp(x, 'g'))] as RegExpExecArray[];
+  // „vanduo iš miesto tinklų“
+  for (const m of visi(String.raw`\b(${G2})${SALT}(${B})\s+(?:inzinerin\w*\s+)?(?:tinkl|sistem)\w*`)) deti(m[1], m[2], m);
+  // „vietinis vandentiekis ir nuotekos“
+  for (const m of visi(String.raw`\b(${B})(?: +${B})? +(?:(?!sild|silum|duj|elektr|katil|ryki|kiem|garaz|sklyp|parkav)\w+\s+)?(${G})(?!${SALT}${SAVA})`)) deti(m[2], m[1], m);
+  // „vandentiekis ir kanalizacija – miesto“
+  for (const m of visi(String.raw`\b(${G2})${SALT}(${B})(?! +${D})`)) deti(m[1], m[2], m);
+  // Likę pavieniai: „miesto vandentiekis, nuotekos vietinės“, „vanduo miesto kanalizacija vietinė“
+  for (const m of visi(String.raw`\b(${D})${SALT}(${B})`)) deti(m[1], m[2], m);
+  for (const m of visi(String.raw`\b(?:vandentiek\w*|kanalizac\w*)\b(?!\s+(?:nera|ne\w+))`)) if (!uzimta.some(([a, b]) => m.index < b && m.index + m[0].length > a) && !/\b(?:be|nera)\s+$/.test(f.slice(Math.max(0, m.index - 6), m.index))) r[/^v/.test(m[0]) ? 'vanduo' : 'nuotekos'].plikas ??= m;
+  return r;
+}
 
 /** Tekstas čia jau suvienodintas: be nosinių, mažosiomis. */
 const SIGNALAI: [string, RegExp, string, 1 | 2 | 3][] = [

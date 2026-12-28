@@ -38,6 +38,46 @@ describe('Ketvirtas rinkinys, 30 (kitas autorius, nematęs skaitytuvo; pirmą ka
   it('teisingai bent 95 % laukų, abejonės klausiamos', () => { expect(m.dalis, m.blogi.join('\n')).toBeGreaterThanOrEqual(0.95); expect(m.spejo).toEqual([]); expect(m.kainos).toBe(0); });
 });
 
+describe('Penktas rinkinys, 30 (dar vienas autorius; pirmą kartą išmatuota 91,7 %)', () => {
+  const m = matuoti(failas('penkti30.json'));
+  it('teisingai bent 95 % laukų, abejonės klausiamos', () => { expect(m.dalis, m.blogi.join('\n')).toBeGreaterThanOrEqual(0.95); expect(m.spejo).toEqual([]); expect(m.kainos).toBe(0); });
+});
+
+describe('Vanduo ir nuotekos: „?“ reiškia, kad programa klausia', () => {
+  it.each([
+    ['vietinis vandentiekis ir nuotekos', '?', '?'],
+    ['vietinis vandentiekis (gręžinys) ir vietinės nuotekos', 'grezinys', '?'],
+    ['vandentiekis ir nuotekos vietiniai', '?', '?'],
+    ['vietinės komunikacijos', '?', '?'],
+    ['miesto komunikacijos', 'miesto', 'miesto'],
+    ['miesto vandentiekis ir kanalizacija', 'miesto', 'miesto'],
+    ['vanduo ir kanalizacija miesto', 'miesto', 'miesto'],
+    ['miesto vandentiekis, nuotekos vietinės', 'miesto', '?'],
+    ['vanduo miesto, kanalizacija vietinė', 'miesto', '?'],
+    ['vanduo miesto kanalizacija vietine', 'miesto', '?'],
+    ['vanduo vietinis, kanalizacija miesto', '?', 'miesto'],
+    ['Vandentiekis: vietinis\nNuotekos: vietinės', '?', '?'],
+    ['Vandentiekis\nMiesto vandentiekis\nNuotekos\nMiesto kanalizacija', 'miesto', 'miesto'],
+    ['vanduo iš miesto tinklų, nuotekos į valymo įrenginį', 'miesto', 'valymo'],
+    ['vanduo iš nuosavo gręžinio, biologinis valymo įrenginys', 'grezinys', 'valymo'],
+    ['šulinys kieme, nuotekos į išsiurbiamą duobę', 'sulinys', 'septikas'],
+    ['centralizuotas vandentiekis ir nuotekos', 'miesto', 'miesto'],
+    ['gręžinys, galimybė prisijungti prie miesto vandentiekio ir nuotekų', 'grezinys', '?'],
+    ['miesto vandentiekis ir nuotekos gatvėje', '?', '?'],
+    ['prijungta prie miesto vandentiekio ir nuotekų tinklų', 'miesto', 'miesto'],
+    ['autonominė kanalizacija, vandens gręžinys', 'grezinys', '?'],
+    ['centrinis šildymas, vanduo iš šulinio', 'sulinys', undefined],
+    ['nuotekų nėra, vandens nėra', undefined, undefined],
+  ])('%s', (t, vanduo, nuoteku) => {
+    const r = isnarstyti(`Parduodamas mūrinis namas, ${t}. Kaina 80 000 €`, 2026), g = (l: string) => r.radimai.find((x) => x.laukas === l)?.reiksme ?? (r.abejones.some((x) => x.laukas === l) ? '?' : undefined);
+    expect([g('vanduo'), g('nuoteku')]).toEqual([vanduo, nuoteku]);
+  });
+  it('klausiant apie vietinį vandenį miesto tinklų nesiūlo', () => {
+    const a = isnarstyti('Parduodamas namas, vietinis vandentiekis ir nuotekos', 2026).abejones;
+    expect(a.find((x) => x.laukas === 'vanduo')!.variantai.map((x) => x.reiksme)).toEqual(['grezinys', 'sulinys']); expect(a.find((x) => x.laukas === 'nuoteku')!.variantai.map((x) => x.reiksme)).toEqual(['valymo', 'septikas']);
+  });
+});
+
 describe('Sunkios vietos (vadovo 10 užduotis)', () => {
   const l = (t: string) => { const r = isnarstyti(t, 2026); return { ...Object.fromEntries(r.radimai.map((x) => [x.laukas, x.reiksme])), klausia: r.abejones.map((x) => x.laukas), r } as Record<string, any>; };
   const sig = (t: string) => isnarstyti(t, 2026).signalai.map((x) => x.id);
