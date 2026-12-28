@@ -53,6 +53,11 @@ describe('Septintas rinkinys, 30 (dar vienas autorius, nematęs skaitytuvo; pirm
   it('teisingai bent 95 % laukų, kainose klaidų nėra', () => { expect(m.dalis, m.blogi.join('\n')).toBeGreaterThanOrEqual(0.95); expect(m.kainos).toBe(0); });
 });
 
+describe('Aštuntas rinkinys, 50 sunkių (dar vienas autorius, nematęs skaitytuvo; pirmą kartą išmatuota 83,8 %)', () => {
+  const m = matuoti(failas('astunti50.json'));
+  it('po bendrų priežasčių taisymo bent 94 % laukų, neteisingų kainų nėra', () => { if (process.env.RODYTI) console.log(m.dalis, m.blogi.join('\n'), '\nSPEJO', m.spejo.join(' | ')); expect(m.dalis, m.blogi.join('\n')).toBeGreaterThanOrEqual(0.94); expect(m.kainos).toBe(0); });
+});
+
 describe('Vanduo ir nuotekos: „?“ reiškia, kad programa klausia', () => {
   it.each([
     ['vietinis vandentiekis ir nuotekos', '?', '?'],

@@ -90,6 +90,8 @@ function useNeuzmigti() {
   }, []);
 }
 
+/** Kur jau buvome šioje apžiūroje: „Atgal“ grąžina į paskutinę matytą vietą, o ne į ankstesnę sąraše. */
+const takas: { raktas: string; ids: string[] } = { raktas: '', ids: [] };
 export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: string }) {
   useNeuzmigti();
   const s = sarasas(b, rezimas);
@@ -103,7 +105,10 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
   if (!id) pradzia.current = s[i].id;
   const p = s[i], r = b.apziura[p.id] ?? {}, v = VIETOS.find((x) => x.id === p.vieta)!;
   const nauja = i === 0 || s[i - 1].vieta !== p.vieta;
-  const eiti = (n: number) => {
+  if (takas.raktas !== `${b.id}/${rezimas}`) { takas.raktas = `${b.id}/${rezimas}`; takas.ids = []; }
+  const atgal = () => { const j = s.findIndex((x) => x.id === takas.ids[takas.ids.length - 1]); eiti(j >= 0 ? j : i - 1, true); };
+  const eiti = (n: number, grizta?: boolean) => {
+    if (grizta) takas.ids.pop(); else takas.ids.push(p.id);
     clearTimeout(laikas.current); // „Atgal“ iškart po „Gerai“ neturi permesti į priekį
     const k = s[n];
     keistiBusta(b.id, { apziurosVieta: k ? { rezimas, id: k.id } : null });
@@ -147,7 +152,7 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
           <button class="ats n" aria-pressed={r.atsakymas === 'nematau'} onClick={() => atsakyti('nematau')}>Nematau</button>
           {r.atsakymas === 'blogai' ? <button class="ats" style="background:var(--rulete);border-color:var(--rulete)" onClick={toliau}>{yraKitas ? 'Toliau' : 'Baigti'}</button> : <button class="ats n" onClick={toliau}>Praleisti</button>}
         </div>
-        <div class="eile" style="justify-content:space-between;flex-wrap:nowrap"><button class="nuoroda" disabled={i === 0} style={i === 0 ? 'visibility:hidden' : ''} onClick={() => eiti(i - 1)}>Atgal</button><a class="nuoroda" style="display:flex;align-items:center" href={`#/b/${b.id}/apziura`}>Baigti dabar</a></div>
+        <div class="eile" style="justify-content:space-between;flex-wrap:nowrap"><button class="nuoroda" disabled={i === 0 && !takas.ids.length} style={i === 0 && !takas.ids.length ? 'visibility:hidden' : ''} onClick={atgal}>Atgal</button><a class="nuoroda" style="display:flex;align-items:center" href={`#/b/${b.id}/apziura`}>Baigti dabar</a></div>
       </div>
     </div>
   );
