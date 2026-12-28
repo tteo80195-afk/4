@@ -1,0 +1,615 @@
+[
+ {
+  "id": "u01",
+  "tekstas": "Vilnius, Lazdynai, Architektų g., 3 kambarių butas\n\nKaina\n149 900 €\nKaina už m²\n2 314 €\nPlotas\n64,78 m²\nKambarių sk.\n3\nAukštas\n2\nAukštų sk.\n9\nMetai\n1973\nPastato tipas\nBlokinis\nŠildymas\nCentrinis\nĮrengimas\nĮrengtas\nPastato energijos suvartojimo klasė\nC\nPapildomos patalpos\nSandėliukas\nBalkonas\nSkelbimą įsiminė\n37\n\nAprašymas\nNamas renovuotas 2019 m., laiptinė uždara, rūsyje dviračių saugykla. Kambariai į skirtingas puses, didžiausias 18,2 m². Virtuvė atnaujinta 2016 m. Ankstesnė skelbimo kaina buvo 156 000 €. Už šildymą sausį mokėta 41 €. Iki Lazdynų baseino 8 min. pėsčiomis, stotelė už 150 m.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 149900,
+   "plotas": 64.78,
+   "kambariai": 3,
+   "aukstas": 2,
+   "aukstu": 9,
+   "metai": 1973,
+   "sienos": "blokinis",
+   "sildymas": "centrinis",
+   "klase": "C",
+   "bukle": "tvarkingas",
+   "vieta": "Vilnius",
+   "renovuotas": "taip"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u02",
+  "tekstas": "Butas Klaipėdoje, Debreceno rajone\n\nSena kaina\n94 000 €\nKaina\n89 500 €\nPokytis\n-4,8 %\n€/m²\n1 732\nPlotas\n51,67 m²\nKambarių skaičius\n2\nAukštas\n5\nAukštų skaičius\n5\nStatybos metai\n1971\nNamo tipas\nMūrinis\nŠildymas\nCentrinis\nYpatybės\nBalkonas\nSandėliukas rūsyje\n\nPaskutinis aukštas, be lifto, stogas remontuotas 2021 m. ir nebėga. Namas nerenovuotas. Butui reikalingas kosmetinis remontas: tapetai, lubos, vidaus durys. Langai plastikiniai, balkonas įstiklintas. Į pajūrį važiuoja 4 autobusas, iki turgaus 10 min. pėsčiomis.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 89500,
+   "plotas": 51.67,
+   "kambariai": 2,
+   "aukstas": 5,
+   "aukstu": 5,
+   "metai": 1971,
+   "sienos": "murinis",
+   "sildymas": "centrinis",
+   "bukle": "kosmetinis",
+   "vieta": "Klaipėda",
+   "renovuotas": "ne"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u03",
+  "tekstas": "parduodu 1k buta siauliuose, dainiuose 🔥\n33kv, 9/9, liftas naujas, stogas nebega, tikrinau per visas liutis 😅\nnamas blokinis 89m, sildymas centrinis, ziema iseina kokie 50e\npernai pasidariau remonta nuo nulio - elektra, vamzdziai, vonia, virtuve, viskas nauja, baldai irgi lieka\nkaina 39k, brokeriai nerasykit pls\ngaliu rodyt po 18h arba savaitgali, rasykit i zinutes",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 39000,
+   "plotas": 33,
+   "kambariai": 1,
+   "aukstas": 9,
+   "aukstu": 9,
+   "metai": 1989,
+   "sienos": "blokinis",
+   "sildymas": "centrinis",
+   "bukle": "naujas",
+   "vieta": "Šiauliai"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u04",
+  "tekstas": "Laba diena. Parduodu savo dviejų kambarių butą Panevėžyje, Nevėžio gatvėje. Esu pensininkė, keliuosi gyventi pas dukrą.\n\nNamas plytinis, penkių aukštų, pastatytas 1981 metais, butas trečiame aukšte. Lifto nėra, bet laiptai neaukšti. Bendras plotas 47,3 kv. metro, virtuvė 7 metrai, kambariai atskiri. Šildymas centrinis, už praeitą gruodį mokėjau 58 eurus. Butas tvarkingas, nerūkyta, gyvūnų nelaikiau. Langus pakeičiau prieš 9 metus, balkonas į saulės pusę. Rūsyje yra sandėliukas.\n\nPavasarį prašiau 53 000, dabar nuleidau iki 49 000 eurų ir daugiau nenuleisiu. Skambinti prašau dienos metu, iki 19 valandos. Tarpininkų paslaugų nereikia.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 49000,
+   "plotas": 47.3,
+   "kambariai": 2,
+   "aukstas": 3,
+   "aukstu": 5,
+   "metai": 1981,
+   "sienos": "murinis",
+   "sildymas": "centrinis",
+   "bukle": "tvarkingas",
+   "vieta": "Panevėžys"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u05",
+  "tekstas": "NAUJAS ETAPAS VILKPĖDĖJE 🏗️ 2 KAMBARIŲ BUTAS SU BALKONU\n\nProjekte Vilniuje, Vilkpėdėje, liko 5 dviejų kambarių butai. Šiame skelbime – butas trečiame aukšte (pastatas 7 aukštų).\n\n▪ Bendras plotas 45,12 kv. m, balkonas 5,8 kv. m (į bendrą plotą neįskaičiuotas)\n▪ Monolitinio gelžbetonio konstrukcijos, aliuminio-medžio langai\n▪ A++ energinio naudingumo klasė\n▪ Miesto centrinis šildymas, grindinis kiekviename kambaryje\n▪ Dalinė apdaila\n▪ Statybų pabaiga – 2027 m. II ketv.\n\nKaina be PVM: 135 041 €\nKaina su PVM: 163 400 €\nParkavimo vieta požeminėje aikštelėje: 19 900 € su PVM, sandėliukas nuo 4 200 € su PVM.\n\nPasirašant preliminariąją sutartį mokama 15 % kainos, likusi dalis – prie notaro. Pardavimų biuras dirba I–V 9–18 val.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 163400,
+   "plotas": 45.12,
+   "kambariai": 2,
+   "aukstas": 3,
+   "aukstu": 7,
+   "metai": 2027,
+   "sienos": "monolitinis",
+   "sildymas": "centrinis",
+   "klase": "A++",
+   "bukle": "daline",
+   "vieta": "Vilnius"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u06",
+  "tekstas": "Po tėvų mirties parduodame namą Rokiškio rajone, Obeliuose.\n\nNamas medinis, statytas 1957 m., vieno aukšto, 68 kv. m, 3 kambariai ir virtuvė. Nuo 2020 m. niekas negyvena, tad iškart sakom – reikia kapitalinio remonto. Dvi krosnys, abi kūrenasi, kito šildymo nėra. Vanduo iš šulinio kieme, kanalizacijos nėra, tualetas lauke. Rūsio nėra, bulves laikėm tvarte.\n\nSklypas 17 arų, matavimai preliminarūs. Yra tvartukas ir senas sodas. Paveldėjimo dokumentai sutvarkyti, esame trys savininkai, visi sutinka parduoti.\n\nKaina 8 900 eur. Iki Rokiškio 15 km, traukinių stotis miestelyje.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 8900,
+   "plotas": 68,
+   "kambariai": 3,
+   "aukstu": 1,
+   "metai": 1957,
+   "sienos": "medinis",
+   "sildymas": "kietas",
+   "bukle": "kapitalinis",
+   "vieta": "Rokiškio r.",
+   "sklypas": 17,
+   "vandentiekis": "sulinys",
+   "matavimai": "preliminarus",
+   "rusys": "ne"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u07",
+  "tekstas": "Šiuolaikiškas namas Raudondvaryje, Kauno r. – NAUJA KAINA 289 000 € (buvo 305 000 €)\n\nPristatome 2021 m. statybos dviejų aukštų namą šeimai, kuri nori gyventi netoli miesto, bet be miesto triukšmo.\n\nBendras plotas 158,3 kv. m (1 826 €/kv. m), 5 kambariai: svetainė, darbo kambarys ir trys miegamieji. Garažas vienam automobiliui, 24 kv. m. Sienos – keraminiai blokeliai, fasadas klinkeris ir tinkas. Energinė klasė A+. Šilumos siurblys oras–vanduo, visur grindinis šildymas, rekuperacija.\n\nVandens gręžinys su filtrais, buitinių nuotekų valymo įrenginiai. Sklypas 10,2 a, kadastriniai matavimai atlikti, tvora iš trijų pusių.\n\nNamas tvarkingas, pilnai įrengtas, parduodamas su virtuvės baldais ir technika. Kelias iki namo bendras, žvyruotas: kartu su namu parduodama ir 1/9 kelio sklypo.\n\nIki Kauno pilies 9 km. Konsultuojame dėl paskolos nemokamai.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 289000,
+   "plotas": 158.3,
+   "kambariai": 5,
+   "aukstu": 2,
+   "metai": 2021,
+   "sienos": "murinis",
+   "sildymas": "siurblys",
+   "klase": "A+",
+   "bukle": "tvarkingas",
+   "vieta": "Kauno r.",
+   "sklypas": 10.2,
+   "vandentiekis": "grezinys",
+   "nuotekos": "valymo",
+   "matavimai": "kadastriniai",
+   "kelias": "bendras"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u08",
+  "tekstas": "Vilnius, Pavilnys. Parduodama gyvenamojo namo dalis (1/2) su atskiru įėjimu\n\nPasiūlymas ieškantiems nuosavo kiemo už buto kainą. Mums priklausanti dalis – 53,6 kv. m: 2 kambariai, virtuvė, prieškambaris, dušas su WC. Namas medinis, pastatytas 1948 m., apkaltas lentelėmis. Name nėra rūsio, virš mūsų pusės – neįrengta pastogė.\n\nŠildymas dujinis (katilas 2019 m.), vanduo miesto. Nuotekos bėga į išgriebimo duobę, miesto kanalizacijos kol kas nėra. Sklypo dalis 3,9 a, naudojimosi tvarka nustatyta. Mūsų pusė tvarkinga, gyvename patys.\n\nKaina: 94 500 €\nIki Belmonto 2 km, traukiniu į centrą 9 min.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 94500,
+   "plotas": 53.6,
+   "kambariai": 2,
+   "metai": 1948,
+   "sienos": "medinis",
+   "sildymas": "dujos",
+   "bukle": "tvarkingas",
+   "vieta": "Vilnius",
+   "sklypas": 3.9,
+   "dalis": "1/2",
+   "vandentiekis": "miesto",
+   "nuotekos": "septikas",
+   "rusys": "ne"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u09",
+  "tekstas": "Parduodam sodą su nameliu Kauno raj., prie Zapyškio, 5,5 aro 🌿\n\nNamelis karkasinis, statytas 1990 m., du aukštai, 46 m2: apačioj virtuvėlė su kambariu, viršuj miegamasis, tai išeina 2 kambariai. Apšiltintas 2018 m., gyvenam nuo balandžio iki lapkričio, bet kaimynai gyvena ir žiemą. Šildomės elektriniais konvektoriais, malkų nereikia.\nVanduo iš bendrijos gręžinio, tiekiamas ištisus metus. Nuotekos į sandarią 3 kubų talpą, išsiurbiam porą kartų per sezoną.\nViskas tvarkinga, atvažiuoji ir gyveni. Paliekam žoliapjovę, lauko baldus, šiltnamį.\nSklypas nuosavas, kadastriniai matavimai yra.\n\nKaina 44 900 €. Bendrijos mokestis 45 € metams. Iki Nemuno 600 m. 🚗 iki Kauno 20 min.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 44900,
+   "plotas": 46,
+   "kambariai": 2,
+   "aukstu": 2,
+   "metai": 1990,
+   "sienos": "karkasinis",
+   "sildymas": "elektra",
+   "bukle": "tvarkingas",
+   "vieta": "Kauno r.",
+   "sklypas": 5.5,
+   "vandentiekis": "grezinys",
+   "nuotekos": "septikas",
+   "matavimai": "kadastriniai"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u10",
+  "tekstas": "Elektrėnai, 4 kamb. butas, 78,2 kv.m., 1/5 a.\n\nBlok. namas, 1977 m., šild. centrinis (šiluma čia pigi, pasidomėkit). Du balkonai, vonia ir wc atskirai, virt. 8,4 kv.m. Langai pakeisti, išskyrus vieną. Butui reikia remonto, todėl ir kaina atitinkama – 82 000 €.\nPirmas aukštas nėra žemas, po langais gėlynas. Tiks ir biurui ar kabinetui.\nŠalia marios, mokykla, poliklinika. Skolų nėra. Tel. 8 6xx xxxxx",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 82000,
+   "plotas": 78.2,
+   "kambariai": 4,
+   "aukstas": 1,
+   "aukstu": 5,
+   "metai": 1977,
+   "sienos": "blokinis",
+   "sildymas": "centrinis",
+   "vieta": "Elektrėnai"
+  },
+  "neaisku": [
+   "bukle"
+  ]
+ },
+ {
+  "id": "u11",
+  "tekstas": "NERINGA, NIDA 🌊 2 KAMBARIŲ BUTAS 350 M NUO MARIŲ\n\nKaina: 295 000 Eur (7 041 Eur/kv. m)\n\nRetas pasiūlymas Nidos centre: pirmo aukšto butas dviejų aukštų mūriniame name, statytame 1979 metais. Plotas 41,9 kv. m, svetainė su virtuvės zona ir atskiras miegamasis. Balkono nėra, tačiau yra išėjimas į 10 kv. m medinę terasą.\n\n2024 m. butas suremontuotas iš pagrindų ir po remonto dar nebuvo nuomojamas: nauja elektra, santechnika, langai, baldai pagal užsakymą. Šildymas elektrinis, grindinis, valdomas telefonu.\n\nVasarą tokie butai nuomojami po 130–160 Eur už naktį. Iki jūros 1,9 km pušynu. Parduoda agentūra, komisinių pirkėjas nemoka.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 295000,
+   "plotas": 41.9,
+   "kambariai": 2,
+   "aukstas": 1,
+   "aukstu": 2,
+   "metai": 1979,
+   "sienos": "murinis",
+   "sildymas": "elektra",
+   "bukle": "naujas",
+   "vieta": "Neringa"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u12",
+  "tekstas": "3 kambarių butas Kretingoje, Vytauto g.\n\nKaina: 76 500 €\nPlotas: 62,4 m²\nKambariai: 3\nAukštas: 2 iš 4\nMetai: 1962\nPastatas: mūrinis\nŠildymas: centrinis\nĮrengimas: įrengtas\n\nParduodamas šiltas butas miesto centre. Namas statytas 1967 metais, sienos storos, vasarą vėsu. Kambariai 19, 12 ir 9 m², vienas pereinamas. Grindys medinės, šlifuotos 2020 m. Rūsyje 4 m² sandėliukas. Traukinių stotis 900 m, iki Palangos 12 km. Kaina galutinė, nesiderinama.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 76500,
+   "plotas": 62.4,
+   "kambariai": 3,
+   "aukstas": 2,
+   "aukstu": 4,
+   "sienos": "murinis",
+   "sildymas": "centrinis",
+   "bukle": "tvarkingas",
+   "vieta": "Kretinga"
+  },
+  "neaisku": [
+   "metai"
+  ]
+ },
+ {
+  "id": "u13",
+  "tekstas": "Kaunas, Eiguliai, Šiaurės pr. Pagal dokumentus 4 kambarių butas, faktiškai dabar 3 – siena tarp virtuvės ir vieno kambario išgriauta, gavosi didelė 27 kv.m erdvė.\n\nBendras plotas 74,05 kv.m, 6 aukštas, name 9 aukštai, liftas vienas, bet naujas. Blokinis namas, 1984 m. Centrinis šildymas, namas nerenovuotas ir artimiausiu metu renovuoti nesiruošia.\nButas tvarkingas, įrengtas 2015 m., lodžija įstiklinta.\n\nKaina 121 000 Eur, t. y. 1 634 Eur už kvadratą. Rajone tokie siūlomi po 1 750. Garažas už namo (18 kv.m) parduodamas atskirai, 14 000 Eur.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 121000,
+   "plotas": 74.05,
+   "aukstas": 6,
+   "aukstu": 9,
+   "metai": 1984,
+   "sienos": "blokinis",
+   "sildymas": "centrinis",
+   "bukle": "tvarkingas",
+   "vieta": "Kaunas",
+   "renovuotas": "ne"
+  },
+  "neaisku": [
+   "kambariai"
+  ]
+ },
+ {
+  "id": "u14",
+  "tekstas": "Sodo namas, Vilniaus r. sav., Avižienių sen.\n\nKaina\n118 000 €\nPlotas\n83,9 m²\nSklypo plotas\n6,47 a\nKambarių sk.\n4\nAukštų sk.\n2\nMetai\n1986\nNamo tipas\nSodo namas\nPastato tipas\nMūrinis\nŠildymas\nKietu kuru\nVanduo\nGręžinys\nNuotekos\nVietinė kanalizacija\nĮrengimas\nĮrengtas\nYpatybės\nAtlikti preliminarūs matavimai\nTerasa\nŠiltnamis\n\nAprašymas\nNamas pritaikytas gyventi visus metus. Naujas granulinis katilas, papildymas kartą per 4 dienas. 2021 m. įrengti biologiniai nuotekų valymo įrenginiai, naujas ir 60 m gręžinys. Namas be rūsio. Sodų bendrijoje dauguma gyvena nuolat, žiemą kelias valomas. Iki Vilniaus ribos 5 km.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 118000,
+   "plotas": 83.9,
+   "kambariai": 4,
+   "aukstu": 2,
+   "metai": 1986,
+   "sienos": "murinis",
+   "sildymas": "kietas",
+   "bukle": "tvarkingas",
+   "vieta": "Vilniaus r.",
+   "sklypas": 6.47,
+   "vandentiekis": "grezinys",
+   "nuotekos": "valymo",
+   "matavimai": "preliminarus",
+   "rusys": "ne"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u15",
+  "tekstas": "Dviejų lygių butas Marijampolėje 🏡\n\nIeškantiems namo erdvės, bet nenorintiems pjauti žolės! Parduodamas 4 kambarių, 96,8 kv. m butas per du aukštus: ketvirtą ir penktą (name iš viso 5 aukštai). Apačioje svetainė, virtuvė ir WC, viršuje 3 miegamieji ir vonia.\n\nMūrinis namas, 1998 m. statybos. Autonominis dujinis šildymas, per žiemą vidutiniškai 75 €/mėn. Lifto nėra. Butas tvarkingas, viršutinis lygis atnaujintas 2020 m.\n\nKaina 109 000 €\nTarpininkavimo mokestį sumoka pardavėjas. Galimas keitimas į mažesnį butą.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 109000,
+   "plotas": 96.8,
+   "kambariai": 4,
+   "aukstu": 5,
+   "metai": 1998,
+   "sienos": "murinis",
+   "sildymas": "dujos",
+   "bukle": "tvarkingas",
+   "vieta": "Marijampolė"
+  },
+  "neaisku": [
+   "aukstas"
+  ]
+ },
+ {
+  "id": "u16",
+  "tekstas": "PARDUODAMAS NAMAS RADVILIŠKYJE\n\nDviejų aukštų baltų silikatinių plytų namas, 1983 m., 152 kv.m., 5 kambariai, du balkonai. Rūsys po puse namo, ten katilinė ir dirbtuvės.\nŠildymas dujomis nuo 2017 m. Senas kieto kuro katilas irgi stovi, paliktas dėl visa ko, nuo tada nekūrenom nei karto.\nVandentiekis miesto, kanalizacija miesto. Šulinys kieme – tik laistymui.\nSklypas 8 arai. Mūrinis garažas atskirai, šiltnamis, 6 obelys, 2 slyvos.\nRemontas vidutinis reikalingas: vonia ir elektra dar senos, kambariai pagyvenę, stogas ir langai pakeisti.\nKaina 71.000 Eur.\nName šiuo metu nieks negyvena, raktai pas mane, parodyt galiu bet kada.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 71000,
+   "plotas": 152,
+   "kambariai": 5,
+   "aukstu": 2,
+   "metai": 1983,
+   "sienos": "murinis",
+   "sildymas": "dujos",
+   "bukle": "vidutinis",
+   "vieta": "Radviliškis",
+   "sklypas": 8,
+   "vandentiekis": "miesto",
+   "nuotekos": "miesto",
+   "rusys": "taip"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u17",
+  "tekstas": "KOTEDŽAI GARGŽDUOSE, KLAIPĖDOS R. – LIKO 2\n\nVisi kotedžai vienodo dydžio: 94,6 kv. m, 2 aukštai, 4 kambariai. Skiriasi tik vieta bloke ir kaina:\n• vidinis – 178 500 €\n• kampinis – 186 000 €\n\nStatyba baigta 2026 m., energinė klasė A++, mūras iš silikatinių blokelių, šildymas – oras-vanduo šilumos siurblys. Miesto vandentiekis ir miesto nuotekos, įvadai sumokėti. Prie kiekvieno kotedžo 2,2 a sklypas ir dvi vietos automobiliams.\n\nParduodama su daline apdaila. Pilna apdaila pagal pasirinktą paketą – nuo 420 €/kv. m. Rūsio nėra, yra 6 kv. m lauko sandėliukas.\n\n📞 Skambinkite vystytojui tiesiogiai. Kainos nurodytos su PVM.",
+  "laukai": {
+   "tipas": "namas",
+   "plotas": 94.6,
+   "kambariai": 4,
+   "aukstu": 2,
+   "metai": 2026,
+   "sienos": "murinis",
+   "sildymas": "siurblys",
+   "klase": "A++",
+   "bukle": "daline",
+   "vieta": "Klaipėdos r.",
+   "sklypas": 2.2,
+   "vandentiekis": "miesto",
+   "nuotekos": "miesto",
+   "rusys": "ne"
+  },
+  "neaisku": [
+   "kaina"
+  ]
+ },
+ {
+  "id": "u18",
+  "tekstas": "Sodyba prie ežero, Zarasų r.\n\nKaina 240 000 Eur\nŽemė 1,08 ha, 70 m ežero pakrantės\nPagrindinis namas 134 kv. m, rąstinis, pastatytas 2012 m., du aukštai, 5 kambariai\n\nAukštaitiško stiliaus sodyba, kurioje galima ir gyventi, ir priimti svečius. Namas šildomas geoterminiu šilumos siurbliu, svetainėje – židinys jaukumui. Vanduo iš 42 m gręžinio, nuotekas tvarko biologinis valymo įrenginys. Pastatai tvarkingi, kasmet prižiūrimi.\n\nDar yra pirtis su terasa virš vandens (38 kv. m), pavėsinė 20 žmonių ir malkinė. Sklypas suformuotas atlikus kadastrinius matavimus. Paskutiniai 300 m iki sodybos – per kaimyninį sklypą, kelio servitutas įregistruotas.\n\nZarasai – 11 km, Vilnius – 150 km. Atskirai galima įsigyti valtį ir vandens dviratį. Kaina dėl greito sandorio nebus mažinama.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 240000,
+   "plotas": 134,
+   "kambariai": 5,
+   "aukstu": 2,
+   "metai": 2012,
+   "sienos": "medinis",
+   "sildymas": "siurblys",
+   "bukle": "tvarkingas",
+   "vieta": "Zarasų r.",
+   "sklypas": 108,
+   "vandentiekis": "grezinys",
+   "nuotekos": "valymo",
+   "matavimai": "kadastriniai",
+   "kelias": "servitutas"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u19",
+  "tekstas": "Parduodu namą Utenoje, Krašuonos pusėje\n\n- plytinis, 1969 m.\n- pusantro aukšto (viršus su nuožulniom lubom)\n- bendras plotas 142 m2, gyvenamasis 96 m2\n- 5 kamb., virtuvė 11 m2\n- granulinis katilas nuo 2022 m., 4 tonos per žiemą\n- vanduo ir nuotekos miesto\n- rūsys po visu namu, sausas\n- sklypas 7,8 a\n- langai pakeisti, stogas šiferinis, dar geras\n\nVidų reikėtų atsinaujinti, bet rimtų darbų nėra – užtenka kosmetinio remonto.\nPrašau 93 tūkst. €, protingos derybos galimos apžiūros metu. Agentūroms: ačiū, ne.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 93000,
+   "plotas": 142,
+   "kambariai": 5,
+   "metai": 1969,
+   "sienos": "murinis",
+   "sildymas": "kietas",
+   "bukle": "kosmetinis",
+   "vieta": "Utena",
+   "sklypas": 7.8,
+   "vandentiekis": "miesto",
+   "nuotekos": "miesto",
+   "rusys": "taip"
+  },
+  "neaisku": [
+   "aukstu"
+  ]
+ },
+ {
+  "id": "u20",
+  "tekstas": "Sveiki 👋 parduodam 3k buta Druskininkuose, 62.5 kv, 3 aukstas is 9 (liftas yra)\nNamas blokinis, 1991 m statybos, c. sildymas. Butas tvarkingas, vaiku kambarys perdazytas siemet, virtuve 2018m.\nIs balkono matosi pusynas 🌲, iki Nemuno 10 min su vezimeliu\nKaina 72 000 eur. jei susitarsim iki Nauju metu nuleisiu iki 70 000\nNera skolu, nera arestu, 2 savininkai. Vieta masinai kieme dazniausiai randam\nSiulyt kreditu ir vertinimu nereikia",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 72000,
+   "plotas": 62.5,
+   "kambariai": 3,
+   "aukstas": 3,
+   "aukstu": 9,
+   "metai": 1991,
+   "sienos": "blokinis",
+   "sildymas": "centrinis",
+   "bukle": "tvarkingas",
+   "vieta": "Druskininkai"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u21",
+  "tekstas": "Birštonas | 2 kambarių butas kurorto širdyje | 142 000 €\n\nObjektas: butas\nBendras plotas: 56,3 kv. m\nAukštas / aukštų skaičius: 2 / 3\nStatybos metai: 2008\nKonstrukcija: mūras\nEnerginio naudingumo klasė: B\nŠildymo sistema: geoterminė, bendra visam namui\nBūklė: tvarkingas, įrengtas\n\nButas pasiekiamas ir pėsčiomis, ir dviračiu: Nemuno krantinė už 400 m, mineralinio vandens biuvetė už 600 m. Name 9 butai, kaimynai dažniausiai atvyksta savaitgaliais. Mokesčiai už bendrą priežiūrą 28 €/mėn.\nUž 9 000 € papildomai galima įsigyti garažo vietą cokoliniame aukšte.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 142000,
+   "plotas": 56.3,
+   "kambariai": 2,
+   "aukstas": 2,
+   "aukstu": 3,
+   "metai": 2008,
+   "sienos": "murinis",
+   "sildymas": "siurblys",
+   "klase": "B",
+   "bukle": "tvarkingas",
+   "vieta": "Birštonas"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u22",
+  "tekstas": "2 k. butas Šilutėje, Lietuvininkų g., 44 kv.m, 1/3 a., mūr. n., 1956 m.\n\nIndividualus dujinis šildymas (katilas 2011 m.). Lubos 2,9 m. Be balkono. Namas nerenovuotas. Butas neremontuotas kokius 30 metų, būtinas kapitalinis remontas – grindys, elektra, vamzdžiai. Pusė langų mediniai.\nPriklauso malkinė kieme.\n29 500 Eur (670 Eur/kv.m). Kaina sumažinta, buvo 34 000 Eur.\nButas laisvas, neįkeistas. Mokėjimas gali būti ir dalimis per 3 mėn.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 29500,
+   "plotas": 44,
+   "kambariai": 2,
+   "aukstas": 1,
+   "aukstu": 3,
+   "metai": 1956,
+   "sienos": "murinis",
+   "sildymas": "dujos",
+   "bukle": "kapitalinis",
+   "vieta": "Šilutė",
+   "renovuotas": "ne"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u23",
+  "tekstas": "Namas Kaune, Panemunėje\n\n245 000 €\n1 234 €/m²\n\nPlotas\n198,6 m²\nSklypo plotas\n7,14 a\nKambarių sk.\n6\nAukštų sk.\n2\nMetai\n1974 statyba, 2018 rekonstrukcija\nNamo tipas\nNamas\nPastato tipas\nMūrinis\nŠildymas\nDujinis\nVanduo\nMiesto vandentiekis\nNuotekos\nMiesto kanalizacija\nPastato energijos suvartojimo klasė\nC\nĮrengimas\nĮrengtas\nPapildomos patalpos\nGaražas\nRūsys\nArtimiausias vandens telkinys\nUpė\n\nRekonstrukcijos metu apšiltintos sienos ir stogas, pakeisti visi langai, elektra, įrengta 16 m² terasa. Po visu namu – rūsys (71 m², į bendrą plotą neįskaičiuotas). Iki Panemunės šilo paplūdimio 1,2 km. Skelbimas atnaujintas prieš 3 d.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 245000,
+   "plotas": 198.6,
+   "kambariai": 6,
+   "aukstu": 2,
+   "metai": 1974,
+   "sienos": "murinis",
+   "sildymas": "dujos",
+   "klase": "C",
+   "bukle": "tvarkingas",
+   "vieta": "Kaunas",
+   "sklypas": 7.14,
+   "vandentiekis": "miesto",
+   "nuotekos": "miesto",
+   "rusys": "taip"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u24",
+  "tekstas": "Parduodame savo kotedžą Bendoriuose (Vilniaus r.), nes persikeliam į užsienį ✈️\n\nStatytas 2023 m., įsikėlėm 2024 pavasarį, taigi viskas nauja ir dar su garantijom. 101,4 kv.m, du aukštai, 4 kambariai, 2 vonios, A++ klasė. Sienos blokelių, šilumos siurblys oras-vanduo + kondicionierius svetainėje. Elektra už visus metus ~900 €, į tai įeina ir šildymas.\n\nVanduo ir nuotekos centralizuoti, miesto tinklai. Kiemelis 2,45 a, terasa, veja, automatinis robotas lieka 🤖\nPrivažiavimas iki kvartalo per servitutą, asfaltas.\nDarželis privatus už 300 m, valstybinis už 2 km.\n\nKaina 229 000 €. Paskola yra, bankas informuotas. Baldai derinami atskirai, virtuvė įskaičiuota.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 229000,
+   "plotas": 101.4,
+   "kambariai": 4,
+   "aukstu": 2,
+   "metai": 2023,
+   "sienos": "murinis",
+   "sildymas": "siurblys",
+   "klase": "A++",
+   "bukle": "naujas",
+   "vieta": "Vilniaus r.",
+   "sklypas": 2.45,
+   "vandentiekis": "miesto",
+   "nuotekos": "miesto",
+   "kelias": "servitutas"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u25",
+  "tekstas": "Parduodama sodyba Lazdijų rajone, netoli Veisiejų.\n\nNamas medinis, statytas 1949 metais, vieno aukšto, 82 kvadratiniai metrai, 3 kambariai, virtuvė, veranda. Namas tvarkingas, gyvenu jame pats, bet sveikata nebeleidžia prižiūrėti ūkio. Šildau malkomis, yra krosnis ir pečius, malkų paliksiu 8 kubus. Vanduo iš šulinio, įvestas į namą su siurbliu. Nuotekos į septiką.\nRūsys po virtuve, geras, neužšąla.\n\nŽemės iš viso 2,3 ha, iš jų 40 arų sodybos vieta, o likusi pieva ir miškelis. Parduodu viską kartu, atskirai nedalinsiu. Yra tvartas, daržinė, bitynas – 12 avilių (dėl bičių tartis atskirai).\n\nPrašau 56 000 eurų. Iki ežero 1,5 kilometro. Autobusas važiuoja du kartus per savaitę.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 56000,
+   "plotas": 82,
+   "kambariai": 3,
+   "aukstu": 1,
+   "metai": 1949,
+   "sienos": "medinis",
+   "sildymas": "kietas",
+   "bukle": "tvarkingas",
+   "vieta": "Lazdijų r.",
+   "sklypas": 230,
+   "vandentiekis": "sulinys",
+   "nuotekos": "septikas",
+   "rusys": "taip"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u26",
+  "tekstas": "parduodama puse namo Joniskyje, paveldejom is tetos, patys gyvenam Vilniuje todel mums nereikalinga\n\nmusu puseje 2 kambariai, virtuve, viso 49.7 kv m. namas murinis, statytas pries kara ar iskart po karo, tiksliai nezinom, dokumentuose neranda. sildymas kietu kuru, vanduo miesto atvestas i virtuve, kanalizacija i duobe\nreikia kapitalinio remonto, langai seni, grindys vietom iluze\nzemes 5 arai musu daliai, uzaugus dziungle :D\nkitoj pusej gyvena tvarkingas zmogus, isejimai atskiri\n\nkaina 9500 eur, uz tiek ir atiduodam, nesiderim. dokumentai pas notara paruosti, matavimai kadastriniai yra",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 9500,
+   "plotas": 49.7,
+   "kambariai": 2,
+   "sienos": "murinis",
+   "sildymas": "kietas",
+   "bukle": "kapitalinis",
+   "vieta": "Joniškis",
+   "sklypas": 5,
+   "dalis": "1/2",
+   "vandentiekis": "miesto",
+   "nuotekos": "septikas",
+   "matavimai": "kadastriniai"
+  },
+  "neaisku": [
+   "metai"
+  ]
+ },
+ {
+  "id": "u27",
+  "tekstas": "LOFTAS NAUJAMIESTYJE, VILNIUJE ✨\n\nVieno kambario butas-loftas buvusiame fabrike. Mūrinis pastatas statytas 1961 m., o 2019 m. pertvarkytas į gyvenamąsias patalpas. Trečias aukštas iš keturių.\n\nPlotas 38,5 kv. m + 14 kv. m antresolė miegui (į bendrą plotą neįeina). Lubos 4,6 m, industriniai langai, atviras mūras. Centrinis šildymas, B energinė klasė.\n\nĮrengtas ir tvarkingas, šiuo metu išnuomotas už 620 €/mėn., sutartis iki 2027 m. kovo.\n\nKaina 134 900 €\n~3 504 €/kv. m\nKieme nemokama vieta vienam automobiliui. Gyvūnai leidžiami. Raštu atsakau greičiausiai 💬",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 134900,
+   "plotas": 38.5,
+   "kambariai": 1,
+   "aukstas": 3,
+   "aukstu": 4,
+   "metai": 1961,
+   "sienos": "murinis",
+   "sildymas": "centrinis",
+   "klase": "B",
+   "bukle": "tvarkingas",
+   "vieta": "Vilnius"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u28",
+  "tekstas": "Šiaulių r., Kuršėnai. Parduodamas trijų kambarių butas renovuotame name\n\nKodėl verta apžiūrėti?\n1. Namas 2022 m. visiškai renovuotas, pasiekta B klasė, sąskaitos už šildymą perpus mažesnės nei anksčiau.\n2. Patogus antras aukštas penkiaaukščiame name.\n3. Geras išplanavimas: 68,15 kv. m, kambariai 18, 15 ir 10 kv. m, nė vienas nepereinamas.\n\nNamas mūrinis, 1987 m. statybos, šildymas centrinis. Bute gyventa, matosi: reikės kosmetinio remonto, ypač vonioje ir koridoriuje. Už namo renovaciją mokama kas mėnesį, likutį pirkėjui paskaičiuosime.\n\nKaina 52 000 € (763 €/kv. m). Pirminė kaina – 57 500 €, taigi nuolaida jau pritaikyta.\n\nVentos upė 10 min. pėsčiomis, prekybos centras kitapus gatvės. Dėl apžiūros skambinkite arba rašykite, derinsimės prie jūsų laiko.",
+  "laukai": {
+   "tipas": "butas",
+   "kaina": 52000,
+   "plotas": 68.15,
+   "kambariai": 3,
+   "aukstas": 2,
+   "aukstu": 5,
+   "metai": 1987,
+   "sienos": "murinis",
+   "sildymas": "centrinis",
+   "klase": "B",
+   "bukle": "kosmetinis",
+   "vieta": "Šiaulių r.",
+   "renovuotas": "taip"
+  },
+  "neaisku": []
+ },
+ {
+  "id": "u29",
+  "tekstas": "Naujas karkasinis namas Alytaus r., Alovėje\n\n126 500 Eur, PVM neskaičiuojamas, parduoda fizinis asmuo\n\nNamas vieno aukšto, 98,7 kv.m, 4 kambariai. Statyba baigta 2025 m., 100 proc. baigtumas, A+ klasė (sertifikatas yra). Parduodamas su daline apdaila: sienos gipso kartonas, glaistyta, grindys išbetonuotos, elektra išvedžiota. Šildymas elektrinis – šildomos grindys, kamino name nėra. Ant stogo galima dėtis saulės elektrinę, įvadas 13 kW.\nVandens gręžinys 35 m, kanalizacija vietinė.\nSklypas 11 a, kampinis, kadastriniai matavimai. Privažiavimas – valstybinis žvyrkelis.\n\nIki Alytaus 12 km. Statiau sau, bet pasikeitė planai. Meistrą apdailai galiu rekomenduoti, preliminari jo sąmata 24 000 Eur.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 126500,
+   "plotas": 98.7,
+   "kambariai": 4,
+   "aukstu": 1,
+   "metai": 2025,
+   "sienos": "karkasinis",
+   "sildymas": "elektra",
+   "klase": "A+",
+   "bukle": "daline",
+   "vieta": "Alytaus r.",
+   "sklypas": 11,
+   "vandentiekis": "grezinys",
+   "matavimai": "kadastriniai"
+  },
+  "neaisku": [
+   "nuotekos"
+  ]
+ },
+ {
+  "id": "u30",
+  "tekstas": "Kėdainiai, gyvenamasis namas, arti centro\n132 000 € → 126 000 €\n\nŠeima išaugo iš šio namo ir ieško naujų jo šeimininkų. Dviejų aukštų mūrinis namas, statytas 1992 m., bendras plotas 164,9 kv. m (naudingas 131,2 kv. m). Šeši kambariai, du vonios kambariai, 3 metų senumo virtuvė.\n\nKas svarbu:\n✅ dujinis šildymas, naujas kondensacinis katilas\n✅ miesto vanduo ir kanalizacija; laistymui yra atskiras 12 m gręžinys\n✅ rūsio nėra, tačiau yra 30 kv. m garažas su sandėliu\n✅ sklypas 0,0934 ha, kadastriniai matavimai\n❌ fasadas nešiltintas, energinė klasė E\n\nNamas tvarkingas, gyvenama. Darželis 200 m, „Via Baltica“ 7 km, Kaunas 50 km.\n\nTai jau antras kainos sumažinimas, trečio nebus.",
+  "laukai": {
+   "tipas": "namas",
+   "kaina": 126000,
+   "plotas": 164.9,
+   "kambariai": 6,
+   "aukstu": 2,
+   "metai": 1992,
+   "sienos": "murinis",
+   "sildymas": "dujos",
+   "klase": "E",
+   "bukle": "tvarkingas",
+   "vieta": "Kėdainiai",
+   "sklypas": 9.34,
+   "vandentiekis": "miesto",
+   "nuotekos": "miesto",
+   "matavimai": "kadastriniai",
+   "rusys": "ne"
+  },
+  "neaisku": []
+ }
+]
