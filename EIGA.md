@@ -1,6 +1,6 @@
 # EIGA
 
-Atnaujinta: 2026-12-28, 16:05 (Vilnius)
+Atnaujinta: 2026-12-28, 15:55 (Vilnius)
 
 ## Veikia ir patikrinta
 | Vadovo užduotis | Būsena | Kaip tikrinta |

@@ -27,7 +27,16 @@ export const pora = async (p, n) => {
   }
 };
 
+/** Meistro kelias: 1 – pildoma apžiūra, 2 – ataskaita klientui. */
+const meistro = async (p, kiek) => {
+  await p.getByLabel('Namas', { exact: true }).check(); await p.getByLabel('Adresas').fill('Bandymų k., Kauno r.'); await p.getByLabel('Jūsų vardas').fill('Bandomasis meistras'); await p.click('text=Pradėti apžiūrą'); await p.locator('.m-eil .ats.b').first().click(); await p.getByLabel('Pastaba').fill('Plyšys apie 3 mm');
+  if (kiek > 1) { await p.click('.m-baigti'); await p.getByLabel('Jūsų išvada').fill('Pirmiausia sutvarkyti plyšį.'); }
+};
+
 export const EKRANAI = {
+  meistras: ['#/meistras', false], meistras1: ['#/meistras', false, (p) => meistro(p, 1)], meistras2: ['#/meistras', false, (p) => meistro(p, 2)],
+  kitam: ['#/b/ID/kitam', true, async (p) => { await p.fill('textarea', '1 gerai, 2 blogai dėmė kampe, 3 nemačiau'); }], vedlysK: ['#/b/ID/vedlys/visi/langai', true, async (p) => p.click('.kambarys'), 'langas'], vedlysM: ['#/b/ID/vedlys/visi/langai', true, async (p) => { await p.locator('.savininkas >> text=Taip').click(); await p.getByLabel('Kelintais metais').fill('2012'); }, 'langas'],
+  prielaidos: ['#/b/ID/kaina', true, async (p) => p.click('text=Kiek čia mūsų prielaidų')], saltiniai: ['#/b/ID/apziura', true, async (p) => { await p.click('text=Ką jau keitė savininkas'); await p.click('text=Iš kur šie patarimai'); }],
   tuscia: ['#/', false], bustai: ['#/'], naujas: ['#/naujas', false, async (p) => p.fill('textarea', 'Skubiai parduodamas 2 kambarių butas Kaune, Eiguliuose. 51,3 m², 3/5 a., blokinis namas, statytas 1978 m. Šildymas: centrinis. Energinė klasė E. Reikalingas kosmetinis remontas. Kaina 89 000 €, derinama.')],
   duomenys: ['#/b/ID/duomenys'], kaina: ['#/b/ID/kaina'], paaiskinimas: ['#/b/ID/kaina', true, async (p) => p.click('.didelis'), 'langas'], greitai1: ['#/greitai', false, async (p) => { await p.getByLabel('Kaina').fill('89'); await p.getByLabel('Plotas').fill('51'); }, 'langas'], paaiskinimas2: ['#/b/ID/kaina', true, async (p) => p.click('text=Šildymas per 10 metų'), 'langas'],
   greitai: ['#/greitai', false, async (p) => { await p.getByLabel('Kaina').fill('89'); await p.getByLabel('Plotas').fill('51'); await p.getByLabel('1960–1992').check(); await p.getByLabel('Kosmetinis').check(); }],
