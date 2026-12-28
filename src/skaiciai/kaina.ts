@@ -373,9 +373,9 @@ const MIESTO_SILUMA: Record<string, string> = { Vilnius: 'siluma_vilnius', Kauna
 export function silumosKaina(b: Bustas, ik: Ikainiai): { v: Intervalas; ids: string[]; pav: string } {
   const g = (en: string, naud: string | null, pav: string) => {
     const k = ik[en];
-    if (!naud) return { v: { nuo: k.nuo / 100, iki: k.iki / 100 }, ids: [en], pav };
+    if (!naud) return { v: { nuo: k.nuo / 100, iki: k.iki / 100 }, ids: [k.id ?? en], pav };
     const n = ik[naud];
-    return { v: { nuo: k.nuo / 100 / n.iki, iki: k.iki / 100 / n.nuo }, ids: [en, naud], pav };
+    return { v: { nuo: k.nuo / 100 / n.iki, iki: k.iki / 100 / n.nuo }, ids: [k.id ?? en, naud], pav };
   };
   const m = miestas(b.vieta), centr = m ? MIESTO_SILUMA[m] : 'siluma_salis', kur = m ?? 'šalies vidurkis';
   switch (b.sildymas) {

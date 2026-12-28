@@ -7,7 +7,7 @@ import { nuomosEilute, nuomosPalyginimas, skirtumoEilute } from '../skaiciai/nuo
 import { siaurinimai } from '../skaiciai/siaurina';
 import { neaiskumai } from '../skaiciai/palyginimas';
 import type { Suvestine } from '../skaiciai/viskas';
-import { reikiaSpecialisto } from '../ekranai/Derybos';
+import { reikiaSpecialisto, tikslintini } from '../ekranai/Derybos';
 import { siaures } from '../ekranai/Siaurinti';
 import { nuomosIsvada, MAKS } from '../ekranai/Nuoma';
 import { BUKLE, KELIAS, KLASE, MATAVIMAI, NUOTEKOS, TAIP, VANDUO, pavad, SIENOS, SILDYMAS, trumpai, vardas } from '../ui/zodynas';
@@ -82,7 +82,8 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     const d = s.siulyti, stop = reikiaSpecialisto(d); sk('Kiek siūlyti');
     if (stop.length) a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: 'Kainos dar nesiūlykite' }, { t: 'svarbu', tekstas: `Pirma specialistas, tada kaina: ${stop.map((x) => x.tekstas.toLowerCase()).join(', ')}. Kol jis neapžiūrėjo, tikros sumos niekas nežino.` });
     d.argumentai.forEach((x) => x.verte && x.ikainiai.forEach((i) => panaudoti.add(i)));
-    if (!stop.length) a.push(d.pasiulymas ? { t: 'didelis', pav: 'Prašoma kaina be rastų trūkumų taisymo', tekstas: intervalas(d.pasiulymas) } : { t: 'pastraipa', tekstas: 'Pagrindo nuolaidai nėra: apžiūroje nepažymėta trūkumų su žinoma kaina.' });
+    if (!stop.length) a.push(d.pasiulymas ? { t: 'didelis', pav: 'Prašoma kaina be rastų trūkumų taisymo', tekstas: intervalas(d.pasiulymas) } : { t: 'pastraipa', tekstas: tikslintini(d).length ? 'Kol kas be sumos: radinių apimtis dar neaiški.' : 'Pagrindo nuolaidai nėra: apžiūroje nepažymėta trūkumų su žinoma kaina.' });
+    if (tikslintini(d).length) a.push({ t: 'pastraipa', tekstas: `Dar patikslinti, ar smulkmena, ar keisti viską: ${tikslintini(d).map((p) => p.radinys.toLowerCase()).join(', ')}. Į sumą neįeina.` });
     if (stop.length && d.pasiulymas) a.push({ t: 'pastraipa', tekstas: 'Kitų rastų trūkumų taisymas. Tai dar ne pasiūlymas: brangiausio dalyko šioje sumoje nėra.' });
     if (d.pasiulymas) a.push({ t: 'lentele', antraste: ['Argumentas, eurais', 'palankiai', 'blogai'], eil: d.argumentai.filter((x) => x.verte).map((x) => [x.tekstas, skaicius(apvalinti(x.verte!.nuo)), skaicius(apvalinti(x.verte!.iki))]), suma: ['Iš viso', skaicius(apvalinti(d.suma.nuo)), skaicius(apvalinti(d.suma.iki))] });
     const np = nuomosPalyginimas(b, f, ik, s.tk, MAKS), n = Math.min(MAKS, Math.max(1, f.metai)), sr = skirtumoEilute(np, n);

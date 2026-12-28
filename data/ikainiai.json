@@ -495,7 +495,7 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "LRT ir Ignitis: 0,69–1,01 €/m³ namams šildyti. Perskaičiuota: 1 m³ dujų apie 10,5 kWh."
+   "pastaba": "LRT ir Ignitis: 0,69–1,01 €/m³ namams šildyti. Perskaičiuota: 1 m³ dujų apie 10,5 kWh. Ilgam laikui imame abi kainas, nes niekas nežino, kuri liks. Mėnesio sumai imame šiandien galiojančią."
   },
   "en_elektra": {
    "grupe": "siluma",
@@ -509,7 +509,78 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Ignitis: 2026 m. antrą pusmetį 24 ct, nuo 2027-01-01 29,5 ct."
+   "pastaba": "Ignitis: 2026 m. antrą pusmetį 24 ct, nuo 2027-01-01 29,5 ct. Ilgam laikui imame abi kainas, nes niekas nežino, kuri liks. Mėnesio sumai imame šiandien galiojančią."
+  },
+  "dujos_2026h2": {
+   "grupe": "siluma",
+   "pavadinimas": "Dujos šildymui iki 2026 m. pabaigos",
+   "nuo": 6.57,
+   "iki": 6.57,
+   "vienetas": "ct/kWh su PVM",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://vert.lt/Puslapiai/naujienos/2026-metai/2026-11-27/Patvirtinti-galutiniai-2027-m-pirmojo-pusmecio-gamtiniu-duju-tiekimo-tarifai-buitiniams-vartotojams.aspx"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "prielaida": false,
+   "pastaba": "0,69 €/m³, 1 m³ dujų apie 10,5 kWh. Pastovus 1,17 € mėnesio mokestis neįskaičiuotas.",
+   "vietoj": "en_dujos",
+   "galiojaIki": "2026-12-31"
+  },
+  "dujos_2027h1": {
+   "grupe": "siluma",
+   "pavadinimas": "Dujos šildymui nuo 2027 m. sausio",
+   "nuo": 9.05,
+   "iki": 9.62,
+   "vienetas": "ct/kWh su PVM",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://vert.lt/Puslapiai/naujienos/2026-metai/2026-11-27/Patvirtinti-galutiniai-2027-m-pirmojo-pusmecio-gamtiniu-duju-tiekimo-tarifai-buitiniams-vartotojams.aspx",
+    "https://www.kaipkada.lt/naujienos/pries-pat-kaledas-naujiena-609-tukst-lietuvos-vartotoju-nuo-sausio-dujos-brangtu-maziau-nei-skelbta-anksciau-301521/"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "prielaida": false,
+   "pastaba": "0,95–1,01 €/m³: 1,01 patvirtinta lapkritį, gruodį pranešta apie mažinimą 6 ct. Galutinio sprendimo nematėme.",
+   "vietoj": "en_dujos",
+   "galiojaNuo": "2027-01-01",
+   "galiojaIki": "2027-06-30"
+  },
+  "elektra_2026h2": {
+   "grupe": "siluma",
+   "pavadinimas": "Visuomeninė elektra iki 2026 m. pabaigos",
+   "nuo": 24,
+   "iki": 24,
+   "vienetas": "ct/kWh su PVM",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://ignitis.lt/naujienos/2027-pirmojo-pusmecio-elektros-ir-duju-kainos"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "prielaida": false,
+   "pastaba": "Planas „Standartinis“. Nepriklausomų tiekėjų kainos kitokios.",
+   "vietoj": "en_elektra",
+   "galiojaIki": "2026-12-31"
+  },
+  "elektra_2027h1": {
+   "grupe": "siluma",
+   "pavadinimas": "Visuomeninė elektra nuo 2027 m. sausio",
+   "nuo": 29.5,
+   "iki": 29.5,
+   "vienetas": "ct/kWh su PVM",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://ignitis.lt/naujienos/2027-pirmojo-pusmecio-elektros-ir-duju-kainos"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "prielaida": false,
+   "pastaba": "Planas „Standartinis“. Nepriklausomų tiekėjų kainos kitokios.",
+   "vietoj": "en_elektra",
+   "galiojaNuo": "2027-01-01",
+   "galiojaIki": "2027-06-30"
   },
   "en_kietas": {
    "grupe": "siluma",
@@ -676,7 +747,8 @@
    ],
    "patikrinta": "2026-12-24",
    "prielaida": false,
-   "pastaba": "2026-12-24 reikšmė. Laikome, kad ji nesikeičia: kas būtų pakilus, rodo Euribor +1, +2, +3 lentelė."
+   "pastaba": "2026-12-24 reikšmė. Laikome, kad ji nesikeičia: kas būtų pakilus, rodo Euribor +1, +2, +3 lentelė.",
+   "senstaMen": 1
   },
   "gyvenimas_asmeniui": {
    "grupe": "paskola",

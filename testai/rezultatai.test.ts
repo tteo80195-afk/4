@@ -36,6 +36,14 @@ describe('Kiek siūlyti', () => {
     const sp = specialistoZinute(b, d); expect(sp).toContain('balkon'); expect(sp).not.toMatch(/€/);
   });
 });
+describe('Neaiškios apimties radiniai (vadovo 16)', () => {
+  const X = (vonia?: 'viskas' | 'smulku', elektra?: 'viskas' | 'smulku') => B({ bukle: 'kosmetinis', apziura: { plyteles: { atsakymas: 'blogai', apimtis: vonia }, skydelis: { atsakymas: 'blogai', apimtis: elektra } } });
+  const zin = (b: Bustas) => { const d = S(b).siulyti; return { d, t: pasiulymoZinute(b, d, d.pasiulymas ? apvalinti(d.pasiulymas.nuo) : 0) }; };
+  it('neatsakyta: žinutėje tik klausimai, jokių eurų', () => { const { d, t } = zin(X()); expect(d.pasiulymas).toBeNull(); expect(t).not.toMatch(/€|\biki\b|76/); expect(t).toContain('hidroizoliacija'); expect(t).toContain('elektros instaliacija'); });
+  it('abu „Keisti viską“: suma ir žinutė sutampa', () => { const { d, t } = zin(X('viskas', 'viskas')); expect(d.suma.iki).toBeCloseTo(ik.vonia.iki + 51 * ik.elektra_m2.iki); expect(t).toContain(euraiTiksliai(apvalinti(d.pasiulymas!.nuo))); expect(t).not.toContain('pasitikslinti'); });
+  it('vienas patvirtintas: atimtas tik jis, kitas lieka klausimu', () => { const { d, t } = zin(X('viskas')); expect(d.suma).toEqual({ nuo: ik.vonia.nuo, iki: ik.vonia.iki }); expect(t).toContain('Dar norėtume pasitikslinti'); expect(t).toContain('elektros instaliacija'); });
+  it('duomenyse pažymėta „sena“: antrą kartą neklausiame', () => { const b = { ...X(), elementai: { vonia: 'sena' as const } }; expect(zin(b).d.suma.iki).toBe(ik.vonia.iki); });
+});
 describe('Apžiūra svarbiau už skelbimą', () => {
   it('„naujai įrengtas“, bet skydelis blogas: elektra patenka ir į kainą, ir į derybas', () => {
     const s = S(B({ bukle: 'naujas', apziura: { skydelis: { atsakymas: 'blogai', apimtis: 'viskas' } } }));
@@ -58,7 +66,7 @@ describe('PDF', () => {
   const foto = readFileSync('testai/foto.jpg');
   const daryti = async (kam: 'seimai' | 'meistrui', pajamos = false) => {
     const nr = Array.from({ length: 5 }, (_, i) => `n${i}`);
-    const b = B({ apziura: { langai: { atsakymas: 'blogai', pastaba: 'Pučia, žiūrėti šiaurinį', nuotraukos: nr }, skydelis: { atsakymas: 'blogai', nuotraukos: nr.map((x) => x + 'b') }, rusys: { atsakymas: 'nematau' } } }), s = S(b);
+    const b = B({ apziura: { langai: { atsakymas: 'blogai', apimtis: 'viskas', pastaba: 'Pučia, žiūrėti šiaurinį', nuotraukos: nr }, skydelis: { atsakymas: 'blogai', nuotraukos: nr.map((x) => x + 'b') }, rusys: { atsakymas: 'nematau' } } }), s = S(b);
     const f = { ...TUSCI_FINANSAI, pajamos: 2345 }, a = ataskaita(b, f, s, ik, kam, pajamos);
     const d = await pdf(a, { sriftai: [b64('public/sriftai/barlow-400.ttf'), b64('public/sriftai/barlow-600.ttf')], nuotrauka: async (id) => ({ id, bustas: b.id, punktas: 'langai', laikas: 0, tipas: 'image/jpeg', duomenys: new Uint8Array([...foto, ...new TextEncoder().encode(id)]).buffer }) });
     const k = join(mkdtempSync(join(tmpdir(), 'avp-')), `${kam}.pdf`), bin = Buffer.from(d.output('arraybuffer')); writeFileSync(k, bin);

@@ -120,6 +120,15 @@ export interface Ikainis {
   patikrinta: string;
   prielaida: boolean;
   pastaba?: string;
+  /** Galiojimo laikas, jei kaina keičiasi iš anksto žinomą dieną (metai-mėnuo-diena, įskaitytinai) */
+  galiojaNuo?: string;
+  galiojaIki?: string;
+  /** Kurį bendrą įkainį pakeičia tuo metu, kai galioja */
+  vietoj?: string;
+  /** Po kiek mėnesių prašome pasitikslinti; jei nenurodyta, po 6 */
+  senstaMen?: number;
+  /** Tikrasis numeris, kai siandien() įstato jį vietoj bendro */
+  id?: string;
 }
 export type Ikainiai = Record<string, Ikainis>;
 

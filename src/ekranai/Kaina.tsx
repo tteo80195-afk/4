@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Bustas, Eilute, Finansai } from '../tipai';
-import { euraiTiksliai, intervalas, skaicius, tikslus } from '../skaiciai/formatas';
+import { apvalinti, euraiTiksliai, intervalas, skaicius, tikslus } from '../skaiciai/formatas';
 import type { Metai } from '../skaiciai/kaina';
 import type { Suvestine } from '../skaiciai/viskas';
 import { keistiIkaini } from '../duomenys/saugykla';
@@ -68,6 +68,8 @@ export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
         <section class="blokas">
           <div class="eile" style="justify-content:space-between"><h2>Gyvenimas jame</h2><Perjungiklis pav="Laikotarpis" v={n} keisti={nust} is={[[10, '10 metų'], [20, '20 metų']]} /></div>
           <Saskaita grupe={tk.laikotarpis[n].eilutes} viso={`Per ${n} metų`} />
+          {s.energija?.veliau && apvalinti(s.energija.veliau.iki) !== apvalinti(s.busto.iki) && <p class="pastaba">Nuo {s.energija.nuo} keičiasi {s.energija.pav} kaina: per mėnesį išeitų <Skaicius e={menesioEilute({ ...s, busto: s.energija.veliau })}>{intervalas(menesioEilute({ ...s, busto: s.energija.veliau }))}</Skaicius> vietoj {intervalas(menesioEilute(s))}.</p>}
+          {s.energija?.pasenes && <p class="pastaba blogai">Mėnesio sumoje {s.energija.pav} kaina sena. {s.energija.pasenes}</p>}
         </section>
         <section class="blokas">
           <h2>Viskas kartu per {n} metų</h2>

@@ -138,9 +138,9 @@ describe('Kiek siūlyti', () => {
     const x = butas({ apziura: { langai: { atsakymas: 'blogai', apimtis: 'smulku' } } }), d = kiekSiulyti(x, ik, S), p = apziurosPoveikis(x, ik);
     expect(d.pasiulymas).toBeNull(); expect(d.argumentai[0].verte).toBeNull(); expect(p.beKainos.map((q) => q.id)).toEqual(['langai']); expect(remontas(x, ik, S, p.elementai).eilutes.map((e) => e.id)).not.toContain('langai');
   });
-  it('45c. nežinau: nuo nulio iki viso, o su relės trūkumu nuo relės kainos', () => {
-    lygu(kiekSiulyti(butas({ apziura: { langai: { atsakymas: 'blogai' } } }), ik, S).suma, 0, 2520);
-    lygu(kiekSiulyti(butas({ apziura: { skydelis: { atsakymas: 'blogai', apimtis: 'nezinau' }, nuotekio_rele: { atsakymas: 'blogai' } } }), ik, S).suma, 40, 3500);
+  it('45c. apimtis nežinoma: į pasiūlymą neįeina, lieka tik patvirtinta relė (vadovo 16)', () => {
+    lygu(kiekSiulyti(butas({ apziura: { langai: { atsakymas: 'blogai' } } }), ik, S).suma, 0, 0);
+    lygu(kiekSiulyti(butas({ apziura: { skydelis: { atsakymas: 'blogai', apimtis: 'nezinau' }, nuotekio_rele: { atsakymas: 'blogai' } } }), ik, S).suma, 40, 150);
   });
   it('46. kapitalinis remontas nurodytas: elektros antrą kartą neatimame', () => expect(kiekSiulyti(butas({ bukle: 'kapitalinis', apziura: blogai('skydelis') }), ik, S).pasiulymas).toBeNull());
 });
@@ -201,7 +201,7 @@ describe('Vadovo pavyzdžiai centų tikslumu', () => {
 describe('Įkainių lentelė', () => {
   const kodas = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('skaiciai/ikainiai.ts')).map((f) => readFileSync(`src/${f}`, 'utf8')).join('\n');
   const naudojamas = (id: string) => new RegExp(`(ik\\.|')${id}\\b`).test(kodas) || (id.startsWith('trukme_') && kodas.includes('trukme_${'));
-  it('kiekvienas keičiamas įkainis tikrai naudojamas', () => expect(Object.keys(NUMATYTIEJI).filter((i) => !TIK_ZINIAI.has(i) && !naudojamas(i))).toEqual([]));
+  it('kiekvienas keičiamas įkainis tikrai naudojamas', () => expect(Object.keys(NUMATYTIEJI).filter((i) => !TIK_ZINIAI.has(i) && !naudojamas(NUMATYTIEJI[i].vietoj ?? i))).toEqual([]));
   it('kiekvienas turi datą, tvarkingą ruožą ir šaltinį arba žymą „prielaida“', () => {
     for (const [id, x] of Object.entries(NUMATYTIEJI)) { expect(x.patikrinta, id).toMatch(/^20\d\d-\d\d-\d\d$/); expect(x.nuo, id).toBeLessThanOrEqual(x.iki); expect(x.prielaida || x.saltiniai.length > 0, id).toBe(true); }
   });

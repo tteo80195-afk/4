@@ -37,5 +37,5 @@ export default defineConfig({
   resolve: { alias: Object.fromEntries(['html2canvas', 'dompurify', 'canvg'].map((m) => [m, new URL('./src/ataskaita/nenaudojama.ts', import.meta.url).pathname])) },
   plugins: [preact({ prefreshEnabled: false, devToolsEnabled: false }), beInterneto()],
   build: { target: 'es2022', chunkSizeWarningLimit: 700 },
-  test: { include: ['testai/**/*.test.ts'] },
+  test: { include: ['testai/**/*.test.ts'], setupFiles: ['testai/data.ts'] },
 } as never);

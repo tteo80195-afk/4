@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Eilute, Grupe, Ikainis, Intervalas } from '../tipai';
+import { pasenes } from '../skaiciai/ikainiai';
 import { apvalinti, intervalas, intervalasTiksliai, skaicius, skaityti } from '../skaiciai/formatas';
 
 export const ATSAKOMYBE = 'Tai ne turto vertinimas ir ne finansinė konsultacija.';
@@ -40,7 +41,7 @@ export function Saltiniai({ i }: { i: Ikainis }) {
   return (
     <p class="maza pilka">
       {i.saltiniai.length ? <>Šaltinis: {i.saltiniai.map((s, n) => <>{n > 0 && ', '}<a href={s} target="_blank" rel="noopener noreferrer">{domenas(s)}</a></>)}. </> : i.tipas === 'prielaida' ? 'Šaltinio nėra, tai mūsų prielaida. ' : ''}
-      {i.tipas !== 'savas' && <span class="sk">Tikrinta {i.patikrinta}. </span>}{i.pastaba}
+      {i.tipas !== 'savas' && <span class="sk">Tikrinta {i.patikrinta}. </span>}{pasenes(i) && <b class="pasenes">{pasenes(i)} </b>}{i.pastaba}
     </p>
   );
 }

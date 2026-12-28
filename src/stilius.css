@@ -299,3 +299,5 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
   .greitai .pasirinkimai { gap: 6px; } .greitai .pasirinkimai span { padding: 6px 11px; }
 }
 @media (min-width: 900px) { .stulpeliai.greitai { grid-template-rows: auto auto 1fr; } .greitai > .forma { grid-row: span 2; } }
+.pasenes { color: var(--blogai, #b02a1c); }
+.tikslinti { margin-top: 10px; } .tikslinti .myg { min-height: 48px; }
