@@ -94,6 +94,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .myg:disabled { opacity: .45; cursor: default; }
 .nuoroda { background: none; border: 0; padding: 12px 0; min-height: 48px; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; text-align: left; }
 .eile { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.eile.greta { flex-wrap: nowrap; }
+@media (max-width: 520px) { .eile > .greta { width: 100%; } .eile.greta > .myg { flex: 1 1 auto; padding-inline: 12px; } }
 @media (max-width: 520px) { .eile > .myg { flex: 1 1 100%; } }
 
 /* Skaičius, kurį galima paspausti */
@@ -103,7 +105,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Pagrindinis rezultatas su rulete */
 .rezultatas { background: var(--popierius); border-radius: var(--r); padding: 18px 16px 20px; }
 .rezultatas .kas { font-weight: 600; }
-.rezultatas .didelis { display: block; font: 600 clamp(38px, 11.4vw, 68px)/1 var(--sf); margin: 6px 0 4px; letter-spacing: -.01em; white-space: nowrap; text-decoration-thickness: 2px; text-underline-offset: 8px; padding-bottom: 8px; }
+.rezultatas .didelis { display: block; font: 600 clamp(38px, 11.4vw, 68px)/1 var(--sf); margin: 6px 0 4px; letter-spacing: -.01em; text-decoration-thickness: 2px; text-underline-offset: 8px; padding-bottom: 8px; }
 .didelis small { font-size: .55em; }
 @media (min-width: 900px) { .rezultatas { padding: 28px 28px 30px; } }
 .rulete { position: relative; height: 66px; margin-top: 18px; }
@@ -113,6 +115,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .rulete .etik { position: absolute; font-size: 14px; line-height: 1.2; white-space: nowrap; }
 
 /* Dviejų stulpelių sąskaita */
+main { overflow-wrap: anywhere; }
+.saskaita .r, .sk, button { overflow-wrap: normal; }
 p + .saskaita, .eile + .saskaita { margin-top: 14px; }
 .saskaita { width: 100%; border-collapse: collapse; }
 .saskaita th, .saskaita td { padding: 11px 0; vertical-align: top; border-bottom: 1px solid var(--linija); font-weight: 400; text-align: left; }

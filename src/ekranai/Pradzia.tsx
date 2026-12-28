@@ -39,7 +39,7 @@ export function Pradzia() {
   }
   return (
     <div class="krastas-tarpai">
-      <div class="eile" style="justify-content:space-between"><h1>Mano būstai</h1><div class="eile"><a class="myg pagr" href="#/naujas">Pridėti būstą</a>{bustai.length > 1 && <a class="myg" href="#/palyginti">Palyginti</a>}</div></div>
+      <div class="eile" style="justify-content:space-between"><h1>Mano būstai</h1><div class="eile greta"><a class="myg pagr" href="#/naujas">Pridėti būstą</a>{bustai.length > 1 && <a class="myg" href="#/palyginti">Palyginti</a>}</div></div>
       <div class="bustai">
         {bustai.map((b) => {
           const s = truksta(b).length ? null : suvestine(b, finansai, ik);
