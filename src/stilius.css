@@ -301,3 +301,11 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
 @media (min-width: 900px) { .stulpeliai.greitai { grid-template-rows: auto auto 1fr; } .greitai > .forma { grid-row: span 2; } }
 .pasenes { color: var(--blogai, #b02a1c); }
 .tikslinti { margin-top: 10px; } .tikslinti .myg { min-height: 48px; }
+/* Derybų repeticija: pokalbis */
+.pokalbis { max-width: 640px; margin: 0 auto; } .pokalbis > * + * { margin-top: 14px; }
+.burbulas { padding: 14px 16px; border-radius: var(--r); max-width: 92%; }
+.burbulas.jis { background: var(--popierius); border-bottom-left-radius: 0; }
+.burbulas.jis h1 { font-size: 26px; line-height: 1.2; outline: none; }
+.burbulas.as { background: var(--rasalas); color: #fff; margin-left: auto; border-bottom-right-radius: 0; }
+.ats-p { justify-content: flex-start; text-align: left; font-weight: 400; line-height: 1.4; padding: 14px 16px; }
+.svarbu li.ger { box-shadow: inset 4px 0 0 var(--gerai, #1f6b45); }

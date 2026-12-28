@@ -69,6 +69,7 @@ export function Derybos({ b, s }: { b: Bustas; s: Suvestine }) {
         {t && <section class="blokas tarpai"><h2>Žinutė pardavėjui</h2>
           {!stop.length && d.pasiulymas && <SkLaukas pav="Kokią sumą rašyti" vnt="€" v={sava} keisti={nust} po={0} pvz={skaicius(suma)} pagalba={`Pradėkite nuo ${eurai(d.pasiulymas.nuo)}. Pagal radinius neverta viršyti ${eurai(d.pasiulymas.iki)}.`} />}
           <p class="tekstas-ziniutei">{t}</p><button class="myg pagr plotis" onClick={() => kopijuoti(t)}>Kopijuoti žinutę</button></section>}
+        <section class="blokas tarpai"><h2>Pasitreniruokite</h2><p>Programa vaidina pardavėją ir sako šešias dažnas frazes. Atsakymuose jūsų radiniai ir sumos.</p><a class="myg plotis" href={`#/b/${b.id}/repeticija`}>Derybų repeticija</a></section>
         <section class="blokas tarpai"><h2>Panašūs skelbimai</h2>
           <p>Rinkos kainos mes nežinome. Suraskite 3–5 panašius būstus tame pačiame rajone ir įrašykite jų kainą už m².</p>
           <SkLaukas key={nr} pav="Panašaus būsto kaina" vnt="€/m²" v={m2} keisti={nustM2} pvz="1 750" po={0} klaida={m2 !== null && (m2 < 100 || m2 > 20000) ? 'Kaina už m² būna nuo 100 iki 20 000 €.' : null} />
