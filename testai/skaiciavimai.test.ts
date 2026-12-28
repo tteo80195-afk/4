@@ -19,7 +19,7 @@ const F: Record<string, [number, number]> = {
   notaras_pirkimas: [0.37, 0.4477], notaras_pirkimas_min: [76, 91.96], notaras_pirkimas_maks: [5000, 6050],
   notaras_hipoteka: [0.25, 0.3025], notaras_hipoteka_min: [54, 65.34], notaras_hipoteka_maks: [190, 229.9], notaras_hipoteka_maks_brangus: [360, 435.6],
   notaras_prasymas: [5, 6.05], notaras_projektas: [0, 72.6], rc_nuosavybe: [17.19, 17.19], rc_hipoteka: [8.6, 8.6],
-  banko_mokestis: [0, 0.4], banko_mokestis_min: [0, 200], vertinimas_butas: [110, 350], draudimas_butas: [70, 250],
+  banko_mokestis: [0, 0.5], banko_mokestis_min: [0, 200], vertinimas_butas: [110, 350], draudimas_butas: [70, 250],
   remontas_tvarkingas: [10, 60], remontas_kosmetinis: [150, 350], remontas_kapitalinis: [430, 1200], elektra_m2: [28, 70], vamzdynai: [1500, 3500], vonia: [2500, 9000],
   langu_plotas: [12, 18], langai: [150, 280], kwh_senas: [85, 150], kwh_naujas: [40, 67], siluma_kaunas: [10.33, 13.03], siluma_salis: [9.52, 12.02],
   kainu_augimas: [0, 4], bendrija_men: [0.2, 0.75], renovacija_imoka: [2.27, 3.5], renovacija_terminas: [20, 20], renovacija_pradzia: [1, 3],
@@ -38,7 +38,7 @@ describe('Pirkimo išlaidos', () => {
   it('1. notaras už 120 000 €: 0,37 % = 444,00; su PVM 537,24', () => lygu(eil(g, 'notaras'), 444, 537.24));
   it('2. hipoteka: 0,25 % = 300 viršija ribą, lieka 190 … 229,90 ir 8,60 registrui', () => lygu(eil(g, 'hipoteka'), 198.6, 238.5));
   it('3. registras: 17,19 + 5 = 22,19 … 17,19 + 6,05 = 23,24', () => lygu(eil(g, 'registras'), 22.19, 23.24));
-  it('4. bankas: 0 … 0,4 % nuo 102 000 = 408', () => lygu(eil(g, 'bankas'), 0, 408));
+  it('4. bankas: 0 … 0,5 % nuo 102 000 = 510', () => lygu(eil(g, 'bankas'), 0, 510));
   it('5. pigus būstas: 0,37 % nuo 15 000 = 55,50, bet ne mažiau 76 … 91,96', () => lygu(eil(pirkimoIslaidos(butas({ kaina: 15000 }), ik, 0).eilutes, 'notaras'), 76, 91.96));
   it('6. brangus būstas 2 000 000: 7 400 viršija ribą, lieka 5 000 … 6 050', () => lygu(eil(pirkimoIslaidos(butas({ kaina: 2e6 }), ik, 0).eilutes, 'notaras'), 5000, 6050));
   it('7. per pusę: 444 ÷ 2 = 222 … 268,62', () => lygu(eil(pirkimoIslaidos(butas({ notaras: 'per_puse' }), ik, 0).eilutes, 'notaras'), 222, 268.62));
@@ -184,8 +184,8 @@ describe('Nežinomi dalykai ir tai, kas į sumą neįeina', () => {
 /** Trys projekto vadovo pavyzdžiai (DUOMENYS/05-skaiciavimo-taisykles.md) su tikrais įkainiais. Remontas ten duotas atskirai, todėl jo nelyginame. */
 describe('Vadovo pavyzdžiai centų tikslumu', () => {
   const v: [string, Partial<Bustas>, Partial<Finansai>, Record<string, number[]>][] = [
-    ['B01', { kaina: 95000, plotas: 50, vieta: 'Kaunas', klase: 'E', bendrijosMokestis: 20 }, {}, { sandoris: [682.29, 1379.06, 682.29, 1379.06], sildymas: [4390.25, 11203.08, 8780.5, 26259.07], bendrija: [2400, 2751.33, 4800, 6448.89], palukanos: [33771.35, 39594.15, 58097.88, 68796.77] }],
-    ['B02', { kaina: 210000, plotas: 62, vieta: 'Vilnius', klase: 'A', bendrijosMokestis: 45, objektai: 3 }, { eile: 'turi', terminas: 25 }, { sandoris: [1142.17, 2300.29, 1142.17, 2300.29], sildymas: [2232, 5404.98, 4464, 12668.82], bendrija: [5400, 6190.49, 10800, 14510], palukanos: [67848.83, 79623.55, 108754.67, 128867.07] }],
+    ['B01', { kaina: 95000, plotas: 50, vieta: 'Kaunas', klase: 'E', bendrijosMokestis: 20 }, {}, { sandoris: [682.29, 1464.56, 682.29, 1464.56], sildymas: [4390.25, 11203.08, 8780.5, 26259.07], bendrija: [2400, 2751.33, 4800, 6448.89], palukanos: [33771.35, 39594.15, 58097.88, 68796.77] }],
+    ['B02', { kaina: 210000, plotas: 62, vieta: 'Vilnius', klase: 'A', bendrijosMokestis: 45, objektai: 3 }, { eile: 'turi', terminas: 25 }, { sandoris: [1142.17, 2478.79, 1142.17, 2478.79], sildymas: [2232, 5404.98, 4464, 12668.82], bendrija: [5400, 6190.49, 10800, 14510], palukanos: [67848.83, 79623.55, 108754.67, 128867.07] }],
     ['B03', { kaina: 60000, plotas: 48, vieta: 'Šiauliai', klase: 'B', bendrijosMokestis: 15, renovuotas: 'taip', renovImoka: 62, renovMetai: 12 }, { suPaskola: false }, { sandoris: [244.19, 291.86, 244.19, 291.86], sildymas: [1482.24, 3590.93, 2964.48, 8416.83], bendrija: [1800, 2063.5, 3600, 4836.67], renovacija: [7440, 7440, 8928, 8928] }],
   ];
   // Vadovas skaičiavo, kai naujo namo šiluma buvo 40–67 kWh/m². Po 12-28 audito įkainis 35–60, o čia tikriname formulę, todėl paliekame jo ruožą.

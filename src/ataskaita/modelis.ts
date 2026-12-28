@@ -1,6 +1,8 @@
 import type { Bustas, Eilute, Finansai, Grupe, Ikainiai, Ikainis } from '../tipai';
 import { dokumentai, klausimai } from '../apziura/klausimai';
-import { dokumentinis, numatytasTipas, TIPAI, VIETOS } from '../apziura/punktai';
+import { dokumentinis, numatytasTipas, punktaiBustui, TIPAI, VIETOS } from '../apziura/punktai';
+import { teiginioSaltinis } from '../apziura/saltiniai';
+import { zodziai } from '../skaiciai/savininkas';
 import { ikiArba, euraiTiksliai, eurai, apvalinti, intervalas, intervalasTiksliai, skaicius } from '../skaiciai/formatas';
 import { IKAINIU_DATA } from '../skaiciai/ikainiai';
 import { luzioSakinys, nuomosEilute, nuomosPalyginimas, skirtumoEilute } from '../skaiciai/nuoma';
@@ -82,6 +84,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
       a.push({ t: 'poros', is: p });
     }
     sk('Apžiūra'); a.push({ t: 'pastraipa', tekstas: `${s.riz.pav}. ${s.riz.kodel} Pamatyta ${s.riz.patikrinta} iš ${s.riz.viso} vietų.` }); radiniai();
+    const zod = zodziai(b); if (zod.length) a.push({ t: 'pastraipa', tekstas: `Savininko žodžiais: ${zod.map((z) => z.tekstas.replace(/\.$/, '')).join(', ')}. Paprašykite darbų sąskaitų.` });
     const d = s.siulyti, stop = reikiaSpecialisto(d); sk('Kiek siūlyti');
     if (stop.length) a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: 'Kainos dar nesiūlykite' }, { t: 'svarbu', tekstas: `Pirma ${stop.every((x) => x.punktai.every(dokumentinis)) ? 'dokumentai' : 'specialistas'}, tada kaina: ${stop.map((x) => x.tekstas.toLowerCase()).join(', ')}. Kol tai neišspręsta, tikros sumos niekas nežino.` });
     d.argumentai.forEach((x) => x.verte && x.ikainiai.forEach((i) => panaudoti.add(i)));
@@ -97,6 +100,10 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     const kl = klausimai(b); sk('Klausimai pardavėjui');
     a.push({ t: 'sarasas', langeliai: true, is: kl.map((x) => x.tekstas + (b.klausimai[x.id]?.atsakymas ? ` Atsakė: ${b.klausimai[x.id].atsakymas}` : '')) });
     sk('Dokumentai'); a.push({ t: 'sarasas', langeliai: true, is: dokumentai(b).map((x) => `${x.pav}. ${x.kas}`) });
+    sk('Iš kur apžiūros patarimai'); a.push({ t: 'maza', tekstas: 'Tai patarimai, ne ekspertizė. Šaltinį turi tik šie, visi kiti yra bendra statybų praktika.' });
+    const sal = new Map<string, string[]>(); for (const p of punktaiBustui(b)) { const x = teiginioSaltinis(p); if (x) sal.set(`${x.pav}\n${x.url}`, [...(sal.get(`${x.pav}\n${x.url}`) ?? []), p.radinys]); }
+    sal.forEach((r, k) => a.push({ t: 'maza', tekstas: `${r.join('; ')}: ${k}` }));
+    if (!sal.size) a.push({ t: 'maza', tekstas: 'Šio pastato patarimams šaltinių neradome.' });
     sk('Iš kur skaičiai'); a.push({ t: 'maza', tekstas: `Įkainių lentelė ${IKAINIU_DATA}. „Prielaida“ reiškia, kad šaltinio neturime.` });
     [...panaudoti].filter((i) => ik[i]).forEach((i) => a.push(saltinis(ik[i])));
   }

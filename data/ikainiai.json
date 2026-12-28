@@ -212,16 +212,18 @@
    "grupe": "pirkimas",
    "pavadinimas": "Mažiausias banko sutarties mokestis",
    "nuo": 0,
-   "iki": 180,
+   "iki": 200,
    "vienetas": "€",
    "tipas": "apklausa",
    "saltiniai": [
     "https://www.swedbank.lt/private/credit/loans/home",
-    "https://www.seb.lt/en/private/loans/home-loan"
+    "https://www.seb.lt/en/private/loans/home-loan",
+    "https://www.citadele.lt/lt/private/mortgage/",
+    "https://luminor.lt/sites/default/files/pricelist_pdf/pricelist_private_20260201_20270131_lt.pdf"
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Swedbank 180 €. SEB svetainėje 200 €. Per akcijas mokesčio gali nebūti."
+   "pastaba": "Swedbank 180 €, SEB ir Citadele 200 €, Luminor 100 €. Per akcijas mokesčio gali nebūti."
   },
   "draudimas_butas": {
    "grupe": "pirkimas",
@@ -995,15 +997,17 @@
    "grupe": "pirkimas",
    "pavadinimas": "Paskolos sutarties (administravimo) mokestis",
    "nuo": 0,
-   "iki": 0.4,
+   "iki": 0.5,
    "vienetas": "% paskolos",
    "tipas": "apklausa",
    "saltiniai": [
-    "https://www.swedbank.lt/private/credit/loans/home"
+    "https://www.swedbank.lt/private/credit/loans/home",
+    "https://www.citadele.lt/lt/private/mortgage/",
+    "https://luminor.lt/sites/default/files/pricelist_pdf/pricelist_private_20260201_20270131_lt.pdf"
    ],
    "patikrinta": "2026-12-28",
    "skaityta": "paieškos ištrauka",
-   "pastaba": "Swedbank kaina. Per akcijas ar imant žaliąją paskolą mokesčio gali nebūti. Kitų bankų kainynai nesutikrinti.",
+   "pastaba": "Swedbank 0,4 %, Citadele ir Luminor 0,5 %. Per akcijas ar imant žaliąją paskolą mokesčio gali nebūti. Citadele ir Luminor skaičiai iš paieškos ištraukų: pačių puslapių atverti nepavyko.",
    "prielaida": false
   },
   "dsti": {

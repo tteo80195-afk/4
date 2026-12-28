@@ -27,6 +27,9 @@ export interface Radinys {
   svarba?: 1 | 2 | 3;
 }
 
+/** Ką apie elementą vietoje pasakė savininkas: tai žodžiai, o ne įrodymas */
+export interface SavininkoZodis { keista: 'taip' | 'ne' | 'nezino'; metai?: number | null }
+
 /** Meistro apžiūra klientui: tokiam būstui kainos, paskolos ir derybų nėra. */
 export interface Uzsakymas { klientas: string; data: string; isvada: string; /** Radiniai, kurių mūsų sąraše nėra; atsakymai laikomi apžiūroje tuo pačiu raktu */ savi: { id: string; pav: string }[] }
 export interface Meistras { vardas: string; kontaktai: string; kvalifikacija: string }
@@ -90,6 +93,7 @@ export interface Bustas {
   /** Kur sustota vedlyje */
   /** Kokius klausimus ir kokia tvarka nusiuntėme kitam žmogui: jo atsakymo numeriai galioja šiam sąrašui */
   siusta?: string[];
+  savininkas?: Partial<Record<Elementas, SavininkoZodis>>;
   apziurosVieta: { rezimas: 'butini' | 'visi' | 'likusios'; id: string } | null;
   /** Klausimų ir dokumentų būsena */
   klausimai: Record<string, { gauta?: boolean; atsakymas?: string }>;

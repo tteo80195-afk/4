@@ -48,6 +48,7 @@ export function Naujas({ id }: { id?: string }) {
   const perjungti = (k: string) => nustA((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
   const toliau = () => {
     const p = Object.fromEntries([...r.radimai.filter((x) => !atmesti.has(x.laukas)).map((x) => [x.laukas, x.reiksme]), ...atsakyta.map((x) => [x.laukas, x.variantai[ats[x.laukas]].reiksme])]) as Partial<Bustas>;
+    for (const x of atsakyta) Object.assign(p, x.variantai[ats[x.laukas]].dar);
     if (id) keistiBusta(id, (b) => ({ ...p, ...(p.elementai && { elementai: { ...b.elementai, ...p.elementai } }), skelbimas: t }));
     location.hash = `#/b/${id ?? pridetiBusta(naujasBustas({ ...p, skelbimas: t }))}/duomenys`;
   };

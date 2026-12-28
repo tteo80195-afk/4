@@ -177,7 +177,7 @@ let pranesti_: (s: string) => void = () => {};
 export const pranesti = (s: string) => pranesti_(s);
 export function PranesimoVieta() {
   const [s, nust] = useState('');
-  useEffect(() => { let t = 0; pranesti_ = (x) => { nust(x); clearTimeout(t); t = window.setTimeout(() => nust(''), 3500); }; }, []);
+  useEffect(() => { let t = 0; pranesti_ = (x) => { nust(x); clearTimeout(t); t = window.setTimeout(() => nust(''), 3500); }; const f = () => nust(''); document.addEventListener('pointerdown', f); return () => document.removeEventListener('pointerdown', f); }, []);
   return <div aria-live="polite">{s && <div class="pranesimas">{s}</div>}</div>;
 }
 

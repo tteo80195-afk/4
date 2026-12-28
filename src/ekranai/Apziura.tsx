@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Apimtis, Atsakymas, Bustas, Radinys } from '../tipai';
+import type { Apimtis, Atsakymas, Bustas, Elementas, Radinys } from '../tipai';
 import { Piesinelis } from '../apziura/Piesiniai';
 import { dokumentinis, numatytasTipas, punktaiBustui, TIPAI, VIETOS, type Punktas } from '../apziura/punktai';
 import { klausiaApimties, type Rizika } from '../apziura/rizika';
+import { BE_SALTINIO, teiginioSaltinis } from '../apziura/saltiniai';
 import { pridetiNuotraukas, trintiNuotrauka, useNuotrauka } from '../duomenys/nuotraukos';
-import { keistiBusta } from '../duomenys/saugykla';
+import { keistiBusta, useSaugykla } from '../duomenys/saugykla';
 import { linksnis } from '../skaiciai/formatas';
+import { irasytiZodi, KEISTA, klausiaSavininko, savininkoBusena } from '../skaiciai/savininkas';
 import { Atsakomybe, Ikona, Lapas, Pasirinkimas, pranesti, SkLaukas } from '../ui/komponentai';
 
 export type Rezimas = 'butini' | 'visi' | 'likusios';
@@ -59,6 +61,25 @@ function ApimtiesKlausimas({ b, p }: { b: Bustas; p: Punktas }) {
   );
 }
 
+/** Pardavėjas kalba, kol einate: jo žodis susiaurina ruožą, bet lieka žodžiu, kol nėra sąskaitos. */
+function SavininkoZodis({ b, el }: { b: Bustas; el: Elementas }) {
+  const z = b.savininkas?.[el], { ik } = useSaugykla(), k = KEISTA[el]!, rasyk = (x: typeof z) => keistiBusta(b.id, (y) => irasytiZodi(y, el, x ?? null, ik));
+  const s = z && savininkoBusena(el, z, b, ik), r = useRef<HTMLDivElement>(null);
+  // Metų laukas atsiranda po atsakymų juosta, todėl pakeliame jį ir iškart leidžiame rašyti.
+  const metai = () => setTimeout(() => { const i = r.current?.querySelector('input'); i?.focus({ preventScroll: true }); i?.closest('.laukas')?.scrollIntoView({ block: 'nearest' }); }, 40);
+  return (
+    <div ref={r} class="savininkas" role="group" aria-label={k.klausimas}>
+      <p><b>{k.klausimas}</b> <span class="maza pilka">Ką sako savininkas</span></p>
+      <div class="trys">{([['taip', 'Taip'], ['ne', 'Ne'], ['nezino', 'Nežino']] as const).map(([v, t]) => <button class="myg" aria-pressed={z?.keista === v} onClick={() => { if (v === 'taip' && z?.keista !== v) metai(); rasyk(z?.keista === v ? undefined : { keista: v, metai: v === 'taip' ? z?.metai ?? null : null }); }}>{t}</button>)}</div>
+      {z?.keista === 'taip' && <SkLaukas pav="Kelintais metais" vnt="m." po={0} v={z.metai ?? null} keisti={(metai) => rasyk({ keista: 'taip', metai })} pvz="2019" pagalba={s === 'pakeista' ? 'Keitimo į kainą nedėsime. Paprašykite sąskaitos: tai tik žodžiai.' : s === 'sena' ? 'Tiek metų jau daug: keitimas lieka kainoje.' : 'Įrašius metus kaina pasitikslins.'} />}
+    </div>
+  );
+}
+
+const KUR: Record<Punktas['vieta'], string> = { kiemas: 'Kieme', laiptine: 'Laiptinėje', koridorius: 'Prie skydelio', virtuve: 'Virtuvėje', vonia: 'Vonioje', kambariai: 'Kambariuose', rusys: 'Rūsyje ir palėpėje', katiline: 'Katilinėje', sklypas: 'Sklype', aplinka: 'Aplinkoje' };
+/** Kambariai ta tvarka, kokia einama, ir kiek juose atsakyta. */
+const kambariai = (b: Bustas, s: Punktas[]) => VIETOS.map((v) => { const x = s.filter((p) => p.vieta === v.id), liko = x.filter((p) => !b.apziura[p.id]?.atsakymas); return { ...v, viso: x.length, liko: liko.length, kur: (liko[0] ?? x[0])?.id }; }).filter((v) => v.viso);
+
 /** Kol einama per namą, ekranas neužgęsta. */
 function useNeuzmigti() {
   useEffect(() => {
@@ -87,8 +108,9 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
     keistiBusta(b.id, { apziurosVieta: k ? { rezimas, id: k.id } : null });
     location.replace(k ? `#/b/${b.id}/vedlys/${rezimas}/${k.id}` : `#/b/${b.id}/apziura`);
   };
-  /** „Tikrinti likusias“: toliau eina prie kitos neatsakytos vietos, o ne prie šalia esančios. */
-  const toliau = () => eiti(rezimas === 'likusios' ? s.findIndex((x, k) => k > i && !b.apziura[x.id]?.atsakymas) : i + 1);
+  /** Pardavėjas veda savo tvarka, todėl einame prie kitos neatsakytos vietos: atsakytos antrą kartą neklausiame, praleistos primenamos pabaigoje. */
+  const toliau = () => eiti(s.findIndex((x, k) => k > i && !b.apziura[x.id]?.atsakymas));
+  const yraKitas = s.some((x, k) => k > i && !b.apziura[x.id]?.atsakymas), [renkasi, nustRenkasi] = useState(false);
   const klausimas = useRef<HTMLHeadingElement>(null), blogai = useRef<HTMLDivElement>(null);
   useEffect(() => klausimas.current?.focus({ preventScroll: true }), [p.id]);
   const atsakyti = (a: Atsakymas) => {
@@ -104,11 +126,13 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
   return (
     <div class="vedlys">
       <div>
-        <div class="eile" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:6px"><b>{v.pav}</b><span class="pilka sk">{i + 1} iš {s.length}</span></div>
+        <div class="eile" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:6px"><button class="kambarys" aria-haspopup="dialog" aria-label={`${v.pav}. Eiti į kitą kambarį`} onClick={() => nustRenkasi(true)}>{v.pav}</button><span class="pilka sk">{i + 1} iš {s.length}</span></div>
         <div class="eiga" role="progressbar" aria-valuemin={0} aria-valuemax={s.length} aria-valuenow={i + 1} aria-label="Apžiūros eiga"><i style={{ width: `${((i + 1) / s.length) * 100}%` }} /></div>
+        {renkasi && <Lapas pav="Kur einate?" uzdaryti={() => nustRenkasi(false)}><div class="kiti">{kambariai(b, s).map((k) => <button key={k.id} aria-current={k.id === p.vieta ? 'true' : undefined} onClick={() => { nustRenkasi(false); eiti(s.findIndex((x) => x.id === k.kur)); }}><span>{k.pav}</span><span class="pilka sk">{k.viso - k.liko} iš {k.viso}</span></button>)}</div></Lapas>}
       </div>
       <div class="piesinys"><Piesinelis v={p.piesinys} zyma={p.zyma} apie={p.klausimas} /></div>
-      <div><h1 ref={klausimas} tabIndex={-1} style="font-size:28px;outline:none">{p.klausimas}</h1><p style="margin-top:6px">{p.kaip}</p>{nauja && <p class="pilka maza" style="margin-top:6px">{v.patarimas}</p>}</div>
+      <div class="kl-dalis"><h1 ref={klausimas} tabIndex={-1} style="font-size:28px;outline:none">{p.klausimas}</h1><p style="margin-top:6px">{p.kaip}</p>{nauja && <p class="pilka maza" style="margin-top:6px">{v.patarimas}</p>}</div>
+      {p.elementas && !p.darbas && KEISTA[p.elementas] && klausiaSavininko(b).includes(p.elementas) && <SavininkoZodis key={p.elementas} b={b} el={p.elementas} />}
       {r.atsakymas === 'blogai' && <div class="blokas tarpai" ref={blogai} style="scroll-margin-top:64px">
         <p class={`pastaba ${p.svoris === 3 ? 'blogai' : ''}`}><b>{p.svoris === 3 ? (dokumentinis(p) ? 'Sustokite: pirma dokumentai. ' : 'Sustokite: reikia specialisto. ') : p.svoris === 2 ? 'Tai kainuos. ' : 'Verta žinoti. '}</b>{p.blogai}</p>
         <ApimtiesKlausimas b={b} p={p} />
@@ -119,7 +143,7 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
           <button class="ats g" aria-pressed={r.atsakymas === 'gerai'} onClick={() => atsakyti('gerai')}>Gerai</button>
           <button class="ats b" aria-pressed={r.atsakymas === 'blogai'} onClick={() => atsakyti('blogai')}>Blogai</button>
           <button class="ats n" aria-pressed={r.atsakymas === 'nematau'} onClick={() => atsakyti('nematau')}>Nematau</button>
-          {r.atsakymas === 'blogai' ? <button class="ats" style="background:var(--rulete);border-color:var(--rulete)" onClick={toliau}>{i + 1 < s.length ? 'Toliau' : 'Baigti'}</button> : <button class="ats n" onClick={toliau}>Praleisti</button>}
+          {r.atsakymas === 'blogai' ? <button class="ats" style="background:var(--rulete);border-color:var(--rulete)" onClick={toliau}>{yraKitas ? 'Toliau' : 'Baigti'}</button> : <button class="ats n" onClick={toliau}>Praleisti</button>}
         </div>
         <div class="eile" style="justify-content:space-between;flex-wrap:nowrap"><button class="nuoroda" disabled={i === 0} style={i === 0 ? 'visibility:hidden' : ''} onClick={() => eiti(i - 1)}>Atgal</button><a class="nuoroda" style="display:flex;align-items:center" href={`#/b/${b.id}/apziura`}>Baigti dabar</a></div>
       </div>
@@ -127,12 +151,14 @@ export function Vedlys({ b, rezimas, id }: { b: Bustas; rezimas: Rezimas; id?: s
   );
 }
 
+const PatarimoSaltinis = ({ p }: { p: Punktas }) => { const x = teiginioSaltinis(p); return <p class="maza pilka">{x ? <a href={x.url} target="_blank" rel="noopener">Šaltinis: {x.pav}</a> : BE_SALTINIO}</p>; };
 const ATS = { gerai: ['Gerai', 'gerai'], blogai: ['Blogai', 'blogai'], nematau: ['Nematau', ''] } as const;
 
 export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
   const t = numatytasTipas(b), but = sarasas(b, 'butini'), visi = sarasas(b, 'visi');
   const pradeta = Object.values(b.apziura).some((r) => r.atsakymas), viet = b.apziurosVieta;
   const kitas = <p><a href={`#/b/${b.id}/kitam`}>{b.siusta ? 'Įrašyti kito žmogaus atsakymą' : 'Negalite nuvažiuoti? Paprašykite kito apžiūrėti'}</a></p>;
+  const liko = pradeta && !viet ? kambariai(b, but).filter((k) => k.liko) : [], sav = klausiaSavininko(b);
   const zyma = riz.lygis === 'didele' ? 'blogai' : riz.lygis === 'maza' ? 'gerai' : '';
   return (
     <div class="stulpeliai du">
@@ -145,6 +171,7 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
             {viet ? <a class="myg pagr" href={`#/b/${b.id}/vedlys/${viet.rezimas}/${viet.id}`}>Tęsti apžiūrą</a> : riz.neatsakyti.length > 0 && <a class="myg pagr" href={`#/b/${b.id}/vedlys/likusios/${visi.find((p) => !b.apziura[p.id]?.atsakymas)!.id}`}>Tikrinti likusias ({riz.neatsakyti.length})</a>}
             <a class="myg" href={`#/b/${b.id}/klausimai`}>Klausimai pardavėjui</a>
           </div>
+          {liko.length > 0 && <div><h2>Dar pažiūrėkite išeidami</h2><div class="kiti">{liko.map((k) => <a href={`#/b/${b.id}/vedlys/butini/${k.kur}`}>{KUR[k.id]} liko {vietu(k.liko)}</a>)}</div></div>}
           {kitas}
         </section> : <section class="blokas tarpai">
           <h1>Apžiūra vietoje</h1>
@@ -157,6 +184,7 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
           {riz.blogi.map((p) => <div class="radinys tarpai" key={p.id}>
             <div class="eile" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><h3>{p.radinys}</h3><span class={`zyma ${p.svoris === 3 ? 'blogai' : p.svoris === 2 ? 'prielaida' : ''}`}>{p.svoris === 3 ? 'stop' : p.svoris === 2 ? 'kainuos' : 'žinoti'}</span></div>
             <p>{p.blogai}</p>
+            <PatarimoSaltinis p={p} />
             <ApimtiesKlausimas b={b} p={p} />
             <details><summary>Nuotraukos, pastaba, sąmata{b.apziura[p.id].nuotraukos?.length ? ` (${b.apziura[p.id].nuotraukos!.length})` : ''}</summary><Irodymai b={b} p={p} /></details>
           </div>)}
@@ -165,6 +193,7 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
           <ul class="tarpai" style="margin-top:12px">{riz.nematyti.map((p) => <li><a href={`#/b/${b.id}/vedlys/visi/${p.id}`}>{p.klausimas}</a></li>)}</ul></section>}
       </div>
       <div class="krastas">
+        {pradeta && <details class="blokas"><summary>Ką jau keitė savininkas</summary><div class="tarpai" style="margin-top:12px">{sav.map((el) => <SavininkoZodis key={el} b={b} el={el} />)}</div></details>}
         <section class="blokas tarpai">
           <Pasirinkimas pav="Koks tai pastatas?" v={t} keisti={(apziurosTipas) => keistiBusta(b.id, { apziurosTipas, apziurosVieta: null })} is={TIPAI.map((x) => [x.id, x.pav] as const)} />
           <p class="pastaba">{TIPAI.find((x) => x.id === t)!.apie}</p>
@@ -175,6 +204,8 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
               <ul>{s.map((p) => { const a = b.apziura[p.id]?.atsakymas; return <li style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linija)"><a href={`#/b/${b.id}/vedlys/visi/${p.id}`}>{p.klausimas}</a>{a && <span class={`zyma ${ATS[a][1]}`} style="align-self:start">{ATS[a][0]}</span>}</li>; })}</ul>
             </details>); })}
         </section>
+        <details class="blokas"><summary>Iš kur šie patarimai</summary><p class="pilka" style="margin-top:12px">Šaltinį turi tik dalis patarimų. Kiti yra bendra statybų praktika, jų meistras dar nepatvirtino.</p>
+          <ul>{visi.map((p) => <li key={p.id} class="sal"><span>{p.radinys}</span><PatarimoSaltinis p={p} /></li>)}</ul></details>
       </div>
       <Atsakomybe papildomai="Apžiūros patarimai yra bendra statybų praktika, ne ekspertizė." />
     </div>

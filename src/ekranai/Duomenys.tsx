@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Bustas, Elementas } from '../tipai';
 import { keistiBusta, keistiFinansus, trintiBusta, useSaugykla } from '../duomenys/saugykla';
+import { zodziai } from '../skaiciai/savininkas';
 import { elementaiPagalTipa, elementoPav } from '../skaiciai/kaina';
 import { Pasirinkimas, SkLaukas, TekstoLaukas } from '../ui/komponentai';
 import { TipoVadovas } from '../apziura/TipoVadovas';
@@ -61,7 +62,7 @@ export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
       <details class="blokas" open={atv.el}>
         <summary>Kas jau pakeista (susiaurina remonto ruožą)</summary>
         <div class="forma placiai" style="margin-top:12px">
-          {elementaiPagalTipa(b.tipas).filter((e) => !(e === 'vanduo' && b.vanduo === 'miesto') && !(e === 'nuotekos' && b.nuoteku === 'miesto') && !(e === 'katilas' && b.sildymas === 'centrinis')).map((e: Elementas) => <Pasirinkimas pav={elementoPav(e)} v={b.elementai[e] ?? 'nezinoma'} keisti={(v) => k({ elementai: { ...b.elementai, [e]: v } })} is={[['pakeista', 'Tvarkinga'], ['sena', 'Sena'], ['nezinoma', 'Nežinau']]} />)}
+          {elementaiPagalTipa(b.tipas).filter((e) => !(e === 'vanduo' && b.vanduo === 'miesto') && !(e === 'nuotekos' && b.nuoteku === 'miesto') && !(e === 'katilas' && b.sildymas === 'centrinis')).map((e: Elementas) => <Pasirinkimas pav={elementoPav(e)} v={b.elementai[e] ?? 'nezinoma'} keisti={(v) => k({ elementai: { ...b.elementai, [e]: v } })} is={[['pakeista', 'Tvarkinga'], ['sena', 'Sena'], ['nezinoma', 'Nežinau']]} pagalba={((z) => z && `Savininko žodžiais: ${z.tekstas.replace(/\.$/, '')}. Paprašykite sąskaitos.`)(zodziai(b).find((z) => z.el === e))} />)}
         </div>
       </details>
       <details class="blokas" open={atv.sumos}>

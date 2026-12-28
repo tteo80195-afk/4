@@ -355,3 +355,22 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
 .prielaidos { list-style: none; margin: 12px 0; padding: 0; }
 .prielaidos li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--linija); }
 .prielaidos .r { text-align: right; white-space: nowrap; flex: none; }
+
+/* Vedlys: kambario mygtukas, savininko žodis, gulsčias telefonas */
+.kambarys { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; margin-left: -2px; background: var(--popierius); border: 2px solid #aeb6b2; border-radius: var(--r); font-weight: 600; text-align: left; }
+.kambarys::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); flex: none; }
+.kiti > button { justify-content: space-between; gap: 12px; min-height: 52px; } .kiti > button::after { margin-left: 0; } .kiti > button > .sk { margin-left: auto; } .kiti > [aria-current] > :first-child { font-weight: 600; }
+.savininkas { display: grid; gap: 8px; } .savininkas .trys .myg { min-height: 44px; }
+.sal { padding: 10px 0; border-bottom: 1px solid var(--linija); }
+.pranesimas { pointer-events: none; }
+body:has(.vedlys) .pranesimas { bottom: auto; top: calc(124px + env(safe-area-inset-top)); }
+@media (max-height: 500px) and (orientation: landscape) {
+  .vedlys { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 8px 20px; align-content: start; max-width: none; min-height: 0; }
+  .vedlys > * { grid-column: 1; min-width: 0; }
+  .vedlys > .atsakymu-juosta { grid-column: 2; grid-row: 1 / span 6; position: sticky; top: 62px; bottom: auto; align-self: start; margin: 0; padding: 0; background: none; }
+  .vedlys .kl-dalis { order: 1; } .vedlys .savininkas { order: 2; } .vedlys > .blokas { order: 3; } .vedlys .piesinys { order: 4; } .piesinys svg { max-height: 40dvh; }
+  .vedlys h1 { font-size: 22px !important; } .vedlys .kl-dalis p { margin-top: 2px !important; }
+  body:has(.vedlys) .pranesimas { top: auto; bottom: 8px; left: 16px; transform: none; max-width: calc(100vw - 360px); }
+}
+.vedlys .savininkas .laukas { scroll-margin-bottom: 236px; }
+@media (max-height: 500px) and (orientation: landscape) { .vedlys .savininkas .laukas { scroll-margin-bottom: 16px; } }

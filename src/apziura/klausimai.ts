@@ -3,6 +3,7 @@ import { isnarstyti } from '../skaiciai/skelbimas';
 import { renovacijaGalima } from '../skaiciai/kaina';
 import { BE_DEGIMO, numatytasTipas } from './punktai';
 import { rizika } from './rizika';
+import { zodziai } from '../skaiciai/savininkas';
 
 export interface Klausimas { id: string; tekstas: string; kodel?: string; grupe: string }
 export interface Dokumentas { id: string; pav: string; ko: string; kas: string; kaina?: string }
@@ -21,6 +22,8 @@ export function klausimai(b: Bustas): Klausimas[] {
     nuomininkai: 'Kada išsikels nuomininkai ir ar galite atsiųsti nuomos sutartį?', sodai: 'Ar pastatas registruotas gyvenamuoju, kas žiemą valo kelią?', patalpos: 'Kokia registruota patalpų paskirtis, ar galima deklaruoti gyvenamąją vietą?',
     tik_grynais: 'Kodėl neparduodate su banko paskola?', servitutas: 'Kur sklype eina servitutas ir kas juo naudojasi?', pelesis: 'Kur buvo drėgmė ar pelėsis ir kaip pašalinta priežastis?',
   } as Record<string, string>)[s.id] ?? s.tekstas, `Skelbime: „${s.citata}“.`);
+  const zod = zodziai(b);
+  for (const z of zod) d('Ką pasakė savininkas', `keista_${z.el}`, `Ar galite parodyti ${z.darbu} darbų dokumentus ir sąskaitą${z.metai ? ` (${z.metai} m.)` : ' su data'}?`, `Savininko žodžiais: ${z.tekstas}`);
   const P = 'Apie pinigus';
   if (!b.sildymasMetams) d(P, 'saskaitos', 'Ar galite atsiųsti praėjusios žiemos (lapkričio–kovo) šildymo sąskaitas?', 'Tai tiksliau už energinę klasę.');
   if (b.tipas === 'butas') {
@@ -40,7 +43,7 @@ export function klausimai(b: Bustas): Klausimas[] {
   }
   if (t === 'karkasinis') d(N, 'nuotraukos', 'Ar turite statybos nuotraukų su sandarinimu ir sandarumo bandymo protokolą?');
   if (t === 'medinis') { d(N, 'saugoma', 'Ar namas nėra kultūros paveldas arba saugomoje teritorijoje?', 'Tada net langų keitimą reikia derinti.'); d(N, 'draudimas', 'Ar namas buvo apdraustas ir kiek kainavo?', 'Medinius namus draudžia ne visos įmonės.'); }
-  if (t === 'blokinis' || t === 'murinis') d(N, 'vamzdziai_metai', b.tipas === 'namas' ? 'Kada keisti vamzdžiai ir elektros laidai?' : 'Kada keisti vamzdžiai, stovai ir elektros laidai?');
+  if ((t === 'blokinis' || t === 'murinis') && !['elektra', 'vamzdynai'].every((e) => zod.some((z) => z.el === e && z.metai))) d(N, 'vamzdziai_metai', b.tipas === 'namas' ? 'Kada keisti vamzdžiai ir elektros laidai?' : 'Kada keisti vamzdžiai, stovai ir elektros laidai?');
   if (t !== 'naujas') {
     d(N, 'uzlieta', b.tipas === 'namas' ? 'Ar kada bėgo stogas arba trūko vamzdis, kas sutvarkyta?' : 'Ar būstas ar kaimynai buvo užlieti, kada ir kas sutvarkyta?');
     d(N, 'sienos_g', 'Ar griautos arba perstumtos sienos, ar yra projektas?', 'Neįteisintas pakeitimas tampa jūsų rūpesčiu.');

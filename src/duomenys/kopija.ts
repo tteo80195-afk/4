@@ -70,6 +70,8 @@ function bustas(y: unknown, yraNuotrauka: (id: string) => boolean): Bustas | nul
   b.panasus = Array.isArray(x.panasus) ? x.panasus.map(sk).filter((n): n is number => !!n).slice(0, 20) : [];
   const el = obj(x.elementai);
   for (const k of ELEM) if (['pakeista', 'sena', 'nezinoma'].includes(el[k] as string)) b.elementai[k] = el[k] as never;
+  const sv = obj(x.savininkas);
+  for (const k of ELEM) { const z = obj(sv[k]), m = sk(z.metai); if (['taip', 'ne', 'nezino'].includes(z.keista as string)) (b.savininkas ??= {})[k] = { keista: z.keista as never, metai: m && m >= 1800 && m <= 2100 ? m : null }; }
   const ap = obj(x.apziura);
   if (x.uzsakymas && typeof x.uzsakymas === 'object') {
     const u = obj(x.uzsakymas);
