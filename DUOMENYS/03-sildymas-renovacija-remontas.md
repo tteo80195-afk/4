@@ -1,0 +1,30 @@
+# 03. Šildymas, renovacija, remontas: kaip skaičiuoti ir ko netvirtinti
+
+Skaičiai: `ikainiai.json`. Čia – taisyklės ir spąstai. Patikrinta 2026-12-28.
+
+## Šildymas
+- Metų kaina = plotas × kWh/m² per metus × ct/kWh / 100. Nuo = visi žemi galai, iki = visi aukšti galai.
+- **PVM šilumai nuo 2026-01-01 yra 21 %, ne 9 %** (LRT, 2025-12-24). Skelbiamos miestų kainos yra BE PVM. Skaičiuoti su PVM.
+- Miestų kaina per metus kinta: Vilniuje 2025 m. spalį 5,42, 2026 m. gruodį 8,05 ct/kWh be PVM. Todėl imtas sezono vidurkis, ne vieno mėnesio kaina.
+- **Tikra sąskaita visada geriau už klasę.** Jei žmogus turi pernykštes sąskaitas (€ už lapkritį–kovą) arba sertifikate parašytą kWh/m², naudoti jas ir intervalą siaurinti.
+- **Energinė klasė NĖRA fiksuotas kWh/m² skaičius.** Interneto lentelės viena kitai prieštarauja (B klasė: 70–100, 75–110 arba 101–150), nes pagal STR 2.01.02:2016 riba priklauso nuo pastato ploto ir paskirties. Klasę naudoti tik grubiai grupei parinkti:
+
+| Klasė | Grupė `ikainiai.json` | Tipas |
+|---|---|---|
+| A++, A+, A, B | kwh_naujas | prielaida |
+| C, D | kwh_vidutinis | prielaida |
+| E, F, nežinoma sename name | kwh_senas | prielaida |
+| G | kwh_prastas | prielaida |
+
+- 2025–2026 sezonas buvo šaltas: suvartojimas ~21 % didesnis nei įprastai (LŠTA). Vienos žiemos sąskaita gali klaidinti į abi puses.
+- Individualus namas su dujomis, elektra ar kietuoju kuru: centralizuotos kainos netinka. Kol nėra duomenų, prašyti tikros metų sumos.
+
+## Renovacija: trys skirtingi atvejai (nesumaišyti)
+1. **Renovuota, paskola dar mokama:** imti tikrą įmoką iš sąskaitos ir likusį terminą. Po termino pabaigos įmoka = 0.
+2. **Renovacija suplanuota arba nubalsuota:** `renovacija_imoka` nuo pradžios metų, iki 20 metų, o šildymo grupę po darbų pakeisti į kwh_naujas.
+3. **Nerenovuota ir neplanuojama:** 0 €, bet parodyti riziką atskirai („jei bus nuspręsta“), į bendrą sumą NEĮTRAUKTI.
+- Jei tikra įmoka jau yra bendrijos sąskaitoje, antrą kartą nepridėti.
+
+## Remontas
+- Radinys apžiūroje → konkretus darbas iš lentelės. „Kapitalinis“ jau apima elektrą, vamzdynus ir vonią: kartu su jais sumuoti NEGALIMA.
+- Dalis rangovų kainas skelbia be PVM. Viršutiniai galai gali būti ~21 % per maži: rodyti pastabą.

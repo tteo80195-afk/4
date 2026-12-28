@@ -1,0 +1,67 @@
+# 04. Apžiūros vedlio turinys: blėdos pagal pastato tipą
+
+Šaltinių žyma: **[P]** – bendra statybų praktika, surašė projekto vadovas, meistras NEPATVIRTINO (programoje rodyti „patarimas, ne ekspertizė“). Šaltiniai pildomi.
+Radinio pasekmė: 🔴 sustok ir kviesk specialistą · 🟠 kainuos, derėkis · 🟡 žinok.
+Stulpelis „Darbas“ – id iš `ikainiai.json`; „—“ reiškia, kad kainos neturime ir programa jos neišgalvoja.
+
+## Maršrutas visiems daugiabučiams (10 būtiniausių, ~12 min.)
+| Nr | Vieta | Ką daryti | Blogas ženklas | Reikšmė | Darbas |
+|---|---|---|---|---|---|
+| 1 | Kiemas | Pasižiūrėk į sieną ir balkonus iš toliau | Įstriži plyšiai, atviras armatūros plienas, trupantys balkonų kraštai | 🔴 | — |
+| 2 | Laiptinė | Įkvėpk, pažiūrėk į lubas viršutiniame aukšte | Drėgmės dėmės, pelėsio kvapas, šviežiai dažytas tik vienas lopas | 🟠 | — |
+| 3 | Rūsys | Paprašyk įleisti | Vanduo, rūdiję vamzdžiai, šlapios sienos | 🟠 | vamzdynai |
+| 4 | Skydelis | Atidaryk duris, nieko neliesk | Kamščiai vietoj automatų, apdegimo žymės, nėra nuotėkio relės | 🟠 | elektra |
+| 5 | Virtuvė | Atsuk karštą vandenį 1 min. | Silpna srovė, rudas vanduo, ilgai šaltas | 🟠 | vamzdynai |
+| 6 | Vonia | Pabelsk į plyteles, pažiūrėk po vonia | Duslus garsas, juodos siūlės, šlapia apačia | 🟠 | vonia |
+| 7 | Vonia | Prie grotelių pridėk popierėlį | Popierėlis nukrenta: trauka neveikia | 🟠 | — |
+| 8 | Kambarių kampai | Pažiūrėk už spintos, prie lauko sienos | Tamsūs kampai, atšokę tapetai, drėgna siena | 🟠 | — |
+| 9 | Langai | Atidaryk ir uždaryk kiekvieną | Sunkiai užsidaro, rasa tarp stiklų, pučia | 🟠 | — |
+| 10 | Grindys | Padėk rutuliuką ar telefono gulsčiuką | Nuolydis visame kambaryje | 🔴 | — |
+
+## Blokinis (stambiaplokštis) 1960–1990 [P]
+- Plokščių siūlės: iš lauko ištrupėjusi mastika, viduje drėgna juosta palei sienos ir lubų kampą. 🟠
+- Aliuminio laidai: 1960–1990 m. dažni. Klausk, ar keista VISA instaliacija, ne tik lizdai. 🟠 elektra
+- Bendri stovai: bute nauji vamzdžiai, bet stovas senas, rūdys ties lubomis. 🟠 vamzdynai
+- Vienvamzdė šildymo sistema: radiatoriai be reguliavimo, viename kambaryje karšta, kitame šalta. 🟡
+- Išgriauta ar prapjauta siena: laikanti plokštė be projekto – pavojus ir neteisėta. 🔴
+- Viršutinis aukštas: plokščias stogas, dėmės lubose. Pirmas: šaltos grindys virš rūsio. 🟠
+
+## Mūrinis daugiabutis [P]
+- Įstrižas plyšys nuo lango kampo, platesnis viename gale: sėda pamatai. 🔴
+- Laiptuotas plyšys per mūro siūles. 🔴
+- Balti druskų apnašai apačioje, atšokęs tinkas iki ~1 m: kyla drėgmė iš pamatų. 🟠
+- Prieškario ir pokario namuose medinės perdangos: grindys linksta, spyruokliuoja. 🔴
+- Mediniai langų rėmai ir sąramos: pabaksnok raktu, minkšta = puvinys. 🟠
+
+## Karkasinis namas [P]
+- Sandarumas: šaltą dieną ranka palei lizdus ir grindjuostes lauko sienose; pučia = pažeista plėvelė. 🟠
+- Drėgmė sienoje: pelėsio kvapas prie grindų, banguotas gipskartonis, tamsios varžtų žymės. 🔴
+- Vėdinimas: sandariame name be jo drėksta sienos. Klausk, kada keisti rekuperatoriaus filtrai. 🟠
+- Cokolis: apdaila remiasi į žemę arba apačia uždaryta be tarpo – pūva apatinis tašas. 🔴
+- Klausk statybos nuotraukų: vata, plėvelė, sandarinimo juostos. Nėra nuotraukų – klausimas lieka neatsakytas. 🟡
+
+## Senas medinis namas [P]
+- Apatinis vainikas: atsuktuvu švelniai spausk rąstą prie pamato; lenda kaip į kempinę = supuvęs. 🔴
+- Žemė ar lapai liečia medį, nėra lietvamzdžių. 🟠 latakai
+- Kinivarpos: smulkios apvalios skylutės ir ŠVIEŽI šviesūs miltai. 🔴
+- Grybas: rudi kempiniai dariniai, medis skyla kubeliais, grybų kvapas po grindimis. 🔴
+- Šiferis: iki maždaug XX a. pabaigos dangoje gali būti asbesto; negręžk ir nelaužyk. 🟠 stogas_m2
+- Krosnis ir kaminas: plyšiai, suodžiai palėpėje, medis arti kamino. 🔴
+- Palėpė su žibintuvėliu: šviesa pro dangą, šlapios gegnės, vandens dėmės. 🟠 stogas_m2
+- Šulinys ir nuotekos: klausk vandens tyrimo ir kur teka nuotekos. 🟠
+
+## Nauja statyba [P]
+- Baigtumas dokumentuose ir tikrovėje: 100 % registre, bet lifto ar kiemo nėra. 🟠
+- Langų reguliavimas, įbrėžti stiklai, putos be sandarinimo juostos. 🟡 (taiso statytojas)
+- Sienų lygumas: 2 m liniuotė ar telefono gulsčiukas; grindų nuolydis balkone turi būti nuo namo. 🟡
+- Vėdinimas: ar rekuperatorius sumontuotas, ar tik išvedžiotas. 🟠
+- Smulkūs plaukeliniai plyšiai pirmais metais dažni; platesni nei ~1 mm ar didėjantys – ne. 🟠
+- Garsas: paprašyk pabėgioti aukštu aukščiau arba paklausyk lifto. 🟡
+- Kas priklauso prie kainos: parkavimo vieta, sandėliukas, apdailos lygis. 🟡
+- Visus trūkumus surašyti į perdavimo aktą PRIEŠ pasirašant.
+
+## Taisyklės vedliui
+1. Klausimas trumpas, vienas veiksmas. Pagalbos tekstas ≤ 2 sakiniai.
+2. Saugumas: prie skydelio nieko neliesti, ant stogo nelipti, atsuktuvu bakstelėti tik gavus savininko leidimą.
+3. 🔴 radinys niekada nevirsta „nuolaida X €“: rodyti „sustok, reikia specialisto“, kaina nežinoma.
+4. „Nematau“ (užkrauta, neįleido) – eina į klausimus pardavėjui.

@@ -21,5 +21,17 @@ Patikrinta 2026-12-28. Žymos: FAKTAS = teisės aktas ar įstaigos puslapis; PRI
 - Jauna šeima, įkeičianti PIRMĄJĮ būstą, kurio vertė iki 120 000 €, nuo hipotekos notaro atlyginimo atleidžiama
   (40.3 punktas, riba pakelta nuo 87 000 € nuo 2026-05-01). Senuose straipsniuose rasite 87 000 €: nebegalioja.
 
-## Registrų centras
-Tiriama, papildysiu 1 rate. Iki tol programoje palikti PRIELAIDA žymą.
+## Registrų centras (FAKTAS)
+Šaltinis: https://www.registrucentras.lt/p/nt-registravimo-ikainiai (žiūrėta 2026-12-28)
+- Nuosavybės teisės įregistravimas 17,19 € už KIEKVIENĄ objektą (butas, sandėliukas, garažas atskirai). Nuo turto vertės nepriklauso.
+- Hipotekos įregistravimas 8,60 €.
+
+## Vertinimas ir bankas (rinkos kainos)
+- Butas 110–350 €, namas 180–450 €: https://kurgandrai.lt/gidas/turto-vertinimas-lietuvoje (5 kainoraščiai, 2026-12-01), https://realta.lt/straipsniai/buto-vertinimas-2026
+- Swedbank paskolos administravimas 0,4 %, min. 180 €. Kitų bankų kainynų pats dar nepatikrinau.
+
+## Kontrolinis pavyzdys
+Butas 120 000 €, paskola 102 000 €, vienas objektas, ne jauna šeima, butas vertas 120 000 €:
+- notaras, sutartis: 0,37 % = 444,00 € … su PVM 537,24 €
+- notaras, hipoteka: 0,25 % = 300 €, bet viršija ribą, todėl 190,00 € … 229,90 €
+- Registrų centras 17,19 + 8,60 = 25,79 €; prašymas 5,00 … 6,05 €
