@@ -41,7 +41,7 @@ export const pranestiLangams = () => kanalas?.postMessage(1);
 /** Seniau atsakymai apie apžiūros radinius turėjo du raktus (n_ ir b_), todėl pakeitus „Nematau“ į „Blogai“ atsakymas dingdavo. */
 export function vienodiRaktai(k: Bustas['klausimai']): Bustas['klausimai'] {
   const r: Bustas['klausimai'] = {};
-  for (const [id, v] of Object.entries(k)) { const n = id.replace(/^[nb]_/, 'p_'); r[n] = { gauta: r[n]?.gauta || v.gauta, atsakymas: r[n]?.atsakymas || v.atsakymas }; }
+  for (const [id, v] of Object.entries(k)) { const n = id.replace(/^[nb]_/, 'p_'); const isvada = v.isvada ?? r[n]?.isvada; r[n] = { gauta: r[n]?.gauta || v.gauta, atsakymas: r[n]?.atsakymas || v.atsakymas, ...(isvada && { isvada }) }; }
   return r;
 }
 

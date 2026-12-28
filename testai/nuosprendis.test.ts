@@ -1,3 +1,5 @@
+import { vienodiRaktai } from '../src/duomenys/saugykla';
+import { perskaityti, PROGRAMA, VERSIJA } from '../src/duomenys/kopija';
 import { repeticija } from '../src/skaiciai/repeticija';
 import { ataskaita } from '../src/ataskaita/modelis';
 import { leistina } from '../src/skaiciai/nuosprendis';
@@ -30,9 +32,10 @@ describe('vieno sakinio nuosprendis', () => {
   it('pavojingas radinys stabdo, net jei yra ir kitų su kaina', () => { const p = punktaiBustui(blokinis).find((x) => x.svoris === 3)!; expect(N(viskas(blokinis, { [p.id]: {}, langai: { samata: 4000 } })).tipas).toBe('stop'); });
   it('areštas skelbime stabdo, kol pardavėjas neatsakė', () => {
     const b = viskas({ ...blokinis, skelbimas: 'Parduodamas butas Kaune, 51 kv. m, kaina 89000 €. Turtui uždėtas areštas.' }); expect(N(b).tipas).toBe('stop'); expect(N(b).kodel).toMatch(/Skelbime/);
-    expect(N({ ...b, klausimai: { s_arestas: { gauta: true, atsakymas: 'taip, areštuotas' } } }).kodel).toMatch(/Pardavėjas tai patvirtino/);
-    expect(N({ ...b, klausimai: { s_arestas: { gauta: true, atsakymas: 'arešto jau nebėra' } } }).kodel).toMatch(/žodžio neužtenka/);
-    expect(N({ ...b, klausimai: { s_arestas: { gauta: true }, d_ntr: { gauta: true } } }).tipas).not.toBe('stop');
+    const q = (s_arestas: object, d = {}) => N({ ...b, klausimai: { s_arestas: { gauta: true, ...s_arestas }, ...d } } as Bustas), ntr = { d_ntr: { gauta: true } };
+    for (const atsakymas of ['taip', 'nėra dar panaikinta', 'negaliu pasakyti', 'arešto nėra, bet hipoteka yra', 'viskas gerai']) expect(q({ atsakymas }, ntr), atsakymas).toMatchObject({ tipas: 'stop', kodel: expect.stringMatching(/Atsakymą turite/) });
+    expect(q({ isvada: 'ne' }, ntr).tipas).toBe('stop'); expect(q({ isvada: 'taip' }).kodel).toMatch(/žodžio neužtenka/); expect(q({ isvada: 'taip' }, ntr).tipas).not.toBe('stop');
+    expect(q({ isvada: 'hipoteka' }, ntr).suzinoti[0].tekstas).toMatch(/banko sutikimą/); expect(q({ isvada: 'hipoteka' }, { ...ntr, d_bankas_d: { gauta: true } }).tipas).not.toBe('stop');
   });
   it('neužbaigtas namas ir per mažas įnašas neleidžia siūlyti', () => {
     expect(N(viskas(naujasBustas({ tipas: 'namas', kaina: 90000, plotas: 120, metai: 2010, uzbaigta: 'ne' }))).tipas).toBe('stop');
@@ -68,15 +71,16 @@ describe('skeptiko 12 atvejų: sakinys nepakenkia pirkėjui', () => {
       expect(vis(viskas(bt, L), { ...FF, pradinis: 100 }).d.pasiulymas).toBeNull(); expect(vis(viskas(bt, L)).d.pasiulymas).not.toBeNull();
     });
     it('banko vertinimas riboja ir žinutės sumą, o „0 €“ nesiūlome', () => { const x = vis(viskas({ ...bt, vertinimas: 70000 }, L)); expect(x.d.pasiulymas!.iki).toBe(70000); expect(x.d.pasiulymas!.nuo).toBeLessThanOrEqual(70000); expect(t(viskas({ ...bt, kaina: 12000, vertinimas: 3000 }, { langai: { samata: 2500 } }))).toMatch(/negaliu pasakyti/); });
-    it('pardavėjo patvirtintas areštas stabdo, paneigtas lieka priminimu', () => { const b = { ...bt, skelbimas: 'Turtas areštuotas.' }, q = (atsakymas: string) => t({ ...viskas(b, L), klausimai: { s_arestas: { gauta: true, atsakymas }, d_ntr: { gauta: true } } } as Bustas); expect(q('Taip, areštuota, antstolis varžo')).toMatch(/nesiūlykite.*patvirtino/); expect(q('Viskas panaikinta')).toMatch(/Galite siūlyti.*skelbimas įspėjo/); });
+    it('„išspręsta“ ir „saugu“ išlieka perkrovus ir atsarginėje kopijoje', () => { const b = { ...viskas(bt, { balkonas: { samata: 3000, saugu: true } }), klausimai: { s_arestas: { gauta: true, isvada: 'hipoteka' } } } as Bustas; expect(vienodiRaktai(b.klausimai)).toEqual({ s_arestas: { gauta: true, atsakymas: undefined, isvada: 'hipoteka' } }); const k = perskaityti(JSON.stringify({ programa: PROGRAMA, versija: VERSIJA, finansai: F, bustai: [b] })).bustai[0]; expect(k.klausimai.s_arestas.isvada).toBe('hipoteka'); expect(k.apziura.balkonas.saugu).toBe(true); });
+    it('išsprendus lieka priminimas, o hipotekai – mokėjimo tvarka', () => { const q = (isvada: string, skelbimas = 'Turtas areštuotas.', id = 's_arestas') => t({ ...viskas({ ...bt, skelbimas }, L), klausimai: { [id]: { gauta: true, isvada }, d_ntr: { gauta: true }, d_bankas_d: { gauta: true } } } as Bustas); expect(q('taip')).toMatch(/Galite siūlyti.*registro išrašą/); expect(q('hipoteka')).toMatch(/hipoteka dar nenuimta.*notaro/); expect(q('taip', 'Tik grynais.', 's_tik_grynais')).toMatch(/raštu/); });
     it('senam butui statytojas defektų netaiso', () => expect(t(viskas({ ...bt, bukle: 'daline' }, L))).not.toMatch(/statytojas/));
     it('aklaviečių nėra: balkonas su išvada, namo dalis, neužbaigtas namas', () => {
       const b = viskas(bt, { ...L, balkonas: { samata: 3000 } }); expect(N(b, FF).suzinoti[0].tekstas).toMatch(/raštu patvirtino/); b.apziura.balkonas.saugu = true; expect(N(b, FF).tipas).toBe('siulyti');
       const dl = viskas({ ...nm, dalis: '1/2', skelbimas: 'Parduodama 1/2 namo dalis.' }, L); dl.klausimai = { d_dalis_d: { gauta: true } }; expect(N(dl, FF).kodel).not.toMatch(/[Dd]alis|dalį/);
       expect(N(viskas({ ...nm, uzbaigta: 'ne', remontoSamata: 30000 }), FF)).toMatchObject({ kodel: expect.stringMatching(/sąmatą turite/), suzinoti: [{ id: 'duomenys' }] });
     });
-    it('šeima per nuorodą mato tą patį sakinį', () => { const b = { ...viskas({ ...bt, skelbimas: 'Uzufruktas močiutei.' }, L), klausimai: { s_uzufruktas: { gauta: true, atsakymas: 'slapta' }, d_ntr: { gauta: true } } } as Bustas, kodas = sukurtiKoda(b, FF, false), g = skaitytiKoda(kodas)!; expect(N(b, FF).tipas).toBe('siulyti'); expect(N(g.b, g.f).tekstas).toBe(N(b, FF).tekstas); expect(JSON.stringify(g)).not.toContain('slapta'); });
-    it('kaimynystė ir garažo dalis nėra pavojus', () => { const z = (x: string) => isnarstyti(x).signalai.filter((q) => q.svoris === 3).map((q) => q.id); expect(z('Tai ne varžytynės.')).toEqual([]); expect(z('Šalia administracinės patalpos ir loftų kvartalas.')).toEqual([]); expect(z('Butas be paskolos bendrijoje.')).toEqual([]); expect(z('Kartu 1/2 dalis garažo.')).toEqual([]); expect(z('Loftas Naujamiestyje.')).toEqual(['patalpos']); expect(z('Turtas areštuotas, parduodama 1/2 dalis namo.').sort()).toEqual(['arestas', 'dalis']); });
+    it('šeima per nuorodą mato tą patį sakinį', () => { const b = { ...viskas({ ...bt, skelbimas: 'Uzufruktas močiutei.' }, L), klausimai: { s_uzufruktas: { gauta: true, atsakymas: 'slapta', isvada: 'taip' }, d_ntr: { gauta: true } } } as Bustas, kodas = sukurtiKoda(b, FF, false), g = skaitytiKoda(kodas)!; expect(N(b, FF).tipas).toBe('siulyti'); expect(N(g.b, g.f).tekstas).toBe(N(b, FF).tekstas); expect(JSON.stringify(g)).not.toContain('slapta'); });
+    it('kaimynystė ir garažo dalis nėra pavojus', () => { const z = (x: string) => isnarstyti(x).signalai.filter((q) => q.svoris === 3).map((q) => q.id); expect(z('Tai ne varžytynės.')).toEqual([]); expect(z('Šalia administracinės patalpos ir loftų kvartalas.')).toEqual([]); expect(z('Butas be paskolos bendrijoje.')).toEqual([]); expect(z('Kartu 1/2 dalis garažo.')).toEqual([]); expect(z('Butas be areštų, hipotekos.')).toEqual([]); for (const x of ['Butas be remonto, areštuotas.', 'Nėra balkono, įkeistas bankui.', 'Neturi skolų, bet įkeistas bankui.', 'Nėra lifto\nAreštas turtui']) expect(z(x), x).toEqual(['arestas']); expect(z('Netoli centro parduodamas loftas.')).toEqual(['patalpos']); expect(z('Parduodama 1/2 dalis su garažu.')).toEqual(['dalis']); expect(z('Parduodamas be paskolos už 90000 eur.')).toEqual(['tik_grynais']); expect(z('Loftas Naujamiestyje.')).toEqual(['patalpos']); expect(z('Turtas areštuotas, parduodama 1/2 dalis namo.').sort()).toEqual(['arestas', 'dalis']); });
   });
   it('„drąsiai“ lieka tik tada, kai viskas patikrinta', () => expect(t(viskas({ ...bt, elementai: { elektra: 'pakeista', vamzdynai: 'pakeista', vonia: 'pakeista' }, bukle: 'naujas', panasus: [1800, 1800, 1800] }, L))).toMatch(/^Galite drąsiai siūlyti 8\d/));
   it('naujo buto defektus taiso statytojas: jokių išlaidų, tik aktas', () => {

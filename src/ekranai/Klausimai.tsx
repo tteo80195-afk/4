@@ -1,9 +1,10 @@
 import type { Bustas } from '../tipai';
 import { dokumentai, klausimai } from '../apziura/klausimai';
+import { isnarstyti } from '../skaiciai/skelbimas';
 import { keistiBusta } from '../duomenys/saugykla';
-import { Atsakomybe, kopijuoti } from '../ui/komponentai';
+import { Atsakomybe, kopijuoti, Pasirinkimas } from '../ui/komponentai';
 
-const rasyti = (b: Bustas, id: string, p: { gauta?: boolean; atsakymas?: string }) => keistiBusta(b.id, (x) => ({ klausimai: { ...x.klausimai, [id]: { ...x.klausimai[id], ...p } } }));
+const rasyti = (b: Bustas, id: string, p: Bustas['klausimai'][string]) => keistiBusta(b.id, (x) => ({ klausimai: { ...x.klausimai, [id]: { ...x.klausimai[id], ...p } } }));
 
 export function zinute(b: Bustas): string {
   const k = klausimai(b).filter((x) => !b.klausimai[x.id]?.gauta), d = dokumentai(b).filter((x) => !b.klausimai[`d_${x.id}`]?.gauta && x.id !== 'preliminari');
@@ -15,6 +16,7 @@ export function Klausimai({ b }: { b: Bustas }) {
   const k = klausimai(b), d = dokumentai(b);
   const gauta = (id: string) => !!b.klausimai[id]?.gauta;
   const liko = k.filter((x) => !gauta(x.id)).length + d.filter((x) => !gauta(`d_${x.id}`)).length;
+  const stabdo = new Set(isnarstyti(b.skelbimas).signalai.filter((x) => x.svoris === 3).map((x) => `s_${x.id}`));
   const t = zinute(b);
   const dalintis = async () => { if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } } await kopijuoti(t); };
   return (
@@ -26,6 +28,7 @@ export function Klausimai({ b }: { b: Bustas }) {
           {k.filter((x) => x.grupe === g).map((x) => <div class="kl" key={x.id}>
             <label class="varnele"><input type="checkbox" checked={gauta(x.id)} onChange={(e) => rasyti(b, x.id, { gauta: e.currentTarget.checked })} /><span>{x.tekstas}{x.kodel && <><br /><span class="maza pilka">{x.kodel}</span></>}</span></label>
             {(gauta(x.id) || b.klausimai[x.id]?.atsakymas) && <div class="ivestis"><input type="text" aria-label="Pardavėjo atsakymas" placeholder="Ką atsakė pardavėjas" maxLength={300} value={b.klausimai[x.id]?.atsakymas ?? ''} onInput={(e) => rasyti(b, x.id, { atsakymas: e.currentTarget.value })} /></div>}
+            {gauta(x.id) && stabdo.has(x.id) && <Pasirinkimas pav="Ar tai jau išspręsta?" v={b.klausimai[x.id]?.isvada ?? ''} keisti={(v) => rasyti(b, x.id, { isvada: v || undefined })} is={[['taip', 'Išspręsta'], ['ne', 'Dar ne'], ...(x.id === 's_arestas' ? [['hipoteka', 'Tik banko hipoteka'] as const] : [])]} />}
           </div>)}
         </section>)}</div>
         <section class="blokas"><h2>Dokumentai</h2>

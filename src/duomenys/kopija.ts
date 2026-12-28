@@ -1,4 +1,4 @@
-import type { Bustas, Finansai, Meistras, Radinys } from '../tipai';
+import type { Bustas, Finansai, Isvada, Meistras, Radinys } from '../tipai';
 import { PUNKTAI } from '../apziura/punktai';
 import { NUMATYTIEJI, suSavais } from '../skaiciai/ikainiai';
 import { truksta } from '../skaiciai/kaina';
@@ -94,7 +94,7 @@ function bustas(y: unknown, yraNuotrauka: (id: string, bustas: string) => boolea
   if (Array.isArray(x.siusta)) b.siusta = x.siusta.filter((i): i is string => PUNKTAI.some((p) => p.id === i)).slice(0, 60);
   const v = obj(x.apziurosVieta);
   if (PUNKTAI.some((p) => p.id === v.id)) b.apziurosVieta = { rezimas: is(v.rezimas, ['butini', 'visi', 'likusios'], 'butini'), id: v.id as string };
-  for (const [k, w] of Object.entries(obj(x.klausimai)).slice(0, 300)) if (ID.test(k) && k !== '__proto__') b.klausimai[k] = { gauta: obj(w).gauta === true, atsakymas: tx(obj(w).atsakymas, 300) };
+  for (const [k, w] of Object.entries(obj(x.klausimai)).slice(0, 300)) if (ID.test(k) && k !== '__proto__') b.klausimai[k] = { gauta: obj(w).gauta === true, atsakymas: tx(obj(w).atsakymas, 300), ...(['taip', 'ne', 'hipoteka'].includes(obj(w).isvada as string) && { isvada: obj(w).isvada as Isvada }) };
   b.klausimai = vienodiRaktai(b.klausimai);
   if (x.po && typeof x.po === 'object') {
     const p = obj(x.po), r = (o: unknown) => Object.entries(obj(o)).slice(0, 60).filter(([k]) => ID.test(k) && k !== '__proto__');

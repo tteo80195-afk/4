@@ -100,7 +100,7 @@ export interface Bustas {
   savininkas?: Partial<Record<Elementas, SavininkoZodis>>;
   apziurosVieta: { rezimas: 'butini' | 'visi' | 'likusios'; id: string } | null;
   /** Klausimų ir dokumentų būsena */
-  klausimai: Record<string, { gauta?: boolean; atsakymas?: string }>;
+  klausimai: Record<string, { gauta?: boolean; atsakymas?: string; /** Tik stabdantiems skelbimo dalykams: ar jau išspręsta. Teksto nespėliojame. */ isvada?: Isvada }>;
   /** Panašių būstų kainos už m², kurias žmogus surado pats */
   panasus: number[];
   nuoma: number | null;
@@ -175,3 +175,4 @@ export interface Eilute extends Intervalas {
   kryptis?: 'daugiau' | 'jokia';
 }
 export interface Grupe extends Intervalas { id: string; pav: string; eilutes: Eilute[] }
+export type Isvada = 'taip' | 'ne' | 'hipoteka';

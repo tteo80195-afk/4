@@ -32,24 +32,28 @@ export function lubos(b: Bustas, s: Suvestine): { suma: number; /** Kiek daugiau
 /** Dalykai, kurių pardavėjo žodis neišsprendžia: reikia šviežio registro išrašo. */
 const TIK_REGISTRAS = new Set(['arestas', 'dalis', 'neiregistruota', 'neuzbaigta', 'aukcionas', 'uzufruktas']);
 const gauta = (b: Bustas, id: string) => !!b.klausimai[id]?.gauta;
-/** Pardavėjo atsakymas pats mini tą patį pavojų: „Taip, areštuota“. „Arešto nebėra“ taip nesuprantama. */
-const patvirtino = (b: Bustas, id: string) => { const t = b.klausimai[`s_${id}`]?.atsakymas; if (!t || !isnarstyti(t).signalai.some((x) => x.id === id)) return false;
-  const f = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return !/\b(?:nebera|nera|panaikin\w*|isregistruot\w*|pasalin\w*)\b|^\s*ne\b/.test(f) || /\bnera\s+(?:\w+\s+)?(?:panaikin|isregistr|pasalin)/.test(f); };
-/** Skelbimo ženklas nebestabdo tik gavus atsakymą, kuris pavojaus nepatvirtina, o registro dalykams dar ir išrašą. */
-export const issiaiskinta = (b: Bustas, id: string) => gauta(b, `s_${id}`) && !patvirtino(b, id) && (!TIK_REGISTRAS.has(id) || gauta(b, 'd_ntr'));
+const isvada = (b: Bustas, id: string) => (gauta(b, `s_${id}`) ? b.klausimai[`s_${id}`].isvada : undefined);
+const hipoteka = (b: Bustas, id: string) => id === 'arestas' && isvada(b, id) === 'hipoteka';
+/** Skelbimo pavojus nebestabdo tik tada, kai žmogus pats pažymi, kad išspręsta, o registro dalykams dar ir turi išrašą. Pardavėjo žodžių nespėliojame. */
+export const issiaiskinta = (b: Bustas, id: string) => (hipoteka(b, id) ? gauta(b, 'd_bankas_d') : isvada(b, id) === 'taip') && (!TIK_REGISTRAS.has(id) || gauta(b, 'd_ntr'));
 
 export function nuosprendis(b: Bustas, f: Finansai, ik: Ikainiai, s: Suvestine, siemet = new Date().getFullYear()): Nuosprendis {
   const u = `#/b/${b.id}`, d = s.siulyti, r = s.riz, K = b.kaina!, naujas = naujasButas(b, siemet);
   const n = (tekstas: string, kodel: string, suzinoti: Nuosprendis['suzinoti'] = []): Nuosprendis => ({ tipas: 'nezinau', tekstas, kodel, suzinoti: suzinoti.slice(0, 2) }), nk = (...a: Parameters<typeof n>): Nuosprendis => ({ ...n(...a), kol: true });
   const stop = (kodel: string, suzinoti: Nuosprendis['suzinoti'] = []): Nuosprendis => ({ tipas: 'stop', tekstas: 'Kainos dar nesiūlykite.', kodel, suzinoti, kol: true });
-  const KLAUSTI = { id: 'signalas', tekstas: 'Ko paklausti pardavėjo', nuoroda: `${u}/klausimai` }, sakinys = (t: string) => maz(t.split('. ')[0].replace(/\.$/, ''));
+  const KLAUSTI = { id: 'signalas', tekstas: 'Ką apie tai sako pardavėjas ir registro išrašas?', nuoroda: `${u}/klausimai` }, sakinys = (t: string) => maz(t.split('. ')[0].replace(/\.$/, ''));
 
   // 1. Kas parašyta skelbime ar duomenyse, stabdo net be apžiūros.
   // Ką žmogus pats įrašė duomenyse, tikriname pagal duomenis, o ne antrą kartą pagal skelbimą.
   const irasyta = (id: string) => b.tipas === 'namas' && ((id === 'dalis' && !!b.dalis) || (b.uzbaigta === 'ne' && (id === 'neiregistruota' || id === 'neuzbaigta')));
   const signalai = (b.skelbimas ? isnarstyti(b.skelbimas, siemet).signalai : []).filter((x) => !irasyta(x.id));
   const sg = signalai.find((x) => x.svoris === 3 && !issiaiskinta(b, x.id));
-  if (sg) return stop(`${/skelbime/i.test(sg.tekstas) ? sg.tekstas.split('. ')[0].replace(/\.$/, '') : `Skelbime: ${sakinys(sg.tekstas)}`}.${patvirtino(b, sg.id) ? ' Pardavėjas tai patvirtino, todėl pirma notaras, tada kaina.' : gauta(b, `s_${sg.id}`) ? ' Pardavėjo žodžio neužtenka: pirma šviežias registro išrašas.' : ''}`, [patvirtino(b, sg.id) ? { ...KLAUSTI, tekstas: 'Paklauskite notaro, kas turi būti sutvarkyta. Kai bus, pakeiskite pardavėjo atsakymą.' } : gauta(b, `s_${sg.id}`) ? { ...KLAUSTI, tekstas: 'Gauti registro išrašą' } : KLAUSTI]);
+  if (sg) {
+    const g = gauta(b, `s_${sg.id}`), iv = isvada(b, sg.id), pav = /skelbime/i.test(sg.tekstas) ? sg.tekstas.split('. ')[0].replace(/\.$/, '') : `Skelbime: ${sakinys(sg.tekstas)}`;
+    const [dar, zingsnis] = !g ? ['', KLAUSTI.tekstas] : !iv ? [' Atsakymą turite.', 'Pažymėkite, ar tai jau išspręsta.'] : iv === 'ne' ? [' Pardavėjas to dar neišsprendė.', 'Paklauskite notaro, kas turi būti sutvarkyta prieš mokant.']
+      : TIK_REGISTRAS.has(sg.id) && !gauta(b, 'd_ntr') ? [' Pardavėjo žodžio neužtenka: pirma šviežias registro išrašas.', 'Gauti registro išrašą'] : [' Hipoteką turi sutikti nuimti pardavėjo bankas.', 'Gauti pardavėjo banko sutikimą'];
+    return stop(`${pav}.${dar}`, [{ ...KLAUSTI, tekstas: zingsnis }]);
+  }
   // Pavojingam radiniui sąmatos neužtenka: suma nepasako, ar saugu.
   const rimti = r.blogi.filter((p) => p.svoris === 3 && !(b.apziura[p.id]?.samata && b.apziura[p.id]?.saugu)), suSam = rimti.length > 0 && rimti.every((p) => b.apziura[p.id]?.samata), dok3 = rimti.every(dokumentinis);
   if (rimti.length) return stop(`${rimti.slice(0, 2).map((p) => p.radinys).join('. ')}. ${suSam ? `Sąmatą turite, bet suma nepasako, ar ${dok3 ? 'dokumentai jau tvarkingi' : 'saugu'}.` : `Pirma ${dok3 ? 'sutvarkyti dokumentai' : 'specialisto išvada'}, tada kaina.`}`,
@@ -90,7 +94,7 @@ export function nuosprendis(b: Bustas, f: Finansai, ik: Ikainiai, s: Suvestine, 
   if (pan !== null && pan <= -25) return nk('Įtartinai pigu: pirma sužinokite, kodėl.', `Kaina ${proc} mažesnė už jūsų rastų panašių. Priežastis gali būti dokumentuose arba ten, kur apžiūra neparodo.`, [{ id: 'kaina', tekstas: 'Kodėl parduoda ir kiek laiko?', nuoroda: `${u}/klausimai` }, { id: 'ntr', tekstas: 'Kas parašyta registro išraše?', nuoroda: `${u}/klausimai` }]);
 
   // Kas nežinoma ar dar pridės, pasakome tame pačiame atsakyme.
-  const renov = (b.renovImoka ?? 0) * (b.renovMetai ?? 0) * 12, bet: string[] = signalai.filter((q) => q.svoris === 3).slice(0, 1).map((q) => `skelbimas įspėjo: ${sakinys(q.tekstas)}. Įsitikinkite, kad šviežiame išraše to nebėra`), pried = s.tk.pirkimas.eilutes.filter((e) => e.id === 'parkavimas' || e.id === 'sandeliukas');
+  const renov = (b.renovImoka ?? 0) * (b.renovMetai ?? 0) * 12, bet: string[] = signalai.filter((q) => q.svoris === 3).slice(0, 1).map((q) => (hipoteka(b, q.id) ? 'hipoteka dar nenuimta, todėl mokėkite tik notaro sutartyje aprašyta tvarka' : `skelbime buvo: ${sakinys(q.tekstas)}, todėl ${TIK_REGISTRAS.has(q.id) ? 'pasirašymo dieną dar kartą patikrinkite registro išrašą' : 'pardavėjo atsakymą turėkite raštu'}`)), pried = s.tk.pirkimas.eilutes.filter((e) => e.id === 'parkavimas' || e.id === 'sandeliukas');
   if (b.bendrijosSkola) bet.push(`perimtumėte ${euraiTiksliai(b.bendrijosSkola)} skolą`);
   if (renov) bet.push(`už renovaciją liktų mokėti apie ${eurai(renov)}`);
   for (const x of signalai.filter((q) => q.svoris === 2 && !gauta(b, `s_${q.id}`)).slice(0, 1)) bet.push(`skelbimas įspėja: ${sakinys(x.tekstas).split(':')[0]}`);
@@ -132,7 +136,10 @@ export function leistina(b: Bustas, f: Finansai, ik: Ikainiai, s: Suvestine, sie
   // Be sumos ir be stabdžio lieka įprasti ekrano paaiškinimai, kodėl sumos nėra.
   if (!p && v.tipas === 'nezinau') return { ...s, kol: null };
   if (!p || v.kol) return { ...s, siulyti: { ...s.siulyti, pasiulymas: null }, kol: v.kol ? v : null };
-  return { ...s, siulyti: { ...s.siulyti, pasiulymas: lb ? { ...p, nuo: Math.min(p.nuo, lb.iki), iki: Math.min(p.iki, lb.iki) } : p }, kol: null };
+  return { ...s, siulyti: { ...s.siulyti, pasiulymas: lb && lb.iki < p.iki ? {
+    ...p, pav: lb.kodel === 'bankas' ? 'Riba pagal banko vertinimą' : 'Riba pagal jūsų rastus skelbimus', nuo: Math.min(p.nuo, lb.iki), iki: lb.iki,
+    formule: `${p.formule}, bet ne daugiau kaip ${lb.kodel === 'bankas' ? 'įvertino bankas' : 'prašo panašūs, atėmus trūkumus'}`, zingsniai: [...p.zingsniai, { pav: lb.kodel === 'bankas' ? 'Banko vertinimas' : 'Panašūs tokio ploto', reiksme: eurai(lb.suma) }],
+  } : p }, kol: null };
 }
 /** Pavojingos vietos, apie kurias dar nežinome nieko: nei „gerai“, nei „blogai“. */
 const nematytaPavojinga = (b: Bustas) => punktaiBustui(b).filter((p) => p.svoris === 3 && p.butina && !['gerai', 'blogai', 'nera'].includes(b.apziura[p.id]?.atsakymas ?? ''));

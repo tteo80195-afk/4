@@ -97,7 +97,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     d.argumentai.forEach((x) => x.verte && x.ikainiai.forEach((i) => panaudoti.add(i)));
     const be = beSumos(b, d);
     if (!stop.length) {
-      if (d.pasiulymas) a.push({ t: 'didelis', pav: 'Prašoma kaina be rastų trūkumų taisymo', tekstas: intervalas(d.pasiulymas) });
+      if (d.pasiulymas) a.push({ t: 'didelis', pav: d.pasiulymas.pav.startsWith('Riba') ? d.pasiulymas.pav : 'Prašoma kaina be rastų trūkumų taisymo', tekstas: intervalas(d.pasiulymas) });
       else if (d.perDaug && kol?.tipas !== 'stop') a.push({ t: 'pastraipa', tekstas: `Sumos nesiūlome: rasti darbai kainuotų ${ikiArba(d.suma)}, beveik tiek, kiek prašoma, arba daugiau.` });
       else if (kol) a.push({ t: 'didelis', pav: 'Kiek siūlyti', tekstas: kol.tekstas.replace(/\.$/, '') }, { t: 'svarbu', tekstas: kol.kodel });
       else if (tikslintini(d).length) a.push({ t: 'pastraipa', tekstas: 'Kol kas be sumos: radinių apimtis dar neaiški.' });

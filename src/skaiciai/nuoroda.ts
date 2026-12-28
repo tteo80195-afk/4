@@ -75,7 +75,7 @@ function apziuraPilnai(y: unknown): Obj {
 const ZENKLAI: Record<string, string> = {
   dalis: 'Parduodama 1/2 dalis.', arestas: 'Turtas areštuotas arba įkeistas.', neiregistruota: 'Pastatas neįregistruotas.', neuzbaigta: 'Butas, baigtumas 90 %.', bankrotas: 'Bankrotas.', uzufruktas: 'Uzufruktas.', aukcionas: 'Aukcionas.', patalpos: 'Negyvenamosios patalpos.', tik_grynais: 'Tik grynais.', nuomininkai: 'Gyvena nuomininkai.', sodai: 'Sodo namas.', pelesis: 'Pelėsis.', servitutas: 'Servitutas.',
 };
-const ZINO = ['d_ntr', 'd_dalis_d'];
+const ZINO = ['d_ntr', 'd_dalis_d', 'd_bankas_d'];
 export const ZENKLU_VARDAI = Object.keys(ZENKLAI);
 const zenkluTekstas = (y: unknown) => (typeof y === 'string' ? y.split(' ').slice(0, 13).filter((k) => Object.hasOwn(ZENKLAI, k)).map((k) => `Siuntėjo skelbime: ${ZENKLAI[k]}`).join('\n') : '');
 
@@ -90,7 +90,7 @@ export function sukurtiKoda(b: Bustas, f: Finansai, suAdresu: boolean): string {
   const zen = b.skelbimas ? isnarstyti(b.skelbimas).signalai.map((q) => q.id).filter((q) => Object.hasOwn(ZENKLAI, q)) : [];
   if (zen.length) x.zenklai = zen.join(' ');
   // Kas jau išsiaiškinta, siunčiame tik vardais, be atsakymų: kitaip šeima matytų griežtesnį sakinį nei siuntėjas.
-  const zino = [...zen.filter((q) => issiaiskinta(b, q)).map((q) => `s_${q}`), ...ZINO.filter((q) => b.klausimai[q]?.gauta)];
+  const zino = [...zen.filter((q) => issiaiskinta(b, q)).map((q) => `${b.klausimai[`s_${q}`].isvada === 'hipoteka' ? 'h' : 's'}_${q}`), ...ZINO.filter((q) => b.klausimai[q]?.gauta)];
   if (zino.length) x.zino = zino.join(' ');
   return iKoda(JSON.stringify({ v: NUORODOS_VERSIJA, b: x, f: pakeisti(f, TUSCI_FINANSAI, FINANSU) }));
 }
@@ -109,7 +109,7 @@ export function skaitytiKoda(kodas: string): { b: Bustas; f: Finansai } | null {
       bustai: [{ ...tik(y, BUSTO), pavadinimas: y.pavadinimas, vieta: y.vieta, dalis: y.dalis, apziura: apziuraPilnai(y.apziura), id: 'gauta', sukurta: Date.now(), pakeista: Date.now() }],
     }));
     const b = k.bustai[0], f = k.finansai;
-    if (b) { b.skelbimas = zenkluTekstas(y.zenklai); if (typeof y.zino === 'string') for (const q of y.zino.split(' ').slice(0, 20)) if (ZINO.includes(q) || (q.startsWith('s_') && Object.hasOwn(ZENKLAI, q.slice(2)))) b.klausimai[q] = { gauta: true }; }
+    if (b) { b.skelbimas = zenkluTekstas(y.zenklai); if (typeof y.zino === 'string') for (const q of y.zino.split(' ').slice(0, 20)) { if (ZINO.includes(q)) b.klausimai[q] = { gauta: true }; else if (/^[sh]_/.test(q) && Object.hasOwn(ZENKLAI, q.slice(2))) b.klausimai[`s_${q.slice(2)}`] = { gauta: true, isvada: q[0] === 'h' ? 'hipoteka' : 'taip' }; } }
     if (!b || !f || truksta(b).length || !tarp(b.kaina, 1, 99999999) || !tarp(b.plotas, 1, 100000) || !tarp(b.metai, 1000, 2100)) return null;
     return { b, f };
   } catch { return null; }

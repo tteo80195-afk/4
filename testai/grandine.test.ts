@@ -83,6 +83,20 @@ function sugalvoti(nr: number): Atvejis {
     pajamos: gal(0.6, eur(300, 20000)), kitosImokos: gal(0.4, () => tarp(0, 2500)), turiu: gal(0.5, () => (r() < 0.1 ? 0 : eile(100, 3000000))), gyvenimas: gal(0.3, eur(100, 5000)), asmenys: tarp(1, 12), suPaskola: r() < 0.75, metai: tarp(1, 25),
     spejimai: { ...(r() < 0.2 ? { bustoAug: tarp(-8, 32) / 4 } : {}), ...(r() < 0.2 ? { nuomosAug: tarp(0, 32) / 4 } : {}), ...(r() < 0.2 ? { graza: tarp(0, 40) / 4 } : {}) },
   };
+  // Trys iš penkių – tvarkingi būstai iki galo išsiaiškinusio pirkėjo: kitaip „Galite siūlyti“ pasitaikytų tik kelis kartus iš tūkstančio.
+  if (nr % 5 < 3) {
+    const K = b.kaina = tarp(25000, 400000), P = b.plotas = tarp(25, 180), m2 = K / P;
+    Object.assign(b, { skelbimas: is(['', '', '', 'Bute gyvena nuomininkai.', 'Uzufruktas močiutei.', 'Turtas areštuotas.']), uzbaigta: 'taip', kelias: is(['bendras', 'servitutas'] as const), dalis: tipas === 'namas' ? is(['', '', '1/2']) : '', remontoSamata: gal(0.2, () => tarp(500, 15000)), vertinimas: gal(0.3, () => Math.round(K * tarp(0.6, 1.2, 2))), panasus: r() < 0.7 ? Array.from({ length: 3 }, () => Math.round(m2 * tarp(0.8, 1.4, 2) * tarp(0.95, 1.05, 2))) : [] });
+    if (r() < 0.3) b.metai = tarp(2023, 2027); if (tipas === 'butas') for (const k of ['virtuve', 'parkavimas', 'sandeliukas'] as const) if (r() < 0.4) b.priedai[k] = { kas: is(['yra', 'reikia', 'nereikia'] as const), suma: gal(0.5, () => tarp(1000, 25000)) };
+    b.apziura = {};
+    for (const p of punktaiBustui(b)) {
+      const q = r(); b.apziura[p.id] = { atsakymas: q < (p.svoris === 3 ? 0.02 : 0.12) ? 'blogai' : q < 0.16 ? 'nematau' : q < 0.19 && p.galiNebuti ? 'nera' : 'gerai' };
+      if (b.apziura[p.id].atsakymas === 'blogai') Object.assign(b.apziura[p.id], { apimtis: is(['viskas', 'viskas', 'smulku', 'nezinau'] as const), ...(r() < 0.6 && { samata: tarp(100, 6000) }), ...(p.svoris === 3 && r() < 0.6 && { saugu: true }) });
+    }
+    for (const k of klausimai(b)) if (r() < 0.8) b.klausimai[k.id] = { gauta: true, atsakymas: '', ...(r() < 0.8 && { isvada: is(['taip', 'taip', 'ne', 'hipoteka'] as const) }) };
+    for (const k of ['d_ntr', 'd_dalis_d', 'd_bankas_d']) if (r() < 0.8) b.klausimai[k] = { gauta: true };
+    Object.assign(f, { euribor: null, marza: null, pradinis: Math.round(K * tarp(0.2, 0.5, 2)), pajamos: gal(0.7, () => tarp(3000, 15000)), kitosImokos: 0, turiu: gal(0.7, () => tarp(Math.round(K * 0.6), K * 2)), terminas: 25 });
+  }
   const savi: Savi = {}; if (r() < 0.1) for (let i = 0; i < 4; i++) { const id = is(Object.keys(NUMATYTIEJI)), k = tarp(0.5, 2, 2); savi[id] = { nuo: NUMATYTIEJI[id].nuo * k, iki: NUMATYTIEJI[id].iki * k }; }
   const d = new Date(Date.UTC(2024, 0, 1 + tarp(0, 1500))).toISOString().slice(0, 10);
   return { b, f, savi, sandoris: d, laikas: is(Object.keys(LAIKU) as Laikas[]) };
@@ -175,7 +189,7 @@ function grandine({ b, f, savi, sandoris, laikas }: Atvejis, P: Pranesti): { s: 
   const seimai = at('seimai', f.asmenys % 2 === 0), meistrui = at('meistrui', false);
   lygu('ataskaita ≠ ekranas: tikroji kaina', laukas(seimai, 'Tikroji pirkimo kaina'), intervalas(ekr[0]));
   if (s.pg.suma > 0) { lygu('ataskaita ≠ ekranas: savi pinigai', laukas(seimai, 'Savų pinigų sandoriui, be remonto'), intervalas(savi$)); lygu('ataskaita ≠ ekranas: mėnuo', laukas(seimai, 'Iš viso per mėnesį'), intervalas(ekr[3])); }
-  lygu('ataskaita ≠ ekranas: siūlymas', laukas(seimai, 'Prašoma kaina be rastų trūkumų taisymo'), d.pasiulymas && !stop.length ? intervalas(d.pasiulymas) : null);
+  lygu('ataskaita ≠ ekranas: siūlymas', laukas(seimai, d.pasiulymas?.pav.startsWith('Riba') ? d.pasiulymas.pav : 'Prašoma kaina be rastų trūkumų taisymo'), d.pasiulymas && !stop.length ? intervalas(d.pasiulymas) : null);
   lygu('ataskaita ≠ ekranas: sustabdyta', seimai.blokai.some((x) => x.t === 'didelis' && x.tekstas === 'Kainos dar nesiūlykite'), stop.length > 0 || nv.tekstas === 'Kainos dar nesiūlykite.');
   if (/€/.test(meistrui.blokai.filter((x) => x.t !== 'radinys').map((x) => JSON.stringify(x)).join('').replace(/(nuo|iki), €/g, ''))) P('ataskaita meistrui: rodo pinigus', '');
   const uz: Bustas = { ...b, uzsakymas: { klientas: 'Ona', data: '2026-12-28', isvada: '', savi: [{ id: 'sav_1', pav: 'Skilusi palangė' }] }, apziura: { ...b.apziura, sav_1: { atsakymas: 'blogai', samata: 120 } } };
@@ -246,6 +260,11 @@ describe(`${KIEK} sugalvotų būstų per visą grandinę (sėkla ${SEKLA})`, () 
       expect(greitasAtsakymas({ tipas: x.tipas, kaina: x.kaina, plotas: x.plotas, laikas: 'nezinau', bukle: x.bukle }, f, NUMATYTIEJI)).toBeNull(); expect(siaurinimai(x, f, NUMATYTIEJI)).toEqual([]);
       const bl: string[] = []; eiti('be duomenų', [zinute(x), klausimai(x), poPlanas(x, f, NUMATYTIEJI, '2026-12-28')], (t, k) => void bl.push(`${t}: ${k}`)); expect(bl).toEqual([]);
     }
+  });
+
+  it('bandymas tikrai pasiekia visus nuosprendžio tipus', () => {
+    const c: Record<string, number> = {}; for (const { b, f } of visi) { const v = nuosprendis(b, f, NUMATYTIEJI, suvestine(b, f, NUMATYTIEJI), SIEMET); c[v.tipas] = (c[v.tipas] ?? 0) + 1; }
+    for (const t of ['stop', 'pinigai', 'nezinau', 'siulyti']) expect(c[t] ?? 0, JSON.stringify(c)).toBeGreaterThan(0); if (KIEK >= 1000) console.log(JSON.stringify(c));
   });
 
   it('tikras PDF: tos pačios sumos, be NaN', async () => {

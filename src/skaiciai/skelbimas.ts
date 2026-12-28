@@ -625,7 +625,7 @@ const SIGNALAI: [string, RegExp, string, 1 | 2 | 3][] = [
   ['pirmas', /\bpirm(?:as|ame)\s+aukst(?:as|e)\b|(?<!\d)1\s*(?:-?as|-?ame)?\s*aukst(?:as|e)\b|(?<![\d.,/])1\s*\/\s*\d{1,2}\s*(?:a\b|aukst)/, 'Pirmas aukštas: patikrinkite rūsį po butu, drėgmę ir triukšmą.', 1],
   ['skubiai', /\bskub(?:iai|us)\w*/, 'Pardavėjas skuba. Tai argumentas derybose, bet paklauskite kodėl.', 1],
   ['derinama', /\b(?:derinam|deram|derinsim|derybos|nedidel\w*\s+deryb)\w*|galima\s+deretis/, 'Pats skelbimas sako, kad derėtis galima.', 1],
-  ['tik_grynais', /\btik\s+(?:uz\s+)?gryn\w*|\bbe\s+(?:banko\s+)?paskolos\b(?!\s+(?:bendrij|nam|renovac|uz\b))/, 'Prašoma tik grynųjų arba be paskolos. Dažnai tai ženklas, kad bankas šio turto nekredituoja.', 3],
+  ['tik_grynais', /\btik\s+(?:uz\s+)?gryn\w*|\bbe\s+(?:banko\s+)?paskolos\b(?!\s+(?:bendrij|nam(?:o|ui)\b|renovac|uz\s+(?:renovac|nam|bendrij)))/, 'Prašoma tik grynųjų arba be paskolos. Dažnai tai ženklas, kad bankas šio turto nekredituoja.', 3],
   ['pelesis', /\bpeles\w*|\bdregm\w*|\bdregn\w*/, 'Tekste minima drėgmė arba pelėsis. Apžiūroje pradėkite nuo kampų ir rūsio.', 2],
   ['servitutas', /\bservitut\w*/, 'Minimas servitutas: kiti žmonės arba tinklai turi teisę naudotis dalimi sklypo. Pažiūrėkite registro išraše, kur ir kam.', 2],
 ];
@@ -633,11 +633,13 @@ function signalai(f: string, cit: (i: number, g: number) => string): Signalas[] 
   return SIGNALAI.flatMap(([id, r, tekstas, svoris]) => {
     for (const m of f.matchAll(new RegExp(r.source, 'g'))) {
       // „be areštų“, „nėra pelėsio“, „neįkeistas“ nėra įspėjimas.
-      if (id !== 'tik_grynais' && /\b(?:be|nera|neturi|nei|jokiu?|nebuvo)\s+(?:\w+\s*(?:,|\bir\b|\bar\b)?\s*){0,3}$/.test(f.slice(Math.max(0, m.index! - 45), m.index))) continue;
+      // Po „be“ ir po kablelio paneigtas tik kilmininkas: „be remonto, areštuotas“ yra įspėjimas.
+      const ng = id === 'tik_grynais' ? null : /\b(be|nera|neturi|nei|jokiu?|nebuvo)[^\S\n]+((?:(?!(?:bet|taciau|o|tik)\b)\w+[^\S\n]*,?[^\S\n]*){0,3})$/.exec(f.slice(Math.max(0, m.index! - 45), m.index));
+      if (ng && ((ng[1] !== 'be' && !ng[2].includes(',')) || /(?:[ou]|[oe]s)$/.test(m[0]))) continue;
       if (/\b(?:tai\s+)?ne\s+$/.test(f.slice(Math.max(0, m.index! - 8), m.index))) continue;
       // Kaimynystė ir garažo dalis nėra šis būstas.
-      if (id === 'patalpos' && /\b(?:salia|netoli|greta|kaimynyst\w*|aplink)\s+(?:[^.!?\n]){0,45}$/.test(f.slice(Math.max(0, m.index! - 60), m.index))) continue;
-      if (id === 'dalis' && /^\s*(?:\w+\s+)?(?:garaz|parkav|sandeliuk|rusio|kelio|aikstel)/.test(f.slice(m.index! + m[0].length))) continue;
+      if (id === 'patalpos' && /\b(?:salia|netoli|greta|kaimynyst\w*|aplink)\s+(?:(?!parduod|centr)\w+\s+){0,4}$/.test(f.slice(Math.max(0, m.index! - 60), m.index))) continue;
+      if (id === 'dalis' && /^\s*(?:(?!(?:su|ir|bei|plius|kartu)\b)\w+\s+)?(?:garaz|parkav|sandeliuk|rusio|kelio|aikstel)/.test(f.slice(m.index! + m[0].length))) continue;
       return [{ id, tekstas, svoris, citata: cit(m.index!, m.index! + m[0].length) }];
     }
     return [];
