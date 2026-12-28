@@ -245,11 +245,12 @@
    "vienetas": "%",
    "tipas": "apklausa",
    "saltiniai": [
-    "https://www.bankai.lt/paskolos/busto"
+    "https://www.bankai.lt/paskolos/busto",
+    "https://m.kauno.diena.lt/naujienos/verslas/nekilnojamas-turtas/lietuvos-bankas-ivardijo-kiek-zmones-gali-sutaupyti-persidereje-del-busto-paskolu-1758270"
    ],
    "patikrinta": "2026-12-28",
-   "skaityta": "visas puslapis",
-   "pastaba": "8 bankų apklausa, 2026 m. liepa–lapkritis; dažniausiai 1,2–1,3"
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "8 bankų apklausa, 2026 m. liepa–lapkritis; dažniausiai 1,2–1,3. Antras šaltinis (Lietuvos bankas, 2026-05): vidurkis apie 1,5 – telpa į ruožą"
   },
   {
    "id": "siluma_vilnius",
@@ -349,8 +350,8 @@
   {
    "id": "kwh_naujas",
    "pavadinimas": "Šildymo sąnaudos: naujas arba kokybiškai renovuotas",
-   "nuo": 40,
-   "iki": 67,
+   "nuo": 35,
+   "iki": 60,
    "vienetas": "kWh/m² per metus",
    "tipas": "prielaida",
    "saltiniai": [
@@ -360,7 +361,7 @@
    ],
    "patikrinta": "2026-12-28",
    "skaityta": "paieškos ištrauka",
-   "pastaba": "Mėnesio sąnaudos × 5 (tik pilni šildymo mėnesiai) … × 6 (su spalio ir balandžio dalimi): daugyba – mano prielaida. 8–11,2 kWh/m² per mėn."
+   "pastaba": "4 rate perimta iš Code audito: LŠTA 6,6–7,1 kWh/m² per šildymo mėn.; × 5–6 mėn., paprasčiau renovuoti iki 60"
   },
   {
    "id": "kwh_vidutinis",
@@ -514,8 +515,8 @@
   {
    "id": "elektra_m2",
    "pavadinimas": "Elektros instaliacijos keitimas",
-   "nuo": 28,
-   "iki": 70,
+   "nuo": 30,
+   "iki": 75,
    "vienetas": "€/m²",
    "tipas": "prielaida",
    "saltiniai": [
@@ -524,7 +525,7 @@
    ],
    "patikrinta": "2026-12-28",
    "skaityta": "paieškos ištrauka",
-   "pastaba": "28–42 vieno rangovo kaina; viršus – iš viso buto kainų padalijus iš ploto"
+   "pastaba": "4 rate perimta iš Code audito (buvo 28–70)"
   },
   {
    "id": "vamzdynai",
@@ -545,7 +546,7 @@
    "id": "vonia",
    "pavadinimas": "Vonios kambario remontas",
    "nuo": 2500,
-   "iki": 9000,
+   "iki": 10000,
    "vienetas": "€",
    "tipas": "apklausa",
    "saltiniai": [
@@ -559,8 +560,8 @@
   {
    "id": "stogas_m2",
    "pavadinimas": "Stogo dangos keitimas (su senos nuardymu)",
-   "nuo": 35,
-   "iki": 70,
+   "nuo": 45,
+   "iki": 120,
    "vienetas": "€/m² stogo",
    "tipas": "apklausa",
    "saltiniai": [
@@ -758,6 +759,36 @@
    "patikrinta": "2026-12-28",
    "skaityta": "paieškos ištrauka",
    "pastaba": "Iki 2026-12-31 – 24 ct. Planas „Namai“ 28,0 ct. Nepriklausomų tiekėjų kainos kitokios"
+  },
+  {
+   "id": "kaupimas_min_2026",
+   "pavadinimas": "Mažiausia kaupiamoji įmoka, galioja iki 2026-12-31",
+   "nuo": 0.1025,
+   "iki": 0.1281,
+   "vienetas": "€/m² per mėn.",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://am.lrv.lt/lt/naujienos/aplinkos-ministerija-primena-nuo-liepos-1-d-daugiabuciu-namu-savininku-laukia-svarbus-pokyciai-ngB4/",
+    "https://www.fabeta.lt/kaupiamosios-lesos-pagal-nauja-tvarka/"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Namas virš 3000 m² – 0,1025, mažesnis – 0,1281. Jei nėra ilgalaikio plano: × 2 (vidutinė ar patenkinama būklė), × 3 (bloga), × 4 (labai bloga). Riba 1,2811"
+  },
+  {
+   "id": "kaupimas_min_2027",
+   "pavadinimas": "Mažiausia kaupiamoji įmoka nuo 2027-01-01",
+   "nuo": 0.1107,
+   "iki": 0.1383,
+   "vienetas": "€/m² per mėn.",
+   "tipas": "prielaida",
+   "saltiniai": [
+    "https://www.fabeta.lt/kaupiamosios-lesos-pagal-nauja-tvarka/",
+    "https://e-seimas.lrs.lt/rs/legalact/TAD/be209fe1753d11f1a305c23ba1643967/"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Mano skaičiavimas pagal formulę 0,004 arba 0,005 × MMA ÷ 45, MMA 2027 m. – 1245 €. Blogiausiu atveju × 4 = 0,55"
   }
  ]
 }

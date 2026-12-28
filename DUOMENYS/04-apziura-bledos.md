@@ -78,4 +78,11 @@ Stulpelis „Darbas“ – id iš `ikainiai.json`; „—“ reiškia, kad kaino
 | Mediniai: apatiniai sienojai keičiami kas 30–50 metų | VSAA rekomendacijos (nuoroda viršuje) |
 | Asbestas uždraustas nuo 2005-01-01; ~96 % asbestcemenčio – šiferis | https://e-seimas.lrs.lt/rs/actualedition/5b8201000f0111e7b6c9f69dc4ecf19f/ppSPpKgugs/ |
 
-BE šaltinio (tik praktika): karkasinių namų punktai, grindų nuolydžio bandymas, popierėlio bandymas, naujos statybos 1 mm plyšio riba.
+| Karkasinis: nesandari garo izoliacija ties langais, lizdais ir kampais – dažniausia klaida; drėgmė pūdo karkasą | https://briqs.lt/karkasinio-namo-statyba/ , https://statybos.lt/zinynas/karkasine-siena |
+| Karkasinis: už fasado turi būti vėdinamas tarpas; sandarumą rodo oro sandarumo testas | https://briqs.lt/karkasinio-namo-statyba/ , https://ssus.lt/karkasinio-namo-sienu-konstrukcija-kaip-uztikrinti-siluma/ |
+| Nauja statyba: 2 m liniuotė prie sienos, langai, vėdinimas; trūkumus įrašyti prieš pasirašant | https://meba.lt/blogas/naujos-statybos-defektu-fiksavimas , https://goldenhouse.lt/blog/naujos-statybos-butas |
+| Laikančios sienos – bendra visų butų savininkų nuosavybė, jų keitimas paprastai yra kapitalinis remontas | https://kastikra.lt/remontas-bute-gali-atsisukti-pries-jus-uz-kai-kuriuos-darbus-gresia-ne-tik-bauda-bet-ir-priverstinis-ismontavimas/ |
+| Nuotekų išvežimo dokumentai saugomi 3 metus | Aplinkos apsaugos departamentas, https://aad.lrv.lt/lt/dazniausiai-uzduodami-klausimai/ |
+
+BE šaltinio (tik praktika): grindų rutuliukas, popierėlis prie grotelių ir lango, 1 mm plyšio riba, apdailos tarpas nuo žemės karkasiniame name.
+Šaltiniai apie karkasinius namus – statybos įmonių ir portalų straipsniai, ne tyrimai.

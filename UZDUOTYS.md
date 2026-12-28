@@ -5,7 +5,7 @@ ir savo eigą rašo į EIGA.md savo šakoje. Duomenys su šaltiniais: aplankas `
 Būsenos: NEATLIKTA · DAROMA · PATIKRINTI (Code sako, kad baigė) · ATLIKTA (patikrinau pats) · GRĄŽINTA (rasta klaida).
 Būseną ATLIKTA rašau tik aš, po savo patikros.
 
-Atnaujinta: 2026-12-28 15:40 (Vilnius), po 3 rato. Tikrinta Code versija 409e73f
+Atnaujinta: 2026-12-28 16:35 (Vilnius), po 4 rato. Tikrinta Code versija 7ea3f5c
 
 ## Bendros taisyklės (galioja visoms užduotims)
 - Kiekvienas skaičius rodomas intervalu nuo–iki, su šaltiniu ir data; jei šaltinio nėra, matoma žyma „prielaida“.
@@ -156,46 +156,76 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Rasta (844×390):** klausimas yra 273–303 px aukštyje, o mygtukai prasideda ties 203 px ir jį uždengia.
 **Ką padaryti:** kai aukštis < 500 px: klausimas kairėje, mygtukai dešinėje, piešinys mažas arba paslėptas.
 **Kaip tikrinsiu:** 844×390 ir 740×360: klausimas ir visi 4 mygtukai matosi be slinkimo, nesikerta; tas pats su atidarytu „Blogai“ bloku (jis gali slinktis, mygtukai lieka).
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – 740×360 ir 844×390 klausimas ir mygtukai matosi
 
 ## 23. Pardavėjas veda ne ta tvarka
 **Kodėl svarbu:** tikroje apžiūroje pardavėjas pirmiausia parodo svetainę, o vedlys klausia apie kiemą. Dabar iš vedlio į kitą kambarį patenkama tik baigus ir susiradus sąrašą.
 **Ką padaryti:** vedlio viršuje kambario pavadinimas – mygtukas: atidaro kambarių sąrašą su „0 iš 3“ ir nukelia ten. Baigus kambarį, siūlo artimiausią nebaigtą. Praleisti kambariai nedingsta: pabaigoje primena „Kieme liko 2 vietos: pažiūrėkite išeidami“.
 **Kaip tikrinsiu:** iš 1 klausimo iki vonios ≤ 2 paspaudimai; apėjus atvirkščia tvarka, atsakyti visi 11, nė vienas neklausiamas du kartus; grįžus po perkrovos – tas pats kambarys.
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – iki vonios 2 paspaudimai, atvirkščia tvarka 11 iš 11
 
 ## 24. Duomenys: banko mokestis iki 0,5 %, ne 0,4 %
 **Kodėl svarbu:** Citadele ir Luminor taiko 0,5 %, todėl blogas atvejis buvo per mažas.
 **Ką padaryti:** `banko_mokestis` 0–0,5 %, `banko_mokestis_min` 0–200 € iš `DUOMENYS/ikainiai.json`. Mano pavyzdžiai B01–B03 faile `05-skaiciavimo-taisykles.md` jau perskaičiuoti.
 **Kaip tikrinsiu:** mano 10 būstų patikra vėl sutampa 1 € tikslumu.
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – sutampa 20 iš 20 būstų
 
 ## 25. Dvi kainos skelbime ir klaidingas paaiškinimas
 **Rasta:** „butas ir garažas kartu už 87 000, atskirai butas 79 000, garažas 9 000“ → kaina tuščia, niekas nepaklausiama, o apie 87 000 rašoma „Ši suma mokama atskirai“. Tai netiesa: 87 000 yra bendra kaina.
 **Ką padaryti:** paklausti „Ką perkate?“: tik butą 79 000 / kartu su garažu 87 000. Pasirinkus antrą, objektų skaičius = 2.
 **Kaip tikrinsiu:** šis tekstas ir dar du panašūs.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA – klausia, ką perkate
 
 ## 26. Prie apžiūros patarimų – šaltinis arba sąžininga žyma
 **Kodėl svarbu:** kainos turi šaltinius, o patarimai ne. Žmogus turi žinoti, kas patvirtinta tyrimais, o kas tik praktika.
 **Ką padaryti:** lentelė „Šaltiniai pagal teiginį“ faile `DUOMENYS/04-apziura-bledos.md`: prie tų punktų mažas „Šaltinis“; kiti – „bendra praktika, be šaltinio“. Vedlyje tai turi netrukdyti (po „Daugiau“ ar suvestinėje), PDF – sąraše.
 **Kaip tikrinsiu:** siūlės, balkonas, vainikas, šiferis turi veikiančią nuorodą; karkasiniai punktai pažymėti „be šaltinio“.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA – 4 rate pridėjau karkasinių namų, naujos statybos ir nuotekų šaltinius: perkelti, kai bus laiko
 
 ## 27. Savininkas pasako – ruožas iš karto siaurėja
 **Kodėl svarbu:** apžiūroje pardavėjas pasako „elektra keista 2019“, bet vedlyje tam vietos nėra: atsakymas „Gerai“ apie skydelį nereiškia, kad laidai nauji.
 **Ką padaryti:** prie elektros, vamzdžių, langų, vonios, stogo ir katilo – „Keista? Taip, kelintais / Ne / Nežino“ (praleidžiama). Atsakymas pakeičia elemento būseną ir prie jo lieka „savininko žodžiais, paprašykite sąskaitos“.
 **Kaip tikrinsiu:** blokinis 1979 m.: pažymėjus, kad elektra keista 2019, elektros eilutė dingsta, o klausimuose atsiranda „paprašyti elektros darbų dokumentų“.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA
 
 ## 28. Pranešimas uždengia vedlio mygtukus
 **Rasta:** juodas pranešimas („Įkelta: 1 būstas.“) kelias sekundes dengia „Nematau“ ir „Praleisti“.
 **Ką padaryti:** vedlyje pranešimus rodyti viršuje arba dingti po pirmo paspaudimo.
 **Kaip tikrinsiu:** ekrano nuotrauka su pranešimu vedlyje: nė vienas mygtukas neuždengtas.
-**Svarba:** 3 · **Būsena:** NEATLIKTA
+**Svarba:** 3 · **Būsena:** ATLIKTA
+
+## 29. Kaupiamoji įmoka gali padidėti 2–4 kartus
+**Kodėl svarbu:** nuo 2026-07-01 blogos būklės namuose be ilgalaikio plano ji dauginama. Pirkėjas tai sužino iš pirmos sąskaitos.
+**Ką padaryti:** duomenys ir formulė – `DUOMENYS/07-kaupimas-ir-2027.md`, įkainiai `kaupimas_min_2026`, `kaupimas_min_2027`. Daugiabučiui klausimas pardavėjui apie ilgalaikį planą ir būklę. Jei mokestis nežinomas ir namas senesnis nei 1993 m., prie „Dar gali prisidėti“ rodyti riziką be sudėjimo į sumą.
+**Kaip tikrinsiu:** 50 m², 1975 m.: klausimas yra; rizikos eilutė iki 0,1383 × 4 × 50 − 0,1383 × 50 = 20,75 € per mėn. (su 2027 m. data); naujame name nerodoma.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
+
+## 30. Skelbimo skaitytuvas: aukcionas ir nutylėti dalykai
+**Rasta (10 naujų tekstų, neteisingų kainų 0):** „Butas aukcione. Pradinė pardavimo kaina 41 300“ – nė žodžio, kad kaina kils ir kad taikomos kitos taisyklės; „Nuomojamas butas (nuoma 420 €/mėn.) parduodamas už 72 000“ – nei nuomininkų signalo, nei nuomos sumos; „bendras 71,20 (gyv. 44,1) m², namas 1968 m.“ – plotas ir metai tylia dingsta, nors turėtų bent paklausti; „bendrijos mokestis 18 eur“ nepaimtas.
+**Kaip tikrinsiu:** šie 4 tekstai ir 6 nauji. Kainų klaidų vis dar 0.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
+
+## 31. „Ar bankas duotų 10 %?“ – sąžiningas paaiškinimas
+**Kodėl svarbu:** programa pasako „mažiausias įnašas 8 900 €“, o bankas senam ar atokiam būstui gali jo neduoti.
+**Ką padaryti:** kai įnašas < 15 %, šalia sakinys: bankas žiūri į metus, klasę, baigtumą, vietą, būklę; senam ar atokiam būstui gali prašyti daugiau. Ir antras skaičius: kiek reikėtų su 15 %. Jokių išgalvotų ribų.
+**Kaip tikrinsiu:** 89 000 €: matosi 8 900 € ir 13 350 €; su šaltiniu.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
+
+## 32. Prielaidų keitimas testuose be įspėjimo
+**Rasta:** pakeitus `kwh_naujas` į 35–60, mano pavyzdžiai B02 ir B03 teste liko su senu ruožu 40–67. Paaiškinta, bet taip testas nebetikrina to, ką mato žmogus. Pakeitimus perėmiau, B01–B03 faile `05` jau su naujais įkainiais.
+**Ką padaryti:** perkelti naujas B01–B03 reikšmes ir testuose naudoti tikrus įkainius. Toliau įkainį keisti tik kartu su įrašu AUDITAS.md (kaip ir padarei – gerai).
+**Kaip tikrinsiu:** teste nebėra perrašyto `kwh_naujas`, praeina.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
+
+## 33. Užbaigimas: nuo 17:15 – tik klaidų taisymas
+**Kodėl svarbu:** per 4 ratus programa išaugo kelis kartus. Paskutinę pusvalandį nauja funkcija pavojingesnė už jos nebuvimą.
+**Ką padaryti:** iki 17:30: visi testai ir trijų naršyklių patikros; `ar-verta-pirkti.html` iš paskutinio kodo; EIGA.md skaičiai (dabar rašoma 399 testai, o paleidus – 452); README, kaip atsidaryti; sąžiningas neveikiančių ar neišbandytų dalykų sąrašas.
+**Kaip tikrinsiu:** 17:38 paimsiu paskutinę versiją ir paleisiu viską nuo nulio; `npm run viena` failo nepakeičia.
+**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
 
 ---
 ## Vadovo sprendimai
+- 2026-12-28 (4 ratas): perėmiau Code audito įkainius (vonia, elektra, stogas, naujo namo šiluma): jie turi šaltinius, o LŠTA sąskaitos rodo, kad mano šildymo viršus buvo per didelis.
 - 2026-12-28 (3 ratas): naujų funkcijų iš savo pusės nebeužsakau. Iki 17:50 svarbiausia – apžiūros vedlys, tikslūs duomenys ir kad niekas nesugestų.
 - 2026-12-28 (2 ratas): namo eilutės „Namas ir sklypas“ (matavimai, patikros, nuotekos) įeina į tikrąją kainą – pritariu; viską žinant lieka tik patikros 0–700 €. Kontroliniai namai B07 ir B08 su šia eilute sutampa.
 - 2026-12-28 (2 ratas): PVM šilumai lieka 21 %: siūlymas grąžinti 9 % registruotas, bet jo priėmimo neradau.
