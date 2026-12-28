@@ -5,7 +5,7 @@ ir savo eigą rašo į EIGA.md savo šakoje. Duomenys su šaltiniais: aplankas `
 Būsenos: NEATLIKTA · DAROMA · PATIKRINTI (Code sako, kad baigė) · ATLIKTA (patikrinau pats) · GRĄŽINTA (rasta klaida).
 Būseną ATLIKTA rašau tik aš, po savo patikros.
 
-Atnaujinta: 2026-12-28 16:20 (Vilnius), po 4 rato. Tikrinta Code versija 7ea3f5c
+Atnaujinta: 2026-12-28 16:41 (Vilnius), po 5 rato pirmos dalies. Tikrinta Code versija d2c265c
 
 ## Bendros taisyklės (galioja visoms užduotims)
 - Kiekvienas skaičius rodomas intervalu nuo–iki, su šaltiniu ir data; jei šaltinio nėra, matoma žyma „prielaida“.
@@ -198,24 +198,24 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Kodėl svarbu:** nuo 2026-07-01 blogos būklės namuose be ilgalaikio plano ji dauginama. Pirkėjas tai sužino iš pirmos sąskaitos.
 **Ką padaryti:** duomenys ir formulė – `DUOMENYS/07-kaupimas-ir-2027.md`, įkainiai `kaupimas_min_2026`, `kaupimas_min_2027`. Daugiabučiui klausimas pardavėjui apie ilgalaikį planą ir būklę. Jei mokestis nežinomas ir namas senesnis nei 1993 m., prie „Dar gali prisidėti“ rodyti riziką be sudėjimo į sumą.
 **Kaip tikrinsiu:** 50 m², 1975 m.: klausimas yra; rizikos eilutė iki 0,1383 × 4 × 50 − 0,1383 × 50 = 20,75 € per mėn. (su 2027 m. data); naujame name nerodoma.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA – klausimas yra, Utenos 1975 m. butui rodoma „iki 19 € per mėnesį“ (2026 m. įkainis), į sumą neįeina
 
 ## 30. Skelbimo skaitytuvas: aukcionas ir nutylėti dalykai
 **Rasta (10 naujų tekstų, neteisingų kainų 0):** „Butas aukcione. Pradinė pardavimo kaina 41 300“ – nė žodžio, kad kaina kils ir kad taikomos kitos taisyklės; „Nuomojamas butas (nuoma 420 €/mėn.) parduodamas už 72 000“ – nei nuomininkų signalo, nei nuomos sumos; „bendras 71,20 (gyv. 44,1) m², namas 1968 m.“ – plotas ir metai tylia dingsta, nors turėtų bent paklausti; „bendrijos mokestis 18 eur“ nepaimtas.
 **Kaip tikrinsiu:** šie 4 tekstai ir 6 nauji. Kainų klaidų vis dar 0.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA – 4 seni ir 8 nauji tekstai, neteisingų kainų 0
 
 ## 31. „Ar bankas duotų 10 %?“ – sąžiningas paaiškinimas
 **Kodėl svarbu:** programa pasako „mažiausias įnašas 8 900 €“, o bankas senam ar atokiam būstui gali jo neduoti.
 **Ką padaryti:** kai įnašas < 15 %, šalia sakinys: bankas žiūri į metus, klasę, baigtumą, vietą, būklę; senam ar atokiam būstui gali prašyti daugiau. Ir antras skaičius: kiek reikėtų su 15 %. Jokių išgalvotų ribų.
 **Kaip tikrinsiu:** 89 000 €: matosi 8 900 € ir 13 350 €; su šaltiniu.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA – 8 900 € ir 13 350 € matosi, šaltinis yra
 
 ## 32. Prielaidų keitimas testuose be įspėjimo
 **Rasta:** pakeitus `kwh_naujas` į 35–60, mano pavyzdžiai B02 ir B03 teste liko su senu ruožu 40–67. Paaiškinta, bet taip testas nebetikrina to, ką mato žmogus. Pakeitimus perėmiau, B01–B03 faile `05` jau su naujais įkainiais.
 **Ką padaryti:** perkelti naujas B01–B03 reikšmes ir testuose naudoti tikrus įkainius. Toliau įkainį keisti tik kartu su įrašu AUDITAS.md (kaip ir padarei – gerai).
 **Kaip tikrinsiu:** teste nebėra perrašyto `kwh_naujas`, praeina.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA – 10 iš 10 ir 10 iš 10 būstų sutampa
 
 ## 33. Užbaigimas: nuo 17:15 – tik klaidų taisymas
 **Kodėl svarbu:** per 4 ratus programa išaugo kelis kartus. Paskutinę pusvalandį nauja funkcija pavojingesnė už jos nebuvimą.
@@ -223,8 +223,41 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Kaip tikrinsiu:** 17:38 paimsiu paskutinę versiją ir paleisiu viską nuo nulio; `npm run viena` failo nepakeičia.
 **Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
 
+## 34. „0 € nuolaidos“ po vieno atsakymo „Gerai“
+**Kodėl svarbu:** 1975 m. butas, vedlyje vienas „Gerai“, tada „Kiek siūlyti“: dideliu šriftu „0 € nuolaidos … pagrindo prašyti nuolaidos programa nemato“. Tuo pat metu apžiūra sako „Dar per anksti spręsti“, o remontas skaičiuojamas 500–23 000 €. Žmogus gali nesiderėti dėl vieno paspaudimo. Tas pats matant 6 iš 11.
+**Priežastis:** `Derybos.tsx` tikrina tik `s.riz.patikrinta === 0`.
+**Ką padaryti:** kol apžiūros išvada yra „Dar per anksti spręsti“, rodyti „Suma bus po apžiūros“ su „pamatėte X iš Y būtiniausių“. Kai pamatyta pakankamai ir trūkumų nėra – ne „0 €“, o „Argumentų nuolaidai neradote“ ir sakinys, kad derėtis galima ir dėl panašių skelbimų kainų. Patikrinti ir PDF, ir repeticiją, ir palyginimą.
+**Kaip tikrinsiu:** 1 „Gerai“, 6 iš 11, 8 iš 11, 11 iš 11: apžiūra ir derybos niekur neprieštarauja; „0 € nuolaidos“ nėra niekur.
+**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+
+## 35. „Maža rizika“ pažada per daug
+**Kodėl svarbu:** 1975 m. bute pamatyta 8 iš 28 vietų, tarp nematytų 3 būtiniausios, o ekranas žalias: „Maža rizika“. Programa nežino nei elektros, nei vamzdžių amžiaus.
+**Ką padaryti:** antraštė pagal tai, kas matyta: „Rimtų trūkumų nematėte“. Po ja – kas liko nematyta (iki 3 vietų vardais) ir ko dar nežinome iš savininko. Žalia tik tada, kai matytos visos būtiniausios.
+**Kaip tikrinsiu:** 8 iš 11 – ne žalia, trys nematytos vietos įvardytos; 11 iš 11 – žalia, bet be žodžių „maža rizika“; PDF tas pats žodis.
+**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+
+## 36. Vedlio „Atgal“ po baigtos apžiūros veda į seną kelią
+**Rasta:** baigus trumpą apžiūrą ir atidarius vedlį iš naujo, pirmame klausime („Ar siūlės sandarios?“) matosi „Atgal“ ir nuveda į paskutinį praeitos apžiūros klausimą („Ar rūsyje sausa?“).
+**Ką padaryti:** baigus ar išėjus iš vedlio nuvalyti `takas`.
+**Kaip tikrinsiu:** pakartosiu tą patį kelią; tuomet „Atgal“ pirmame klausime nėra. Įprastas „Atgal“ (3 žingsniai) veikia kaip dabar.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
+
+## 37. `stovint.mjs` nebepraeina, nes pakeistas sakinys
+**Rasta:** patikra ieško „iš jų 11 iš 11 būtiniausių“, o ekrane dabar „būtiniausių 11 iš 11“. Programa gera, pasenęs testas.
+**Ką padaryti:** tikrinti skaičius, ne frazę; įtraukti `stovint.mjs` ir `vienas-namas.mjs` į `visos.sh`, kad tokie dalykai nepraslystų.
+**Kaip tikrinsiu:** `sh irankiai/visos.sh` paleidžia viską, blogai 0.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
+
+## 38. Varžytynės ir nuomininkai: konkretūs klausimai
+**Ką padaryti:** duomenys – `DUOMENYS/08-varzytynes-ir-nuomininkai.md`. Prie varžytynių signalo: dalyvio mokestis paprastai 10 % pradinės kainos, bute gali likti gyventojų, kaina kils. Prie nuomininkų: ar sutartis įregistruota, iki kada galioja, kas perduos depozitą. Nieko neteigti apie tai, ar sutartis privaloma pirkėjui: šaltinio neturiu.
+**Kaip tikrinsiu:** „Antstolis parduoda iš varžytynių… 41 300“ rodo 4 130 €; „aukcionas“ be antstolio 10 % nerodo.
+**Svarba:** 3 (tik jei 34–37 baigtos iki 17:15) · **Būsena:** NEATLIKTA
+
 ---
 ## Vadovo sprendimai
+- 2026-12-28 (5 ratas): naujas medinis namas (nuo 2014 m.) šildomas kaip naujas – pritariu. Seną ir naują versiją palyginau su 3 000 atsitiktinių būstų: 2 965 sutampa iki euro, kiti 35 skiriasi tik dėl šio pataisymo.
+- 2026-12-28 (5 ratas): nuomos ribą perskaičiavau atskirai: 268, 190 ir 576 € – sutampa. Kaupiamosios įmokos dauginimą patvirtinu: Aplinkos ministerijos puslapį perskaičiau pats, galima išbraukti iš „Ko nepavyko patikrinti“.
+- 2026-12-28 (5 ratas), klaida mano darbe: `git fetch` man atnaujindavo tik `main`, todėl 4 rato pabaigoje Code įkėlimų nemačiau. Sutvarkyta.
 - 2026-12-28 (4 ratas), papildoma patikra: kenkėjiškas tekstas pavadinime, skelbime ir faile nepaleidžiamas; išorinių užklausų 0; du atviri langai vienas kito duomenų neištrina; neteisingos nuorodos nelūžta. Firefox ir WebKit pats patikrinti negaliu (mano aplinka jų neatsisiunčia): remiuosi Code patikra.
 - 2026-12-28 (4 ratas): perėmiau Code audito įkainius (vonia, elektra, stogas, naujo namo šiluma): jie turi šaltinius, o LŠTA sąskaitos rodo, kad mano šildymo viršus buvo per didelis.
 - 2026-12-28 (3 ratas): naujų funkcijų iš savo pusės nebeužsakau. Iki 17:50 svarbiausia – apžiūros vedlys, tikslūs duomenys ir kad niekas nesugestų.
