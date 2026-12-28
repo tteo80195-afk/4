@@ -1,6 +1,6 @@
 # EIGA
 
-Atnaujinta: 2026-12-28, 16:53 (Vilnius)
+Atnaujinta: 2026-12-28, 17:19 (Vilnius)
 
 ## Veikia ir patikrinta
 | Vadovo užduotis | Būsena | Kaip tikrinta |
@@ -44,6 +44,22 @@ Atnaujinta: 2026-12-28, 16:53 (Vilnius)
 | 37. Pasenusi patikra | PATIKRINTI | tikrina skaičių, ne frazę; `visos.sh` leidžia ir `stovint.mjs`, `vienas-namas.mjs`, o nutrūkusią patikrą laiko klaida |
 | 38. Varžytynės ir nuomininkai | PATIKRINTI | antstolis ir 41 300 €: 4 130 €; kitas aukcionas 10 % nerodo; apie nuomos sutarties galią nieko neteigiame |
 | 39. Kaupiamoji įmoka PDF | PATIKRINTI | Utena, 1975 m., 50 m²: PDF abi rizikos; 2022 m.: nė vienos |
+| 40. „Čia to nėra“ | PATIKRINTI | `9c64f46`: vedlyje mažas pasirinkimas „Čia to nėra“ (pvz., nėra balkono ar rūsio); vieta nelaikoma nei gera, nei nematyta; `testai/nera.test.ts` |
+| 41. Klausimai naujam namui | PATIKRINTI | `9c64f46`: naujam butui neklausiama, ar vonia ir elektra jau keistos; senam namui klausiama |
+| 42. Piešinys „Registro išrašas“ | PATIKRINTI | `9c64f46`: ant piešinio užrašas „PAVYZDYS“ |
+| 43. Radiatoriai ir grindinis šildymas | PATIKRINTI | `9c64f46`: klausimas tinka ir grindiniam šildymui bei vasarai; testuose |
+| 44. Ženklai kito žmogaus žinutėje | PATIKRINTI | `9c64f46`: visos jūsų žinutės testuose (`testai/kitam44.test.ts`); „viskas gerai“ be numerių įrašoma tik patvirtinus |
+| 45. Darbo dienos per šventes | PATIKRINTI | `9c64f46`: 2026-12-28 → 2027-01-05; Velykos 8 metams (`testai/sventes.test.ts`) |
+| 46. Ataskaita netvirtina, ko niekas nematė | PATIKRINTI | `9c64f46`: „Kuo gali grėsti: …“ vietoj tvirtinimo; `testai/ataskaitos-tekstai.test.ts` |
+
+## Naudotojo sąrašai (16:15, 16:55, 17:02)
+- **A. Vienas sakinys viršuje.** Kiekvieno būsto ekranas prasideda nuosprendžiu iš jo paties duomenų: „Kainos dar nesiūlykite“, „Dar negaliu pasakyti, ar kaina gera“, „Siūlykite ne daugiau kaip …“ ir panašiai. Po juo yra priežastis ir ką dar sužinoti. Pavojingas radinys, areštas, dalis ar neužbaigta statyba visada stabdo kainą. Žodžių „pirkite“ ir „nepirkite“ nėra.
+- **Kada mažesnė suma teisinga.** „Mažesnė suma teisinga tik jei“ išvardija iki penkių sąlygų ir kiek kainuotų, jei jos netiesa. Tas pats rodoma prieš siūlant kainą.
+- **Iš kur skaičiai.** Po suma parašyta, kiek įkainių oficialūs, kiek rinkos, kiek mūsų prielaidos.
+- **B. Naujos statybos butas.** Kaina su įrengimu, virtuve, parkavimu ir sandėliuku, defektų sąrašas perdavimo aktui, garantijos, klausimai statytojui. Iš skelbimo teksto atpažįsta priedus, jų kainas ir baigtumą.
+- **C. Nuoroda šeimai.** Nusiųsta nuoroda atidaryta kitoje švarioje naršyklėje: sumos sutampa Chromium, Firefox ir WebKit, adreso nuorodoje nėra. Tikras telefono dalinimosi langas nebandytas.
+- **Kelių dienų žmogus.** Pradžioje „Ką daryti šiandien“: pasikeitusi kaina, seniai žiūrėtas būstas, kitas žingsnis.
+- **Pavyzdinė meistro ataskaita.** `pavyzdziai/meistro-ataskaita.pdf`, išgalvotas butas, piešiniai vietoj nuotraukų.
 
 ## Naudotojo kartelė 1–5 (15:30)
 - **1. Paprastumas.** Pradžioje vienas geltonas mygtukas, kiti keliai mažesni. Penki vaidmenys, jų užstrigimai ir 10 pataisytų vietų: `VAIDMENYS.md`. Vaidino programa, ne žmonės, todėl „per 5 sekundes“ dar nepatikrinta.
@@ -79,7 +95,7 @@ Atskiras tikrintojas perėjo namo kelią, repeticiją, „Dviese“, greitą re�
 - „Dviese“: gavus kodą nebuvo kaip išsiųsti savo.
 - „Namo renovuoti nesiruošia“ buvo suprasta kaip planuojama renovacija (`85539d7`).
 
-507 testai (`npx vitest run`) praeina. `irankiai/visos.sh`: Chromium 100 patikrų, Firefox ir WebKit po 71, blogai 0. Į jas įeina 15 patikrų stovint bute kiekvienoje naršyklėje ir 27 vieno namo sumų sutikrinimai Chromium.
+885 testai (`npx vitest run`) praeina. `irankiai/visos.sh`: Chromium 100 patikrų, Firefox ir WebKit po 71, blogai 0. Į jas įeina 15 patikrų stovint bute kiekvienoje naršyklėje ir 27 vieno namo sumų sutikrinimai Chromium.
 
 Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lėtesnis procesorius, pirmas vaizdas po 1,8 s, 197 KB. axe pažeidimų nėra, puslapis neslenka į šoną nuo 320 px pločio.
 
@@ -112,6 +128,11 @@ Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lė
 ## Nepatikrinta arba neveikia
 - Nebandyta tikrame telefone ir tikrame Safari: tik jų varikliai (WebKit, Firefox, Chromium) su telefono ekrano dydžiu.
 - Namo apžiūros patarimų statybų specialistas neperžiūrėjo. Kaminui ir pamatams patikimų kainų neturime, todėl jų į sumą nededame.
+- Tikro telefono dalinimosi langas nebandytas, o iPhone „Failai“ programoje failas gali atsidaryti tik kaip peržiūra.
+- Nuosprendžio ribų ir sakinių nekilnojamojo turto specialistas ir teisininkas neperžiūrėjo. Ar žmogus juo patikėtų, su tikrais žmonėmis neklausta.
+- Statytojo garantijų ir užtikrinimo taisyklės paimtos iš įstatymų tekstų, bet šiandien galiojančios Statybos įstatymo redakcijos patvirtinti nepavyko.
+- Sandėliuko kainos ir parkavimo kainos ne Vilniuje neturime: programa tai parašo ir į sumą neįtraukia.
+- Skelbimo skaitytuvas kai kurių sakinių nesupranta, pvz., „sandėliuko ir parkavimo vietos nėra“ įrašo tik parkavimą. Įrašytus dalykus prieš perkeldami matote su citatomis.
 - Trukmė „apie 10–13 minučių“ yra įvertis pagal punktų skaičių, su žmogumi nematuota.
 - Derybų repeticijos frazės ir atsakymai yra mūsų parašyti, derybininkas jų neperžiūrėjo.
 - „Po pirkimo“ elektros ir dujų terminai yra iš „Ignitis“ sąlygų, kitų tiekėjų gali skirtis. Teisininkas teksto neperžiūrėjo.
