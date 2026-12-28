@@ -308,4 +308,11 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
 .burbulas.jis h1 { font-size: 26px; line-height: 1.2; outline: none; }
 .burbulas.as { background: var(--rasalas); color: #fff; margin-left: auto; border-bottom-right-radius: 0; }
 .ats-p { justify-content: flex-start; text-align: left; font-weight: 400; line-height: 1.4; padding: 14px 16px; }
-.svarbu li.ger { box-shadow: inset 4px 0 0 var(--gerai, #1f6b45); }
+.svarbu li.ger { box-shadow: inset 4px 0 0 var(--gerai); }
+/* Po pirkimo */
+.darbai > li { padding: 12px 0; border-bottom: 1px solid var(--linija); } .darbai > li:last-child { border: 0; padding-bottom: 0; }
+.darbai .apie { padding-left: 36px; } .darbai .apie p + p { margin-top: 2px; } .darbai .padaryta .apie p:not(:first-child) { display: none; } .darbai .padaryta b { font-weight: 400; }
+.veluoja { color: var(--blogai); font-weight: 600; }
+.pora { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.eile-darbu { list-style: decimal; padding-left: 22px; margin: 10px 0; } .eile-darbu li { padding: 10px 0; border-bottom: 1px solid var(--linija); } .eile-darbu li::marker { font-weight: 600; }
+.eile-darbu .v, .visoeil { display: flex; justify-content: space-between; gap: 12px; } .eile-darbu .v > :last-child, .visoeil > :last-child { white-space: nowrap; }

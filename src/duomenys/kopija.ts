@@ -82,6 +82,10 @@ function bustas(y: unknown, yraNuotrauka: (id: string) => boolean): Bustas | nul
   if (PUNKTAI.some((p) => p.id === v.id)) b.apziurosVieta = { rezimas: is(v.rezimas, ['butini', 'visi', 'likusios'], 'butini'), id: v.id as string };
   for (const [k, w] of Object.entries(obj(x.klausimai)).slice(0, 300)) if (ID.test(k) && k !== '__proto__') b.klausimai[k] = { gauta: obj(w).gauta === true, atsakymas: tx(obj(w).atsakymas, 300) };
   b.klausimai = vienodiRaktai(b.klausimai);
+  if (x.po && typeof x.po === 'object') {
+    const p = obj(x.po), r = (o: unknown) => Object.entries(obj(o)).slice(0, 60).filter(([k]) => ID.test(k) && k !== '__proto__');
+    b.po = { data: /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(tx(p.data, 10)) ? tx(p.data, 10) : null, atlikta: Object.fromEntries(r(p.atlikta).filter(([, v]) => v === true).map(([k]) => [k, true])), rodmenys: Object.fromEntries(r(p.rodmenys).map(([k, v]) => [k, tx(v, 90)])) };
+  }
   return b;
 }
 

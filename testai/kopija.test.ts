@@ -8,7 +8,7 @@ const foto = new Uint8Array([255, 216, 255, 0, 7, 9]).buffer;
 beforeEach(async () => {
   await ikelti();
   for (const b of dabar().bustai) await trintiBusta(b.id);
-  pridetiBusta(naujasBustas({ id: 'k1', kaina: 89000, plotas: 51, metai: 1978, sienos: 'blokinis', sildymas: 'centrinis', apziura: { langai: { atsakymas: 'blogai', pastaba: 'pučia', nuotraukos: ['n1'] } }, apziurosVieta: { rezimas: 'butini', id: 'langai' } }));
+  pridetiBusta(naujasBustas({ id: 'k1', kaina: 89000, plotas: 51, metai: 1978, sienos: 'blokinis', sildymas: 'centrinis', apziura: { langai: { atsakymas: 'blogai', pastaba: 'pučia', nuotraukos: ['n1'] } }, apziurosVieta: { rezimas: 'butini', id: 'langai' }, po: { data: '2027-01-15', atlikta: { rodmenys: true }, rodmenys: { elektra: '012345', elektra_nr: 'A1' } } }));
   pridetiBusta(naujasBustas({ id: 'k2', tipas: 'namas', kaina: 95000, plotas: 82, metai: 1938, sienos: 'medinis' }));
   await deti('nuotraukos', { id: 'n1', bustas: 'k1', punktas: 'langai', laikas: 1, tipas: 'image/jpeg', duomenys: foto });
   keistiFinansus({ pajamos: 2300, kitosImokos: 80, euribor: 2.5 });

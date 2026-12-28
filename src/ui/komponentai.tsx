@@ -9,6 +9,7 @@ export const ATSAKOMYBE = 'Tai ne turto vertinimas ir ne finansinė konsultacija
 const IKONOS: Record<string, string> = {
   kaina: 'M4 7h16M4 12h10M4 17h13', paskola: 'M3 10 12 4l9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18', apziura: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21',
   klausimai: 'M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4', daugiau: 'M5 12h.01M12 12h.01M19 12h.01', duomenys: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', derybos: 'M4 5h16v11H11l-4 4v-4H4zM8 10h8',
+  po: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8.5 15l2.5 2 4-4',
   repeticija: 'M3 5h11v8H8l-3 3v-3H3zM17 9h4v8h-2v3l-3-3h-5v-2',
   nuoma: 'M8.5 13a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM11.8 11.8 20 20M16 16l3-3', ataskaita: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6', uzdaryti: 'M6 6l12 12M18 6 6 18', atgal: 'M14 5l-7 7 7 7',
   foto: 'M4 8h4l1.5-2.5h5L16 8h4v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z', pliusas: 'M12 5v14M5 12h14',

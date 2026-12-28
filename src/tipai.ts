@@ -88,6 +88,8 @@ export interface Bustas {
   /** Panašių būstų kainos už m², kurias žmogus surado pats */
   panasus: number[];
   nuoma: number | null;
+  /** Po pirkimo: perdavimo diena, padaryti darbai ir skaitiklių rodmenys */
+  po: { data: string | null; atlikta: Record<string, boolean>; rodmenys: Record<string, string> } | null;
 }
 
 export interface Finansai {

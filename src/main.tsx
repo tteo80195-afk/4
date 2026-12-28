@@ -19,12 +19,13 @@ import { Ataskaita } from './ekranai/Ataskaita';
 import { Daugiau } from './ekranai/Daugiau';
 import { Derybos } from './ekranai/Derybos';
 import { Repeticija } from './ekranai/Repeticija';
+import { Po } from './ekranai/Po';
 import { Kopija } from './ekranai/Kopija';
 import { Nuoma } from './ekranai/Nuoma';
 import { Palyginti } from './ekranai/Palyginti';
 import { Klausimai } from './ekranai/Klausimai';
 
-const MENIU: [string, string][] = [['kaina', 'Kaina'], ['paskola', 'Paskola'], ['apziura', 'Apžiūra'], ['klausimai', 'Klausimai'], ['derybos', 'Kiek siūlyti'], ['repeticija', 'Derybų repeticija'], ['nuoma', 'Pirkti ar nuomotis'], ['ataskaita', 'PDF ataskaita'], ['duomenys', 'Duomenys'], ['daugiau', 'Daugiau']];
+const MENIU: [string, string][] = [['kaina', 'Kaina'], ['paskola', 'Paskola'], ['apziura', 'Apžiūra'], ['klausimai', 'Klausimai'], ['derybos', 'Kiek siūlyti'], ['repeticija', 'Derybų repeticija'], ['po', 'Po pirkimo'], ['nuoma', 'Pirkti ar nuomotis'], ['ataskaita', 'PDF ataskaita'], ['duomenys', 'Duomenys'], ['daugiau', 'Daugiau']];
 const TELEFONE = ['kaina', 'paskola', 'apziura', 'klausimai', 'daugiau'];
 
 let laukia: (() => void) | null = null, perpiesti = () => {};
@@ -65,7 +66,7 @@ function Programa() {
       else if (truksta(b).length) vidus = <div class="blokas tarpai"><h1>Dar trūksta duomenų</h1><p>Įrašykite: {truksta(b).join(' ir ')}. Tada bus galima skaičiuoti.</p><a class="myg pagr" href={`#/b/${b.id}/duomenys`}>Įrašyti duomenis</a></div>;
       else {
         const sv = suvestine(b, s.finansai, s.ik);
-        vidus = ek === 'paskola' ? <Paskola s={sv} f={s.finansai} ik={s.ik} /> : ek === 'derybos' ? <Derybos key={b.id} b={b} s={sv} /> : ek === 'repeticija' ? <Repeticija key={b.id} b={b} f={s.finansai} s={sv} /> : ek === 'nuoma' ? <Nuoma b={b} f={s.finansai} s={sv} ik={s.ik} />
+        vidus = ek === 'paskola' ? <Paskola s={sv} f={s.finansai} ik={s.ik} /> : ek === 'derybos' ? <Derybos key={b.id} b={b} s={sv} /> : ek === 'po' ? <Po b={b} f={s.finansai} ik={s.ik} s={sv} /> : ek === 'repeticija' ? <Repeticija key={b.id} b={b} f={s.finansai} s={sv} /> : ek === 'nuoma' ? <Nuoma b={b} f={s.finansai} s={sv} ik={s.ik} />
           : ek === 'ataskaita' ? <Ataskaita b={b} f={s.finansai} s={sv} ik={s.ik} /> : <Kaina key={b.id} b={b} f={s.finansai} s={sv} ik={s.ik} />;
       }
     }

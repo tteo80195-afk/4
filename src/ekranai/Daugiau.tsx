@@ -10,6 +10,7 @@ export function Daugiau({ b }: { b: Bustas }) {
   const N: [string, string, string, string][] = [
     [`#/b/${b.id}/derybos`, 'derybos', 'Kiek siūlyti', 'Argumentai ir žinutė pardavėjui'], [`#/b/${b.id}/nuoma`, 'nuoma', 'Pirkti ar nuomotis', 'Nuo kada pirkti apsimoka'],
     [`#/b/${b.id}/repeticija`, 'repeticija', 'Derybų repeticija', 'Programa vaidina pardavėją, jūs atsakote'],
+    [`#/b/${b.id}/po`, 'po', 'Po pirkimo', 'Pirmos 90 dienų ir remonto eilė'],
     [`#/b/${b.id}/ataskaita`, 'ataskaita', 'PDF ataskaita', 'Šeimai arba meistrui'], [`#/b/${b.id}/duomenys`, 'duomenys', 'Būsto duomenys', 'Kaina, plotas, būklė, bendrija'],
     ['#/palyginti', 'kaina', 'Palyginti būstus', 'Iki penkių greta'], ['#/ikainiai', 'paskola', 'Įkainiai ir šaltiniai', 'Galite pakeisti savais'], ['#/kopija', 'klausimai', 'Atsarginė kopija', 'Atsisiųsti arba įkelti duomenis'],
   ];
