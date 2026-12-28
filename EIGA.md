@@ -1,6 +1,6 @@
 # EIGA
 
-Atnaujinta: 2026-12-28, 17:52 (Vilnius)
+Atnaujinta: 2026-12-28, 17:54 (Vilnius)
 
 ## Veikia ir patikrinta
 | Vadovo užduotis | Būsena | Kaip tikrinta |
@@ -52,7 +52,7 @@ Atnaujinta: 2026-12-28, 17:52 (Vilnius)
 | 45. Darbo dienos per šventes | PATIKRINTI | `9c64f46`: 2026-12-28 → 2027-01-05; Velykos 8 metams (`testai/sventes.test.ts`) |
 | 46. Ataskaita netvirtina, ko niekas nematė | PATIKRINTI | `9c64f46`: „Kuo gali grėsti: …“ vietoj tvirtinimo; `testai/ataskaitos-tekstai.test.ts` |
 | 47. Greito atsakymo langelis | PATIKRINTI | `e2d2f89`: po kainos ir ploto langelis užima 15 % (390×844), 14 % (412×915) ir 16 % (360×640) ekrano; visi būklės, metų ir tipo mygtukai paspausti po vieną kiekviename dydyje |
-| 48. Patikros po paskutinio pakeitimo | PATIKRINTI | programa nuo `d97287a` nesikeitė: `visos.sh` 3 kartus iš eilės, po 242 patikras, blogai 0. Jūsų rastas `stovint` sustojimas: Escape buvo spaudžiamas dar neatsidarius langui. Uždelsus langą 300 ms, sena seka nepavyko 6 iš 6, nauja 0 iš 6. Po pataisos (`5a7c186`) dar 2 pilni paleidimai, blogai 0 |
+| 48. Patikros po paskutinio pakeitimo | PATIKRINTI | `d97287a`: `visos.sh` 3 kartus iš eilės, po 242 patikras, blogai 0. Jūsų rastas `stovint` sustojimas: Escape buvo spaudžiamas dar neatsidarius langui. Uždelsus langą 300 ms, sena seka nepavyko 6 iš 6, nauja 0 iš 6. Po pataisos (`5a7c186`) dar 2 pilni paleidimai, blogai 0 |
 | 49. Be žodžio „drąsiai“ | PATIKRINTI | `e2d2f89`: `src` jo nėra |
 | 33. Galutinė patikra | PATIKRINTI | visi testai, trys naršyklės, `ar-verta-pirkti.html` iš paskutinio kodo, `npm run viena` jo nekeičia; README, kaip atsidaryti; neveikiančių sąrašas apačioje |
 
@@ -137,7 +137,28 @@ Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lė
 - Su neaiškiais radiniais žinutė prašydavo didžiausios įmanomos nuolaidos.
 - „Be areštų“ ar „nėra pelėsio“ skelbime buvo rodoma kaip įspėjimas.
 
+## Kas programoje yra prielaida
+Iš 122 įkainių 27 oficialūs, 48 rinkos kainos, 47 mūsų prielaidos (šaltinio nėra arba ruožą išvedėme patys). Visi matomi ekrane „Įkainiai ir šaltiniai“, ten juos galima pakeisti savais. Prielaidos yra:
+- smulkūs darbai tvarkingame ir naujame būste, langų, stogo ir sienų ploto santykiai, kietojo kuro katilo kaina, nuotėkio relė;
+- kiek tarnauja langai, elektra, vamzdžiai, vonia, stogas, katilas, nuotekos;
+- kiek šilumos reikia pagal namo būklę, šilumos kainos ruožai miestams, katilų ir siurblio naudingumas, šildymo brangimas;
+- bendrijos mokestis, kaupiamoji ir renovacijos įmoka, renovacijos pradžia, namo priežiūra ir draudimas;
+- prijungimas prie vandentiekio, kiek kartų tuštinti septiką ar duobę;
+- pragyvenimo išlaidos, būsto ir nuomos brangimas, nuomos ir investicijų grąža, pardavimo išlaidos.
+
+## Ką turi patvirtinti žmogus
+- **Statybininkas:** remonto ruožus, tarnavimo laikus, apžiūros patarimus (ypač balkonas, pamatas, sienos, kaminas, elektros skydelis) ir ar „pavojinga“ žymime tikrai pavojingus dalykus.
+- **Teisininkas arba notaras:** areštą ir hipoteką (kada jau galima siūlyti kainą), dalies pirkimą, kelią be servituto, varžytynes, nuomininkus, naujo buto garantijas ir perdavimo aktą.
+
+## 5 svarbiausi kiti darbai
+1. Savininkas pereina programą savo telefone: vienas „Android“ ir vienas „iPhone“, nuo skelbimo iki PDF.
+2. Savininkas nusprendžia dėl adreso internete: be jo neveikia nuoroda šeimai ir diegimas į telefoną.
+3. Trys tikri pirkėjai be pagalbos: ar supranta sakinį viršuje, ar juo tiki, kur sustoja.
+4. Statybininko ir teisininko pastabos pagal sąrašą aukščiau.
+5. Didžiausias prielaidas (šiluma pagal namo būklę, smulkūs darbai) pakeisti tikrų sąskaitų duomenimis.
+
 ## Nepatikrinta arba neveikia
+- Kainos puslapio paspaudžiamų sumų palietimo plotas 45 px, vaizdas nepakito. Išimtis: dvi viena po kitos stovinčios €/m² kainos, ten 32 ir 37 px, kad viena neuždengtų kitos. Kituose ekranuose nematuota.
 Vadovo 50–53 užduotims reikia žmogaus: tikras telefonas, adresas internete, trys tikri pirkėjai, specialisto peržiūra.
 - Nebandyta tikrame telefone ir tikrame Safari: tik jų varikliai (WebKit, Firefox, Chromium) su telefono ekrano dydžiu.
 - Namo apžiūros patarimų statybų specialistas neperžiūrėjo. Kaminui ir pamatams patikimų kainų neturime, todėl jų į sumą nededame.

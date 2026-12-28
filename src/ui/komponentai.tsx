@@ -81,7 +81,7 @@ export function PaaiskinimoVieta({ ik }: { ik: Record<string, Ikainis> }) {
 
 /** Skaičius, kurį paspaudus parodoma, iš kur jis atsirado. */
 export const Skaicius = ({ e, klase = '', children }: { e: Eilute; klase?: string; children?: ComponentChildren }) => (
-  <button class={`skaicius sk ${klase}`} onClick={() => paaiskinti(e)} title="Paspauskite: kaip suskaičiuota">{children ?? intervalas(e, e.vnt)}</button>
+  <button class={`skaicius sk ${klase}`} onClick={() => paaiskinti(e)} title="Paspauskite: kaip suskaičiuota"><span>{children ?? intervalas(e, e.vnt)}</span></button>
 );
 
 export function grupesEilute(g: Grupe, pav = g.pav): Eilute {

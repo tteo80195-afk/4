@@ -100,6 +100,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Skaičius, kurį galima paspausti */
 .skaicius { background: none; border: 0; padding: 0; font: inherit; text-align: inherit; text-decoration: underline; text-decoration-style: dotted; text-decoration-thickness: 1.5px; text-underline-offset: 5px; text-decoration-color: #8d9693; }
+/* Pirštui 44 px, akiai niekas nesikeičia; tekstas virš sluoksnio, kad gretimas skaičius jo neuždengtų */
+.skaicius { position: relative; } .skaicius > span { position: relative; z-index: 1; }
+.skaicius::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
 .nl { white-space: nowrap; }
 .skaicius:hover { text-decoration-color: currentColor; text-decoration-style: solid; }
 
