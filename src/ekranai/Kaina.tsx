@@ -1,0 +1,70 @@
+import { useState } from 'preact/hooks';
+import type { Bustas, Eilute } from '../tipai';
+import { euraiTiksliai, intervalas, skaicius, tikslus } from '../skaiciai/formatas';
+import type { Metai } from '../skaiciai/kaina';
+import type { Suvestine } from '../skaiciai/viskas';
+import { keistiIkaini } from '../duomenys/saugykla';
+import type { Ikainiai } from '../tipai';
+import { Atsakomybe, Perjungiklis, Rulete, Saskaita, Skaicius, SkLaukas } from '../ui/komponentai';
+
+export const isKartoEilute = (s: Suvestine): Eilute => ({
+  id: 'iskarto', pav: 'Tikroji pirkimo kaina', vnt: '€', ...s.tk.isKarto, formule: 'skelbimo kaina + pirkimo išlaidos + remontas',
+  zingsniai: [{ pav: 'Skelbimo kaina', reiksme: euraiTiksliai(s.tk.kaina) }, { pav: 'Pirkimo išlaidos', reiksme: intervalas(s.tk.pirkimas) }, { pav: 'Remontas', reiksme: intervalas(s.tk.remontas) }],
+  ikainiai: [], pastaba: 'Palankus atvejis: viskas, ko nežinome, tvarkinga ir pigu. Blogas: viską reikia keisti ir brangiai. Tikrovė dažniausiai per vidurį.',
+});
+export const laikotarpioEilute = (s: Suvestine, n: Metai): Eilute => {
+  const l = s.tk.laikotarpis[n];
+  return {
+    id: `viso${n}`, pav: `Tikroji kaina per ${n} metų`, vnt: '€', ...l.viso, formule: 'tikroji pirkimo kaina + viskas, ką sumokėsite gyvendami',
+    zingsniai: [{ pav: 'Tikroji pirkimo kaina', reiksme: intervalas(s.tk.isKarto) }, ...l.eilutes.eilutes.map((e) => ({ pav: e.pav, reiksme: intervalas(e) }))],
+    ikainiai: [], pastaba: 'Paskolos grąžinimas antrą kartą nepridedamas: jis jau yra būsto kainoje. Pridedamos tik palūkanos.',
+  };
+};
+
+export function Kaina({ b, s, ik }: { b: Bustas; s: Suvestine; ik: Ikainiai }) {
+  const [n, nust] = useState<Metai>(10);
+  const { tk } = s, P = b.plotas!;
+  const kiek = (x: number) => x - tk.kaina;
+  const pokytis = { nuo: kiek(tk.isKarto.nuo), iki: kiek(tk.isKarto.iki) };
+  const platus = tk.isKarto.iki - tk.isKarto.nuo > tk.kaina * 0.25;
+  const g = ik.kainu_augimas;
+  return (
+    <div class="stulpeliai du">
+      <div class="krastas">
+        <section class="rezultatas">
+          <h1 class="kas" style="font:600 17px/1.3 Barlow">Tikroji pirkimo kaina</h1>
+          <Skaicius e={isKartoEilute(s)} klase="didelis" />
+          <p>Tai {intervalas(pokytis)} daugiau, nei parašyta skelbime.</p>
+          <Rulete kaina={tk.kaina} i={tk.isKarto} />
+        </section>
+        {platus && <p class="pastaba">Ruožas platus, nes daug ko nežinome. <a href={`#/b/${b.id}/duomenys`}>Patikslinkite duomenis</a> arba <a href={`#/b/${b.id}/apziura`}>atlikite apžiūrą</a>.</p>}
+        <section class="blokas"><h2>Pirkimo išlaidos</h2><Saskaita grupe={tk.pirkimas} viso="Iš viso" /></section>
+        <section class="blokas"><h2>Remontas</h2><Saskaita grupe={tk.remontas} viso="Iš viso" />
+          {s.ap.beKainos.length > 0 && <p class="pastaba blogai">Neįskaičiuota, nes kainos nežinome: {s.ap.beKainos.map((p) => p.radinys.toLowerCase()).join(', ')}. Gavę meistro sąmatą, įrašykite ją <a href={`#/b/${b.id}/apziura`}>apžiūroje</a>.</p>}
+        </section>
+      </div>
+      <div class="krastas">
+        <section class="blokas">
+          <div class="eile" style="justify-content:space-between"><h2>Gyvenimas jame</h2><Perjungiklis pav="Laikotarpis" v={n} keisti={nust} is={[[10, '10 metų'], [20, '20 metų']]} /></div>
+          <Saskaita grupe={tk.laikotarpis[n].eilutes} viso={`Per ${n} metų`} />
+        </section>
+        <section class="blokas">
+          <h2>Viskas kartu per {n} metų</h2>
+          <p style="font:600 36px/1.15 var(--sf)"><Skaicius e={laikotarpioEilute(s, n)} /></p>
+          <p class="pilka">Pirkimas, remontas, šildymas, bendrija ir palūkanos. Būstas po to lieka jūsų.</p>
+        </section>
+        {tk.rizika && <section class="blokas"><h2>Į sumą neįtraukta rizika</h2><p>Namas senas ir nerenovuotas. {tk.rizika.pav}, įmoka būtų <Skaicius e={tk.rizika} />, o šildymas atpigtų.</p></section>}
+        <section class="blokas tarpai">
+          <h2>Skelbimo kaina už m²</h2>
+          <p><Skaicius e={{ id: 'm2', pav: 'Kaina už m²', vnt: '€/m²', nuo: tk.kaina / P, iki: tk.kaina / P, formule: 'skelbimo kaina ÷ plotas', zingsniai: [{ pav: 'Kaina', reiksme: euraiTiksliai(tk.kaina) }, { pav: 'Plotas', reiksme: `${tikslus(P)} m²` }], ikainiai: [] }}>{skaicius(tk.kaina / P)} €/m²</Skaicius>. Su remontu ir išlaidomis <Skaicius e={{ ...isKartoEilute(s), pav: 'Tikroji kaina už m²', vnt: '€/m²', nuo: tk.isKarto.nuo / P, iki: tk.isKarto.iki / P, formule: 'tikroji pirkimo kaina ÷ plotas' }} />.</p>
+        </section>
+        <details class="blokas"><summary>Kiek brangs šildymas ir mokesčiai?</summary>
+          <p class="maza pilka">Niekas to nežino, todėl spręskite patys. Dabar skaičiuojame {tikslus(g.nuo)}–{tikslus(g.iki)} % per metus.</p>
+          <div class="pora" style="margin-top:12px"><SkLaukas pav="Palankiai" vnt="%" nulis v={g.nuo} keisti={(v) => v !== null && v <= 20 && keistiIkaini('kainu_augimas', { nuo: v, iki: Math.max(v, g.iki) })} /><SkLaukas pav="Blogai" vnt="%" nulis v={g.iki} keisti={(v) => v !== null && v <= 20 && keistiIkaini('kainu_augimas', { nuo: Math.min(v, g.nuo), iki: v })} /></div>
+          {g.tipas === 'savas' && <button class="nuoroda" onClick={() => keistiIkaini('kainu_augimas', null)}>Grąžinti pradinę prielaidą</button>}
+        </details>
+      </div>
+      <Atsakomybe />
+    </div>
+  );
+}

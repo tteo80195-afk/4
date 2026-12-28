@@ -1,0 +1,67 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import type { Bustas, Finansai, Ikainiai } from '../tipai';
+import { suSavais } from '../skaiciai/ikainiai';
+import { deti, gauti, trinti, visi, type Nuotrauka } from './db';
+
+export type Savi = Record<string, { nuo: number; iki: number }>;
+interface Busena { ikelta: boolean; klaida: string | null; bustai: Bustas[]; finansai: Finansai; savi: Savi }
+
+export const TUSCI_FINANSAI: Finansai = {
+  pradinis: null, terminas: 30, euribor: null, marza: null, budas: 'anuitetas', eile: 'pirmas', pajamos: null,
+  kitosImokos: null, gyvenimas: null, asmenys: 2, suPaskola: true, metai: 10,
+};
+
+export const naujasId = () => crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+export function naujasBustas(p: Partial<Bustas> = {}): Bustas {
+  const d = Date.now();
+  return {
+    id: naujasId(), sukurta: d, pakeista: d, pavadinimas: '', tipas: 'butas', kaina: null, plotas: null, metai: null, kambariai: null,
+    aukstas: null, aukstu: null, sienos: 'nezinoma', sildymas: 'nezinoma', klase: 'nezinoma', bukle: 'nezinoma', vieta: '',
+    renovuotas: 'nezinoma', renovacijaPlanuojama: 'nezinoma', renovImoka: null, renovMetai: null, bendrijosSkola: null, bendrijosMokestis: null,
+    sildymasMetams: null, kwhM2: null, objektai: null, vertinimas: null, notaras: 'pirkejas', elementai: {}, skelbimas: '', apziurosTipas: null, apziura: {}, apziurosVieta: null, klausimai: {}, panasus: [], nuoma: null, ...p,
+  };
+}
+
+let b: Busena = { ikelta: false, klaida: null, bustai: [], finansai: TUSCI_FINANSAI, savi: {} };
+const klausytojai = new Set<() => void>();
+function keisti(p: Partial<Busena>) { b = { ...b, ...p }; klausytojai.forEach((k) => k()); }
+const rasyti = (p: Promise<unknown>) => p.catch((e) => keisti({ klaida: `Nepavyko išsaugoti: ${e?.message ?? e}. Laisvinkite vietą įrenginyje arba atsisiųskite atsarginę kopiją.` }));
+
+export async function ikelti() {
+  try {
+    const [bustai, f, s] = await Promise.all([visi<Bustas>('bustai'), gauti<Finansai>('kita', 'finansai'), gauti<Savi>('kita', 'savi')]);
+    keisti({ ikelta: true, bustai: bustai.map((x) => ({ ...naujasBustas(), ...x })).sort((a, c) => c.sukurta - a.sukurta), finansai: { ...TUSCI_FINANSAI, ...f }, savi: s ?? {} });
+  } catch {
+    keisti({ ikelta: true, klaida: 'Naršyklė neleidžia saugoti duomenų (galbūt privatus langas). Įvesti duomenys dings uždarius puslapį.' });
+  }
+}
+
+export function pridetiBusta(x: Bustas) { keisti({ bustai: [x, ...b.bustai] }); rasyti(deti('bustai', x)); return x.id; }
+export function keistiBusta(id: string, p: Partial<Bustas> | ((x: Bustas) => Partial<Bustas>)) {
+  const s = b.bustai.find((x) => x.id === id);
+  if (!s) return;
+  const n = { ...s, ...(typeof p === 'function' ? p(s) : p), pakeista: Date.now() };
+  keisti({ bustai: b.bustai.map((x) => (x.id === id ? n : x)) });
+  rasyti(deti('bustai', n));
+}
+export async function trintiBusta(id: string) {
+  keisti({ bustai: b.bustai.filter((x) => x.id !== id) });
+  await rasyti(trinti('bustai', id));
+  for (const n of (await visi<Nuotrauka>('nuotraukos')).filter((x) => x.bustas === id)) await rasyti(trinti('nuotraukos', n.id));
+}
+export function keistiFinansus(p: Partial<Finansai>) { keisti({ finansai: { ...b.finansai, ...p } }); rasyti(deti('kita', b.finansai, 'finansai')); }
+export function keistiIkaini(id: string, v: { nuo: number; iki: number } | null) {
+  const savi = { ...b.savi };
+  if (v) savi[id] = v; else delete savi[id];
+  keisti({ savi }); rasyti(deti('kita', savi, 'savi'));
+}
+export const uzdarytiKlaida = () => keisti({ klaida: null });
+export const dabar = () => b;
+
+export function useSaugykla(): Busena & { ik: Ikainiai } {
+  const [s, nustatyti] = useState(b);
+  useEffect(() => { const k = () => nustatyti(b); klausytojai.add(k); k(); return () => void klausytojai.delete(k); }, []);
+  const ik = useMemo(() => suSavais(s.savi), [s.savi]);
+  return { ...s, ik };
+}

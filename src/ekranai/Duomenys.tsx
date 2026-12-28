@@ -1,0 +1,62 @@
+import type { Bustas, Elementas } from '../tipai';
+import { keistiBusta, trintiBusta } from '../duomenys/saugykla';
+import { elementaiPagalTipa, elementoPav } from '../skaiciai/kaina';
+import { Pasirinkimas, SkLaukas, TekstoLaukas } from '../ui/komponentai';
+import { BUKLE, KLASE, SIENOS, SILDYMAS, TAIP, TIPAS, vardas } from '../ui/zodynas';
+
+export function Duomenys({ b }: { b: Bustas }) {
+  const k = (p: Partial<Bustas>) => keistiBusta(b.id, p);
+  const siemet = new Date().getFullYear();
+  const gerai = !!b.kaina && !!b.plotas;
+  const senas = !b.metai || b.metai < 2010;
+  return (
+    <div class="krastas-tarpai">
+      <div><h1>Būsto duomenys</h1><p class="pilka">Išsaugoma iš karto. Būtina tik kaina ir plotas, bet kuo daugiau žinote, tuo siauresnis ruožas.</p></div>
+      <div class="blokas forma placiai">
+        <h2 class="pilnas">Iš skelbimo</h2>
+        <div class="pilnas"><Pasirinkimas pav="Ką perkate" v={b.tipas} keisti={(tipas) => k({ tipas })} is={TIPAS} /></div>
+        <div class="pora"><SkLaukas pav="Kaina" vnt="€" v={b.kaina} keisti={(kaina) => k({ kaina })} pvz="89 000" klaida={b.kaina && b.kaina < 3000 ? 'Ar nepraleidote nulių?' : null} />
+          <SkLaukas pav="Plotas" vnt="m²" v={b.plotas} keisti={(plotas) => k({ plotas })} pvz="51,3" klaida={b.plotas && (b.plotas < 8 || b.plotas > 2000) ? 'Patikrinkite plotą.' : null} /></div>
+        <div class="pora"><SkLaukas pav="Statybos metai" v={b.metai} po={0} keisti={(metai) => k({ metai })} pvz="1978" klaida={b.metai && (b.metai < 1700 || b.metai > siemet + 5) ? 'Patikrinkite metus.' : null} />
+          <SkLaukas pav="Kambariai" v={b.kambariai} po={0} keisti={(kambariai) => k({ kambariai })} pvz="2" /></div>
+        <div class="pora">{b.tipas === 'butas' && <SkLaukas pav="Aukštas" v={b.aukstas} po={0} keisti={(aukstas) => k({ aukstas })} pvz="3" />}
+          <SkLaukas pav="Aukštų name" v={b.aukstu} po={0} keisti={(aukstu) => k({ aukstu })} pvz={b.tipas === 'namas' ? '1' : '5'} klaida={b.aukstas && b.aukstu && b.aukstas > b.aukstu ? 'Mažiau nei buto aukštas.' : null} /></div>
+        <TekstoLaukas pav="Miestas ar rajonas" v={b.vieta} keisti={(vieta) => k({ vieta })} pvz="Kaunas, Eiguliai" pagalba="Pagal miestą parenkama šilumos kaina ir nuoma." />
+        <TekstoLaukas pav="Kaip pavadinti šį būstą" v={b.pavadinimas} keisti={(pavadinimas) => k({ pavadinimas })} pvz="Butas prie parko" />
+      </div>
+      <div class="blokas forma">
+        <h2>Pastatas ir būklė</h2>
+        <Pasirinkimas pav="Sienos" v={b.sienos} keisti={(sienos) => k({ sienos })} is={SIENOS} />
+        <Pasirinkimas pav="Šildymas" v={b.sildymas} keisti={(sildymas) => k({ sildymas })} is={SILDYMAS} />
+        <Pasirinkimas pav="Energinė klasė" v={b.klase} keisti={(klase) => k({ klase })} is={KLASE} pagalba="Yra skelbime arba energinio naudingumo sertifikate." />
+        <Pasirinkimas pav="Būklė" v={b.bukle} keisti={(bukle) => k({ bukle })} is={BUKLE} />
+        {b.tipas === 'butas' && senas && <Pasirinkimas pav="Ar namas renovuotas?" v={b.renovuotas} keisti={(renovuotas) => k({ renovuotas, ...(renovuotas === 'taip' ? { renovacijaPlanuojama: 'nezinoma' as const } : { renovImoka: null, renovMetai: null }) })} is={TAIP} />}
+        {b.tipas === 'butas' && b.renovuotas === 'taip' && <div class="pora"><SkLaukas pav="Renovacijos įmoka" vnt="€/mėn." nulis v={b.renovImoka} keisti={(renovImoka) => k({ renovImoka })} pvz="45" /><SkLaukas pav="Liko mokėti" vnt="m." nulis v={b.renovMetai} keisti={(renovMetai) => k({ renovMetai })} pvz="12" /></div>}
+        {b.tipas === 'butas' && senas && b.renovuotas !== 'taip' && <Pasirinkimas pav="Ar butų savininkai jau nubalsavo už renovaciją?" v={b.renovacijaPlanuojama} keisti={(renovacijaPlanuojama) => k({ renovacijaPlanuojama })} is={TAIP} />}
+      </div>
+      <details class="blokas" open={Object.keys(b.elementai).length > 0}>
+        <summary>Kas jau pakeista (susiaurina remonto ruožą)</summary>
+        <div class="forma placiai" style="margin-top:12px">
+          {elementaiPagalTipa(b.tipas).map((e: Elementas) => <Pasirinkimas pav={elementoPav(e)} v={b.elementai[e] ?? 'nezinoma'} keisti={(v) => k({ elementai: { ...b.elementai, [e]: v } })} is={[['pakeista', 'Tvarkinga'], ['sena', 'Sena'], ['nezinoma', 'Nežinau']]} />)}
+        </div>
+      </details>
+      <details class="blokas" open={!!(b.sildymasMetams || b.kwhM2 || b.bendrijosMokestis || b.bendrijosSkola || b.vertinimas || b.objektai || b.notaras !== 'pirkejas')}>
+        <summary>Tikros sumos iš sąskaitų ir dokumentų</summary>
+        <div class="forma placiai" style="margin-top:12px">
+          <SkLaukas pav="Šildymas per metus pagal sąskaitas" vnt="€" v={b.sildymasMetams} keisti={(sildymasMetams) => k({ sildymasMetams })} pagalba="Tiksliau už energinę klasę. Paprašykite lapkričio–kovo sąskaitų." />
+          <SkLaukas pav="Šilumos poreikis iš sertifikato" vnt="kWh/m²" v={b.kwhM2} keisti={(kwhM2) => k({ kwhM2 })} />
+          {b.tipas === 'butas' && <SkLaukas pav="Mokestis bendrijai, be renovacijos" vnt="€/mėn." nulis v={b.bendrijosMokestis} keisti={(bendrijosMokestis) => k({ bendrijosMokestis })} />}
+          {b.tipas === 'butas' && <SkLaukas pav="Bendrijos skola, tenkanti būstui" vnt="€" nulis v={b.bendrijosSkola} keisti={(bendrijosSkola) => k({ bendrijosSkola })} />}
+          <SkLaukas pav="Banko vertintojo nustatyta vertė" vnt="€" v={b.vertinimas} keisti={(vertinimas) => k({ vertinimas })} pagalba="Įnašas skaičiuojamas nuo mažesnės: kainos arba šios vertės." />
+          <SkLaukas pav="Kiek registro objektų perkate" vnt="vnt." po={0} v={b.objektai} keisti={(objektai) => k({ objektai })} pvz={b.tipas === 'namas' ? '2' : '1'} pagalba="Butas, sandėliukas ir garažas gali būti trys objektai." />
+          <Pasirinkimas pav="Kas moka notarui už sutartį" v={b.notaras} keisti={(notaras) => k({ notaras })} is={[['pirkejas', 'Pirkėjas'], ['per_puse', 'Per pusę']]} />
+        </div>
+      </details>
+      <div class="eile">
+        {gerai ? <a class="myg pagr" href={`#/b/${b.id}/kaina`}>Rodyti tikrąją kainą</a> : <p class="pastaba">Įrašykite kainą ir plotą, tada bus galima skaičiuoti.</p>}
+        <a class="myg" href={`#/b/${b.id}/tekstas`}>Įklijuoti skelbimo tekstą</a>
+      </div>
+      <button class="nuoroda" style="color:var(--blogai)" onClick={() => { if (confirm(`Ištrinti „${vardas(b)}“ su visomis nuotraukomis? Atkurti nebus galima.`)) { trintiBusta(b.id); location.hash = '#/'; } }}>Ištrinti šį būstą</button>
+    </div>
+  );
+}

@@ -1,0 +1,113 @@
+export type Tipas = 'butas' | 'namas';
+export type Sienos = 'blokinis' | 'murinis' | 'monolitinis' | 'karkasinis' | 'medinis' | 'nezinoma';
+export type Sildymas = 'centrinis' | 'dujos' | 'elektra' | 'siurblys' | 'kietas' | 'nezinoma';
+export type Klase = 'A++' | 'A+' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'nezinoma';
+export type Bukle = 'naujas' | 'tvarkingas' | 'kosmetinis' | 'vidutinis' | 'kapitalinis' | 'daline' | 'nezinoma';
+export type Taip = 'taip' | 'ne' | 'nezinoma';
+export type Elementas = 'langai' | 'elektra' | 'vamzdynai' | 'vonia' | 'stogas' | 'katilas' | 'fasadas' | 'nuotekos';
+export type ElementoBusena = 'pakeista' | 'sena' | 'nezinoma';
+export type Atsakymas = 'gerai' | 'blogai' | 'nematau';
+export type ApziurosTipas = 'blokinis' | 'murinis' | 'karkasinis' | 'medinis' | 'naujas';
+
+export interface Radinys {
+  atsakymas?: Atsakymas;
+  pastaba?: string;
+  nuotraukos?: string[];
+  /** Meistro sąmata, kurią žmogus įrašė pats, € */
+  samata?: number | null;
+}
+
+export interface Bustas {
+  id: string;
+  sukurta: number;
+  pakeista: number;
+  pavadinimas: string;
+  tipas: Tipas;
+  kaina: number | null;
+  plotas: number | null;
+  metai: number | null;
+  kambariai: number | null;
+  aukstas: number | null;
+  aukstu: number | null;
+  sienos: Sienos;
+  sildymas: Sildymas;
+  klase: Klase;
+  bukle: Bukle;
+  vieta: string;
+  /** Ar namas jau modernizuotas (renovuotas) */
+  renovuotas: Taip;
+  /** Ar bendrija yra nusprendusi modernizuoti */
+  renovacijaPlanuojama: Taip;
+  /** Likusi modernizavimo įmoka, €/mėn., ir kiek metų dar mokėti */
+  renovImoka: number | null;
+  renovMetai: number | null;
+  /** Žinoma šiam būstui tenkanti bendrijos ar kaupimo skola, € */
+  bendrijosSkola: number | null;
+  /** Mokesčiai bendrijai ar administratoriui, €/mėn. */
+  bendrijosMokestis: number | null;
+  /** Pardavėjo parodyta metinė šildymo suma, € */
+  sildymasMetams: number | null;
+  /** kWh/m² per metus iš energinio sertifikato */
+  kwhM2: number | null;
+  /** Kiek atskirų registro objektų perkama (butas, sandėliukas, garažas, sklypas) */
+  objektai: number | null;
+  /** Banko vertintojo nustatyta vertė, € */
+  vertinimas: number | null;
+  notaras: 'per_puse' | 'pirkejas';
+  elementai: Partial<Record<Elementas, ElementoBusena>>;
+  skelbimas: string;
+  apziurosTipas: ApziurosTipas | null;
+  apziura: Record<string, Radinys>;
+  /** Kur sustota vedlyje */
+  apziurosVieta: { rezimas: 'butini' | 'visi'; id: string } | null;
+  /** Klausimų ir dokumentų būsena */
+  klausimai: Record<string, { gauta?: boolean; atsakymas?: string }>;
+  /** Panašių būstų kainos už m², kurias žmogus surado pats */
+  panasus: number[];
+  nuoma: number | null;
+}
+
+export interface Finansai {
+  pradinis: number | null;
+  terminas: number;
+  euribor: number | null;
+  marza: number | null;
+  budas: 'anuitetas' | 'linijinis';
+  eile: 'pirmas' | 'turi' | 'antra';
+  pajamos: number | null;
+  kitosImokos: number | null;
+  gyvenimas: number | null;
+  asmenys: number;
+  suPaskola: boolean;
+  /** Kiek metų planuojama gyventi (nuomos palyginimui) */
+  metai: number;
+}
+
+export interface Ikainis {
+  grupe: string;
+  pavadinimas: string;
+  vienetas: string;
+  nuo: number;
+  iki: number;
+  /** faktas: teisės aktas ar įstaiga; apklausa: rinkos kainos; prielaida: šaltinio nėra */
+  tipas: 'faktas' | 'apklausa' | 'prielaida' | 'savas';
+  saltiniai: string[];
+  patikrinta: string;
+  prielaida: boolean;
+  pastaba?: string;
+}
+export type Ikainiai = Record<string, Ikainis>;
+
+export interface Intervalas { nuo: number; iki: number }
+
+/** Viena suskaičiuota eilutė su viskuo, ko reikia paaiškinimui paspaudus. */
+export interface Eilute extends Intervalas {
+  id: string;
+  pav: string;
+  vnt: string;
+  formule: string;
+  zingsniai: { pav: string; reiksme: string }[];
+  ikainiai: string[];
+  pastaba?: string;
+}
+export interface Grupe extends Intervalas { id: string; pav: string; eilutes: Eilute[] }
