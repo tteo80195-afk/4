@@ -20,6 +20,20 @@ describe('25. Dvi kainos skelbime', () => {
   it('viena kaina lieka viena', () => { expect(kaina('Butas su garažu 87 000 €.').v).toBe(87000); expect(kaina('Butas su garažu, kaina sumažinta nuo 95 000 iki 89 000 €').v).toBe(89000); const x = kaina('Parduodamas butas 79 000 €. Garažas parduodamas atskirai, 9 000 €'); expect(x.v).toBe(79000); expect(x.z).toContain('kaina_atskirai'); });
 });
 
+it('garažo kaina nėra buto kaina, o dujinis kolektorinis yra dujos', () => {
+  const v = (t: string) => { const r = isnarstyti(t); return [r.radimai.find((x) => x.laukas === 'kaina')?.reiksme, r.radimai.find((x) => x.laukas === 'sildymas')?.reiksme, r.abejones.map((x) => x.laukas)]; };
+  expect(v('Parduodamas 3 kambarių butas, 64 m². Šildymas centrinis. 58 900 Eur. Galima pirkti su garažu, garažo kaina 7 500 Eur.')).toEqual([58900, 'centrinis', []]);
+  expect(v('2 k. butas, 47,8 m², šildymas dujinis kolektorinis. Kaina 152 000 €. Parkavimo vietos kaina: 9 000 €.')).toEqual([152000, 'dujos', []]);
+  expect(v('Butas 50 m², šildymas centrinis kolektorinis. Buto kaina 70 000 €.')).toEqual([70000, 'centrinis', []]);
+});
+
+it('naujas stogas 2021 m. nėra statybos metai; baigtumas įrašomas; pokarinis nesiūlo prieškario', () => {
+  const r = (t: string) => isnarstyti(t), v = (t: string, l: string) => r(t).radimai.find((x) => x.laukas === l)?.reiksme;
+  expect(v('Parduodamas namas Utenos raj., 1968 m., 95 m². Naujas stogas 2021 m. 52 000 €', 'metai')).toBe(1968); expect(v('Parduodamas naujas namas, 2021 m., 95 m². 152 000 €', 'metai')).toBe(2021);
+  const n = 'Parduodamas mūrinis namas, 120 m², 1991 m. 105 000 €. Baigtumas '; expect([v(n + '87 proc.', 'uzbaigta'), v(n + '100 %', 'uzbaigta'), v(n, 'uzbaigta')]).toEqual(['ne', 'taip', undefined]);
+  expect(r('Parduodamas namas, 62 m², pokarinis. 36 000 €').abejones.find((x) => x.laukas === 'metai')!.variantai.map((x) => x.reiksme)).toEqual([1950]);
+});
+
 describe('27. Savininko žodis', () => {
   const b = naujasBustas({ tipas: 'butas', kaina: 80000, plotas: 50, metai: 1979, sienos: 'blokinis', bukle: 'kosmetinis', vieta: 'Kaunas' }), el = (x: typeof b) => suvestine(x, f, ik).tk.remontas.eilutes.some((e) => e.id === 'elektra');
   it('blokinis 1979 m., elektra keista 2019: eilutė dingsta, atsiranda prašymas parodyti dokumentus', () => {
