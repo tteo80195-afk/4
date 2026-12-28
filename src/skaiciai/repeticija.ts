@@ -18,9 +18,9 @@ const radinys = (a: Argumentas) => mazas(a.punktai[0]?.radinys ?? a.tekstas);
 export function repeticija(b: Bustas, f: Finansai, s: Suvestine): Scena[] {
   const d = s.siulyti, K = euraiTiksliai(b.kaina!), u = `#/b/${b.id}`, namas = b.tipas === 'namas';
   const suSuma = d.argumentai.filter((a) => a.verte), stop = d.argumentai.filter((a) => !a.verte && a.punktai.some((p) => p.svoris === 3)), neaisku = d.argumentai.filter((a) => a.tikslinti?.length);
-  const kaina = (a: Argumentas) => `${radinys(a)} (${ikiArba(a.verte!)})`, didz = suSuma[0], sarasas = sujungti(suSuma.slice(0, 3).map(kaina)), stopas = sujungti(stop.slice(0, 2).map(radinys));
+  const kaina = (a: Argumentas) => `${radinys(a)} (${ikiArba(a.verte!)})`, didz = suSuma[0], sarasas = sujungti(suSuma.slice(0, 3).map(kaina)), rusis = stop.filter((a) => !a.punktai.every(dokumentinis)), stopas = sujungti((rusis.length ? rusis : stop).slice(0, 2).map(radinys));
   // Teisiniam radiniui (kelias, dokumentai) reikia popieriaus, o ne meistro.
-  const popierius = stop.length > 0 && stop.slice(0, 2).every((a) => a.punktai.every(dokumentinis));
+  const popierius = stop.length > 0 && !rusis.length;
   const siulau = !stop.length && d.pasiulymas ? euraiTiksliai(apvalinti(d.pasiulymas.nuo)) : '', visa = ikiArba(d.suma);
   /** Ko dar nežinome, kai sumos nėra. */
   const klausimas = neaisku[0]?.tikslinti![0].klausti ?? 'Ar galite parodyti registro išrašą ir paskutines šildymo sąskaitas?';

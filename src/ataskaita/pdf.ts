@@ -1,6 +1,6 @@
 import type { jsPDF } from 'jspdf';
 import type { Nuotrauka } from '../duomenys/db';
-import type { Ataskaita } from './modelis';
+import type { Blokas, Ataskaita } from './modelis';
 
 const ATS = 'Tai ne turto vertinimas ir ne finansinė konsultacija.';
 export interface Priemones { sriftai: [string, string]; nuotrauka: (id: string) => Promise<Nuotrauka | undefined> }
@@ -25,6 +25,8 @@ export async function pdf(a: Ataskaita, p: Priemones): Promise<jsPDF> {
     return [...eil, dab];
   });
   const vieta = (h: number) => { if (y + h > APACIA) { d.addPage(); y = 20; } };
+  /** Nedidelė lentelė per lapą nekeliama: kitaip lape liktų „Iš viso“ be antraštės. */
+  const aukstis = (b: Extract<Blokas, { t: 'lentele' }>) => { const h = (b.eil.length + (b.suma ? 2 : 1)) * 7.3; return h > 130 ? 30 : h; };
   const tekstas = (s: string, dydis: number, st: 'normal' | 'bold' = 'normal', sp = R, x = K, w = W) => { sr(dydis, st, sp); const h = dydis * 0.47; for (const e of lauzyti(s, w)) { vieta(h); sr(dydis, st, sp); d.text(e, x, y + h * 0.75); y += h; } };
   const linija = (yy: number, sp = LIN, st = 0.2) => { d.setDrawColor(sp); d.setLineWidth(st); d.line(K, yy, K + W, yy); };
 
@@ -33,9 +35,9 @@ export async function pdf(a: Ataskaita, p: Priemones): Promise<jsPDF> {
   let nuo: 0 | 1 | 2 = 0, virsus = 20;
   for (let i = 0; i < a.blokai.length; i++) {
     const b = a.blokai[i];
-    if (b.t === 'skyrius') { y += 5; const kitas = a.blokai[i + 1]; vieta(kitas?.t === 'radinys' ? 60 : kitas?.t === 'didelis' || kitas?.t === 'lentele' ? 44 : 26); tekstas(b.tekstas, 14, 'bold'); y += 1.5; }
+    if (b.t === 'skyrius') { y += 5; const kitas = a.blokai[i + 1]; vieta(kitas?.t === 'radinys' ? 60 : kitas?.t === 'lentele' ? 12 + aukstis(kitas) : kitas?.t === 'didelis' ? 44 : 26); tekstas(b.tekstas, 14, 'bold'); y += 1.5; }
     else if (b.t === 'didelis') { vieta(20); tekstas(b.pav, 10.5, 'normal', PILKA); y += 1; tekstas(b.tekstas, 24, 'bold'); y += 2; }
-    else if (b.t === 'pastraipa') { tekstas(b.tekstas, 10.5); y += 2; }
+    else if (b.t === 'pastraipa') { const kitas = a.blokai[i + 1]; if (kitas?.t === 'lentele') vieta(8 + aukstis(kitas)); tekstas(b.tekstas, 10.5); y += 2; }
     else if (b.t === 'maza') { tekstas(b.tekstas, 9, 'normal', PILKA); y += 2; }
     else if (b.t === 'svarbu') { sr(10.5); const e = lauzyti(b.tekstas, W - 8), h = e.length * 5 + 5; vieta(h); d.setFillColor('#fbe6e4'); d.roundedRect(K, y, W, h, 1.5, 1.5, 'F'); e.forEach((x, k) => d.text(x, K + 4, y + 6.2 + k * 5)); y += h + 2; }
     else if (b.t === 'sarasas') {
@@ -48,7 +50,7 @@ export async function pdf(a: Ataskaita, p: Priemones): Promise<jsPDF> {
     } else if (b.t === 'lentele') {
       const st = [W - 72, 36, 36], galas = [K + W - 36, K + W];
       const eil = (c: string[], pav: 'bold' | 'normal', sp = R, dyd = 10.5) => { sr(dyd, pav, sp); const e = lauzyti(c[0], st[0] - 3), h = Math.max(1, e.length) * 4.8 + 2.4; vieta(h); sr(dyd, pav, sp); e.forEach((t, j) => d.text(t, K, y + 4.6 + j * 4.8)); c.slice(1).forEach((t, j) => d.text(svarus(t), galas[j], y + 4.6, { align: 'right' })); y += h; };
-      vieta(22); eil(b.antraste, 'normal', PILKA, 9); linija(y);
+      vieta(aukstis(b)); eil(b.antraste, 'normal', PILKA, 9); linija(y);
       for (const e of b.eil) { eil(e, 'normal'); linija(y); }
       if (b.suma) { linija(y, R, 0.5); eil(b.suma, 'bold'); }
       y += 2;

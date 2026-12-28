@@ -53,7 +53,7 @@ Atskiras tikrintojas perėjo namo kelią, repeticiją, „Dviese“, greitą re�
 - „Dviese“: gavus kodą nebuvo kaip išsiųsti savo.
 - „Namo renovuoti nesiruošia“ buvo suprasta kaip planuojama renovacija (`85539d7`).
 
-348 testai (`npx vitest run`) ir 50 patikrų Chromium, po 48 Firefox ir WebKit (`irankiai/visos.sh`) praeina.
+350 testų (`npx vitest run`) ir 50 patikrų Chromium, po 48 Firefox ir WebKit (`irankiai/visos.sh`) praeina.
 
 Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lėtesnis procesorius, pirmas vaizdas po 1,5 s, 175 KB. axe pažeidimų nėra, puslapis neslenka į šoną nuo 320 px pločio.
 

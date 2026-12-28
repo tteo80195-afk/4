@@ -1,4 +1,5 @@
 import type { Bustas, Finansai, Ikainiai } from '../tipai';
+import { dokumentinis } from '../apziura/punktai';
 import { euraiTiksliai, linksnis, skaicius } from './formatas';
 import { siaurinimai, type Siaurinimas } from './siaurina';
 import { isnarstyti } from './skelbimas';
@@ -10,7 +11,7 @@ export interface Svarbu { id: string; /** 3 – stabdo, 2 – trukdo pirkti, 1 �
 export function priesSprendziant(b: Bustas, f: Finansai, ik: Ikainiai, s: Suvestine, siemet = new Date().getFullYear()): Svarbu[] {
   const r: Svarbu[] = [], u = `#/b/${b.id}`;
   const rimti = s.riz.blogi.filter((p) => p.svoris === 3);
-  rimti.slice(0, 2).forEach((p) => p.id === 'kelias_t' && !b.apziura.kelias_t?.atsakymas ? r.push({ id: 'kelias', svoris: 3, tekstas: 'Važiuojama per svetimą sklypą, o servituto nėra', mygtukas: 'Duomenys', nuoroda: `${u}/duomenys/namas` }) : r.push({ id: `r_${p.id}`, svoris: 3, tekstas: `${p.radinys}: ${b.apziura[p.id]?.samata ? 'sąmatą turite, bet tegul pažiūri specialistas' : 'reikia specialisto'}`, mygtukas: 'Radinys', nuoroda: `${u}/vedlys/visi/${p.id}` }));
+  rimti.slice(0, 2).forEach((p) => p.id === 'kelias_t' && !b.apziura.kelias_t?.atsakymas ? r.push({ id: 'kelias', svoris: 3, tekstas: 'Važiuojama per svetimą sklypą, o servituto nėra', mygtukas: 'Duomenys', nuoroda: `${u}/duomenys/namas` }) : r.push({ id: `r_${p.id}`, svoris: 3, tekstas: `${p.radinys}: ${b.apziura[p.id]?.samata ? (dokumentinis(p) ? 'sumą įrašėte, bet pirma sutvarkykite dokumentus' : 'sąmatą turite, bet tegul pažiūri specialistas') : dokumentinis(p) ? 'reikia dokumentų' : 'reikia specialisto'}`, mygtukas: 'Radinys', nuoroda: `${u}/vedlys/visi/${p.id}` }));
   if (b.tipas === 'namas' && b.kelias === 'privatus' && b.apziura.kelias_t?.atsakymas === 'gerai') r.push({ id: 'kelias', svoris: 3, tekstas: 'Duomenyse servituto nėra, o apžiūroje kelias geras: pasitikrinkite registro išraše', mygtukas: 'Duomenys', nuoroda: `${u}/duomenys/namas` });
   if (s.testas && !s.testas.telpa) r.push({ id: 'bankas', svoris: 2, tekstas: `Bankas tiek neduotų: įmokos būtų ${skaicius(s.testas.dalis)} % pajamų, o riba ${s.testas.riba} %`, mygtukas: 'Paskola', nuoroda: `${u}/paskola` });
   if (f.suPaskola && s.pg.pradinis < s.pg.minimalus) r.push({ id: 'inasas', svoris: 2, tekstas: `Įnašui trūksta ${euraiTiksliai(s.pg.minimalus - s.pg.pradinis)}`, mygtukas: 'Paskola', nuoroda: `${u}/paskola` });

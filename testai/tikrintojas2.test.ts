@@ -8,6 +8,7 @@ import { nuomosKaina } from '../src/skaiciai/nuoma';
 import { eiliskumas } from '../src/skaiciai/po';
 import { repeticija } from '../src/skaiciai/repeticija';
 import { isnarstyti } from '../src/skaiciai/skelbimas';
+import { priesSprendziant } from '../src/skaiciai/svarbiausia';
 import { suvestine } from '../src/skaiciai/viskas';
 import type { Bustas } from '../src/tipai';
 
@@ -36,4 +37,9 @@ describe('Antro tikrintojo radiniai', () => {
   it('keičiant visą dangą smulki pralaida nebe atskira', () => { const b = N({ apziura: { ...bl(['stogas_lauke']), ...bl(['palepe'], 'smulku') } }); expect(apziurosPoveikis(b, ik).beKainos.map((x) => x.id)).not.toContain('palepe'); expect(S(b).siulyti.argumentai.filter((a) => a.punktai.some((p) => p.elementas === 'stogas'))).toHaveLength(1); });
   it('kapitalinis remontas nėra „apdaila“', () => expect(eiliskumas(N({ bukle: 'kapitalinis' }), S(N({ bukle: 'kapitalinis' }))).etapai.find((e) => e.eilutes.some((x) => /Kapitalinis/.test(x.pav)))!.id).toBe('bendras'));
   it('didelio buto nuoma auga su kaina, mažo nesikeičia', () => { const d = (k: number, K: number) => nuomosKaina(naujasBustas({ kaina: K, plotas: 200, kambariai: k, vieta: 'Vilnius' }), ik); expect(d(5, 900000).iki).toBeCloseTo(3000); expect(d(3, 900000).iki).toBe(2000); expect(d(5, 900000).nuo).toBe(560); });
+});
+describe('Dokumentai ir specialistas kartu', () => {
+  const b = N({ apziura: bl(['ribos', 'kaminas'], undefined) });
+  it('„Prieš sprendžiant“ sako, ko reikia kiekvienam', () => { const t = priesSprendziant(b, F, ik, S(b), 2026).map((x) => x.tekstas).join(' | '); expect(t).toContain('ribos: reikia dokumentų'); expect(t).toContain('kaminas: reikia specialisto'); });
+  it('repeticijoje specialistą kviečia tik prie to, ką jis gali pamatyti', () => { const t = repeticija(b, F, S(b))[0].atsakymai[0].tekstas; expect(t).toContain('kaminas'); expect(t).not.toContain('ribos'); });
 });
