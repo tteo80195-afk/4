@@ -64,7 +64,7 @@ export function Kaina({ b, s, ik }: { b: Bustas; s: Suvestine; ik: Ikainiai }) {
           {g.tipas === 'savas' && <button class="nuoroda" onClick={() => keistiIkaini('kainu_augimas', null)}>Grąžinti pradinę prielaidą</button>}
         </details>
       </div>
-      <Atsakomybe />
+      <Atsakomybe papildomai="Skaičiai yra apytiksliai ruožai pagal jūsų įvestus duomenis ir viešus įkainius. Jie suapvalinti, todėl eilučių suma gali šiek tiek skirtis nuo „Iš viso“." />
     </div>
   );
 }

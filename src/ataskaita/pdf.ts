@@ -33,7 +33,7 @@ export async function pdf(a: Ataskaita, p: Priemones): Promise<jsPDF> {
   let nuo = 0;
   for (let i = 0; i < a.blokai.length; i++) {
     const b = a.blokai[i];
-    if (b.t === 'skyrius') { y += 5; const kitas = a.blokai[i + 1]; vieta(kitas?.t === 'radinys' ? 60 : 24); tekstas(b.tekstas, 14, 'bold'); y += 1.5; }
+    if (b.t === 'skyrius') { y += 5; const kitas = a.blokai[i + 1]; vieta(kitas?.t === 'radinys' ? 60 : kitas?.t === 'didelis' || kitas?.t === 'lentele' ? 44 : 26); tekstas(b.tekstas, 14, 'bold'); y += 1.5; }
     else if (b.t === 'didelis') { vieta(20); tekstas(b.pav, 10.5, 'normal', PILKA); y += 1; tekstas(b.tekstas, 24, 'bold'); y += 2; }
     else if (b.t === 'pastraipa') { tekstas(b.tekstas, 10.5); y += 2; }
     else if (b.t === 'maza') { tekstas(b.tekstas, 9, 'normal', PILKA); y += 2; }

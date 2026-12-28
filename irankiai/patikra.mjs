@@ -24,7 +24,7 @@ try {
   ok('4 mygtukai, aukštis 48+, telpa ekrane', dyd.length === 4 && dyd.every(([h, b]) => h >= 48 && b <= 844), dyd.join(' '));
   await p.click('.ats.g'); await p.waitForFunction(() => document.querySelector('.sk').textContent.startsWith('2 iš'));
   await p.click('.ats.b'); await p.waitForSelector('text=Nufotografuoti');
-  await p.setInputFiles('input[type=file]', 'testai/foto.jpg'); await p.waitForSelector('.nuotraukos img'); await p.fill('textarea', 'Įtrūkimas prie šiaurinio kampo');
+  await p.setInputFiles('input[capture]', 'testai/foto.jpg'); await p.waitForSelector('.nuotraukos img'); await p.fill('textarea', 'Įtrūkimas prie šiaurinio kampo');
   await p.screenshot({ path: join(ap, 'vedlys-blogai.png') });
   await p.reload(); await p.waitForSelector('.nuotraukos img'); ok('perkrovus ta pati vieta, pastaba ir nuotrauka', (await p.inputValue('textarea')).includes('šiaurinio') && (await p.textContent('.vedlys .sk')).startsWith('2 iš'));
   await p.goto(url + '#/'); await p.goto(`${url}#/b/${id}/apziura`); await p.click('text=Tęsti apžiūrą'); await p.waitForSelector('.vedlys'); ok('„Tęsti apžiūrą“ grąžina į tą pačią vietą', (await p.textContent('.vedlys .sk')).startsWith('2 iš'));

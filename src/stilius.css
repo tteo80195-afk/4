@@ -241,3 +241,5 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
 @media (min-width: 900px) { .stulpeliai.lygus { grid-template-columns: 1fr 1fr; } .palyg { table-layout: fixed; width: 100%; } .palyg th, .palyg td { max-width: none; } .palyg th:first-child { width: 150px; max-width: none; } }
 .palyg td { white-space: normal; }
 @media (max-width: 350px) { .popierius .saskaita { font-size: 13px; } }
+.foto-eile { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.foto-eile .myg { padding: 10px; }

@@ -25,17 +25,18 @@ function Nuotrauka({ id, trinti }: { id: string; trinti: () => void }) {
 }
 
 export function Irodymai({ b, p }: { b: Bustas; p: Punktas }) {
-  const r = b.apziura[p.id] ?? {}, f = useRef<HTMLInputElement>(null), [dirba, nust] = useState(false);
-  const deti = async (x: FileList | null) => {
-    if (!x?.length) return;
+  const r = b.apziura[p.id] ?? {}, f = useRef<HTMLInputElement>(null), g = useRef<HTMLInputElement>(null), [dirba, nust] = useState(false);
+  const deti = async (el: HTMLInputElement) => {
+    if (!el.files?.length) return;
     nust(true);
-    try { await pridetiNuotraukas(b.id, p.id, x); } catch { pranesti('Nepavyko išsaugoti nuotraukos. Gal baigėsi vieta telefone?'); }
-    nust(false); if (f.current) f.current.value = '';
+    try { await pridetiNuotraukas(b.id, p.id, el.files); } catch { pranesti('Nepavyko išsaugoti nuotraukos. Gal baigėsi vieta telefone?'); }
+    nust(false); el.value = '';
   };
   return (
     <div class="tarpai">
-      <input ref={f} type="file" accept="image/*" multiple class="tik-skaitytuvui" tabIndex={-1} aria-label="Pridėti nuotrauką" onChange={(e) => deti(e.currentTarget.files)} />
-      <button class="myg plotis" disabled={dirba} onClick={() => f.current?.click()}><Ikona v="foto" /> {dirba ? 'Saugoma…' : 'Nufotografuoti'}</button>
+      <input ref={f} type="file" accept="image/*" capture="environment" class="tik-skaitytuvui" tabIndex={-1} aria-label="Nufotografuoti" onChange={(e) => deti(e.currentTarget)} />
+      <input ref={g} type="file" accept="image/*" multiple class="tik-skaitytuvui" tabIndex={-1} aria-label="Pridėti iš galerijos" onChange={(e) => deti(e.currentTarget)} />
+      <div class="foto-eile"><button class="myg" disabled={dirba} onClick={() => f.current?.click()}><Ikona v="foto" /> {dirba ? 'Saugoma…' : 'Nufotografuoti'}</button><button class="myg" disabled={dirba} onClick={() => g.current?.click()}>Iš galerijos</button></div>
       {!!r.nuotraukos?.length && <div class="nuotraukos">{r.nuotraukos.map((n) => <Nuotrauka key={n} id={n} trinti={() => trintiNuotrauka(b.id, p.id, n)} />)}</div>}
       <div class="laukas"><label for={`p-${p.id}`}>Pastaba</label><textarea id={`p-${p.id}`} style="min-height:76px" maxLength={500} value={r.pastaba ?? ''} placeholder="Pvz., virš lango dėmė, savininkas sako, kad sena" onInput={(e) => rasyti(b, p.id, { pastaba: e.currentTarget.value })} /></div>
       {r.atsakymas === 'blogai' && <SkLaukas key={`s-${p.id}`} pav="Meistro sąmata, jei jau turite" vnt="€" v={r.samata ?? null} keisti={(samata) => rasyti(b, p.id, { samata })} pagalba={p.elementas && p.svoris < 3 ? 'Kol jos nėra, imame rinkos kainų ruožą.' : 'Patikimos kainos neturime, todėl be sąmatos į sumą neskaičiuosime.'} />}
