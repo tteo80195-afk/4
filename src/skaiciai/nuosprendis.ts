@@ -40,7 +40,7 @@ export function nuosprendis(b: Bustas, f: Finansai, ik: Ikainiai, s: Suvestine, 
   // 1. Kas parašyta skelbime ar duomenyse, stabdo net be apžiūros.
   const signalai = b.skelbimas ? isnarstyti(b.skelbimas, siemet).signalai : [];
   const sg = signalai.find((x) => x.svoris === 3 && !(gauta(b, `s_${x.id}`) && (!TIK_REGISTRAS.has(x.id) || gauta(b, 'd_ntr'))));
-  if (sg) return stop(`Skelbime: ${sakinys(sg.tekstas)}.${gauta(b, `s_${sg.id}`) ? ' Pardavėjo žodžio neužtenka: pirma šviežias registro išrašas.' : ''}`, [gauta(b, `s_${sg.id}`) ? { ...KLAUSTI, tekstas: 'Gauti registro išrašą' } : KLAUSTI]);
+  if (sg) return stop(`${/skelbime/i.test(sg.tekstas) ? sg.tekstas.split('. ')[0].replace(/\.$/, '') : `Skelbime: ${sakinys(sg.tekstas)}`}.${gauta(b, `s_${sg.id}`) ? ' Pardavėjo žodžio neužtenka: pirma šviežias registro išrašas.' : ''}`, [gauta(b, `s_${sg.id}`) ? { ...KLAUSTI, tekstas: 'Gauti registro išrašą' } : KLAUSTI]);
   // Pavojingam radiniui sąmatos neužtenka: suma nepasako, ar saugu.
   const rimti = r.blogi.filter((p) => p.svoris === 3);
   if (rimti.length) return stop(`${rimti.slice(0, 2).map((p) => p.radinys).join('. ')}. Pirma ${rimti.every(dokumentinis) ? 'sutvarkyti dokumentai' : 'specialisto išvada'}, tada kaina.`);
@@ -82,7 +82,7 @@ export function nuosprendis(b: Bustas, f: Finansai, ik: Ikainiai, s: Suvestine, 
   const renov = (b.renovImoka ?? 0) * (b.renovMetai ?? 0) * 12, bet: string[] = [], pried = s.tk.pirkimas.eilutes.filter((e) => e.id === 'parkavimas' || e.id === 'sandeliukas');
   if (b.bendrijosSkola) bet.push(`perimtumėte ${euraiTiksliai(b.bendrijosSkola)} skolą`);
   if (renov) bet.push(`už renovaciją liktų mokėti apie ${eurai(renov)}`);
-  for (const x of signalai.filter((q) => q.svoris === 2 && !gauta(b, `s_${q.id}`)).slice(0, 1)) bet.push(`skelbime ${sakinys(x.tekstas).split(':')[0]}: pirma išsiaiškinkite`);
+  for (const x of signalai.filter((q) => q.svoris === 2 && !gauta(b, `s_${q.id}`)).slice(0, 1)) bet.push(`skelbimas įspėja: ${sakinys(x.tekstas).split(':')[0]}`);
   if (s.pg.vertinimasMazesnis) bet.push(`bankas būstą įvertino ${euraiTiksliai(b.vertinimas!)}, skirtumą mokėtumėte patys`);
   if (beK.length) bet.push(`į sumą neįeina: ${maz(beK[0].tekstas)}, kainos nežinome`);
   if (tiksl.length) bet.push(`dar neaišku: ${maz(tiksl[0].radinys)}`);
@@ -137,11 +137,9 @@ export function tiesaTikJei(b: Bustas, s: Suvestine, ik: Ikainiai, siemet = new 
   const sil = s.tk.laikotarpis[10].eilutes.eilutes.find((e) => e.id === 'sildymas');
   if (!b.sildymasMetams && !b.kwhM2 && sil && sil.iki - sil.nuo > 3000) r.push({ id: 'sildymas', tekstas: 'šildysite pigiai kaip geriausiame tokiame name', kiek: `${iki(sil.iki - sil.nuo)} daugiau per 10 metų` });
   if (b.tipas === 'butas' && b.bendrijosSkola === null && senas) r.push({ id: 'skola', tekstas: 'butas neturi skolų bendrijai', kiek: 'sumos nežinome' });
-  if (naujasButas(b, siemet)) {
-    const nez = PRIEDAI.filter(([id]) => id !== 'virtuve' && !b.priedai[id]).map(([, p]) => p.toLowerCase()), be = priedaiBeKainos(b, ik).map((p) => p.toLowerCase());
-    if (be.length) r.push({ id: 'priedai_be', tekstas: `${ir(be)} jums nieko nekainuotų`, kiek: 'kainos neturime, į sumą neįtraukta. Įrašykite ją duomenyse' });
-    else if (nez.length) r.push({ id: 'priedai_be', tekstas: `į kainą jau įeina ${ir(nez)} arba jums to nereikia`, kiek: miestas(b.vieta) === 'Vilnius' && !b.priedai.parkavimas ? `vien parkavimas ${intervalas(ik.parkavimas_vilnius)}, į sumą neįtraukta` : 'į sumą neįtraukta' });
-  }
+  const be = priedaiBeKainos(b, ik).map((p) => p.toLowerCase()), nez = naujasButas(b, siemet) ? PRIEDAI.filter(([id]) => id !== 'virtuve' && !b.priedai[id]).map(([, p]) => p.toLowerCase()) : [];
+  if (be.length) r.push({ id: 'priedai_be', tekstas: `${ir(be)} jums nieko nekainuotų`, kiek: 'kainos neturime, į sumą neįtraukta. Įrašykite ją duomenyse' });
+  else if (nez.length) r.push({ id: 'priedai_be', tekstas: `į kainą jau įeina ${ir(nez)} arba jums to nereikia`, kiek: miestas(b.vieta) === 'Vilnius' && !b.priedai.parkavimas ? `vien parkavimas ${intervalas(ik.parkavimas_vilnius)}, į sumą neįtraukta` : 'į sumą neįtraukta' });
   const SVARBA = ['bukle', 'priedai_be', 'elementai', 'dokumentai', 'renov', 'konstrukcijos', 'namas', 'sildymas', 'skola'];
   return r.sort((x, y) => SVARBA.indexOf(x.id) - SVARBA.indexOf(y.id)).slice(0, 5);
 }

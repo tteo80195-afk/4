@@ -41,20 +41,21 @@ const procentas = (sumaEur: number, pr: Intervalas, min: Intervalas, maks: Inter
 /** `jauna`: jauna šeima įkeičia pirmą būstą, tada iki 120 000 € vertės notarui už hipoteką nemoka. */
 export const PRIEDAI: [Priedas, string][] = [['virtuve', 'Virtuvės baldai ir technika'], ['parkavimas', 'Parkavimo vieta'], ['sandeliukas', 'Sandėliukas']];
 /** Butas ką tik pastatytame name: apdaila dalinė arba namui ne daugiau kaip dveji metai. */
-export const naujasButas = (b: Bustas, siemet = new Date().getFullYear()) => b.tipas === 'butas' && (b.bukle === 'daline' || (!!b.metai && b.metai >= siemet - 2));
+export const naujasButas = (b: Bustas, siemet = new Date().getFullYear()) => b.tipas === 'butas' && (b.bukle === 'daline' || (b.metai ? b.metai >= siemet - 2 : /\bnauj(?:as but|os statyb|ame nam)|baigtumas|statytoj/i.test(b.skelbimas)));
 /** Ko naujo buto kainoje dažnai nėra. Tik virtuvė po dalinės apdailos skaičiuojama nepaklausus: jos ten tikrai nėra. */
 export function priedai(b: Bustas, ik: Ikainiai, siemet?: number): Eilute[] {
-  if (!naujasButas(b, siemet)) return [];
+  if (b.tipas !== 'butas') return [];
+  const naujas = naujasButas(b, siemet); // skelbime atskirai parduodama vieta kainuoja ir senesniame name
   return PRIEDAI.flatMap(([id, pav]): Eilute[] => {
-    const p = b.priedai[id], nezino = !p && id === 'virtuve' && b.bukle === 'daline', i = id === 'virtuve' ? ik.virtuve : id === 'parkavimas' && miestas(b.vieta) === 'Vilnius' ? ik.parkavimas_vilnius : null;
+    const p = b.priedai[id], nezino = naujas && !p && id === 'virtuve' && b.bukle === 'daline', i = id === 'virtuve' ? ik.virtuve : id === 'parkavimas' && miestas(b.vieta) === 'Vilnius' ? ik.parkavimas_vilnius : null;
     if (p?.kas === 'reikia' && p.suma) return [{ id, pav, vnt: '€', nuo: p.suma, iki: p.suma, formule: 'jūsų įrašyta suma', zingsniai: [], ikainiai: [] }];
-    if (!i || !(p?.kas === 'reikia' || nezino)) return [];
+    if (!naujas || !i || !(p?.kas === 'reikia' || nezino)) return [];
     return [{ id, pav, vnt: '€', nuo: nezino ? 0 : i.nuo, iki: i.iki, formule: 'viena suma pagal įkainį', ikainiai: [i.id ?? (id === 'virtuve' ? 'virtuve' : 'parkavimas_vilnius')],
       zingsniai: nezino ? [{ pav: 'Ar įeina į kainą', reiksme: 'nežinoma: palankiu atveju jau yra' }] : [], pastaba: id === 'virtuve' ? 'Apie 4 metrų virtuvė pagal užsakymą. Tikslią sumą įrašykite duomenyse.' : 'Kaina labai priklauso nuo rajono. Statytojo pasakytą sumą įrašykite duomenyse.' }];
   });
 }
 /** Žadate pirkti, bet kainos nežinome: būtina pasakyti, kad sumoje jos nėra. */
-export const priedaiBeKainos = (b: Bustas, ik: Ikainiai) => (naujasButas(b) ? PRIEDAI.filter(([id]) => b.priedai[id]?.kas === 'reikia' && !priedai(b, ik).some((e) => e.id === id)).map(([, p]) => p) : []);
+export const priedaiBeKainos = (b: Bustas, ik: Ikainiai) => (b.tipas === 'butas' ? PRIEDAI.filter(([id]) => b.priedai[id]?.kas === 'reikia' && !priedai(b, ik).some((e) => e.id === id)).map(([, p]) => p) : []);
 
 export function pirkimoIslaidos(b: Bustas, ik: Ikainiai, paskola: number, jauna = false): Grupe {
   const K = b.kaina ?? 0, V = b.vertinimas ?? K;

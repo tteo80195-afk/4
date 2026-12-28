@@ -44,6 +44,9 @@ Namo skaičiai silpnesni nei buto: daugiausia dėl malkų ir granulių kainos, �
 ## Vėliau pridėta
 - Mažiausia kaupiamoji įmoka 2026 ir 2027 m. (0,1025–0,1281 ir 0,1107–0,1383 €/m² per mėnesį). 2026 m. skaičius patikrintas `fabeta.lt`; 2027 m. suskaičiuotas pagal formulę. Į tikrąją kainą neįeina, tik į įspėjimą.
 
+- **Virtuvė su technika 3 500–10 000 €** (naujas): paslauguabc.lt, 2026-11-03, 4 m baldai 2 000–6 500 € pagal miestą ir technika 1 500–3 500 €. Sudėjome patys. Tame pačiame straipsnyje yra ir kita, didesnė kaina (5 000–9 000 € be technikos), todėl viršus gali būti per žemas.
+- **Parkavimo vieta Vilniuje 9 000–40 000 €** (naujas): „Citus“ per LRT, 2026-08-18, ir „Bonava“, 2026-09-23. Prašomos kainos. Kaunui ir Klaipėdai naujo namo kainos neradome, sandėliukui patikimo ruožo irgi.
+
 ## Ko nepavyko patikrinti
 - Antstolio varžytynių dalyvio mokestis (10 %) paimtas iš projekto vadovo: portalo ištrauka matyta tik paieškoje, datos joje nėra.
 - `bankai.lt`, `kaunas.lt`, `vert.lt`, `lb.lt`, `luminor.lt`, `e-seimas.lrs.lt` automatinį skaitymą atmetė (403), `citadele.lt` neatsidarė. Blokavimo neapeidinėjome.

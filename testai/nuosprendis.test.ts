@@ -91,7 +91,7 @@ describe('naujos statybos butas', () => {
   it('parkavimas ir sandėliukas eina į pirkimo išlaidas, virtuvė į remontą', () => {
     const p = { ...n, priedai: { parkavimas: { kas: 'reikia', suma: 15000 }, sandeliukas: { kas: 'reikia', suma: 4000 }, virtuve: { kas: 'reikia', suma: 6000 } } } as Bustas;
     expect(v(p).pirkimas.nuo - v(n).pirkimas.nuo).toBeCloseTo(19000); expect(v(p).remontas.nuo - v(n).remontas.nuo).toBeCloseTo(6000); expect(v(p).remontas.iki - v(n).remontas.iki).toBeCloseTo(-4000);
-    expect(v({ ...n, metai: 1980, bukle: 'tvarkingas', priedai: p.priedai }).pirkimas.nuo).toBeCloseTo(v({ ...n, metai: 1980, bukle: 'tvarkingas' }).pirkimas.nuo);
+    const senas = { ...n, metai: 1980, bukle: 'tvarkingas' } as Bustas; expect(v({ ...senas, priedai: p.priedai }).pirkimas.nuo - v(senas).pirkimas.nuo).toBeCloseTo(19000); expect(v({ ...senas, vieta: 'Vilnius', priedai: { parkavimas: { kas: 'reikia', suma: null } } }).pirkimas.iki).toBeCloseTo(v({ ...senas, vieta: 'Vilnius' }).pirkimas.iki);
   });
   it('klausia apie garantiją, užbaigtumą ir administratorių, o po pirkimo primena defektus', () => {
     const k = klausimai(n).map((x) => x.id); expect(k).toEqual(expect.arrayContaining(['ieina', 'uzbaigtas', 'garantija', 'uztikrinimas', 'administratorius'])); expect(new Set(k).size).toBe(k.length);

@@ -95,6 +95,17 @@
 - Neįrašius miesto imama šalies vidutinė šilumos kaina. Kaune ar Klaipėdoje ji kitokia, todėl miestą verta įrašyti.
 - Kaupiamosios įmokos didėjimo į sumą nededame, nes namo būklės nežinome.
 
+## Nuosprendis, dalinimasis, naujas butas (po 16:55)
+- **Nuosprendis niekada nesako „pirkite“ ar „nepirkite“.** Jis sako, ar jau galima siūlyti kainą ir kiek. „Drąsiai“ parašo tik tada, kai radiniai turi kainą, pavojingos vietos pamatytos, paskola ar savi pinigai patikrinti ir yra bent trys panašūs skelbimai.
+- **Stabdo prieš kainą:** areštas, varžytynės, bankrotas, uzufruktas, dalis, neužbaigta statyba, kelias be servituto ir bet koks pavojingas radinys, net jei jam įrašyta sąmata. Areštui ar daliai pardavėjo žodžio neužtenka: reikia pažymėti, kad gautas registro išrašas.
+- **Ar brangoka, sprendžia tik žmogaus surasti skelbimai.** Reikia bent trijų, ir brangiausias negali būti daugiau kaip 1,6 karto brangesnis už pigiausią. Ribos 3 %, 15 % ir 25 % yra mūsų pasirinkimas.
+- **Banko vertinimas mažesnis už kainą** riboja siūlomą sumą.
+- **Mažesnė ruožo suma nėra pažadas.** Po rezultatu ir prieš siūlymą rodome iki penkių sąlygų, kada ji teisinga, ir kiek kainuotų, jei ne.
+- **Naujas butas:** dalinė apdaila arba namui ne daugiau kaip dveji metai. Defektų į pirkėjo išlaidas nedėjome, nes juos taiso statytojas. Parkavimą ir sandėliuką skaičiuojame tik pasakius, kad pirksite: nežinomus parodome kaip neįtrauktus. Parkavimo ruožą turime tik Vilniui, sandėliuko kainos nerado niekur.
+- **Garantija** 5, 10 ir 20 metų skaičiuojama nuo darbų perdavimo užsakovui, ne nuo jūsų pirkimo (Civilinio kodekso 6.698 str.). Treji metai yra tik statytojo finansinis užtikrinimas (Statybos įstatymo 41 str.).
+- **Nuorodoje nėra:** pavadinimo ir gatvės (jei nepažymėta), pajamų, santaupų, pastabų, nuotraukų, skelbimo teksto. Pavojaus ženklai keliauja vardais, kad gavėjui nuosprendis nesušvelnėtų. Įnašas ir paskolos sąlygos yra, nes be jų sumos nesutaptų.
+- **Kainos istorija:** taisymas per 10 minučių laikomas tikslinimu, vėlesnis – pasikeitusia kaina. Rodome 14 dienų.
+
 ## Abejonės, kurias verta patikrinti žmogui
 - Dalis oficialių svetainių (LB, Registrų centras, Vyriausybė) automatinį skaitymą atmetė, todėl kai kurie įkainiai paremti antriniais šaltiniais ar paieškos ištrauka (laukas `skaityta` faile `data/ikainiai.json`). Prieš viešą paleidimą verta sutikrinti su originalu.
 - Dokumentų kainos (registro išrašas apie 2,64 €, kadastro lapas 1,45–2,90 €) ir apžiūros patarimai yra tekste, ne įkainių lentelėje.

@@ -4,8 +4,8 @@ import { naujasBustas, pridetiBusta } from '../duomenys/saugykla';
 import { gresia } from '../apziura/vardai';
 import { euraiTiksliai } from '../skaiciai/formatas';
 import { skaitytiKoda } from '../skaiciai/nuoroda';
-import { nuosprendis } from '../skaiciai/nuosprendis';
-import { Nuosprendis as Verdiktas } from './Nuosprendis';
+import { naudotiIkainiai, nuosprendis } from '../skaiciai/nuosprendis';
+import { IsKur, Nuosprendis as Verdiktas } from './Nuosprendis';
 import { suvestine, type Suvestine } from '../skaiciai/viskas';
 import { Atsakomybe, Rulete, Skaicius } from '../ui/komponentai';
 import { trumpai, vardas } from '../ui/zodynas';
@@ -37,6 +37,7 @@ export function Gauta({ kodas, ik }: { kodas: string; ik: Ikainiai }) {
         {be.size > 0 && <p class="maza"><b>Šioje sumoje nėra: {s.ap.beKainos.map((p) => p.radinys.toLowerCase()).join(', ')}.</b> Kainos nežinome, ji gali būti didelė.</p>}
         <dl class="du-sk"><div><dt>Per 10 metų</dt><dd><Skaicius e={laikotarpioEilute(s, 10)} /></dd></div><div><dt>Per mėnesį{f.suPaskola ? ' su paskola' : ' be paskolos'}</dt><dd><Skaicius e={menesioEilute(s)} /></dd></div></dl>
         <Rulete kaina={s.tk.kaina} i={s.tk.isKarto} />
+        <IsKur ids={naudotiIkainiai(s)} ik={ik} />
       </section>
       <section class="blokas"><h2>Rasti trūkumai</h2>
         {s.riz.blogi.length ? <div>{s.riz.blogi.map((p) => <div key={p.id} class="radinys"><h3>{p.radinys}</h3><p class="maza pilka">{gresia(p)}</p></div>)}</div> : s.riz.patikrinta > 0 && <p>Trūkumų nepažymėta.</p>}

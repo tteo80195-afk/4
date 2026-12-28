@@ -60,8 +60,8 @@ export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
         {b.dalis && <p class="pastaba pilnas">Plotą ir sklypą rašykite tik savo dalies. Perkant dalį kiti savininkai vieną mėnesį turi pirmumo teisę pirkti ta pačia kaina. Naudojimosi tvarka jus saugo tik tada, kai ji patvirtinta notaro ir įregistruota.</p>}
         {b.kelias === 'privatus' && <p class="pastaba blogai pilnas">Be įregistruoto servituto kelio savininkas gali neleisti važiuoti. Avanso nemokėkite, kol teisė privažiuoti neįregistruota.</p>}
       </div>}
-      {naujasButas(b) && <div class="blokas forma" id="d-naujas">
-        <h2>Naujas butas: kas įeina į kainą</h2>
+      {b.tipas === 'butas' && (naujasButas(b) || Object.keys(b.priedai).length > 0) && <div class="blokas forma" id="d-naujas">
+        <h2>Kas įeina į kainą</h2>
         {PRIEDAI.map(([id, pav]) => <div key={id}><Pasirinkimas pav={pav} v={b.priedai[id]?.kas ?? 'nezinoma'} keisti={(v) => { const p = { ...b.priedai }; if (v === 'nezinoma') delete p[id]; else p[id] = { kas: v, suma: v === 'reikia' ? p[id]?.suma ?? null : null }; k({ priedai: p }); }} is={[['yra', 'Įeina'], ['reikia', 'Pirksiu atskirai'], ['nereikia', 'Nereikia'], ['nezinoma', 'Nežinau']]} />
           {b.priedai[id]?.kas === 'reikia' && <SkLaukas pav="Kiek prašo" vnt="€" v={b.priedai[id]!.suma} keisti={(suma) => k({ priedai: { ...b.priedai, [id]: { kas: 'reikia', suma } } })} pagalba={id === 'virtuve' ? 'Tuščia: imame rinkos ruožą.' : 'Paklauskite statytojo. Be šios sumos skaičius gali būti per mažas.'} />}</div>)}
       </div>}
