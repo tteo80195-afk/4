@@ -96,7 +96,7 @@ function Programa() {
 
 ikelti();
 render(<Programa />, document.getElementById('app')!);
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator && import.meta.env.PROD) {
   const buvo = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('./sw.js').then((r) => {
     const siulyti = (n: ServiceWorker) => naujaVersija(() => n.postMessage('atnaujinti'));

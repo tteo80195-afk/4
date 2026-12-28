@@ -10,6 +10,7 @@
     "tipai": "tsc --noEmit",
     "test": "vitest run",
     "build": "vite build",
+    "viena": "node irankiai/viena.mjs",
     "preview": "vite preview --port 4173 --strictPort"
   },
   "dependencies": {

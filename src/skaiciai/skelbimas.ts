@@ -1,12 +1,12 @@
 import type { Bukle, Bustas, Klase, Nuotekos, Sienos, Sildymas, Vanduo } from '../tipai';
-import { MIESTAI, RAJONAI } from './vietos';
+import { MIESTAI, MIKRORAJONAI, RAJONAI } from './vietos';
 
 /** Vienas iš teksto ištrauktas dalykas: kas rasta ir kurioje teksto vietoje. */
 export interface Radimas { laukas: keyof Bustas; pav: string; reiksme: Bustas[keyof Bustas]; rodyti: string; citata: string }
 export interface Signalas { id: string; tekstas: string; citata: string; svoris: 1 | 2 | 3 }
 /** Tekstas dviprasmiškas arba prieštarauja pats sau: klausiame žmogaus, o ne spėjame. */
 export interface Abejone { laukas: keyof Bustas; pav: string; klausimas: string; variantai: { pav: string; reiksme: Bustas[keyof Bustas] }[]; citata: string }
-export interface Isnarstyta { radimai: Radimas[]; abejones: Abejone[]; signalai: Signalas[] }
+export interface Isnarstyta { radimai: Radimas[]; abejones: Abejone[]; signalai: Signalas[]; /** Visas tekstas netinka arba suprastas tik iš dalies */ perspejimas?: { id: 'nuoma' | 'kalba'; tekstas: string } }
 
 /** Mažosios raidės be nosinių ir varnelių, po vieną ženklą: vieta tekste nepasikeičia, todėl galime cituoti originalą. */
 export const suvienodinti = (t: string) => [...t].map((c) => {
@@ -55,7 +55,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const skirtingi = <T extends { v: unknown }>(x: T[]) => x.filter((a, k) => x.findIndex((b) => b.v === a.v) === k);
 
   // ---------- Tipas ----------
-  const NAMAS = /\b(?:kotedz\w*|sodyb\w*|vienkiem\w*|sod\w*\s+nam\w*|sod[ao]s?\s+(?:su|ir)\s+\w*\s*nam\w*|namel\w*|puse\s+(?:\w+\s+)?namo|namo\s+(?:dal\w*|puse)|\d\s*\/\s*\d+\s*(?:\w+\s+){0,2}nam[oa]s?\b|(?:parduod\w*|siulo\w*|keic\w*)[^.\n]{0,60}?\bnam(?:as|a|uk\w*)\b)/, BUTAS = /\bbut(?:as|a|o|e|uk\w*|ai|ui)\b|\bbut\.|\bbt\b|\bk\.?\s?b\b\.?/;
+  const NAMAS = /\b(?:kotedz\w*|sodyb\w*|vienkiem\w*|sod\w*\s+nam\w*|sod[ao]s?\s+(?:su|ir)\s+\w*\s*nam\w*|namel\w*|puse\s+(?:\w+\s+)?namo|namo\s+(?:dal\w*|puse)|\d\s*\/\s*\d+\s*(?:\w+\s+){0,2}nam[oa]s?\b|(?:parduod\w*|siulo\w*|keic\w*)[^.\n]{0,60}?\bnam(?:as|a|uk\w*)\b)/, BUTAS = /\bloft\w*|\bbut(?:as|a|o|e|uk\w*|ai|ui)\b|\bbut\.|\bbt\b|\bk\.?\s?b\b\.?/;
   const nm = NAMAS.exec(f), bt = BUTAS.exec(f), nv = /\bnam(?:as|a|ai)\b(?!\s+(?:ne)?(?:renovuot|modernizuot))/.exec(f);
   const aukstoPora = new RegExp(String.raw`(?<![\d.,/+-])(\d{1,2})\s*(?:a\b\.?|auk\w*\.?)?\s*(?:\/|\bis\s*)\s*(\d{1,2})(?![\d/]|[.,]\d)(?!\s*(?:nam[oa]|but|dal|sklyp|kv|m2|eur|€|d\b|val|kambar))`, 'g');
   const poros = ([...f.matchAll(aukstoPora)] as RegExpExecArray[]).filter((m) => +m[1] >= 1 && +m[1] <= +m[2] && +m[2] <= 40);
@@ -65,7 +65,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   else if (nm || (nv && !poros.length)) { tipas = 'namas'; deti('tipas', 'Tipas', 'namas', 'Namas', c((nm ?? nv)!)); }
 
   // ---------- Kaina ----------
-  const neKaina = new RegExp(String.raw`^\s*(?:\/|uz|per)\s*(?:1\s*)?(?:m2|kv|a\b|ar[au]|men|met)`), KITKAM = /(?:parkavim|parking|papildom|(?<!\b(?:su|be) (?:\w+ )?)garaz|aikstel|sandeliuk|avans|rankpinig|rezervac|nuom|skol|saskait|stovejim|paskol|likut|kainav|investuot|priemok|imok|komis|vertint|virtuves? bald)\w*(?![^.;\n]*\bkain)[^.;\n]{0,45}$/;
+  const neKaina = new RegExp(String.raw`^\s*(?:\/|uz|per)\s*(?:1\s*)?(?:m2|kv|a\b|ar[au]|men|met)`), KITKAM = /(?:parkavim|parking|papildom|(?<!\b(?:su|be) (?:\w+ )?)garaz|aikstel|sandeliuk|avans|rankpinig|rezervac|(?<!\bis)nuom|skol|saskait|stovejim|paskol|likut|kainav|investuot|priemok|imok|komis|vertint|virtuves? bald)\w*(?![^.;\n]*\bkain)[^.;\n]{0,45}$/;
   const kv: (Vieta & { sena: boolean; dabar: boolean; nuo: boolean })[] = [];
   const kaina = (m: RegExpExecArray, sk: string, kart: string | undefined) => {
     if (/^\d{2,3}(?:,\d{3})+$/.test(sk)) sk = sk.replace(/,/g, ''); // „€134,000“
@@ -91,9 +91,10 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   const e = (n: number) => `${n.toLocaleString('lt-LT')} €`;
   const pvm = yra(/(?:\+|\bplius)\s*(?:21\s*%\s*)?pvm|\bbe\s+pvm|pvm\s+(?:neiskaiciuot|nera\s+iskaiciuot)\w*/);
   const m2k = visi(String.raw`(?<![\d.,])(${SK})\s*${EUR}\s*(?:\/|uz|per)\s*(?:1\s*)?(?:m2|kv)`)[0];
+  const suKuo = (x: Vieta) => { const m = /\bsu\s+(?:\w+\s+)?(?:garaz|sandel|parking|parkavim|baldais|rus|vieta|aikstel)\w*(?=[^.;,\d\n]{0,14}$)/.exec(pries(x.i, 40)); return m ? ` ${cit(x.i - Math.min(40, x.i) + m.index, x.i - Math.min(40, x.i) + m.index + m[0].length)}` : ''; };
   if (kand.length === 1 && pvm) { const v = kand[0].v; klausti('kaina', 'Kaina', 'Ar prie kainos reikia pridėti PVM?', [{ pav: `Taip, mokėčiau ${e(Math.round(v * 1.21))}`, reiksme: Math.round(v * 1.21) }, { pav: `Ne, galutinė kaina ${e(v)}`, reiksme: v }], cit(kand[0].i, Math.max(kand[0].g, pvm.index + pvm[0].length))); }
   else if (kand.length === 1) deti('kaina', 'Kaina', kand[0].v, e(kand[0].v), cit(kand[0].i, kand[0].g));
-  else if (kand.length > 1) klausti('kaina', 'Kaina', 'Skelbime kelios kainos. Kuri galioja?', kand.slice(0, 4).map((x) => ({ pav: e(x.v), reiksme: x.v })), kand.slice(0, 3).map((x) => cit(x.i, x.g)).join('“ ir „'));
+  else if (kand.length > 1) klausti('kaina', 'Kaina', 'Skelbime kelios kainos. Kurią imti?', kand.slice(0, 4).map((x) => ({ pav: `${e(x.v)}${suKuo(x)}`, reiksme: x.v })), kand.slice(0, 3).map((x) => cit(x.i, x.g)).join('“ ir „'));
 
   // ---------- Plotas ----------
   const KITAS = '(?:balkon|teras|sandel|rusy|rusio|lodz|lozi|garaz|ukin|pirt|kluon|tvart|darzin|sklyp|zem(?:e|es|ės)?\\b|kiem|virtuv|svetain|miegam|kambario\\s+plot|voni|pagalbin|gyvenam\\w*(?!\\w*\\s+nam)|siltnam|palep|pavesin|dirbtuv|priestat|stogin)';
@@ -201,7 +202,7 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
     else if (g.length > 1) klausti(laukas, pav, klausimas, g.map((x) => ({ pav: x.p, reiksme: x.v })), g.map((x) => c(x.m)).join('“ ir „'));
   }
   rinktis<Sienos>('sienos', 'Sienos', 'Skelbime minimos kelios sienos. Iš ko pastatytas namas?', [
-    ['blokinis', 'Blokinis', /\bblok[iy]n\w*|\bbl\.\s*n\w*\.?|\bblok\.|stambiaplok\w*|\bplokstin\w*|\bbloknam\w*/], ['murinis', 'Mūrinis', /\bmur[iy]n\w*\b(?!\s*(?:garaz|ukin|pirt|tvor|sandel|priestat|rus|zidin))|\bmuryt\w*|\bmur\.|\bmuro\b|\bmuras\b|\bplyt\b\.?|\bplyt[iyu]n?\w*\s*(?:nam\w*)?(?<!plyteles?|plyteliu|plytelem\w*)|silikatin\w*|keramzit\w*|\bblokeli\w*|akyt\w*\s*beton\w*/],
+    ['blokinis', 'Blokinis', /\bblok[iy]n\w*|\bblokas\b|\bbl\.\s*n\w*\.?|\bblok\.|stambiaplok\w*|\bplokstin\w*|\bbloknam\w*/], ['murinis', 'Mūrinis', /\bmur[iy]n\w*\b(?!\s*(?:garaz|ukin|pirt|tvor|sandel|priestat|rus|zidin))|\bmuryt\w*|\bmur\.|\bmuro\b|\bmuras\b|\bplyt\b\.?|\bplyt[iyu]n?\w*\s*(?:nam\w*)?(?<!plyteles?|plyteliu|plytelem\w*)|silikatin\w*|keramzit\w*|\bblokeli\w*|akyt\w*\s*beton\w*/],
     ['monolitinis', 'Monolitinis', /\bmonolit\w*|\bmon\./], ['karkasinis', 'Karkasinis', /\bkarkas\w*/], ['medinis', 'Medinis', /\brastin\w*|\brastu\b|\bmedini(?:s|ame|o|u)\b(?!\s*(?:balk|dur|lang|tur|laipt|grind|fasad|sandel|tvor|garaz|ukin|pavesin|teras|apdail|pirt|lauko))|sienos\s*[:\-]?\s*medin\w*|\bmedin\w*\s+(?:nam|sodyb|pastat|sien)\w*/],
   ], /(?:pastato\s+tipas|namo\s+tipas|sienos|konstrukcija|\bnamas)\s*:\s*[^\n.]{3,30}/);
   rinktis<Sildymas>('sildymas', 'Šildymas', 'Skelbime minimi keli šildymo būdai. Kuris pagrindinis?', [
@@ -314,6 +315,11 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   if (et && /\p{L}{3}/u.test(et[1])) deti('vieta', 'Vieta', et[1].trim(), et[1].trim(), et[0].replace(/^[\s.;•✔-]+/, '').trim());
   else if (raj) { const v = `${raj.r} r.${ms && !raj.r!.startsWith(ms.v.slice(0, 4)) ? `, ${ms.v}` : ''}`; deti('vieta', 'Vieta', v, v, c(raj.m)); }
   else if (ms) deti('vieta', 'Vieta', ms.v, ms.v, c(ms.m));
+  else for (const [pav, kur] of MIKRORAJONAI) {
+    // Kamienas be galūnės: „Dainavoj“, „Dainavos“, „Naujamiestyje“. Gatvė „Antakalnio g.“ taip pat rodo į tą patį rajoną.
+    const m = yra(new RegExp(String.raw`\b${sl(pav).replace(/(?:ai|as|is|os|es|e|a)$/, '')}(?:ai|as|is|os|es|e|a|u|iu|io|o|yje|uose|iuose|ose|ese|oje|oj|eje|ej|e)\b`));
+    if (m) { klausti('vieta', 'Miestas', `Kuriame mieste yra ${pav}? Nuo miesto priklauso šilumos kaina.`, kur.map((x) => ({ pav: x, reiksme: `${x}, ${pav}` })), c(m)); break; }
+  }
 
   if (!tipas && radimai.length + abejones.length >= 2) { const m = yra(/\bbust\w*|\bparduod\w*/); abejones.unshift({ laukas: 'tipas', pav: 'Tipas', klausimas: 'Ką parduoda: butą ar namą?', variantai: [{ pav: 'Butą', reiksme: 'butas' }, { pav: 'Namą ar jo dalį', reiksme: 'namas' }], citata: m ? c(m) : '' }); }
 
@@ -322,7 +328,12 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   zyme('kaina_nuo', kand.find((x) => x.nuo)?.m, 'Kaina nurodyta „nuo“: jūsų būstas gali kainuoti daugiau.', 2);
   zyme('kaina_atskirai', kitos.find((m) => /parkavim|garaz|sandeliuk|stovejim|aikstel/.test(pries(m.index, 60) + po(m.index, 60))), 'Ši suma mokama atskirai, į kainą jos neįtraukėme.', 2);
   zyme('kaina_mazinta', kv.find((x) => x.sena)?.m ?? yra(/\bkain\w*\s+(?:sumazin|nupigin|nuleist)\w*|\b(?:sumazint|nupigint)\w*\s+kain\w*/), 'Kaina jau mažinta. Paklauskite, kiek laiko skelbiama: tai argumentas derybose.', 1);
-  return { radimai, abejones, signalai: sg.sort((a, b) => b.svoris - a.svoris) };
+  // Nuomos skelbimo kaina būtų mėnesio nuoma, o ne pirkimo kaina.
+  const nuoma = yra(/\b(?:is)?nuomoj(?:am|u|a)\w*|\bnuomai\b/);
+  if (nuoma && !/\bparduo|\bpirk/.test(f) && !kand.length) return { radimai: [], abejones: [], signalai: [], perspejimas: { id: 'nuoma', tekstas: 'Tai nuomos skelbimas. Ši programa skaičiuoja, kiek kainuoja pirkti, todėl iš jo nieko neperkeliame.' } };
+  const svet = [...f.matchAll(/\b(?:for\s+sale|apartment|flat|house|rooms?|bedrooms?|built|heating|price|floor|balcony|wohnung|zimmer|mieszkanie|pokoj\w*)\b/g)].length + [...f.matchAll(/[а-я]{4,}/g)].length, liet = [...f.matchAll(/\b(?:parduod|but[aou]|kamb|nam[aeou]|aukst|sildym|statyb|kain|plot|bukl|remont)\w*/g)].length;
+  const perspejimas = svet >= 2 && svet > liet ? { perspejimas: { id: 'kalba' as const, tekstas: 'Tekstas ne lietuviškas, todėl dalies dalykų nesupratome. Patikrinkite viską ir trūkstamus įrašykite ranka.' } } : {};
+  return { ...perspejimas, radimai, abejones, signalai: sg.sort((a, b) => b.svoris - a.svoris) };
 }
 const RENOV: Abejone['variantai'] = [{ pav: 'Visas namas', reiksme: 'taip' }, { pav: 'Tik butas', reiksme: 'ne' }];
 

@@ -5,6 +5,8 @@ import { ataskaita, type Blokas, type Kam } from '../ataskaita/modelis';
 import { nuotrauka, useNuotrauka } from '../duomenys/nuotraukos';
 import { atsisiusti, Atsakomybe, Perjungiklis, pranesti } from '../ui/komponentai';
 
+/** Vieno failo versijoje šriftai jau įdėti: kito failo iš file:// naršyklė neskaito. */
+const sriftas = (u: string) => (globalThis as { VIENAS_FAILAS?: Record<string, string> }).VIENAS_FAILAS?.[u].split(',')[1];
 const SRIFTAI = ['./sriftai/barlow-400.ttf', './sriftai/barlow-600.ttf'];
 
 const Foto = ({ id }: { id: string }) => { const u = useNuotrauka(id); return u ? <img src={u} alt="Radinio nuotrauka" /> : null; };
@@ -17,7 +19,7 @@ function B({ b }: { b: Blokas }) {
     case 'svarbu': return <p class="pastaba blogai">{b.tekstas}</p>;
     case 'sarasas': return <ul class={b.langeliai ? 'langeliai' : 'taskai'}>{b.is.map((x) => <li>{x}</li>)}</ul>;
     case 'poros': return <dl class="poros">{b.is.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
-    case 'lentele': return <table class="saskaita"><thead><tr>{b.antraste.map((x, i) => <th class={i ? 'r' : ''}>{x}</th>)}</tr></thead><tbody>{b.eil.map((e) => <tr>{e.map((x, i) => <td class={i ? 'r sk' : ''}>{x || '\u00a0'}</td>)}</tr>)}{b.suma && <tr class="suma">{b.suma.map((x, i) => <td class={i ? 'r sk' : ''}>{x}</td>)}</tr>}</tbody></table>;
+    case 'lentele': return <table class="saskaita"><thead><tr>{b.antraste.map((x, i) => (x ? <th class={i ? 'r' : ''}>{x}</th> : <td />))}</tr></thead><tbody>{b.eil.map((e) => <tr>{e.map((x, i) => <td class={i ? 'r sk' : ''}>{x || '\u00a0'}</td>)}</tr>)}{b.suma && <tr class="suma">{b.suma.map((x, i) => <td class={i ? 'r sk' : ''}>{x}</td>)}</tr>}</tbody></table>;
     case 'radinys': return <div class="radinys"><div class="eile" style="justify-content:space-between;flex-wrap:nowrap"><h3>{b.pav}</h3><span class="maza pilka">{b.zyma}</span></div>{b.tekstas && <p style="white-space:pre-line">{b.tekstas}</p>}{b.samata && <p><b>Sąmata: {b.samata}</b></p>}{b.nuotraukos.length > 0 && <div class="nuotraukos" style="margin-top:8px">{b.nuotraukos.map((n) => <Foto key={n} id={n} />)}</div>}</div>;
     case 'saltinis': return <p class="maza"><b>{b.pav}</b><br /><span class="pilka">{b.tekstas}</span>{b.nuorodos.map((u) => <><br /><a href={u} target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">{u}</a></>)}</p>;
   }
@@ -33,7 +35,7 @@ export function Ataskaita({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestin
     nustD(true);
     try {
       const { pdf, iBase64 } = await import('../ataskaita/pdf');
-      const sriftai = await Promise.all(SRIFTAI.map(async (u) => iBase64(await (await fetch(u)).arrayBuffer()))) as [string, string];
+      const sriftai = await Promise.all(SRIFTAI.map(async (u) => sriftas(u) ?? iBase64(await (await fetch(u)).arrayBuffer()))) as [string, string];
       const blob = (await pdf(a, { sriftai, nuotrauka })).output('blob'), vardas = kam === 'meistrui' ? 'uzduotis-meistrui.pdf' : 'busto-patikra.pdf';
       const failas = new File([blob], vardas, { type: 'application/pdf' });
       if (dalintis && navigator.canShare?.({ files: [failas] })) await siusti(failas);

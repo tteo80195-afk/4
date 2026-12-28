@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { preview } from 'vite';
 import { pora } from './bendra.mjs';
 const pw = createRequire('/')('playwright'), kuri = process.env.NARSYKLE ?? 'chromium';
-let blogai = 0; const ok = (p, s, d = '') => { if (!s) blogai++; console.log(`${s ? 'gerai ' : 'BLOGAI'} ${p}${d !== '' ? ` (${d})` : ''}`); };
+let blogai = 0; const ok = (p, s, d = '') => { if (!s) blogai++; console.log(`${s ? 'gerai ' : 'BLOGAI'} ${p}${d !== '' ? ` (${String(d).replace(/\s+/g, ' ')})` : ''}`); };
 const srv = await preview({ preview: { port: 0 }, logLevel: 'error' }), url = srv.resolvedUrls.local[0];
 const nr = await pw[kuri].launch(), kl = [];
 const naujas = async () => { const c = await nr.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => kl.push(e.message)); await p.goto(url); return [c, p]; };

@@ -1,8 +1,19 @@
 # Ar verta pirkti?
 
-Būsto pirkėjo patikra Lietuvoje: tikroji kaina per 10 ir 20 metų, paskola, apžiūros vedlys telefone, klausimai pardavėjui, kiek siūlyti, palyginimas, nuoma prieš pirkimą ir PDF ataskaita. Veikia be interneto, duomenys lieka įrenginyje.
+Būsto pirkėjo patikra Lietuvoje: tikroji kaina per 10 ir 20 metų, paskola, apžiūros vedlys telefone, klausimai pardavėjui, kiek siūlyti, derybų repeticija, palyginimas, rinkimasis dviese, nuoma prieš pirkimą, pirmos 90 dienų po pirkimo ir PDF ataskaita. Veikia be interneto, duomenys lieka įrenginyje.
 
 **Tai ne turto vertinimas ir ne finansinė konsultacija.**
+
+## Atsidaryti be įrengimo
+
+Atsisiųskite [`ar-verta-pirkti.html`](ar-verta-pirkti.html) (GitHub puslapyje mygtukas „Download raw file“) ir spustelėkite jį du kartus. Atsidarys naršyklėje, serverio ir interneto nereikia.
+
+- Veikia viskas: skaičiavimai, apžiūra, derybos, PDF, atsarginė kopija.
+- Nėra diegimo į telefoną kaip programėlės: tam reikia tikro adreso su HTTPS.
+- Duomenys lieka toje pačioje naršyklėje. Prieš perkeldami failą kitur atsisiųskite atsarginę kopiją.
+- Jei naršyklė saugoti neleidžia (pvz., privatus langas), programa viršuje parašo, kad duomenys dings.
+
+Failą iš naujo sukuria `npm run viena`.
 
 ## Paleidimas
 
@@ -18,6 +29,7 @@ npx tsc --noEmit && npx vitest run
 npx vite build && node irankiai/patikra.mjs
 sh irankiai/visos.sh patikros-tmp
 node irankiai/nuotraukos.mjs nuotraukos-tmp
+npm run viena && node irankiai/viena-patikra.mjs
 ```
 
 `npm run build` sukuria aplanką `dist`: tai paprasti failai, tinka bet kuriam HTTPS serveriui. PDF testams reikia `pdftotext`, naršyklės patikroms Playwright. `visos.sh` tikrina ir Firefox bei WebKit, jei `PW_KITOS` rodo į jų aplanką.

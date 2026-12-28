@@ -31,6 +31,7 @@ export function Kopija() {
     <div class="krastas-tarpai" style="max-width:760px">
       <h1>Atsarginė kopija</h1>
       <p>Duomenys yra tik šiame įrenginyje. Prieš keisdami telefoną ar valydami naršyklę atsisiųskite kopiją.</p>
+      {location.protocol === 'file:' && <p class="pastaba">Programa atidaryta iš failo. Perkėlę arba pervadinę jį, kai kuriose naršyklėse duomenų neberasite, todėl prieš tai atsisiųskite kopiją.</p>}
       <section class="blokas tarpai"><h2>Atsisiųsti</h2>
         <p class="pilka">Faile bus būstai, apžiūros, nuotraukos, paskolos duomenys su pajamomis, poros atsakymai ir visi rezultatai. Laikykite jį sau.</p>
         <button class="myg pagr plotis" disabled={!bustai.length} onClick={() => atsisiustiKopija()}>Atsisiųsti viską ({bustu(bustai.length)})</button>

@@ -65,7 +65,8 @@ export function Naujas({ id }: { id?: string }) {
           {!id && <button class="myg" onClick={() => { location.hash = `#/b/${pridetiBusta(naujasBustas(t ? { skelbimas: t } : {}))}/duomenys`; }}>Įvesti ranka</button>}
         </div>
         {r.abejones.length > atsakyta.length && <p class="pastaba">Tekstas ne visur aiškus: {r.abejones.length === 1 ? 'yra vienas klausimas' : `klausimų yra ${r.abejones.length}`}. Neatsakytus laukus paliksime tuščius, nes nespėjame.</p>}
-        {t.trim().length > 30 && !r.radimai.length && !r.abejones.length && <p class="pastaba">Šiame tekste neradome nei kainos, nei ploto. Patikrinkite, ar įklijavote visą skelbimą, arba įveskite duomenis ranka.</p>}
+        {r.perspejimas && <p class="pastaba blogai" role="status">{r.perspejimas.tekstas}</p>}
+        {!r.perspejimas && t.trim().length > 30 && !r.radimai.length && !r.abejones.length && <p class="pastaba">Šiame tekste neradome nei kainos, nei ploto. Patikrinkite, ar įklijavote visą skelbimą, arba įveskite duomenis ranka.</p>}
       </div>
       <div class="krastas"><Klausimai a={r.abejones} v={ats} rinktis={atsakyti} /><Radiniai r={r} atmesti={atmesti} perjungti={perjungti} /></div>
     </div>

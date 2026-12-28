@@ -9,6 +9,8 @@ import { neaiskumai } from '../skaiciai/palyginimas';
 import type { Suvestine } from '../skaiciai/viskas';
 import { reikiaSpecialisto, tikslintini } from '../ekranai/Derybos';
 import { siaures } from '../ekranai/Siaurinti';
+import { jautrumas } from '../skaiciai/jautrumas';
+import { jautrumoSakinys } from '../ekranai/Jautrumas';
 import { nuomosIsvada, MAKS } from '../ekranai/Nuoma';
 import { BUKLE, KELIAS, KLASE, MATAVIMAI, NUOTEKOS, TAIP, VANDUO, pavad, SIENOS, SILDYMAS, trumpai, vardas } from '../ui/zodynas';
 
@@ -68,6 +70,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     g20.eilutes.forEach((x) => x.ikainiai.forEach((i) => panaudoti.add(i)));
     a.push({ t: 'pastraipa', tekstas: 'Dar gali prisidėti, bet į sumas neįtraukta:' }, { t: 'lentele', antraste: ['Eurais', '10 metų', '20 metų'], eil: g20.eilutes.map((x) => { const y = g10.find((z) => z.id === x.id); return [x.pav.replace(/ per 20 metų/, ''), y ? v(y) : '0', v(x)]; }), suma: ['Iš viso', v(s.tk.galimos[10]), v(g20)] });
     if (s.tk.rizika) { e(s.tk.rizika); a.push({ t: 'pastraipa', tekstas: `Neįskaičiuota rizika: jei namą būtų nuspręsta renovuoti, įmoka būtų ${intervalas(s.tk.rizika, s.tk.rizika.vnt)}` }); }
+    { const j = jautrumas(b, f, ik, s); e(j.brangiau); e(j.parduoti); sk('O jei pasisuks blogai?'); a.push({ t: 'pastraipa', tekstas: jautrumoSakinys(j) }); }
     if (f.suPaskola && s.pg.suma > 0) {
       sk('Paskola'); e(s.imoka); e(s.busto);
       const p: [string, string][] = [['Paskolos suma', euraiTiksliai(s.pg.suma)], ['Pradinis įnašas', euraiTiksliai(s.pg.pradinis)], ['Terminas', `${f.terminas} metų`], ['Įmoka per mėnesį', intervalas(s.imoka)], ['Šildymas ir mokesčiai per mėnesį', intervalas(s.busto)]];
