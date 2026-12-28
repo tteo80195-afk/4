@@ -2,7 +2,7 @@ import type { Bustas, Eilute, Finansai, Ikainiai, Intervalas } from '../tipai';
 import { likutis, pagrindas, pirmaImoka, linijinis } from './paskola';
 import { MIESTAI, miestas } from './ikainiai';
 import { eurai, intervalas, intervalasTiksliai, linksnis, skaicius, tikslus } from './formatas';
-import { bendrija, renovacija, sildymasMetams, sklypoPrieziura, type TikrojiKaina } from './kaina';
+import { sildymasMetams, type TikrojiKaina } from './kaina';
 
 export interface NuomosMetai { metai: number; pirkti: number; nuomotis: number }
 export interface NuomosScenarijus { eile: NuomosMetai[]; luzis: number | null; imoka: number; nuoma: number }
@@ -60,12 +60,11 @@ export function nuomosPalyginimas(b: Bustas, f: Finansai, ik: Ikainiai, tk: Tikr
   const pg = pagrindas(b, f, ik), n = nuomosKaina(b, ik);
   const men = pg.menesiu;
   const savin = (galas: 'nuo' | 'iki') => {
-    const sk = [...bendrija(b, ik, 10), ...sklypoPrieziura(b, ik, 10)].reduce((a, e) => a + e[galas], 0) / 10;
-    const rn = renovacija(b, ik, 10);
+    const kas = tk.laikotarpis[10].eilutes.eilutes.filter((e) => !['sildymas', 'palukanos', 'skola'].includes(e.id)).reduce((a, e) => a + e[galas], 0) / 10;
     const dr = ik[b.tipas === 'namas' ? 'draudimas_namas' : 'draudimas_butas'][galas];
-    return sk + dr + (rn ? rn[galas] / 10 : 0);
+    return kas + dr;
   };
-  const pradzia = (galas: 'nuo' | 'iki') => (f.suPaskola ? pg.pradinis : pg.kaina) + tk.pirkimas[galas] + tk.remontas[galas] + (tk.sklypas?.[galas] ?? 0);
+  const pradzia = (galas: 'nuo' | 'iki') => (f.suPaskola ? pg.pradinis : pg.kaina) + tk.pirkimas[galas] + tk.remontas[galas] + (tk.sklypas?.[galas] ?? 0) + (b.bendrijosSkola ?? 0); // skola yra vienkartinė, ne kasmetinė
   // Pirkimui palankus: nuoma brangi ir brangsta, būstas brangsta, palūkanos mažos, kitur uždirbtumėte mažai.
   const palankus: NuomosPrielaidos = {
     nuoma: n.iki, nuomosAug: ik.nuomos_augimas.iki, bustoAug: ik.busto_augimas.iki, graza: ik.kapitalo_graza.nuo, proc: pg.proc.nuo,

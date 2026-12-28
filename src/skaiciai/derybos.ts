@@ -38,7 +38,7 @@ export function kiekSiulyti(b: Bustas, ik: Ikainiai, siemet = new Date().getFull
   const ieina = (p: Punktas) => ieinaIDidesni(b, p, blogi) && blogi.some((x) => x !== p && !x.darbas && x.elementas === p.elementas && (b.apziura[x.id]?.samata || apimtis(b, x) === 'viskas' || b.elementai[x.elementas!] === 'sena'));
   for (const p of blogi) {
     const s = b.apziura[p.id]?.samata;
-    if (s && !(p.elementas && APIMA[b.bukle]?.includes(p.elementas))) {
+    if (s && !(p.elementas && APIMA[b.bukle]?.includes(p.elementas)) && !(p.darbas && ieina(p))) {
       const e: Eilute = { id: p.id, pav: p.radinys, vnt: '€', nuo: s, iki: s, formule: 'jūsų įrašyta meistro sąmata', zingsniai: [], ikainiai: [] };
       arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: { nuo: s, iki: s }, ikainiai: [], eilute: e });
     } else if (p.svoris === 3) arg.push({ id: p.id, tekstas: p.radinys, punktai: [p], verte: null, kodelBe: dokumentinis(p) ? 'Sustokite: pirma dokumentai. Sužinoję, kiek kainuos sutvarkyti, įrašykite sumą apžiūroje.' : 'Sustokite: kainą gali pasakyti tik specialistas. Įrašykite jo sąmatą apžiūroje.', ikainiai: [] });

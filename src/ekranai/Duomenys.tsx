@@ -13,7 +13,8 @@ export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
   const siemet = new Date().getFullYear(), { finansai: f } = useSaugykla();
   const gerai = !!b.kaina && !!b.plotas;
   const [atv] = useState(() => ({ el: Object.keys(b.elementai).length > 0, sumos: !!(b.sildymasMetams || b.kwhM2 || b.bendrijosMokestis || b.bendrijosSkola || b.vertinimas || b.objektai || b.notaras !== 'pirkejas' || b.gyvens !== 'nezinoma' || b.mokestineVerte) }));
-  const senas = !b.metai || b.metai < 2010;
+  // Įrašytas atsakymas lieka matomas ir pakeitus metus: kitaip jis sumoje būtų, o ekrane ne.
+  const senas = !b.metai || b.metai < 2010 || b.renovuotas !== 'nezinoma' || b.renovacijaPlanuojama !== 'nezinoma';
   return (
     <div class="krastas-tarpai">
       <div><h1>Būsto duomenys</h1><p class="pilka">Būtina tik kaina ir plotas. Kuo daugiau žinote, tuo tikslesnė suma.</p>{gerai && <a class="myg gelt" style="margin-top:12px" href={`#/b/${b.id}/kaina`}>Rodyti tikrąją kainą</a>}</div>
@@ -41,7 +42,7 @@ export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
         <Pasirinkimas pav="Šildymas" v={b.sildymas} keisti={(sildymas) => k({ sildymas })} is={SILDYMAS} />
         <Pasirinkimas pav="Energinė klasė" v={b.klase} keisti={(klase) => k({ klase })} is={KLASE} pagalba="Yra skelbime arba energinio naudingumo sertifikate." />
         <Pasirinkimas pav="Būklė" v={b.bukle} keisti={(bukle) => k({ bukle })} is={BUKLE} />
-        {b.bukle !== 'nezinoma' && <SkLaukas pav="Meistro sąmata bendram remontui" vnt="€" v={b.remontoSamata} keisti={(remontoSamata) => k({ remontoSamata })} pagalba="Jei jau turite: pakeis mūsų ruožą." />}
+        {(b.bukle !== 'nezinoma' || b.remontoSamata) && <SkLaukas pav="Meistro sąmata bendram remontui" vnt="€" v={b.remontoSamata} keisti={(remontoSamata) => k({ remontoSamata })} pagalba="Jei jau turite: pakeis mūsų ruožą." />}
         {b.tipas === 'butas' && senas && <Pasirinkimas pav="Ar namas renovuotas?" v={b.renovuotas} keisti={(renovuotas) => k({ renovuotas, ...(renovuotas === 'taip' ? { renovacijaPlanuojama: 'nezinoma' as const } : { renovImoka: null, renovMetai: null }) })} is={TAIP} />}
         {b.tipas === 'butas' && b.renovuotas === 'taip' && <div class="pora"><SkLaukas pav="Renovacijos įmoka" vnt="€/mėn." nulis v={b.renovImoka} keisti={(renovImoka) => k({ renovImoka })} pvz="45" /><SkLaukas pav="Liko mokėti" vnt="m." nulis v={b.renovMetai} keisti={(renovMetai) => k({ renovMetai })} pvz="12" /></div>}
         {b.tipas === 'butas' && senas && b.renovuotas !== 'taip' && <Pasirinkimas pav="Ar butų savininkai jau nubalsavo už renovaciją?" v={b.renovacijaPlanuojama} keisti={(renovacijaPlanuojama) => k({ renovacijaPlanuojama })} is={TAIP} />}

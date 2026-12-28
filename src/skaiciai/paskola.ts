@@ -59,7 +59,7 @@ export function pagrindas(b: Bustas, f: Finansai, ik: Ikainiai): PaskolosPagrind
   const numatytas = f.pradinis === null;
   // Bankas skaičiuoja nuo mažesnės sumos: kainos arba vertintojo nustatytos vertės.
   const riba = Math.min(kaina, b.vertinimas ?? kaina);
-  const minimalus = Math.ceil(kaina - riba * (1 - minProc / 100));
+  const minimalus = Math.ceil(+(kaina - riba * (1 - minProc / 100)).toFixed(6));
   const pradinis = Math.min(kaina, numatytas ? minimalus : f.pradinis!);
   const e = f.euribor !== null ? { nuo: f.euribor, iki: f.euribor } : ik.euribor6_siandien;
   const m = f.marza !== null ? { nuo: f.marza, iki: f.marza } : ik.marza;

@@ -14,12 +14,12 @@
 ## Kur nukrypau nuo vadovo duomenų
 - `renovacija_imoka`: viršutinė riba 3,5 €/m² (vadovo 3,05), nes naujame APVA kvietime po 5 metų palūkanos 3 % + Euribor. Veikia tik suplanuotą arba nežinomos įmokos renovaciją.
 - **Suplanuota renovacija** prasideda po 1–3 metų, ne iš karto, ir po jos šildymas pinga. Pradžios data šildymo ir įmokų eilutėse ta pati.
-- `banko_mokestis_min`: 180 € pagal taisykles, nors SEB skelbia 200 €.
+- `banko_mokestis_min`: 0–200 €, nes dalis bankų sutarties mokesčio neima.
 
 ## Ko vadovo taisyklės nenustato ir ką pasirinkau
 - **Draudimas, notaro projektas, susidėvėjimas per 10 ar 20 metų, sienų šiltinimas** nėra „Iš viso“ dalis. Jie rodomi greta, bloke „Dar gali prisidėti“, kad suma sutaptų su taisyklėmis, bet žmogus tikras išlaidas matytų.
 - **Būklė nežinoma**: blogas galas yra vienas kapitalinis remontas. Elektra, vamzdžiai ir vonia jau jame, antrą kartą nepridedami.
-- **Klasė ir metai nežinomi**: šildymas nuo naujo iki seno namo. Žinomi seni metai ar medinės sienos: senas namas.
+- **Klasė ir metai nežinomi**: šildymas nuo naujo iki seno namo. Žinomi seni metai ar medinės sienos: senas namas. Medinis namas nuo 2014 m. skaičiuojamas kaip naujas.
 - **Šildymo būdas nežinomas**: bute imame centrinį, name nuo pigiausio iki brangiausio.
 - **Atskiras namas** šilumos naudoja 1–1,3 karto daugiau už daugiabutį (prielaida). Taisyklės sako prašyti tikros sumos, todėl ją prašome įrašyti.
 - **Namui** skaičiuojami 2 registruojami objektai: namas ir sklypas.
@@ -31,7 +31,7 @@
 - **Skelbimo skaitytuvas nespėja.** Jei tekstas leidžia du atsakymus (PVM, „156/112 kv. m“, „reikia remonto“, „vietinės nuotekos“), laukas lieka tuščias ir programa klausia.
 
 ## Nuosavas namas
-- **Namo ir sklypo išlaidos** yra atskira tikrosios kainos dalis: vanduo, nuotekos, matavimai, užbaigimo dokumentai, rūsio drenažas, patikros prieš perkant. Nežinoma reiškia nuo 0 iki viso darbo.
+- **Namo ir sklypo išlaidos** yra atskira tikrosios kainos dalis: vanduo, nuotekos, matavimai, užbaigimo dokumentai, rūsio drenažas (tik radus drėgmę), patikros prieš perkant (kartu vandens tyrimas ir kaminkrėtys). Nežinoma reiškia nuo 0 iki viso darbo.
 - **Septikas ar gręžinys** savaime nėra trūkumas: palankus galas 0 €, blogas naujas įrenginys. Septiko tuštinimas 1–6 kartus per metus yra prielaida.
 - **Pamatų plyšiai, kaminas, servituto nebuvimas** yra „sustokite“ be kainos: sumos neišgalvojame.
 - **Matavimai.** Mieste parduodant reikia tikslių ribų koordinačių, kaime ir soduose tik patariama. Todėl skaičiuojame išlaidas, bet nesakome, kad pirkti negalima.
@@ -84,6 +84,11 @@
 - PDF šrifte nesant raidės (pvz., kirilicos), ji perrašoma lotyniškai arba keičiama „?“, o ne tyliai dingsta.
 - Nekilnojamojo turto mokestis 90 dienų plane rodomas už pirmus metus, kuriais jau esate savininkas.
 - „Ar užteks savų pinigų“ žalia tik tada, kai užtenka ir remontui blogu atveju.
+- Nuotėkio relė atskirai neskaičiuojama, kai skaičiuojama visa elektra.
+- Meistro sąmata darbui, kuris įeina į bendrą remontą, pakeičia mūsų ruožą, bet sunkesnis remontas niekada nepigesnis už lengvesnį su ta sąmata.
+- Bendrijos skola nuomos palyginime yra vienkartinė, kaip notaro išlaidos.
+- Blogos duobės atveju skaičiuojame ir naują valymo įrenginį, ir duobės tuštinimą: nežinome, kada pakeisite. Tai ruožą pakelia, todėl prie eilutės tai parašyta.
+- Neįrašius miesto imama šalies vidutinė šilumos kaina. Kaune ar Klaipėdoje ji kitokia, todėl miestą verta įrašyti.
 - Kaupiamosios įmokos didėjimo į sumą nededame, nes namo būklės nežinome.
 
 ## Abejonės, kurias verta patikrinti žmogui

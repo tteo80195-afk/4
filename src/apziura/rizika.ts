@@ -45,12 +45,12 @@ export function apziurosPoveikis(b: Bustas, ik: Ikainiai): { elementai: Partial<
   for (const p of blogi) {
     const s = b.apziura[p.id]?.samata, el = p.elementas;
     if (s && el && APIMA[b.bukle]?.includes(el)) continue; // jau yra bendrame remonte
-    if (s && el && b.bukle === 'nezinoma' && APIMA.kapitalinis!.includes(el)) continue; // blogame gale jau yra, palankų pakelia remontas()
+    if (s && el && b.bukle === 'nezinoma' && !b.remontoSamata && APIMA.kapitalinis!.includes(el)) continue; // blogame gale jau yra, palankų pakelia remontas()
     if (s) {
       papildomi.push({ id: `samata_${p.id}`, pav: p.radinys, vnt: '€', nuo: s, iki: s, formule: 'jūsų įrašyta meistro sąmata', zingsniai: [{ pav: 'Iš apžiūros', reiksme: p.klausimas }], ikainiai: [] });
       if (el && !p.darbas) sum.add(el); // sąmata pakeičia mūsų ruožą
     } else if (p.darbas && !p.elementas) { const a = apimtis(b, p); if (a === 'smulku') beKainos.push(p); else papildomi.push(darboEilute(p, ik, a)); }
-    else if (p.darbas) { if (b.bukle !== 'nezinoma' && !APIMA[b.bukle]?.includes(el!) && !ieinaIDidesni(b, p, blogi)) papildomi.push(darboEilute(p, ik)); }
+    else if (p.darbas) { if ((b.bukle !== 'nezinoma' || b.remontoSamata) && !APIMA[b.bukle]?.includes(el!) && !ieinaIDidesni(b, p, blogi)) papildomi.push(darboEilute(p, ik)); }
     else if (el && gali.includes(el)) {
       const a = apimtis(b, p);
       if (a === 'smulku') { if (!blogi.some((x) => x !== p && !x.darbas && x.elementas === el && (b.apziura[x.id]?.samata || apimtis(b, x) === 'viskas'))) beKainos.push(p); }
