@@ -1,3 +1,4 @@
+import { nuosprendis } from '../skaiciai/nuosprendis';
 import type { Bustas, Eilute, Finansai, Grupe, Ikainiai, Ikainis } from '../tipai';
 import { dokumentai, klausimai } from '../apziura/klausimai';
 import { dokumentinis, numatytasTipas, punktaiBustui, TIPAI, VIETOS } from '../apziura/punktai';
@@ -58,6 +59,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     sk('Meistro išvada');
     a.push({ t: 'lentele', antraste: ['Darbas', 'nuo, €', 'iki, €'], eil: [...s.riz.blogi.map((p) => [p.radinys, '', '']), ['', '', ''], ['', '', '']], suma: ['Iš viso', '', ''] }, { t: 'maza', tekstas: 'Pastabos, data, parašas:' });
   } else {
+    const ns = nuosprendis(b, f, ik, s); a.push({ t: 'svarbu', tekstas: `${ns.tekstas} ${ns.kodel}${ns.suzinoti.length ? ` Sužinokite: ${ns.suzinoti.map((x) => x.tekstas.replace(/\.$/, '')).join('; ')}` : ''}` });
     a.push({ t: 'didelis', pav: 'Tikroji pirkimo kaina', tekstas: intervalas(s.tk.isKarto) }, { t: 'pastraipa', tekstas: `Skelbime ${euraiTiksliai(b.kaina!)}. Į tikrąją kainą įeina pirkimo išlaidos${s.tk.sklypas ? ', remontas, namo ir sklypo išlaidos' : ' ir remontas'}. Mažesnis skaičius: viskas, ko nežinome, tvarkinga. Didesnis: viską reikia keisti.` });
     a.push({ t: 'poros', is: [...bendra, ['Energinė klasė', pavad(KLASE, b.klase)]] });
     sk('Pirkimo išlaidos'); a.push(lent(s.tk.pirkimas, 'Iš viso'), { t: 'maza', tekstas: 'Visi skaičiai suapvalinti, todėl eilučių suma gali šiek tiek skirtis nuo „Iš viso“.' });

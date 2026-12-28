@@ -12,6 +12,7 @@ import { Pradzia } from './ekranai/Pradzia';
 import { Naujas } from './ekranai/Naujas';
 import { Greitai } from './ekranai/Greitai';
 import { Duomenys } from './ekranai/Duomenys';
+import { Gauta } from './ekranai/Gauta';
 import { Kaina } from './ekranai/Kaina';
 import { Paskola } from './ekranai/Paskola';
 import { Ikainiai } from './ekranai/Ikainiai';
@@ -60,6 +61,7 @@ function Programa() {
   else if (a === 'meistras') vidus = <Meistras />;
   else if (a === 'dviese') vidus = <Dviese />;
   else if (a === 'kopija') vidus = <Kopija />;
+  else if (a === 'r') vidus = <Gauta key={id} kodas={id ?? ''} ik={s.ik} />;
   else if (a === 'b' && !b) vidus = <div class="tarpai"><h1>Tokio būsto nėra</h1><p>Gal jį ištrynėte arba atidarėte nuorodą kitame įrenginyje.</p><a class="myg" href="#/">Mano būstai</a></div>;
   else if (b) {
     if (b.uzsakymas) { meniu = true; vidus = ek === 'ataskaita' ? <KlientoAtaskaita key={b.id} b={b} /> : ek === 'daugiau' ? <Daugiau b={b} /> : <MeistroApziura key={b.id} b={b} />; }

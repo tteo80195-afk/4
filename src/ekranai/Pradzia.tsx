@@ -40,7 +40,7 @@ export function Pradzia() {
         <ul class="svarbu">{darbai.map((d) => <li key={d.id}><span><b>{vardas(bustai.find((b) => b.id === d.bustas)!)}</b><br />{d.tekstas}</span><a class="myg" href={d.nuoroda}>{d.mygtukas}</a></li>)}</ul></section>}
       <div class="bustai">
         {bustai.map((b) => {
-          const s = truksta(b).length ? null : suvestine(b, finansai, ik), pok = kainosPokytis(b);
+          const s = truksta(b).length ? null : suvestine(b, finansai, ik), v = s && nuosprendis(b, finansai, ik, s), pok = kainosPokytis(b);
           return (
             <a class="bustas-k" href={`#/b/${b.id}/${s ? 'kaina' : 'duomenys'}`}>
               <h2>{vardas(b)}</h2>
@@ -49,7 +49,7 @@ export function Pradzia() {
                 <p class="tikroji sk">{intervalas(s.tk.isKarto)}</p>
                 <p class="maza">tikroji pirkimo kaina, skelbime {euraiTiksliai(b.kaina!)}</p>
                 {pok && <p style="margin-top:8px"><b class={pok.nukrito ? 'krito' : ''}>{pok.tekstas}</b></p>}
-                <p class="maza" style="margin-top:8px">{nuosprendis(b, finansai, ik, s).tekstas}</p>
+                {v!.tipas !== 'nezinau' && <p style="margin-top:8px">{v!.tekstas}</p>}
                 {s.riz.patikrinta > 0 && <p style="margin-top:8px"><span class={`zyma ${s.riz.spalva}`}>{s.riz.pav}</span></p>}
               </> : <p style="margin-top:10px">Trūksta duomenų: {truksta(b).join(', ')}.</p>}
             </a>
