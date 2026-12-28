@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { naujasBustas } from '../src/duomenys/saugykla';
 import { kitamPunktai, skaitytiZinute, zinuteKitam } from '../src/skaiciai/kitam';
 
-const R = { gerai: 'g', blogai: 'b', nematau: 'n' } as const;
+const R = { gerai: 'g', blogai: 'b', nematau: 'n', nera: 'x' } as const;
 const sk = (t: string) => { const r = skaitytiZinute(t, 11); return [r.atsake.map((x) => x.nr + R[x.atsakymas]).join(' '), r.neaisku.join(' ')]; };
 describe('kito žmogaus atsakymas: ko nesuprantame, to nespėjame', () => {
   it.each([

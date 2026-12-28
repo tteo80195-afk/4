@@ -1,7 +1,7 @@
 import type { Bustas } from '../tipai';
 import { isnarstyti } from '../skaiciai/skelbimas';
 import { naujasButas, PRIEDAI, renovacijaGalima } from '../skaiciai/kaina';
-import { BE_DEGIMO, numatytasTipas } from './punktai';
+import { BE_DEGIMO, neraCia, numatytasTipas, visiPunktai } from './punktai';
 import { rizika } from './rizika';
 import { zodziai } from '../skaiciai/savininkas';
 
@@ -16,7 +16,7 @@ export function klausimai(b: Bustas): Klausimas[] {
   for (const p of r.blogi) d(A, `p_${p.id}`, p.klausti, `Rasta: ${p.radinys.toLowerCase()}.`);
   for (const p of r.nematyti) d(A, `p_${p.id}`, p.klausti, 'Apžiūroje pamatyti nepavyko.');
   // Apie tą patį neklausiame du kartus: jei klausia apžiūra ar duomenys, skelbimo ženklo nekartojame.
-  const jau = new Set([...(b.dalis ? ['dalis'] : []), ...(b.kelias !== 'bendras' && b.kelias !== 'nezinoma' ? ['servitutas'] : []), ...(b.uzbaigta === 'ne' ? ['neiregistruota'] : [])]), rasta = new Set([...r.blogi, ...r.nematyti].map((p) => p.id));
+  const jau = new Set([...(b.dalis ? ['dalis'] : []), ...(b.kelias !== 'bendras' && b.kelias !== 'nezinoma' ? ['servitutas'] : []), ...(b.uzbaigta === 'ne' ? ['neiregistruota'] : [])]), rasta = new Set([...r.blogi, ...r.nematyti, ...visiPunktai(b).filter((p) => neraCia(b, p))].map((p) => p.id)); // ko nėra, to irgi neklausiame
   for (const s of isnarstyti(b.skelbimas).signalai.filter((x) => x.svoris >= 2 && !(b.tipas === 'namas' && jau.has(x.id)))) d('Iš skelbimo', `s_${s.id}`, ({
     dalis: 'Kokia dalis parduodama ir ar yra notaro patvirtinta naudojimosi tvarka?', arestas: 'Ar turtas įkeistas arba areštuotas, kas ir kada tai panaikins?', neiregistruota: 'Kas neįregistruota arba nebaigta, ir ar tai sutvarkysite iki sandorio?',
     nuomininkai: 'Ar nuomos sutartis įregistruota, iki kada galioja, koks depozitas ir kas jį perduos?', aukcionas: 'Koks dalyvio mokestis, iki kada sumokėti visą kainą ir ar viduje dar kas nors gyvena?', sodai: 'Ar pastatas registruotas gyvenamuoju, kas žiemą valo kelią?', patalpos: 'Kokia registruota patalpų paskirtis, ar galima deklaruoti gyvenamąją vietą?',
@@ -72,6 +72,12 @@ export function klausimai(b: Bustas): Klausimas[] {
   d('Apie sandorį', 'savininkai', 'Kas yra visi savininkai ir ar visi sutinka parduoti?', 'Reikia visų savininkų, o šeimos turtui ir sutuoktinio sutikimo.');
   d('Apie sandorį', 'gyventojai', 'Kas dabar deklaravęs gyvenamąją vietą ir kada išsiregistruos?');
   d('Apie sandorį', 'lieka', 'Kokie baldai ir technika lieka, ar įrašysime juos į sutartį?');
+  // Pirkdami iš statytojo buvusių gyventojų ir jų sąskaitų neturite: šie klausimai tik blaškytų.
+  if (naujasButas(b)) {
+    d('Apie sandorį', 'ikeistas', 'Ar butas ir žemė įkeisti statytojo bankui ir kada įkeitimas bus panaikintas?', 'Prašykite banko rašto prieš mokėdami.');
+    d('Apie sandorį', 'igaliojimas', 'Kas pasirašys už įmonę ir ar turi įgaliojimą?');
+    return k.filter((x) => !['saskaitos', 'skola', 'gyventojai', 'savininkai', 'kaimynai', 'priezastis', 'mokestis'].includes(x.id));
+  }
   return k;
 }
 
@@ -95,11 +101,15 @@ export function dokumentai(b: Bustas): Dokumentas[] {
     { id: 'sandarumas_d', pav: 'Sandarumo bandymo protokolas', ko: 'Ar rezultatas atitinka deklaruotą energinę klasę.', kas: 'Pardavėjas arba statytojas.' });
   if (t === 'naujas') d.push({ id: 'perdavimas', pav: 'Perdavimo–priėmimo aktas', ko: 'Visus trūkumus surašykite prieš pasirašydami: vieta, nuotrauka ir iki kada sutvarkys.', kas: 'Statytojas.' });
   if (t === 'medinis') d.push({ id: 'paveldas', pav: 'Kultūros vertybių registro patikra', ko: 'Ar pastatas ir vietovė nesaugomi.', kas: 'Patikrinkite patys: kvr.kpd.lt.' });
-  if ((nam && !BE_DEGIMO.has(b.sildymas)) || t === 'medinis') d.push({ id: 'kaminas_d', pav: 'Kaminkrėčio ir šildymo įrenginio priežiūros aktai', ko: 'Paskutinio valymo ir patikros data.', kas: 'Pardavėjas.' });
+  if ((nam && !BE_DEGIMO.has(b.sildymas)) || (t === 'medinis' && b.apziura.kaminas?.atsakymas !== 'nera')) d.push({ id: 'kaminas_d', pav: 'Kaminkrėčio ir šildymo įrenginio priežiūros aktai', ko: 'Paskutinio valymo ir patikros data.', kas: 'Pardavėjas.' });
   d.push(
     { id: 'bankas_d', pav: 'Pardavėjo banko sutikimas, jei registre yra hipoteka', ko: 'Skolos likutis ir tvarka, kaip hipoteka bus nuimta.', kas: 'Pardavėjo bankas.' },
     { id: 'seima_d', pav: 'Sutuoktinio sutikimas, kartais ir teismo leidimas', ko: 'Teismo leidimo gali reikėti, jei tai šeimos būstas ir yra nepilnamečių vaikų. Notaro klauskite iš anksto.', kas: 'Pardavėjas, teismas.' },
   );
   d.push({ id: 'preliminari', pav: 'Preliminarioji sutartis prieš avansą', ko: 'Turi būti parašyta, kada grąžinamas avansas: jei bankas neduos paskolos, jei registre atsiras areštas, jei paaiškės neįteisinti pakeitimai.', kas: 'Paruošia šalys. Saugiau pas notarą.' });
+  if (naujasButas(b)) {
+    d.push({ id: 'garantija_d', pav: 'Statytojo dokumentas apie defektų taisymą', ko: 'Kas taisys per pirmus 3 metus rastus defektus, jei įmonė bankrutuotų, ir nuo kurios dienos skaičiuojama garantija.', kas: 'Statytojas.' }, { id: 'administravimas_d', pav: 'Namo administravimo sutartis', ko: 'Mėnesio mokestis ir kas į jį įeina.', kas: 'Statytojas arba administratorius.' });
+    return d.filter((x) => !['saskaitos_d', 'bendrija_d', 'planas_d', 'seima_d'].includes(x.id));
+  }
   return d;
 }

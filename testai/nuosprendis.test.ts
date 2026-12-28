@@ -7,7 +7,10 @@ import { kainosIstorija, kainosPokytis, siandien } from '../src/skaiciai/siandie
 import { suvestine } from '../src/skaiciai/viskas';
 import { punktaiBustui } from '../src/apziura/punktai';
 import { klausimai } from '../src/apziura/klausimai';
-import { poPlanas } from '../src/skaiciai/po';
+import { klausiaSavininko } from '../src/skaiciai/savininkas';
+import { sukurtiKoda, skaitytiKoda, ZENKLU_VARDAI } from '../src/skaiciai/nuoroda';
+import { isnarstyti } from '../src/skaiciai/skelbimas';
+import { defektuAktas, poPlanas } from '../src/skaiciai/po';
 
 const ik = suSavais({}), F: Finansai = { ...TUSCI_FINANSAI, suPaskola: false };
 const viskas = (b: Bustas, blogi: Record<string, object> = {}): Bustas => ({ ...b, apziura: Object.fromEntries(punktaiBustui(b).map((p) => [p.id, { atsakymas: 'gerai', ...(blogi[p.id] ? { atsakymas: 'blogai', ...blogi[p.id] } : {}) }])) as Bustas['apziura'] });
@@ -24,7 +27,8 @@ describe('vieno sakinio nuosprendis', () => {
   it('pavojingas radinys stabdo, net jei yra ir kitų su kaina', () => { const p = punktaiBustui(blokinis).find((x) => x.svoris === 3)!; expect(N(viskas(blokinis, { [p.id]: {}, langai: { samata: 4000 } })).tipas).toBe('stop'); });
   it('areštas skelbime stabdo, kol pardavėjas neatsakė', () => {
     const b = viskas({ ...blokinis, skelbimas: 'Parduodamas butas Kaune, 51 kv. m, kaina 89000 €. Turtui uždėtas areštas.' }); expect(N(b).tipas).toBe('stop'); expect(N(b).kodel).toMatch(/Skelbime/);
-    expect(N({ ...b, klausimai: { s_arestas: { gauta: true } } }).tipas).not.toBe('stop');
+    expect(N({ ...b, klausimai: { s_arestas: { gauta: true, atsakymas: 'taip, areštuotas' } } }).kodel).toMatch(/žodžio neužtenka/);
+    expect(N({ ...b, klausimai: { s_arestas: { gauta: true }, d_ntr: { gauta: true } } }).tipas).not.toBe('stop');
   });
   it('neužbaigtas namas ir per mažas įnašas neleidžia siūlyti', () => {
     expect(N(viskas(naujasBustas({ tipas: 'namas', kaina: 90000, plotas: 120, metai: 2010, uzbaigta: 'ne' }))).tipas).toBe('stop');
@@ -33,9 +37,31 @@ describe('vieno sakinio nuosprendis', () => {
   it('apie kainą palyginti su kitais kalba tik iš trijų paties žmogaus skelbimų', () => {
     const b = viskas({ ...blokinis, elementai: { langai: 'pakeista', elektra: 'pakeista', vamzdynai: 'pakeista', vonia: 'pakeista' } });
     expect(N(b).tipas).toBe('nezinau'); expect(N({ ...b, panasus: panasus(1500).slice(0, 2) }).tipas).toBe('nezinau');
-    expect(N({ ...b, panasus: panasus(1500) }).tekstas).toMatch(/brangoka: 1\d %/); expect(N({ ...b, panasus: panasus(1745) }).tekstas).toMatch(/panaši/); expect(N({ ...b, panasus: panasus(2200) }).tekstas).toMatch(/mažesnė.*kodėl/);
+    expect(N({ ...b, panasus: panasus(1500) }).tekstas).toMatch(/per brangu: 1\d %/); expect(N({ ...b, panasus: panasus(1745) }).tekstas).toMatch(/panaši/); expect(N({ ...b, panasus: panasus(2200) }).tekstas).toMatch(/mažesnė.*kodėl/);
   });
   it('niekur nesako „pirkite“ ir visada turi priežastį', () => { for (const b of [blokinis, viskas(blokinis), { ...blokinis, panasus: panasus(1500) }]) { const v = N(b); expect(`${v.tekstas} ${v.kodel}`).not.toMatch(/\bpirkit|nepirkit|rekomend/i); expect(v.kodel.length).toBeGreaterThan(20); } });
+});
+
+describe('skeptiko 12 atvejų: sakinys nepakenkia pirkėjui', () => {
+  const FF: Finansai = { ...TUSCI_FINANSAI, suPaskola: true, pajamos: 5000, turiu: 200000, pradinis: 30000 }, bt = { ...blokinis, kaina: 90000, plotas: 50, metai: 1975 }, L = { langai: { apimtis: 'viskas' } }, t = (b: Bustas, f = FF) => { const v = N(b, f); return `${v.tekstas} ${v.kodel}`; };
+  const nm = naujasBustas({ tipas: 'namas', kaina: 120000, plotas: 100, metai: 1985, sienos: 'murinis', sildymas: 'kietas', bukle: 'tvarkingas', uzbaigta: 'taip', kelias: 'bendras' });
+  it('1. trūkumai be kainos nenutylimi', () => { const x = t(viskas(bt, { ...L, siules: {}, kampai: {}, trauka: {} })); expect(x).toMatch(/negaliu pasakyti.*kainos nežinome/); expect(x).not.toMatch(/drąsiai/); });
+  it('2. per brangiam būstui nesiūlo mokėti prašomos kainos', () => { const v = N(viskas({ ...bt, kaina: 200000, panasus: [1800, 1810, 1790] }, L), { ...FF, suPaskola: false, turiu: 400000 }); expect(v.tekstas).toMatch(/per brangu: siūlykite ne daugiau kaip 8\d\s\d00/); });
+  it('3. pavojingas radinys su sąmata vis tiek stabdo, o milžiniška sąmata klausia', () => { expect(N(viskas(bt, { balkonas: { samata: 1 } }), FF).tipas).toBe('stop'); expect(t(viskas(bt, { langai: { samata: 60000 } }))).toMatch(/nulio per daug/); });
+  it('4. reikalingas remontas pasakomas', () => { const x = t(viskas({ ...bt, bukle: 'kapitalinis', panasus: [1800, 1800, 1800] })); expect(x).toMatch(/dar reikia remonto/); expect(x).not.toMatch(/nematau/); });
+  it('5. nematytos pavojingos vietos neleidžia siūlyti', () => { const b = viskas(nm, L); for (const i of ['ribos', 'pamatas']) b.apziura[i] = { atsakymas: 'nematau' }; expect(t(b)).toMatch(/per anksti siūlyti/); });
+  it('6. dalis ir kelias be servituto stabdo', () => { expect(t(viskas({ ...nm, dalis: '1/2' }, L))).toMatch(/Kainos dar nesiūlykite.*dalį/); expect(t(viskas({ ...nm, kelias: 'privatus' }, L))).toMatch(/servituto/); });
+  it('8. nuoroda šeimai nuosprendžio neapverčia', () => { const b = viskas({ ...bt, skelbimas: 'Butas areštuotas antstolio.' }, L), g = skaitytiKoda(sukurtiKoda(b, FF, false))!; expect(N(b, FF).tipas).toBe('stop'); expect(N(g.b, g.f).tipas).toBe('stop'); expect(t(viskas(bt, L), { ...F, turiu: null })).toMatch(/pinigų, dar nepatikrinote/); });
+  it('visi siunčiami ženklai iš savo sakinio vėl atpažįstami', () => { for (const z of ZENKLU_VARDAI) { const b = { ...bt, skelbimas: '' }, k = JSON.parse(atob(sukurtiKoda(b, F, false).replace(/-/g, '+').replace(/_/g, '/'))); k.b.zenklai = z; const g = skaitytiKoda(btoa(JSON.stringify(k)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''))!; expect(isnarstyti(g.b.skelbimas).signalai.map((x) => x.id), z).toContain(z); } });
+  it('9. mažesnis banko vertinimas riboja sumą', () => expect(t(viskas({ ...bt, vertinimas: 70000 }, L))).toMatch(/ne daugiau kaip 6\d\s\d00.*Bankas būstą įvertino 70\s000/));
+  it('10. bankrotas, uzufruktas stabdo, nuomininkai paminimi', () => { for (const x of ['Parduoda bankrutuojanti įmonė.', 'Uzufruktas močiutei.']) expect(N(viskas({ ...bt, skelbimas: x }, L), FF).tipas).toBe('stop'); expect(t(viskas({ ...bt, skelbimas: 'Bute gyvena nuomininkai.' }, L))).toMatch(/nuomininkai/); });
+  it('11. skola ir renovacijos įmokos paminėtos', () => expect(t(viskas({ ...bt, bendrijosSkola: 6000, renovuotas: 'taip', renovImoka: 90, renovMetai: 15 }, L))).toMatch(/6\s000.*skolą.*16\s\d00/));
+  it('12. nepanašūs skelbimai ir įtartinai pigu', () => { expect(t(viskas({ ...bt, panasus: [600, 1800, 4000] }))).toMatch(/per skirtingi/); expect(t(viskas({ ...bt, kaina: 30000, panasus: [1800, 1800, 1800] }, L), { ...FF, pradinis: 10000 })).toMatch(/Įtartinai pigu/); });
+  it('„drąsiai“ lieka tik tada, kai viskas patikrinta', () => expect(t(viskas({ ...bt, elementai: { elektra: 'pakeista', vamzdynai: 'pakeista', vonia: 'pakeista' }, bukle: 'naujas', panasus: [1800, 1800, 1800] }, L))).toMatch(/^Galite drąsiai siūlyti 8\d/));
+  it('naujo buto defektus taiso statytojas: jokių išlaidų, tik aktas', () => {
+    const nb = naujasBustas({ kaina: 145000, plotas: 48, metai: 2026, bukle: 'daline', vieta: 'Vilnius', sildymas: 'centrinis' }), a = viskas(nb), c = viskas(nb, { langai: {}, skydelis: {} });
+    expect(suvestine(c, FF, ik).tk.remontas).toMatchObject({ iki: suvestine(a, FF, ik).tk.remontas.iki }); expect(t(c)).toMatch(/akto dar nepasirašykite.*statytojas/); expect(defektuAktas(c)).toMatch(/1\. .*\n.*ištaisys iki/); expect(klausimai(nb).map((x) => x.id)).not.toContain('gyventojai');
+  });
 });
 
 describe('penki klaidingo saugumo atvejai matomi prieš siūlant', () => {
@@ -72,5 +98,9 @@ describe('naujos statybos butas', () => {
     const u = poPlanas(n, F, ik, '2027-01-10').etapai.flatMap((e) => e.uzduotys); expect(u.find((x) => x.id === 'garantija')!.kaip).toMatch(/5 metus.*10.*20.*perdavė statytojui/); expect(u.some((x) => x.id === 'defektai')).toBe(true);
     expect(poPlanas(blokinis, F, ik, '2027-01-10').etapai.flatMap((e) => e.uzduotys).some((x) => x.id === 'garantija')).toBe(false);
   });
+});
+it('„ar jau keista“ klausia tik apie tai, kam atėjo laikas', () => {
+  expect(klausiaSavininko({ ...blokinis, metai: 2026 }, 2026)).toEqual([]); expect(klausiaSavininko({ ...blokinis, metai: 1975 }, 2026)).toEqual(['langai', 'elektra', 'vamzdynai', 'vonia']);
+  const v = klausiaSavininko({ ...blokinis, metai: 2000 }, 2026); expect(v).toContain('vonia'); expect(v).not.toContain('vamzdynai'); expect(klausiaSavininko({ ...blokinis, metai: null }, 2026)).toHaveLength(4);
 });
 it('šaltinių eilutė suskaičiuoja visus panaudotus įkainius', () => { const x = saltiniuSakinys(naudotiIkainiai(suvestine(blokinis, F, ik)), ik), sk = x.tekstas.match(/\d+/g)!.map(Number); expect(sk.slice(1).reduce((a, c) => a + c, 0)).toBe(sk[0]); expect(x.data).toMatch(/^2026-/); });

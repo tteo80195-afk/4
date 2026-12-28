@@ -1,7 +1,7 @@
 import type { Apimtis, Bustas, Eilute, ElementoBusena, Elementas, Ikainiai } from '../tipai';
 import { APIMA, elementaiPagalTipa } from '../skaiciai/kaina';
 import { daiktas } from './vardai';
-import { dokumentinis, neDarbas, punktaiBustui, type Punktas } from './punktai';
+import { dokumentinis, neDarbas, punktaiBustui, visiPunktai, type Punktas } from './punktai';
 
 /** Darbo apimtis svarbi tik ten, kur turime viso elemento kainą. */
 export const apimtis = (b: Bustas, p: Punktas): Apimtis => b.apziura[p.id]?.apimtis ?? 'nezinau';
@@ -30,9 +30,12 @@ function koNezinome(b: Bustas): string {
 /** „Apžiūra dar nebaigta: būtiniausių vietų pamatėte 1 iš 11.“ */
 export const nebaigta = (r: Rizika) => `Apžiūra dar nebaigta: būtiniausių vietų pamatėte ${r.butinuPatikrinta} iš ${r.butinu}.`;
 
+/** Kiek būtiniausių vietų reikia pamatyti išvadai. Bent trijų: iš pažymėtų „Čia to nėra“ išvados nedarome. */
+const reikia = (butinu: number) => Math.max(3, Math.ceil(butinu * 0.7));
+
 export function rizika(b: Bustas): Rizika {
   const r = vertinti(b);
-  return { ...r, uztenka: r.butinuPatikrinta >= r.butinu * 0.7, spalva: r.lygis === 'didele' ? 'blogai' : r.lygis === 'maza' && r.butinuPatikrinta === r.butinu ? 'gerai' : '' };
+  return { ...r, uztenka: r.butinuPatikrinta >= reikia(r.butinu), spalva: r.lygis === 'didele' ? 'blogai' : r.lygis === 'maza' && r.butinuPatikrinta === r.butinu ? 'gerai' : '' };
 }
 function vertinti(b: Bustas): Omit<Rizika, 'uztenka' | 'spalva'> {
   const p = punktaiBustui(b), at = (x: Punktas) => b.apziura[x.id]?.atsakymas;
@@ -50,7 +53,7 @@ function vertinti(b: Bustas): Omit<Rizika, 'uztenka' | 'spalva'> {
   if (rimti.length && rimti.every(dokumentinis)) return { ...r, lygis: 'didele', pav: 'Sustokite: pirma dokumentai', kodel: `${rimti[0].radinys}. Avanso nemokėkite, kol tai nesutvarkyta.` };
   if (rimti.length) return { ...r, lygis: 'didele', pav: 'Sustokite: reikia specialisto', kodel: `${rimti[0].radinys}. Avanso nemokėkite, kol specialistas neįvertino.` };
   if (taskai >= 10) return { ...r, lygis: 'didele', pav: 'Didelė rizika', kodel: 'Rimtų požymių nėra, bet trūkumų daug, kartu jie kainuos brangiai.' };
-  if (r.butinuPatikrinta < r.butinu * 0.7) return { ...r, lygis: 'neaisku', pav: 'Dar per anksti spręsti', kodel: `Būtiniausių vietų pamatėte ${r.butinuPatikrinta} iš ${r.butinu}. Išvadai reikia bent ${Math.ceil(r.butinu * 0.7)}.` };
+  if (r.butinuPatikrinta < reikia(r.butinu)) return { ...r, lygis: 'neaisku', pav: 'Dar per anksti spręsti', kodel: `Būtiniausių vietų pamatėte ${r.butinuPatikrinta} iš ${r.butinu}. Išvadai reikia bent ${reikia(r.butinu)}.` };
   if (taskai >= 3) return { ...r, lygis: 'vidutine', pav: 'Vidutinė rizika', kodel: 'Yra ką taisyti. Tai argumentai derybose.' };
   const liko = but.filter((x) => !matyta(x)).map((x) => maz(daiktas(x, b.tipas === 'namas').split(':')[0]));
   return { ...r, lygis: 'maza', pav: 'Rimtų trūkumų nematėte', kodel: `${liko.length ? `Dar nematėte: ${liko.slice(0, 3).join(', ')}${liko.length > 3 ? ` ir dar ${liko.length - 3}` : ''}.` : 'Pamatėte visas būtiniausias vietas, bet paslėptų dalykų apžiūra neparodo.'}${koNezinome(b)}` };
@@ -81,7 +84,8 @@ export function apziurosPoveikis(b: Bustas, ik: Ikainiai): { elementai: Partial<
   for (const el of sum) elementai[el] = 'pakeista';
   // Patys pamatėte, kad tvarkinga: keisti dabar nereikia. Žmogaus įrašas duomenyse svarbiau.
   for (const el of gali) {
-    const p = punktaiBustui(b).filter((x) => x.elementas === el && x.irodo);
+    // Visas sąrašas: be palėpės stogo iš vidaus nematėte, todėl vien „Čia to nėra“ jo tvarkingu nepadaro.
+    const p = visiPunktai(b).filter((x) => x.elementas === el && x.irodo);
     if (p.length && !elementai[el] && (b.elementai[el] ?? 'nezinoma') === 'nezinoma' && p.every((x) => { const r = b.apziura[x.id]; return r?.atsakymas === 'gerai' || (r?.atsakymas === 'blogai' && r.apimtis === 'smulku'); })) elementai[el] = 'tvarkinga';
   }
   return { elementai, papildomi, beKainos };

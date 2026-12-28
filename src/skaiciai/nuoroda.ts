@@ -1,3 +1,4 @@
+import { isnarstyti } from './skelbimas';
 import type { Bustas, Finansai, Radinys } from '../tipai';
 import { PUNKTAI } from '../apziura/punktai';
 import { perskaityti, PROGRAMA, VERSIJA } from '../duomenys/kopija';
@@ -48,7 +49,7 @@ export function tikMiestas(vieta: string): string {
 const iKoda = (t: string) => { let s = ''; for (const x of new TextEncoder().encode(t)) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const isKodo = (k: string) => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), (x) => x.charCodeAt(0)));
 
-const TRUMPAI = { gerai: 'g', blogai: 'b', nematau: 'n' } as const;
+const TRUMPAI = { gerai: 'g', blogai: 'b', nematau: 'n', nera: 'x' } as const;
 /** Atsakymai sąrašais („g: langai stovai“): pilna apžiūra telpa į žinutę. Pastabų ir nuotraukų čia nėra. */
 function apziuraTrumpai(a: Bustas['apziura']): Obj {
   const r: Record<string, string> = {}, d: Obj = {};
@@ -69,6 +70,13 @@ function apziuraPilnai(y: unknown): Obj {
 }
 
 /** Būstas ir paskolos sąlygos viename žodyje. Be adreso lieka tik miestas, nes nuo jo priklauso šilumos kaina. */
+/** Skelbimo teksto nesiunčiame, bet pavojų nutylėti negalima: keliauja tik ženklo vardas, o gavėjas mato mūsų sakinį. */
+const ZENKLAI: Record<string, string> = {
+  dalis: 'Parduodama 1/2 dalis.', arestas: 'Turtas areštuotas arba įkeistas.', neiregistruota: 'Pastatas neįregistruotas.', neuzbaigta: 'Butas, baigtumas 90 %.', bankrotas: 'Bankrotas.', uzufruktas: 'Uzufruktas.', aukcionas: 'Aukcionas.', patalpos: 'Negyvenamosios patalpos.', tik_grynais: 'Tik grynais.', nuomininkai: 'Gyvena nuomininkai.', sodai: 'Sodo namas.', pelesis: 'Pelėsis.', servitutas: 'Servitutas.',
+};
+export const ZENKLU_VARDAI = Object.keys(ZENKLAI);
+const zenkluTekstas = (y: unknown) => (typeof y === 'string' ? y.split(' ').slice(0, 13).filter((k) => Object.hasOwn(ZENKLAI, k)).map((k) => `Siuntėjo skelbime: ${ZENKLAI[k]}`).join('\n') : '');
+
 export function sukurtiKoda(b: Bustas, f: Finansai, suAdresu: boolean): string {
   const x = pakeisti(b, naujasBustas(), BUSTO), vieta = suAdresu ? b.vieta : tikMiestas(b.vieta), a = apziuraTrumpai(b.apziura);
   if (Array.isArray(x.panasus)) x.panasus = x.panasus.slice(0, 20);
@@ -77,6 +85,8 @@ export function sukurtiKoda(b: Bustas, f: Finansai, suAdresu: boolean): string {
   // Laisvas tekstas: be adreso paliekame tik pačią dalį („1/2“).
   if (b.dalis) x.dalis = suAdresu ? b.dalis : /\d+\s*\/\s*\d+/.exec(b.dalis)?.[0] ?? 'dalis';
   if (Object.keys(a).length) x.apziura = a;
+  const zen = b.skelbimas ? isnarstyti(b.skelbimas).signalai.map((q) => q.id).filter((q) => Object.hasOwn(ZENKLAI, q)) : [];
+  if (zen.length) x.zenklai = zen.join(' ');
   return iKoda(JSON.stringify({ v: NUORODOS_VERSIJA, b: x, f: pakeisti(f, TUSCI_FINANSAI, FINANSU) }));
 }
 
@@ -94,6 +104,7 @@ export function skaitytiKoda(kodas: string): { b: Bustas; f: Finansai } | null {
       bustai: [{ ...tik(y, BUSTO), pavadinimas: y.pavadinimas, vieta: y.vieta, dalis: y.dalis, apziura: apziuraPilnai(y.apziura), id: 'gauta', sukurta: Date.now(), pakeista: Date.now() }],
     }));
     const b = k.bustai[0], f = k.finansai;
+    if (b) b.skelbimas = zenkluTekstas(y.zenklai);
     if (!b || !f || truksta(b).length || !tarp(b.kaina, 1, 99999999) || !tarp(b.plotas, 1, 100000) || !tarp(b.metai, 1000, 2100)) return null;
     return { b, f };
   } catch { return null; }

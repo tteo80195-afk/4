@@ -75,7 +75,7 @@ describe('PDF', () => {
   };
   it('šeimai: lietuviškas tekstas, ekrano skaičiai, atsakomybė ir šaltiniai kiekviename lape', async () => {
     const { s, psl, bin } = await daryti('seimai'), t = psl.join('\n');
-    for (const p of psl) expect(p).toContain('Tai ne turto vertinimas ir ne finansinė konsultacija.');
+    for (const p of psl) expect(p).toContain('Tai ne statinio ekspertizė, ne turto vertinimas ir ne finansinė konsultacija.');
     const lyg = (x: string) => x.replace(/\u00a0/g, ' ');
     for (const x of ['Ąžuolų šėlsmas', 'Pučia, žiūrėti šiaurinį', lyg(intervalas(s.tk.isKarto)), lyg(intervalas(s.siulyti.pasiulymas!)), 'https://', 'tikrinta 20']) expect(t).toContain(x);
     expect(t).not.toContain('2 345'); expect(t).not.toMatch(/undefined|NaN|null/); expect(bin.length).toBeLessThan(5e6);

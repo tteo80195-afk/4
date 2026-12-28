@@ -130,7 +130,7 @@ const SCENOS: Record<Piesinys, { vaizdas: ComponentChildren; vietos: Record<stri
     vietos: { ivaziavimas: [224, 128, 30], linija: [262, 20, 20] },
   },
   registras: {
-    vaizdas: <><path d="M0 0H360V200H0z" fill="#e8ebe9" stroke="none" />{r(22, 10, 176, 180, '#fff')}<g font-size="14" stroke="none" fill={L}><text x="34" y="34" font-weight="700">Registro išrašas</text><text x="34" y="66">Paskirtis: gyvenamoji</text><text x="34" y="96">Baigtumas: 82 %</text><text x="34" y="126">Sienos: plytos</text></g>{l('M34 42h152M34 74h152M34 104h152M34 134h152', { 'stroke-width': 1, stroke: '#aab4b0' })}{l('M34 152h120M34 166h96', { 'stroke-width': 1, stroke: '#aab4b0' })}
+    vaizdas: <><path d="M0 0H360V200H0z" fill="#e8ebe9" stroke="none" />{r(22, 10, 176, 180, '#fff')}<g font-size="14" stroke="none" fill={L}><text x="34" y="34" font-weight="700">Registro išrašas</text><text x="34" y="66">Paskirtis: gyvenamoji</text><text x="34" y="96">Baigtumas: 82 %</text></g>{l('M34 42h152M34 74h152M34 104h152M34 128h120', { 'stroke-width': 1, stroke: '#aab4b0' })}{r(34, 146, 152, 32, L, { rx: 4 })}<text x="110" y="169" text-anchor="middle" font-size="20" font-weight="700" stroke="none" fill="#fff">PAVYZDYS</text>
       {r(222, 40, 118, 120, '#fff')}<path d="M238 78h58v64h-58z" fill="#e6b9a6" /><path d="M296 100h32v42h-32z" fill="none" stroke="#b02a1c" stroke-width="3" stroke-dasharray="6 5" />{l('M267 78v64M238 110h58', plona)}<g font-size="14" stroke="none" fill={L}><text x="232" y="60">Planas</text></g></>,
     vietos: { baigtumas: [122, 92, 24], priestatas: [312, 121, 26] },
   },
@@ -144,7 +144,7 @@ const SCENOS: Record<Piesinys, { vaizdas: ComponentChildren; vietos: Record<stri
 export function Piesinelis({ v, zyma, apie }: { v: Piesinys; zyma: string; apie: string }) {
   const s = SCENOS[v], [x, y, sp] = s.vietos[zyma];
   return (
-    <svg viewBox="0 0 360 200" role="img" aria-label={`Piešinys: ${apie}`} stroke={L} stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <svg viewBox="0 0 360 200" role="img" aria-label={`${v === 'registras' ? 'Pavyzdys, ne šio būsto dokumentas' : 'Piešinys'}: ${apie}`} stroke={L} stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
       {s.vaizdas}
       <circle cx={x} cy={y} r={sp} fill="#ffc627" fill-opacity=".28" stroke={L} stroke-width="7" />
       <circle cx={x} cy={y} r={sp} fill="none" stroke="#ffc627" stroke-width="4" />

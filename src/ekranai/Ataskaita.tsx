@@ -23,7 +23,7 @@ function B({ b }: { b: Blokas }) {
     case 'sarasas': return <ul class={b.langeliai ? 'langeliai' : 'taskai'}>{b.is.map((x) => <li>{x}</li>)}</ul>;
     case 'poros': return <dl class="poros">{b.is.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
     case 'lentele': return <table class="saskaita"><thead><tr>{b.antraste.map((x, i) => (x ? <th class={i ? 'r' : ''}>{x}</th> : <td />))}</tr></thead><tbody>{b.eil.map((e) => <tr>{e.map((x, i) => <td class={i ? 'r sk' : ''}>{x || '\u00a0'}</td>)}</tr>)}{b.suma && <tr class="suma">{b.suma.map((x, i) => <td class={i ? 'r sk' : ''}>{x}</td>)}</tr>}</tbody></table>;
-    case 'radinys': return <div class="radinys"><div class="eile" style="justify-content:space-between;flex-wrap:nowrap"><h3>{b.pav}</h3><span class="maza pilka">{b.zyma}</span></div>{b.tekstas && <p style="white-space:pre-line">{b.tekstas}</p>}{b.samata && <p><b>Sąmata: {b.samata}</b></p>}{b.nuotraukos.length > 0 && <div class="nuotraukos" style="margin-top:8px">{b.nuotraukos.map((n) => <Foto key={n} id={n} />)}</div>}</div>;
+    case 'radinys': return <div class="radinys"><div class="eile" style="justify-content:space-between;flex-wrap:nowrap"><h3>{b.pav}</h3><span class={b.rimta ? 'zyma blogai' : 'maza pilka'}>{b.zyma}</span></div>{b.tekstas && <p style="white-space:pre-line">{b.tekstas}</p>}{b.samata && <p><b>Sąmata: {b.samata}</b></p>}{b.nuotraukos.length > 0 && <div class="nuotraukos" style="margin-top:8px">{b.nuotraukos.map((n) => <Foto key={n} id={n} />)}</div>}</div>;
     case 'saltinis': return <p class="maza"><b>{b.pav}</b><br /><span class="pilka">{b.tekstas}</span>{b.nuorodos.map((u) => <><br /><a href={u} target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">{u}</a></>)}</p>;
   }
 }

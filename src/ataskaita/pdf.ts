@@ -2,7 +2,7 @@ import type { jsPDF } from 'jspdf';
 import type { Nuotrauka } from '../duomenys/db';
 import type { Blokas, Ataskaita } from './modelis';
 
-const ATS = 'Tai ne turto vertinimas ir ne finansinė konsultacija.';
+const ATS = 'Tai ne statinio ekspertizė, ne turto vertinimas ir ne finansinė konsultacija.';
 export interface Priemones { sriftai: [string, string]; nuotrauka: (id: string) => Promise<Nuotrauka | undefined> }
 const b64 = (d: ArrayBuffer) => { const u = new Uint8Array(d); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
 export const iBase64 = b64;
@@ -74,7 +74,9 @@ export async function pdf(a: Ataskaita, p: Priemones): Promise<jsPDF> {
     } else if (b.t === 'radinys') {
       const foto = (await Promise.all(b.nuotraukos.map(p.nuotrauka))).filter((x): x is Nuotrauka => !!x);
       vieta(foto.length ? 66 : 16); linija(y); y += 2;
-      sr(9, 'normal', PILKA); const zw = d.getTextWidth(svarus(b.zyma)); d.text(svarus(b.zyma), K + W, y + 3.8, { align: 'right' });
+      const zs = svarus(b.zyma); sr(9, b.rimta ? 'bold' : 'normal', b.rimta ? '#ffffff' : PILKA); const zw = d.getTextWidth(zs) + (b.rimta ? 5 : 0);
+      if (b.rimta) { d.setFillColor('#b02a1c'); d.roundedRect(K + W - zw, y - 0.2, zw, 5.8, 1, 1, 'F'); }
+      d.text(zs, K + W - (b.rimta ? 2.5 : 0), y + 3.8, { align: 'right' });
       tekstas(b.pav, 11.5, 'bold', R, K, W - zw - 4); y += 0.6; if (b.tekstas) tekstas(b.tekstas, 10.5); if (b.samata) tekstas(`Sąmata: ${b.samata}`, 10.5, 'bold');
       y += 1.5; let x = K, eilH = 0;
       for (const f of foto) {

@@ -8,7 +8,7 @@ export const Nuosprendis = ({ v, atsakyti }: { v: N; atsakyti?: (id: string) => 
     {v.suzinoti.length > 0 && <ol>{v.suzinoti.map((x) => <li key={x.tekstas}>{x.id.startsWith('n_') && atsakyti ? <button class="nuoroda" onClick={() => atsakyti(x.id)}>{x.tekstas}</button> : <a href={x.nuoroda}>{x.tekstas}</a>}</li>)}</ol>}</div>);
 
 /** Klaidingo saugumo stabdis: kada mažesnė suma teisinga. */
-export function TiesaTikJei({ b, s, ik, pav = 'Mažesnė suma teisinga tik jei' }: { b: Bustas; s: Suvestine; ik: Ikainiai; pav?: string }) {
+export function TiesaTikJei({ b, s, ik, pav = 'Mažesnė suma teisinga tik jei:' }: { b: Bustas; s: Suvestine; ik: Ikainiai; pav?: string }) {
   const x = tiesaTikJei(b, s, ik); if (!x.length) return null;
   return <section class="blokas"><h2>{pav}</h2><ul class="salygos">{x.map((q) => <li key={q.id}><span>{q.tekstas}</span><b>Jei ne: {q.kiek}</b></li>)}</ul></section>;
 }

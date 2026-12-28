@@ -1,4 +1,5 @@
 import type { Bustas, Elementas, ElementoBusena, Ikainiai, SavininkoZodis } from '../tipai';
+import { NUMATYTIEJI } from './ikainiai';
 import { elementaiPagalTipa } from './kaina';
 
 /** Ko verta paklausti savininko vietoje: ar jau keista ir kada. */
@@ -10,7 +11,9 @@ export const KEISTA: Partial<Record<Elementas, { klausimas: string; trumpai: str
   stogas: { klausimas: 'Ar stogo danga jau keista?', trumpai: 'stogo danga', darbu: 'stogo' },
   katilas: { klausimas: 'Ar šildymo įrenginys jau keistas?', trumpai: 'šildymo įrenginys', darbu: 'šildymo įrenginio keitimo' },
 };
-export const klausiaSavininko = (b: Bustas): Elementas[] => elementaiPagalTipa(b.tipas).filter((e) => KEISTA[e] && !(e === 'katilas' && b.sildymas === 'centrinis'));
+/** Naujame name „ar jau keista“ neklausiame: klausimas prasmingas tik pasiekus trumpiausią to daikto tarnavimo laiką. Jau įrašytas atsakymas lieka. */
+export const klausiaSavininko = (b: Bustas, siemet = new Date().getFullYear()): Elementas[] => elementaiPagalTipa(b.tipas).filter((e) => KEISTA[e] && !(e === 'katilas' && b.sildymas === 'centrinis')
+  && (!b.metai || siemet - b.metai >= NUMATYTIEJI[`trukme_${e}`].nuo || !!b.savininkas?.[e]));
 
 const tinka = (m: number | null | undefined, siemet: number): m is number => !!m && m >= 1900 && m <= siemet;
 /** Savininko žodis pagal amžių virsta būsena. Be metų nežinome, ar pakeista vakar, ar prieš 40 metų, todėl nieko nekeičiame. */

@@ -1,5 +1,6 @@
 import type { Bustas, Eilute, Finansai, Ikainiai, Intervalas } from '../tipai';
-import { PUNKTAI } from '../apziura/punktai';
+import { neDarbas, PUNKTAI } from '../apziura/punktai';
+import { rizika } from '../apziura/rizika';
 import { intervalas } from './formatas';
 import { naujasButas } from './kaina';
 import type { Suvestine } from './viskas';
@@ -24,8 +25,13 @@ export const plius = (s: string, n: number) => { const d = D(s); d.setUTCDate(d.
 export const dienuTarp = (nuo: string, iki: string) => Math.round((D(iki).getTime() - D(nuo).getTime()) / 864e5);
 /** Ta pati kito mėnesio diena; jei jos nėra (sausio 31 d.), paskutinė mėnesio diena. */
 export function pliusMenuo(s: string) { const [y, m, d] = s.split('-').map(Number), pask = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return S(new Date(Date.UTC(y, m, Math.min(d, pask)))); }
-/** Darbo dienos be savaitgalių. Švenčių neskaičiuojame, todėl per šventes gali užtrukti ilgiau. */
-export function pliusDarbo(s: string, n: number) { let x = s; while (n > 0) { x = plius(x, 1); const w = D(x).getUTCDay(); if (w && w < 6) n--; } return x; }
+/** Velykų sekmadienis pagal Grigaliaus kalendorių. */
+function velykos(y: number) { const a = y % 19, c = Math.floor(y / 100), h = (19 * a + c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 15) % 30, i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - a) / 11)), l = i - (y + Math.floor(y / 4) + i + 2 - c + Math.floor(c / 4)) % 7, m = 3 + Math.floor((l + 40) / 44); return S(new Date(Date.UTC(y, m - 1, l + 28 - 31 * Math.floor(m / 4)))); }
+const SVENTES = ['01-01', '02-16', '03-11', '05-01', '06-24', '07-06', '08-15', '11-01', '11-02', '12-24', '12-25', '12-26'];
+/** Valstybinė šventė pagal Darbo kodekso 123 straipsnį. */
+export const svente = (s: string) => { const v = velykos(+s.slice(0, 4)); return SVENTES.includes(s.slice(5)) || s === v || s === plius(v, 1); };
+/** Darbo dienos be savaitgalių ir valstybinių švenčių. */
+export function pliusDarbo(s: string, n: number) { let x = s; while (n > 0) { x = plius(x, 1); const w = D(x).getUTCDay(); if (w && w < 6 && !svente(x)) n--; } return x; }
 /** Artimiausia tokia metų diena po datos, jei turtas jau buvo nupirktas prieš tai. */
 
 export function poPlanas(b: Bustas, f: Finansai, ik: Ikainiai, sandoris: string): PoPlanas {
@@ -69,6 +75,12 @@ export function poPlanas(b: Bustas, f: Finansai, ik: Ikainiai, sandoris: string)
   if (centrinis) sk.push({ id: 'siluma', pav: 'Šiluma, jei yra skaitiklis', vnt: 'kWh' });
   const E: [string, string, number, number][] = [['diena', 'Perdavimo diena', 0, 0], ['savaite', 'Pirma savaitė', 1, 9], ['menuo', 'Pirmas mėnuo', 10, 31], ['devyniasdesimt', 'Iki 90 dienų', 32, 90], ['veliau', 'Vėliau, bet nepamirškite', 91, 9e9]];
   return { sandoris, skaitikliai: sk, etapai: E.map(([id, pav, nuo, iki]) => ({ id, pav, uzduotys: u.filter((x) => x.diena >= nuo && x.diena <= iki) })).filter((x) => x.uzduotys.length) };
+}
+
+/** Rasti defektai aktui: vieta, kas negerai, pastaba ir tuščia data statytojui. */
+export function defektuAktas(b: Bustas): string {
+  const x = rizika(b).blogi.filter((p) => !neDarbas(p));
+  return ['Defektų sąrašas prie perdavimo–priėmimo akto', ...(b.vieta ? [`Butas: ${b.vieta}`] : []), '', ...(x.length ? x : [null, null, null]).flatMap((p, i) => [`${i + 1}. ${p ? `${p.radinys}${b.apziura[p.id]?.pastaba ? `: ${b.apziura[p.id].pastaba}` : ''}` : '________________'}`, '   Statytojas ištaisys iki: ____________']), '', 'Statytojas: ____________', 'Pirkėjas: ____________'].join('\n');
 }
 
 // ---------- Remonto eiliškumas ----------

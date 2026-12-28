@@ -2,6 +2,7 @@ import { nuosprendis } from '../skaiciai/nuosprendis';
 import type { Bustas, Eilute, Finansai, Grupe, Ikainiai, Ikainis } from '../tipai';
 import { dokumentai, klausimai } from '../apziura/klausimai';
 import { dokumentinis, numatytasTipas, punktaiBustui, TIPAI, VIETOS } from '../apziura/punktai';
+import { gresia } from '../apziura/vardai';
 import { teiginioSaltinis } from '../apziura/saltiniai';
 import { nebaigta } from '../apziura/rizika';
 import { beSumos } from '../skaiciai/derybos';
@@ -26,7 +27,7 @@ export type Blokas =
   | { t: 'sarasas'; is: string[]; langeliai?: boolean }
   | { t: 'poros'; is: [string, string][] }
   | { t: 'lentele'; antraste: string[]; eil: string[][]; suma?: string[] }
-  | { t: 'radinys'; pav: string; zyma: string; tekstas: string; nuotraukos: string[]; samata?: string }
+  | { t: 'radinys'; pav: string; zyma: string; /** Žyma raudona: rimto trūkumo negalima praleisti */ rimta?: boolean; tekstas: string; nuotraukos: string[]; samata?: string }
   | { t: 'saltinis'; pav: string; tekstas: string; nuorodos: string[] };
 export interface Ataskaita { antraste: string; po: string; data: string; blokai: Blokas[]; /** Kas parengė: rašoma kiekvieno lapo apačioje */ parenge?: string }
 
@@ -42,8 +43,8 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
   const radiniai = () => {
     for (const p of s.riz.blogi) {
       const r = b.apziura[p.id] ?? {}; // servituto nebuvimas žinomas iš duomenų, o ne iš apžiūros
-      a.push({ t: 'radinys', pav: p.radinys, zyma: kam === 'meistrui' ? VIETOS.find((v) => v.id === p.vieta)!.pav : p.svoris === 3 ? (dokumentinis(p) ? 'reikia dokumentų' : 'reikia specialisto') : p.svoris === 2 ? 'kainuos' : 'žinoti',
-        tekstas: [r.apimtis === 'smulku' ? 'Darbo apimtis: smulku.' : r.apimtis === 'viskas' ? 'Darbo apimtis: keisti viską.' : '', r.pastaba ? `Pastaba: ${r.pastaba}` : '', kam === 'seimai' ? p.blogai : ''].filter(Boolean).join('\n'), nuotraukos: r.nuotraukos ?? [], samata: r.samata && kam === 'seimai' ? euraiTiksliai(r.samata) : undefined });
+      a.push({ t: 'radinys', pav: p.radinys, zyma: kam === 'meistrui' ? VIETOS.find((v) => v.id === p.vieta)!.pav : p.svoris === 3 ? (dokumentinis(p) ? 'reikia dokumentų' : 'reikia specialisto') : p.svoris === 2 ? 'gali kainuoti' : 'žinoti', rimta: kam === 'seimai' && p.svoris === 3,
+        tekstas: [r.apimtis === 'smulku' ? 'Darbo apimtis: smulku.' : r.apimtis === 'viskas' ? 'Darbo apimtis: keisti viską.' : '', r.pastaba ? `Pastaba: ${r.pastaba}` : '', kam === 'seimai' ? gresia(p) : ''].filter(Boolean).join('\n'), nuotraukos: r.nuotraukos ?? [], samata: r.samata && kam === 'seimai' ? euraiTiksliai(r.samata) : undefined });
     }
   };
   const bendra: [string, string][] = [

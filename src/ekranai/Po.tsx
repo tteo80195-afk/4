@@ -3,7 +3,7 @@ import type { Bustas, Finansai, Ikainiai } from '../tipai';
 import { keistiBusta } from '../duomenys/saugykla';
 import { siandienosData } from '../skaiciai/ikainiai';
 import { ikiArba } from '../skaiciai/formatas';
-import { dienuTarp, eiliskumas, kalendorius, NUORODOS, poPlanas, type Uzduotis } from '../skaiciai/po';
+import { defektuAktas, dienuTarp, eiliskumas, kalendorius, NUORODOS, poPlanas, type Uzduotis } from '../skaiciai/po';
 import type { Suvestine } from '../skaiciai/viskas';
 import { atsisiusti, Atsakomybe, grupesEilute, kopijuoti, pranesti, Skaicius, TekstoLaukas } from '../ui/komponentai';
 import { vardas } from '../ui/zodynas';
@@ -33,6 +33,7 @@ export function Po({ b, f, ik, s }: { b: Bustas; f: Finansai; ik: Ikainiai; s: S
               <li key={u.id} class={po.atlikta[u.id] ? 'padaryta' : ''}>
                 <label class="varnele"><input type="checkbox" checked={!!po.atlikta[u.id]} onChange={(x) => zymeti(u.id, x.currentTarget.checked)} /><span><b>{u.pav}</b></span></label>
                 <div class="apie"><p class={`maza ${kada(u) === 'Vėluoja' ? 'veluoja' : 'pilka'}`}>{kada(u)}</p><p>{u.kaip}</p>
+                  {u.id === 'defektai' && <button class="nuoroda" onClick={() => kopijuoti(defektuAktas(b))}>Kopijuoti defektų sąrašą aktui</button>}
                   {u.id === 'rodmenys' && !po.atlikta.rodmenys && <button class="nuoroda" onClick={() => { const e = document.getElementById('rodmenys')!; e.scrollIntoView({ behavior: 'smooth' }); e.querySelector('input')?.focus({ preventScroll: true }); }}>Rašyti rodmenis</button>}
                   {(u.eilute || u.saltinis || u.nuoroda) && <p class="maza pilka">{u.eilute && <><Skaicius e={u.eilute} />{u.metams ? ' per metus. ' : '. '}</>}{u.saltinis && <a href={u.saltinis} target="_blank" rel="noopener noreferrer">Šaltinis<span class="tik-skaitytuvui">: {u.pav}</span></a>}{u.nuoroda && <>{u.saltinis && ' · '}<a href={u.nuoroda[1]}>{u.nuoroda[0]}</a></>}</p>}
                 </div>

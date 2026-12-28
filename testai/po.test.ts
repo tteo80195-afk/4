@@ -15,7 +15,7 @@ describe('Datos', () => {
 });
 describe('Pirmos 90 dienų', () => {
   it('terminai pagal šaltinius: elektra 5 dienos, registras 5 darbo dienos, deklaravimas 1 mėnuo, NT mokestis kovo 15 d.', () => {
-    const b = B(); expect(viena(b, 'elektra')!.data).toBe('2027-01-02'); expect(viena(b, 'registras')!.data).toBe('2027-01-04'); expect(viena(b, 'deklaracija')!.data).toBe('2027-01-28'); expect(viena(b, 'nt')!.data).toBe('2027-03-15');
+    const b = B(); expect(viena(b, 'elektra')!.data).toBe('2027-01-02'); expect(viena(b, 'registras')!.data).toBe('2027-01-05'); expect(viena(b, 'deklaracija')!.data).toBe('2027-01-28'); expect(viena(b, 'nt')!.data).toBe('2027-03-15');
   });
   it('kiekviena užduotis yra lygiai viename etape, paaiškinimas ne ilgesnis nei du sakiniai', () => {
     for (const b of [B(), N(), N({ sildymas: 'dujos', vanduo: 'grezinys', nuoteku: 'septikas' }), B({ gyvens: 'ne' })]) for (const d of ['2026-12-28', '2027-03-15', '2027-06-30', '2027-07-01', '2028-02-29']) {

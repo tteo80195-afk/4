@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { Bustas } from '../tipai';
-import { isnarstyti, type Abejone, type Isnarstyta } from '../skaiciai/skelbimas';
+import { isnarstyti, type Abejone, type Isnarstyta, type Radimas } from '../skaiciai/skelbimas';
 import { keistiBusta, naujasBustas, pridetiBusta } from '../duomenys/saugykla';
 
 const PVZ = 'Pvz.: Parduodamas 2 kambarių butas, 51,3 m², 3/5 a., blokinis namas, statyta 1978 m. Šildymas: centrinis. Energinė klasė E. Kaina 89 000 €…';
@@ -10,8 +10,8 @@ function Radiniai({ r, atmesti, perjungti }: { r: Isnarstyta; atmesti: Set<strin
   return (
     <>
       {r.radimai.length > 0 && <div class="blokas"><h2>Radome tekste</h2>
-        {r.radimai.map((x) => (
-          <label class="varnele"><input type="checkbox" checked={!atmesti.has(x.laukas)} onChange={() => perjungti(x.laukas)} />
+        {r.radimai.flatMap((x) => (x.dalys ?? [{ ...x, id: '' }]).map((y) => ({ pav: y.pav, rodyti: y.rodyti, citata: y.citata, k: y.id ? `${x.laukas}.${y.id}` : x.laukas }))).map((x) => (
+          <label class="varnele" key={x.k}><input type="checkbox" checked={!atmesti.has(x.k)} onChange={() => perjungti(x.k)} />
             <span><b>{x.pav}: {x.rodyti}</b><br /><span class="maza pilka">iš teksto: „{x.citata}“</span></span></label>
         ))}
         <p class="maza pilka">Nuimkite varnelę, jei programa suprato neteisingai.</p>
@@ -38,18 +38,30 @@ function Klausimai({ a, v, rinktis }: { a: Abejone[]; v: Record<string, number>;
   );
 }
 
+/** Sudėtinis laukas: lieka tik neatžymėtos dalys. Nelikus nė vienos, lauko nekeičiame. */
+function likeRadimai(r: Isnarstyta, atmesti: Set<string>): Radimas[] {
+  return r.radimai.flatMap((x) => {
+    if (!x.dalys) return atmesti.has(x.laukas) ? [] : [x];
+    const dalys = x.dalys.filter((y) => !atmesti.has(`${x.laukas}.${y.id}`)), v = x.reiksme as unknown as Record<string, unknown>;
+    return dalys.length ? [{ ...x, dalys, reiksme: Object.fromEntries(dalys.map((y) => [y.id, v[y.id]])) as Radimas['reiksme'] }] : [];
+  });
+}
+
 export function Naujas({ id }: { id?: string }) {
   const [t, nust] = useState('');
   const [atmesti, nustA] = useState(new Set<string>());
   const [ats, nustAts] = useState<Record<string, number>>({});
   const r = useMemo(() => isnarstyti(t), [t]);
   const atsakyti = (k: string, i: number) => nustAts((x) => ({ ...x, [k]: i }));
-  const atsakyta = r.abejones.filter((x) => (ats[x.laukas] ?? -1) >= 0 && x.variantai[ats[x.laukas]]), kiek = r.radimai.filter((x) => !atmesti.has(x.laukas)).length + atsakyta.length;
+  const atsakyta = r.abejones.filter((x) => (ats[x.laukas] ?? -1) >= 0 && x.variantai[ats[x.laukas]]), like = likeRadimai(r, atmesti), kiek = like.reduce((n, x) => n + (x.dalys?.length ?? 1), 0) + atsakyta.length;
   const perjungti = (k: string) => nustA((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
   const toliau = () => {
-    const p = Object.fromEntries([...r.radimai.filter((x) => !atmesti.has(x.laukas)).map((x) => [x.laukas, x.reiksme]), ...atsakyta.map((x) => [x.laukas, x.variantai[ats[x.laukas]].reiksme])]) as Partial<Bustas>;
+    const p = Object.fromEntries([...like.map((x) => [x.laukas, x.reiksme]), ...atsakyta.map((x) => [x.laukas, x.variantai[ats[x.laukas]].reiksme])]) as Partial<Bustas>;
     for (const x of atsakyta) Object.assign(p, x.variantai[ats[x.laukas]].dar);
-    if (id) keistiBusta(id, (b) => ({ ...p, ...(p.elementai && { elementai: { ...b.elementai, ...p.elementai } }), skelbimas: t }));
+    // Vieni priedai rasti tekste, dėl kitų atsakė žmogus: sudedame, o ne pakeičiame.
+    const pr = [...like, ...atsakyta.map((x) => ({ laukas: x.laukas, reiksme: x.variantai[ats[x.laukas]].reiksme }))].filter((x) => x.laukas === 'priedai');
+    if (pr.length) p.priedai = Object.assign({}, ...pr.map((x) => x.reiksme));
+    if (id) keistiBusta(id, (b) => ({ ...p, ...(p.elementai && { elementai: { ...b.elementai, ...p.elementai } }), ...(p.priedai && { priedai: { ...b.priedai, ...p.priedai } }), skelbimas: t }));
     location.hash = `#/b/${id ?? pridetiBusta(naujasBustas({ ...p, skelbimas: t }))}/duomenys`;
   };
   return (

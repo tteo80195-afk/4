@@ -16,3 +16,5 @@ const VARDAI: Record<string, string> = {
 /** Namui klausimas kartais kitas, todėl ir vardas kitas. */
 const NAMUI: Record<string, string> = { uzbaigta: 'Įvažiavimas, tvora ir kiemas: ar baigta' };
 export const daiktas = (p: Pick<Punktas, 'id' | 'klausimas'>, namas = false): string => (namas && NAMUI[p.id]) || VARDAI[p.id] || p.klausimas;
+/** Paruoštas sakinys yra galimybė, o ne tai, ką žmogus matė: jo paties pastabą rodome atskirai. */
+export const gresia = (p: Pick<Punktas, 'blogai'>): string => `Kuo gali grėsti: ${p.blogai.charAt(0).toLowerCase()}${p.blogai.slice(1)}`;

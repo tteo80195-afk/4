@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { ApziurosTipas, Bustas, Meistras as M, Uzsakymas } from '../tipai';
 import { numatytasTipas, TIPAI, VIETOS } from '../apziura/punktai';
-import { klientoAtaskaita, kRadiniai, meistroPunktai } from '../ataskaita/klientui';
+import { gresia } from '../apziura/vardai';
+import { klientoAtaskaita, kRadiniai, meistroVisi } from '../ataskaita/klientui';
 import { keistiBusta, keistiMeistra, naujasBustas, naujasId, pridetiBusta, useSaugykla } from '../duomenys/saugykla';
 import { trintiNuotrauka } from '../duomenys/nuotraukos';
 import { linksnis } from '../skaiciai/formatas';
@@ -50,7 +51,7 @@ const Svarba = ({ b, id, v }: { b: Bustas; id: string; v: 1 | 2 | 3 }) => <div><
 
 /** Visas sąrašas viename puslapyje: meistrui klausimų po vieną nereikia. */
 export function MeistroApziura({ b }: { b: Bustas }) {
-  const p = meistroPunktai(b), u = b.uzsakymas!, n = kRadiniai(b).length;
+  const p = meistroVisi(b), u = b.uzsakymas!, n = kRadiniai(b).length;
   const [atv, nA] = useState(() => VIETOS.find((v) => p.some((x) => x.vieta === v.id && !b.apziura[x.id]?.atsakymas))?.id ?? null);
   const geri = (ids: string[]) => keistiBusta(b.id, (x) => ({ apziura: { ...x.apziura, ...Object.fromEntries(ids.filter((i) => !x.apziura[i]?.atsakymas).map((i) => [i, { ...x.apziura[i], atsakymas: 'gerai' as const }])) } }));
   const prideti = () => { const id = `sav_${naujasId()}`; keistiBusta(b.id, (x) => ({ uzsakymas: { ...x.uzsakymas!, savi: [...x.uzsakymas!.savi, { id, pav: '' }] }, apziura: { ...x.apziura, [id]: { atsakymas: 'blogai', svarba: 2 } } })); };
@@ -69,7 +70,8 @@ export function MeistroApziura({ b }: { b: Bustas }) {
                 <div class="m-eil" key={x.id}>
                   <p id={`k-${x.id}`}>{x.klausimas}</p>
                   <div class="trys" role="group" aria-labelledby={`k-${x.id}`}>{([['gerai', 'Gerai', 'g'], ['blogai', 'Blogai', 'b'], ['nematau', 'Nematyti', 'n']] as const).map(([a, t, k]) => <button type="button" class={`ats ${k}`} aria-pressed={r.atsakymas === a} onClick={() => rasyti(b, x.id, { atsakymas: r.atsakymas === a ? undefined : a })}>{t}</button>)}</div>
-                  {r.atsakymas === 'blogai' && <div class="tarpai m-rad"><p><b>Ataskaitoje: {x.radinys}</b></p><Svarba b={b} id={x.id} v={r.svarba ?? x.svoris} /><Irodymai b={b} p={x} meistro /></div>}
+                  {x.galiNebuti && <button type="button" class="nuoroda nera" aria-pressed={r.atsakymas === 'nera'} onClick={() => rasyti(b, x.id, { atsakymas: r.atsakymas === 'nera' ? undefined : 'nera' })}>Čia to nėra</button>}
+                  {r.atsakymas === 'blogai' && <div class="tarpai m-rad"><p><b>Ataskaitoje: {x.radinys}</b><br /><span class="maza pilka">{gresia(x)}</span></p><Svarba b={b} id={x.id} v={r.svarba ?? x.svoris} /><Irodymai b={b} p={x} meistro /></div>}
                 </div>); })}
               {like.length > 1 && <button type="button" class="myg plotis" onClick={() => geri(like.map((x) => x.id))}>Likusios {like.length} čia geros</button>}
             </>}

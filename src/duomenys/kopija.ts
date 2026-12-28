@@ -80,9 +80,9 @@ function bustas(y: unknown, yraNuotrauka: (id: string, bustas: string) => boolea
     const u = obj(x.uzsakymas);
     b.uzsakymas = { klientas: tx(u.klientas, 90), data: diena(u.data) ?? new Date().toLocaleDateString('sv'), isvada: tx(u.isvada, 3000), savi: (Array.isArray(u.savi) ? u.savi : []).map(obj).filter((s) => /^sav_[\w-]{1,60}$/.test(tx(s.id, 64))).filter((s, k, v) => v.findIndex((y) => y.id === s.id) === k).slice(0, 100).map((s) => ({ id: s.id as string, pav: tx(s.pav, 90) })) };
   }
-  for (const { id } of [...PUNKTAI, ...(b.uzsakymas?.savi ?? [])]) {
+  for (const { id, galiNebuti } of [...PUNKTAI, ...(b.uzsakymas?.savi ?? [])] as { id: string; galiNebuti?: boolean }[]) {
     const r = obj(ap[id]), n: Radinys = {};
-    if (['gerai', 'blogai', 'nematau'].includes(r.atsakymas as string)) n.atsakymas = r.atsakymas as Radinys['atsakymas'];
+    if (['gerai', 'blogai', 'nematau', ...(galiNebuti ? ['nera'] : [])].includes(r.atsakymas as string)) n.atsakymas = r.atsakymas as Radinys['atsakymas'];
     if (tx(r.pastaba, 500)) n.pastaba = tx(r.pastaba, 500);
     if (sk(r.samata) !== null) n.samata = sk(r.samata);
     if (['smulku', 'viskas', 'nezinau'].includes(r.apimtis as string)) n.apimtis = r.apimtis as Radinys['apimtis'];

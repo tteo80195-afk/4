@@ -53,7 +53,7 @@ export function siaurinimai(b: Bustas, f: Finansai, ik: Ikainiai, siemet = new D
   if (b.bukle === 'nezinoma') rinktis('bukle', 'Kokia būsto būklė?', 'Pažiūrėkite nuotraukas skelbime arba nuvažiuokite.', [['Naujai įrengtas', 'naujas'], ['Galima gyventi', 'tvarkingas'], ['Reikia kosmetinio remonto', 'kosmetinis'], ['Reikia vidutinio remonto', 'vidutinis'], ['Reikia kapitalinio remonto', 'kapitalinis']].map(([p, bukle]) => [p, { bustas: { bukle: bukle as Bustas['bukle'] } }]));
   else {
     const e = eil('bukle')!;
-    if (!b.remontoSamata && e.iki - e.nuo > 0) skaicius('remontas', 'Kiek meistras prašytų už bendrą remontą?', 'Nusiųskite meistrui PDF su nuotraukomis ir paprašykite sąmatos.', [e.nuo, (e.nuo + e.iki) / 2, e.iki], { pav: 'Meistro sąmata', vnt: '€', pvz: '12 000', i: (n) => ({ bustas: { remontoSamata: n } }) });
+    if (!b.remontoSamata && e.iki - e.nuo > 0) skaicius('remontas', b.bukle === 'daline' ? 'Kiek meistras prašytų už buto įrengimą?' : 'Kiek meistras prašytų už bendrą remontą?', 'Nusiųskite meistrui PDF su nuotraukomis ir paprašykite sąmatos.', [e.nuo, (e.nuo + e.iki) / 2, e.iki], { pav: 'Meistro sąmata', vnt: '€', pvz: '12 000', i: (n) => ({ bustas: { remontoSamata: n } }) });
   }
   const ap = apziurosPoveikis(b, ik), blogi = rizika(b).blogi;
   for (const el of elementaiPagalTipa(b.tipas)) {

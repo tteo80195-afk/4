@@ -65,12 +65,12 @@ export function Duomenys({ b, eiti }: { b: Bustas; eiti?: string }) {
         {PRIEDAI.map(([id, pav]) => <div key={id}><Pasirinkimas pav={pav} v={b.priedai[id]?.kas ?? 'nezinoma'} keisti={(v) => { const p = { ...b.priedai }; if (v === 'nezinoma') delete p[id]; else p[id] = { kas: v, suma: v === 'reikia' ? p[id]?.suma ?? null : null }; k({ priedai: p }); }} is={[['yra', 'Įeina'], ['reikia', 'Pirksiu atskirai'], ['nereikia', 'Nereikia'], ['nezinoma', 'Nežinau']]} />
           {b.priedai[id]?.kas === 'reikia' && <SkLaukas pav="Kiek prašo" vnt="€" v={b.priedai[id]!.suma} keisti={(suma) => k({ priedai: { ...b.priedai, [id]: { kas: 'reikia', suma } } })} pagalba={id === 'virtuve' ? 'Tuščia: imame rinkos ruožą.' : 'Paklauskite statytojo. Be šios sumos skaičius gali būti per mažas.'} />}</div>)}
       </div>}
-      <details class="blokas" open={atv.el}>
+      {(!naujasButas(b) || atv.el) && <details class="blokas" open={atv.el}>
         <summary>Kas jau pakeista (susiaurina remonto ruožą)</summary>
         <div class="forma placiai" style="margin-top:12px">
           {elementaiPagalTipa(b.tipas).filter((e) => !(e === 'vanduo' && b.vanduo === 'miesto') && !(e === 'nuotekos' && b.nuoteku === 'miesto') && !(e === 'katilas' && b.sildymas === 'centrinis')).map((e: Elementas) => <Pasirinkimas pav={elementoPav(e)} v={b.elementai[e] ?? 'nezinoma'} keisti={(v) => k({ elementai: { ...b.elementai, [e]: v } })} is={[['pakeista', 'Pakeista'], ['sena', 'Sena'], ['nezinoma', 'Nežinau']]} pagalba={((z) => z && `Savininko žodžiais: ${z.tekstas.replace(/\.$/, '')}. Paprašykite sąskaitos.`)(zodziai(b).find((z) => z.el === e))} />)}
         </div>
-      </details>
+      </details>}
       <details class="blokas" open={atv.sumos}>
         <summary>Tikros sumos iš sąskaitų ir dokumentų</summary>
         <div class="forma placiai" style="margin-top:12px">

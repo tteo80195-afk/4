@@ -204,6 +204,7 @@ dialog::backdrop { background: #171a1c99; }
 .ats { min-height: 58px; border-radius: var(--r); border: 2px solid #aeb6b2; background: #fff; font-weight: 600; font-size: 18px; }
 .ats.g { border-color: var(--gerai); color: var(--gerai); } .ats.g[aria-pressed='true'] { background: var(--gerai); color: #fff; }
 .ats.b { border-color: var(--blogai); color: var(--blogai); } .ats.b[aria-pressed='true'] { background: var(--blogai); color: #fff; }
+.nera { font-size: 15px; } .nera[aria-pressed='true'] { background: var(--rasalas); background-clip: padding-box; color: #fff; text-decoration: none; border: solid transparent; border-width: 7px 0; border-radius: 14px; padding: 5px 12px; }
 .ats.n[aria-pressed='true'] { background: var(--rasalas); border-color: var(--rasalas); color: #fff; }
 .atsakymu-juosta { margin-top: auto; position: sticky; bottom: 0; background: linear-gradient(transparent, var(--fonas) 14px); padding: 18px 0 calc(12px + env(safe-area-inset-bottom)); margin-bottom: -12px; }
 .nuotraukos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
@@ -380,8 +381,8 @@ body:has(.vedlys) .pranesimas { bottom: auto; top: calc(124px + env(safe-area-in
 .nuosprendis { margin: 0 0 16px; padding: 0 0 14px; border-bottom: 1px solid var(--linija); }
 .nuosprendis .sakinio { font: 600 25px/1.2 var(--sf); margin: 0 0 6px; }
 .nuosprendis ol { margin: 6px 0 0; padding-left: 22px; list-style: decimal; }
-.nuosprendis li { padding: 5px 0; line-height: 1.35; }
-.nuosprendis li a { display: inline-block; min-height: 24px; }
+.nuosprendis li { padding: 8px 0; line-height: 1.35; }
+.nuosprendis li a, .nuosprendis li .nuoroda { display: inline; vertical-align: top; padding: 0; min-height: 0; font: inherit; font-weight: 500; text-align: left; }
 .salygos { list-style: none; margin: 8px 0 0; padding: 0; }
 .salygos li { padding: 9px 0; border-top: 1px solid var(--linija); line-height: 1.35; }
 .salygos b { display: block; font-weight: 600; }

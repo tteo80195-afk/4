@@ -7,6 +7,7 @@ import { nebaigta } from '../apziura/rizika';
 import { dokumentinis } from '../apziura/punktai';
 import { keistiBusta } from '../duomenys/saugykla';
 import { useNuotrauka } from '../duomenys/nuotraukos';
+import { lubos } from '../skaiciai/nuosprendis';
 import { TiesaTikJei } from './Nuosprendis';
 import { Atsakomybe, Ikona, kopijuoti, Skaicius, SkLaukas } from '../ui/komponentai';
 
@@ -27,7 +28,7 @@ export function pasiulymoZinute(b: Bustas, s: Pasiulymas, suma: number): string 
   const su = s.argumentai.filter((a) => a.verte);
   const kl = tikslintini(s).map((p) => `– ${p.klausti}`), pradzia = `Laba diena, ačiū, kad aprodėte ${b.tipas === 'namas' ? 'namą' : 'butą'}.`;
   if (!su.length) return [pradzia, '', 'Prieš siūlydami kainą norėtume pasitikslinti:', ...kl, '', 'Ar galite atsakyti arba parodyti sąskaitas?'].join('\n');
-  return [`${pradzia} Prašoma kaina ${euraiTiksliai(b.kaina!)}.`, '', 'Per apžiūrą radome darbų, kuriuos teks atlikti:',
+  return [`${pradzia} Prašoma kaina ${euraiTiksliai(b.kaina!)}.`, '', 'Per apžiūrą radome darbų, kuriuos gali tekti atlikti:',
     ...su.map((a) => `– ${a.punktai.map((p) => p.radinys.toLowerCase()).join(', ')}: ${ikiArba(a.verte!)}`),
     '',
     s.pasiulymas ? `Įvertinę darbus, siūlome ${euraiTiksliai(suma)}. Nuotraukas ir skaičiavimą galime atsiųsti.` : `Iš viso tai ${ikiArba(s.suma)}. Kaip į tai atsižvelgėte nustatydami kainą? Nuotraukas ir skaičiavimą galime atsiųsti.`, ...(kl.length ? ['', 'Dar norėtume pasitikslinti:', ...kl] : []), ...(s.pasiulymas ? ['', 'Ką manote?'] : [])].join('\n');
@@ -50,7 +51,7 @@ function Arg({ b, a }: { b: Bustas; a: Argumentas }) {
 export function Derybos({ b, s, ik }: { b: Bustas; s: Suvestine; ik: Ikainiai }) {
   const d = s.siulyti, stop = reikiaSpecialisto(d);
   const [sava, nust] = useState<number | null>(null), [m2, nustM2] = useState<number | null>(null), [nr, nustNr] = useState(0);
-  const neaisku = tikslintini(d).length, be = beSumos(b, d);
+  const lb = lubos(b, s), neaisku = tikslintini(d).length, be = beSumos(b, d);
   const suma = sava ?? (d.pasiulymas ? apvalinti(d.pasiulymas.nuo) : 0);
   const t = stop.length ? specialistoZinute(b, d) : d.pasiulymas || d.perDaug || neaisku ? pasiulymoZinute(b, d, suma) : '';
   return (
@@ -65,6 +66,7 @@ export function Derybos({ b, s, ik }: { b: Bustas; s: Suvestine; ik: Ikainiai })
             : neaisku ? <><p class="didelis zodziai">Pirma patikslinkite</p><p>Trūkumų radote, bet nežinia, ar tai smulkmenos, ar reikės viską keisti. Atsakykite prie kiekvieno argumento, ir atsiras suma. Žinutėje pardavėjui kol kas tik klausimai.</p></>
             : <><p class="didelis zodziai">{be.pav}</p><p>{be.tekstas}</p>{s.riz.patikrinta === 0 && <p class="maza pilka">Remontas pagal duomenis gali kainuoti {intervalas(s.tk.remontas)}, bet pardavėjui tai dar ne argumentas.</p>}</>}
         </section>
+        {lb && <p class="pastaba blogai">{lb.kodel === 'bankas' ? <>Bankas šį būstą įvertino {euraiTiksliai(b.vertinimas!)}.</> : <>Panašūs tokio ploto pagal jūsų skelbimus prašo apie {eurai(lb.suma)}.</>} Atėmus rastus trūkumus, daugiau kaip {eurai(Math.max(0, lb.suma - d.suma.nuo))} siūlyti nėra pagrindo.</p>}
         {!d.argumentai.some((a) => a.verte) || d.pasiulymas ? <TiesaTikJei b={b} s={s} ik={ik} pav="Prieš siūlydami pasitikrinkite, ar" /> : null}
         <section class="blokas"><h2>Argumentai</h2>
           {d.argumentai.length ? d.argumentai.map((a) => <Arg key={a.id} b={b} a={a} />) : <p class="pilka">Argumentai atsiranda iš apžiūros: kiekvienas „Blogai“ su žinoma taisymo kaina.</p>}

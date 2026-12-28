@@ -13,7 +13,8 @@ export type Elementas = 'langai' | 'elektra' | 'vamzdynai' | 'vonia' | 'stogas' 
 /** „tvarkinga“ ir „gali“ (gal keisti, gal ne) ateina tik iš apžiūros */
 export type ElementoBusena = 'pakeista' | 'sena' | 'nezinoma' | 'tvarkinga' | 'gali';
 export type Apimtis = 'smulku' | 'viskas' | 'nezinau';
-export type Atsakymas = 'gerai' | 'blogai' | 'nematau';
+/** „nera“: tokios vietos būste nėra, todėl ji neskaičiuojama niekur (žr. punktaiBustui). */
+export type Atsakymas = 'gerai' | 'blogai' | 'nematau' | 'nera';
 export type ApziurosTipas = 'blokinis' | 'murinis' | 'karkasinis' | 'medinis' | 'naujas';
 
 export interface Radinys {
