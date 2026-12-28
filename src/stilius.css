@@ -316,3 +316,12 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
 .pora { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .eile-darbu { list-style: decimal; padding-left: 22px; margin: 10px 0; } .eile-darbu li { padding: 10px 0; border-bottom: 1px solid var(--linija); } .eile-darbu li::marker { font-weight: 600; }
 .eile-darbu .v, .visoeil { display: flex; justify-content: space-between; gap: 12px; } .eile-darbu .v > :last-child, .visoeil > :last-child { white-space: nowrap; }
+/* Dviese */
+.siaura { max-width: 640px; margin: 0 auto; }
+.krit legend { padding-top: 14px; } .krit { padding: 0 0 14px; border-bottom: 1px solid var(--linija); } .trys { display: grid; grid-template-columns: repeat(3, 1fr); }
+.trys label span { width: 100%; justify-content: center; text-align: center; padding-left: 6px; padding-right: 6px; }
+.nesutarimai li { padding: 12px 0; border-bottom: 1px solid var(--linija); } .nesutarimai li:last-child { border: 0; padding-bottom: 0; }
+.kalba { background: var(--rulete-svelni); padding: 8px 12px; border-radius: 8px; margin-top: 6px; }
+.porai { padding: 14px 0; border-bottom: 1px solid var(--linija); } .porai:last-of-type { border: 0; }
+.porai li { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 40px; padding: 5px 0; line-height: 1.25; } .porai .zyma { white-space: normal; text-align: right; }
+.taip-ne { display: inline-flex; gap: 6px; flex: none; } .taip-ne button { min-width: 48px; min-height: 44px; border: 1.5px solid var(--pilka); border-radius: 8px; background: none; font: inherit; color: inherit; cursor: pointer; } .taip-ne [aria-pressed='true'] { background: var(--rasalas); color: #fff; border-color: var(--rasalas); }

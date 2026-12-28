@@ -39,6 +39,7 @@ export function Palyginti() {
               <ul class="tarpai">{[isv.pigiausias!, ...isv.persidengia].filter((i) => x[i].n.length).map((i) => <li><b>{vardas(x[i].b)}.</b> Išsiaiškinkite: {x[i].n.slice(0, 3).join(', ')}.</li>)}</ul></>}
           <div class="ruozai">{x.map((q, i) => <div><div class="eile" style="justify-content:space-between;gap:4px 12px"><b>{vardas(q.b)}</b><span class="sk">{intervalas(r[i])}</span></div><div class="takas"><i style={{ left: px(r[i].nuo), right: `calc(100% - ${px(r[i].iki)})` }} /></div></div>)}</div>
         </section>
+        <p>Renkatės ne vieni? <a href="#/dviese">Pažiūrėkite, ką atitinka kiekvienas būstas</a>.</p>
         <section class="blokas"><h2>Greta</h2>
           <div class="po-viena">{eilutes.map(([p, f]) => <div><h3>{p}</h3><dl>{x.map((q) => <div><dt><a href={`#/b/${q.b.id}/kaina`}>{vardas(q.b)}</a></dt><dd class="sk">{f(q)}</dd></div>)}</dl></div>)}</div>
           <div class="slenka tik-placiai"><table class="palyg"><thead><tr><td></td>{x.map((q) => <th scope="col"><a href={`#/b/${q.b.id}/kaina`}>{vardas(q.b)}</a><br /><span class="maza pilka" style="font-weight:400">{trumpai(q.b)}</span></th>)}</tr></thead>

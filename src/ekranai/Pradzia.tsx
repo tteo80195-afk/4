@@ -21,6 +21,7 @@ export function Pradzia() {
           <h1>Kiek iš tikrųjų kainuos būstas, kurį žiūrite?</h1>
           <p>Skelbime matote tik kainą. Čia pamatysite ją kartu su notaru, remontu, šildymu ir palūkanomis, o apžiūroje telefonas pasakys, kur žiūrėti.</p>
           <div class="eile"><a class="myg pagr" href="#/naujas">Pridėti būstą</a><a class="myg" href="#/greitai">Greitas atsakymas</a><button class="myg" onClick={pavyzdys}>Pažiūrėti pavyzdį</button></div>
+          <p><a href="#/dviese">Renkatės dviese? Pasitikrinkite, ar sutampate.</a></p>
           <p><a href="#/kopija">Turite atsarginę kopiją? Įkelkite ją.</a></p>
         </div>
         <div class="blokas tarpai">
@@ -40,7 +41,7 @@ export function Pradzia() {
   }
   return (
     <div class="krastas-tarpai">
-      <div class="eile" style="justify-content:space-between"><h1>Mano būstai</h1><div class="eile greta"><a class="myg pagr" href="#/naujas">Pridėti būstą</a><a class="myg" href="#/greitai">Greitas atsakymas</a>{bustai.length > 1 && <a class="myg" href="#/palyginti">Palyginti</a>}</div></div>
+      <div class="eile" style="justify-content:space-between"><h1>Mano būstai</h1><div class="eile greta"><a class="myg pagr" href="#/naujas">Pridėti būstą</a><a class="myg" href="#/greitai">Greitas atsakymas</a></div></div>
       <div class="bustai">
         {bustai.map((b) => {
           const s = truksta(b).length ? null : suvestine(b, finansai, ik);
@@ -57,6 +58,7 @@ export function Pradzia() {
           );
         })}
       </div>
+      <div class="eile greta">{bustai.length > 1 && <a class="myg" href="#/palyginti">Palyginti</a>}<a class="myg" href="#/dviese">Renkamės dviese</a></div>
       <p class="eile" style="gap:6px 24px"><a class="nuoroda" href="#/ikainiai">Įkainiai ir šaltiniai</a><a class="nuoroda" href="#/kopija">Atsarginė kopija</a></p>
       <Atsakomybe />
     </div>

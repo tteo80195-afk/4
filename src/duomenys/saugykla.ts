@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Bustas, Finansai, Ikainiai } from '../tipai';
+import { naujaPora, skaitytiPora, type Pora } from '../skaiciai/pora';
 import { suSavais } from '../skaiciai/ikainiai';
 import { deti, gauti, trinti, visi, type Nuotrauka } from './db';
 
 export type Savi = Record<string, { nuo: number; iki: number }>;
-interface Busena { ikelta: boolean; klaida: string | null; bustai: Bustas[]; finansai: Finansai; savi: Savi }
+interface Busena { ikelta: boolean; klaida: string | null; bustai: Bustas[]; finansai: Finansai; savi: Savi; pora: Pora | null }
 
 export const TUSCI_FINANSAI: Finansai = {
   pradinis: null, terminas: 30, euribor: null, marza: null, budas: 'anuitetas', eile: 'pirmas', jaunaSeima: false, pajamos: null,
@@ -23,7 +24,7 @@ export function naujasBustas(p: Partial<Bustas> = {}): Bustas {
   };
 }
 
-let b: Busena = { ikelta: false, klaida: null, bustai: [], finansai: TUSCI_FINANSAI, savi: {} };
+let b: Busena = { ikelta: false, klaida: null, bustai: [], finansai: TUSCI_FINANSAI, savi: {}, pora: null };
 const klausytojai = new Set<() => void>();
 function keisti(p: Partial<Busena>) { b = { ...b, ...p }; klausytojai.forEach((k) => k()); }
 // Kitas programos langas turi matyti naujausius duomenis, kitaip įrašytų savo senus.
@@ -43,10 +44,10 @@ export function vienodiRaktai(k: Bustas['klausimai']): Bustas['klausimai'] {
 
 export async function ikelti() {
   try {
-    let bustai: Bustas[], f: Finansai | undefined, s: Savi | undefined, k: number;
+    let bustai: Bustas[], f: Finansai | undefined, s: Savi | undefined, po: unknown, k: number;
     // Jei skaitant žmogus ką nors įrašė, skaitome iš naujo, kad naujausio įrašo neperrašytų senas.
-    do { k = pakeitimu; [bustai, f, s] = await Promise.all([visi<Bustas>('bustai'), gauti<Finansai>('kita', 'finansai'), gauti<Savi>('kita', 'savi')]); } while (k !== pakeitimu);
-    keisti({ ikelta: true, bustai: bustai.map((x) => ({ ...naujasBustas(), ...x, klausimai: vienodiRaktai(x.klausimai ?? {}) })).sort((a, c) => c.sukurta - a.sukurta), finansai: { ...TUSCI_FINANSAI, ...f }, savi: s ?? {} });
+    do { k = pakeitimu; [bustai, f, s, po] = await Promise.all([visi<Bustas>('bustai'), gauti<Finansai>('kita', 'finansai'), gauti<Savi>('kita', 'savi'), gauti<unknown>('kita', 'pora')]); } while (k !== pakeitimu);
+    keisti({ ikelta: true, bustai: bustai.map((x) => ({ ...naujasBustas(), ...x, klausimai: vienodiRaktai(x.klausimai ?? {}) })).sort((a, c) => c.sukurta - a.sukurta), finansai: { ...TUSCI_FINANSAI, ...f }, savi: s ?? {}, pora: skaitytiPora(po) });
   } catch {
     keisti({ ikelta: true, klaida: 'Naršyklė neleidžia saugoti duomenų (galbūt privatus langas). Įvesti duomenys dings uždarius puslapį.' });
   }
@@ -69,6 +70,7 @@ export async function trintiBusta(id: string) {
   for (const n of (await visi<Nuotrauka>('nuotraukos')).filter((x) => x.bustas === id)) await rasyti(trinti('nuotraukos', n.id));
 }
 export function keistiFinansus(p: Partial<Finansai>) { keisti({ finansai: { ...b.finansai, ...p } }); rasyti(deti('kita', b.finansai, 'finansai')); }
+export function keistiPora(f: (p: Pora) => Pora) { const p = f(b.pora ?? naujaPora()); keisti({ pora: p }); rasyti(deti('kita', p, 'pora')); }
 export function keistiIkaini(id: string, v: { nuo: number; iki: number } | null) {
   const savi = { ...b.savi };
   if (v) savi[id] = v; else delete savi[id];

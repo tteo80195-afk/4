@@ -12,7 +12,7 @@ export function Daugiau({ b }: { b: Bustas }) {
     [`#/b/${b.id}/repeticija`, 'repeticija', 'Derybų repeticija', 'Programa vaidina pardavėją, jūs atsakote'],
     [`#/b/${b.id}/po`, 'po', 'Po pirkimo', 'Pirmos 90 dienų ir remonto eilė'],
     [`#/b/${b.id}/ataskaita`, 'ataskaita', 'PDF ataskaita', 'Šeimai arba meistrui'], [`#/b/${b.id}/duomenys`, 'duomenys', 'Būsto duomenys', 'Kaina, plotas, būklė, bendrija'],
-    ['#/palyginti', 'kaina', 'Palyginti būstus', 'Iki penkių greta'], ['#/ikainiai', 'paskola', 'Įkainiai ir šaltiniai', 'Galite pakeisti savais'], ['#/kopija', 'klausimai', 'Atsarginė kopija', 'Atsisiųsti arba įkelti duomenis'],
+    ['#/palyginti', 'kaina', 'Palyginti būstus', 'Iki penkių greta'], ['#/dviese', 'dviese', 'Renkamės dviese', 'Kas kam svarbu ir kur nesutampate'], ['#/ikainiai', 'paskola', 'Įkainiai ir šaltiniai', 'Galite pakeisti savais'], ['#/kopija', 'klausimai', 'Atsarginė kopija', 'Atsisiųsti arba įkelti duomenis'],
   ];
   return (
     <div style="max-width:760px" class="krastas-tarpai">

@@ -32,7 +32,7 @@ export function Kopija() {
       <h1>Atsarginė kopija</h1>
       <p>Duomenys yra tik šiame įrenginyje. Prieš keisdami telefoną ar valydami naršyklę atsisiųskite kopiją.</p>
       <section class="blokas tarpai"><h2>Atsisiųsti</h2>
-        <p class="pilka">Faile bus būstai, apžiūros, nuotraukos, paskolos duomenys su pajamomis ir visi rezultatai. Laikykite jį sau.</p>
+        <p class="pilka">Faile bus būstai, apžiūros, nuotraukos, paskolos duomenys su pajamomis, poros atsakymai ir visi rezultatai. Laikykite jį sau.</p>
         <button class="myg pagr plotis" disabled={!bustai.length} onClick={() => atsisiustiKopija()}>Atsisiųsti viską ({bustu(bustai.length)})</button>
         {bustai.length > 0 && <details><summary>Tik vieną būstą</summary><p class="maza pilka">Tinka siųsti kitam žmogui: pajamų ir kitų paskolų faile nėra.</p>{bustai.map((b) => <button class="nuoroda" style="display:block" onClick={() => atsisiustiKopija(b.id, vardas(b))}>{vardas(b)}</button>)}</details>}
       </section>
@@ -41,7 +41,7 @@ export function Kopija() {
         <button class="myg plotis" onClick={() => f.current?.click()}>Pasirinkti failą</button>
         {kl && <p class="pastaba blogai" role="alert">{kl}</p>}
         {k && <div class="pastaba tarpai"><p><b>Faile {bustu(k.bustai.length)}{k.nuotraukos.length > 0 && `, ${k.nuotraukos.length} ${linksnis(k.nuotraukos.length, 'nuotrauka', 'nuotraukos', 'nuotraukų')}`}.</b> {k.bustai.map(vardas).join(', ')}</p>
-          {(k.finansai || k.savi) && <label class="varnele"><input type="checkbox" checked={fin} onChange={(e) => nustFin(e.currentTarget.checked)} /><span>Pakeisti ir paskolos duomenis bei savus įkainius tais, kurie faile</span></label>}
+          {(k.finansai || k.savi) && <label class="varnele"><input type="checkbox" checked={fin} onChange={(e) => nustFin(e.currentTarget.checked)} /><span>Pakeisti ir paskolos duomenis, poros atsakymus bei savus įkainius tais, kurie faile</span></label>}
           {jau.length > 0 && <p>{jau.length === k.bustai.length ? 'Visi jie čia jau yra.' : `Čia jau yra: ${jau.map(vardas).join(', ')}.`}</p>}
           <div class="eile">{jau.length ? <><button class="myg pagr" onClick={() => deti('keisti')}>Pakeisti esamus failo duomenimis</button><button class="myg" onClick={() => deti('palikti')}>Įkelti tik naujus</button></> : <button class="myg pagr" onClick={() => deti('keisti')}>Įkelti</button>}<button class="nuoroda" onClick={() => nust(null)}>Atšaukti</button></div>
         </div>}

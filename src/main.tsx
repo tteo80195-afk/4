@@ -20,6 +20,7 @@ import { Daugiau } from './ekranai/Daugiau';
 import { Derybos } from './ekranai/Derybos';
 import { Repeticija } from './ekranai/Repeticija';
 import { Po } from './ekranai/Po';
+import { Dviese } from './ekranai/Dviese';
 import { Kopija } from './ekranai/Kopija';
 import { Nuoma } from './ekranai/Nuoma';
 import { Palyginti } from './ekranai/Palyginti';
@@ -51,6 +52,7 @@ function Programa() {
   else if (a === 'greitai') vidus = <Greitai f={s.finansai} ik={s.ik} />;
   else if (a === 'ikainiai') vidus = <Ikainiai ik={s.ik} rodyti={id} />;
   else if (a === 'palyginti') vidus = <Palyginti />;
+  else if (a === 'dviese') vidus = <Dviese />;
   else if (a === 'kopija') vidus = <Kopija />;
   else if (a === 'b' && !b) vidus = <div class="tarpai"><h1>Tokio būsto nėra</h1><p>Gal jį ištrynėte arba atidarėte nuorodą kitame įrenginyje.</p><a class="myg" href="#/">Mano būstai</a></div>;
   else if (b) {
@@ -79,7 +81,7 @@ function Programa() {
       <header class="virsus"><div>
         {a ? <a class="atgal" href={ek === 'tekstas' ? `#/b/${id}/duomenys` : ek === 'vedlys' ? `#/b/${id}/apziura` : '#/'}><Ikona v="atgal" d={20} />{ek === 'tekstas' ? 'Duomenys' : ek === 'vedlys' ? 'Apžiūra' : 'Būstai'}</a> : null}
         <span class="vardas">{b ? vardas(b) : a ? '' : 'Ar verta pirkti?'}</span>
-        <nav aria-label="Pagrindinis"><a href="#/">Būstai</a><a href="#/palyginti">Palyginti</a><a href="#/ikainiai">Įkainiai</a><a href="#/kopija">Kopija</a></nav>
+        <nav aria-label="Pagrindinis"><a href="#/">Būstai</a><a href="#/palyginti">Palyginti</a><a href="#/dviese">Dviese</a><a href="#/ikainiai">Įkainiai</a><a href="#/kopija">Kopija</a></nav>
       </div></header>
       <div class={`turinys ${meniu ? 'su-meniu' : 'be-meniu'}`}>
         {meniu && <nav class="meniu" aria-label="Būsto dalys"><ul>{MENIU.map(([k, p]) => <li class={TELEFONE.includes(k) ? '' : 'tik-placiai'}><a href={`#/b/${id}/${k}`} aria-current={aktyvus(k)}><Ikona v={k} d={22} /><span>{p}</span></a></li>)}</ul></nav>}

@@ -1,6 +1,7 @@
 // Rastų klaidų pakartojimai tikroje naršyklėje. Paleidimas: npx vite build && [NARSYKLE=firefox|webkit] node irankiai/klaidos.mjs
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
+import { pora } from './bendra.mjs';
 const pw = createRequire('/')('playwright'), kuri = process.env.NARSYKLE ?? 'chromium';
 let blogai = 0; const ok = (p, s, d = '') => { if (!s) blogai++; console.log(`${s ? 'gerai ' : 'BLOGAI'} ${p}${d !== '' ? ` (${d})` : ''}`); };
 const srv = await preview({ preview: { port: 0 }, logLevel: 'error' }), url = srv.resolvedUrls.local[0];
@@ -58,5 +59,33 @@ await bandyti('greitas režimas', async (c, p) => {
   ok('greitas atsakymas iki 12 paspaudimų ir matosi be slinkimo', n <= 12 && matosi && /\d/.test(r), `${n} paspaudimai, ${Date.now() - t0} ms, ${r}`);
   await p.getByLabel('Tikslūs statybos metai').fill('1978'); await p.click('text=Įrašyti būstą'); await p.waitForSelector('text=Prieš sprendžiant'); const b = await bazeje(p, p.url().match(/b\/([^/]+)/)[1]);
   ok('greitas atsakymas virsta būstu', b.kaina === 128000 && b.plotas === 51 && b.metai === 1978 && b.bukle === 'kosmetinis');
+});
+await bandyti('neaiški apimtis', async (c, p) => {
+  const id = await pavyzdys(p); for (const v of ['plyteles', 'skydelis']) { await p.goto(`${url}#/b/${id}/vedlys/visi/${v}`); await p.click('.ats.b'); await p.waitForTimeout(150); }
+  await p.goto(`${url}#/b/${id}/derybos`); await p.waitForSelector('.tikslinti'); const t = await p.textContent('.tekstas-ziniutei');
+  ok('neatsakyta: žinutėje tik klausimai, be eurų', !/€|\biki\b/.test(t) && t.includes('pasitikslinti'), t.slice(0, 60));
+  await p.click('.tikslinti >> nth=0 >> text=Keisti viską'); await p.click('.tikslinti >> nth=0 >> text=Keisti viską'); const s = await p.getByLabel('Kokią sumą rašyti').getAttribute('placeholder'), z = await p.textContent('.tekstas-ziniutei');
+  ok('abu „Keisti viską“: suma ir žinutė sutampa', z.replace(/\s/g, ' ').includes(`siūlome ${s.replace(/\s/g, ' ')} €`) && !(await p.$(".tikslinti")), `${s} | ${z.match(/siūlome[^.]*/)}`);
+});
+await bandyti('repeticija', async (c, p) => {
+  const id = await pavyzdys(p); await p.goto(`${url}#/b/${id}/repeticija`); for (let i = 0; i < 6; i++) { await p.waitForSelector(`text=${i + 1} iš 6`); await p.click('.ats-p >> nth=0'); await p.click('.greta .pagr'); }
+  ok('repeticija nueina iki galo', !!(await p.waitForSelector('text=Repeticija baigta')) && (await p.textContent('.tekstas-ziniutei')).split('„').length === 7);
+});
+await bandyti('po pirkimo', async (c, p) => {
+  const id = await pavyzdys(p); await p.goto(`${url}#/b/${id}/po`); ok('be datos kalendorius neaktyvus', await p.isDisabled('text=Įkelti datas'));
+  await p.fill('#sand', '2027-01-31'); await p.getByLabel('Apdrausti būstą').check(); await p.getByLabel('Elektra, kWh').fill('012345'); await p.waitForTimeout(400); const b = await bazeje(p, id);
+  ok('data, varnelė ir rodmenys išlieka', b.po.data === '2027-01-31' && b.po.atlikta.draudimas && b.po.rodmenys.elektra === '012345', await p.textContent('.rezultatas .didelis')); ok('deklaravimas per mėnesį nuo sausio 31 d.', (await p.textContent('main')).includes('vasario 28'));
+  const [f] = await Promise.all([p.waitForEvent('download'), p.click('text=Įkelti datas')]); ok('kalendoriaus failas', f.suggestedFilename() === 'po-pirkimo.ics');
+});
+await bandyti('dviese', async (c, p) => {
+  await p.goto(`${url}#/dviese`); await pora(p, 1); await p.waitForSelector('text=Dabar eilė: Jonas'); const t = await p.textContent('main'); ok('pirmojo atsakymų antras nemato', !/110\s?000|būtina/.test(t));
+  await p.click('text=Išsiųsti savo kodą kitam'); const kodas = await p.textContent('.tekstas-ziniutei'); await p.waitForTimeout(300); await p.reload(); await p.waitForSelector('text=Dabar eilė: Jonas'); await p.getByLabel('Gautas kodas').fill('BUSTAS-111'); await p.click('text=Įkelti kodą'); ok('blogas kodas atmetamas', !!(await p.waitForSelector('text=Kodas neteisingas')));
+  await p.getByLabel('Gautas kodas').fill(kodas); await p.click('text=Įkelti kodą'); ok('tie patys atsakymai: viskas sutampa', !!(await p.waitForSelector('text=Viskas sutampa')));
+});
+// Kainos pagal datą: dujinis namas per Naujuosius ir po metų.
+if (kuri === 'chromium') await bandyti('kainos pagal datą', async (c, p) => {
+  const id = await pavyzdys(p); await p.goto(`${url}#/b/${id}/duomenys`); await p.getByLabel('Dujos', { exact: true }).first().check(); await p.waitForTimeout(300); const r = [];
+  for (const d of ['2026-12-30', '2027-01-02', '2027-09-01']) { await p.clock.setFixedTime(new Date(`${d}T12:00:00`)); await p.goto(`${url}#/b/${id}/kaina`); await p.reload(); await p.waitForSelector('.didelis'); r.push((await p.textContent('main')).replace(/\s/g, ' ')); }
+  ok('gruodį perspėja apie sausio kainą, sausį nebe', /Nuo 2027-01-01 keičiasi dujų kaina/.test(r[0]) && !/keičiasi dujų kaina/.test(r[1])); ok('rugsėjį sako, kad kaina pasenusi', /pasitikslinkite/i.test(r[2]) && !/pasitikslinkite/i.test(r[1]));
 });
 ok('naršyklės klaidų nėra', !kl.length, kl.join('; ')); await nr.close(); process.exit(blogai ? 1 : 0);

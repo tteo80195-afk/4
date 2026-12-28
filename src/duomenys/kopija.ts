@@ -2,13 +2,14 @@ import type { Bustas, Finansai, Radinys } from '../tipai';
 import { PUNKTAI } from '../apziura/punktai';
 import { NUMATYTIEJI, suSavais } from '../skaiciai/ikainiai';
 import { truksta } from '../skaiciai/kaina';
+import { skaitytiPora, type Pora } from '../skaiciai/pora';
 import { suvestine } from '../skaiciai/viskas';
 import { irasytiVisa, visi, type Nuotrauka } from './db';
 import { dabar, ikelti, naujasBustas, naujasId, pranestiLangams, vienodiRaktai, type Savi } from './saugykla';
 
 export const PROGRAMA = 'ar-verta-pirkti', VERSIJA = 1;
 interface FNuotrauka { id: string; bustas: string; punktas: string; laikas: number; tipas: string; duomenys: string }
-export interface Kopija { bustai: Bustas[]; nuotraukos: Nuotrauka[]; finansai: Finansai | null; savi: Savi | null; /** Vieno būsto faile žmonių skaičiaus nėra: savą paliekame */ beAsmenu?: boolean }
+export interface Kopija { bustai: Bustas[]; nuotraukos: Nuotrauka[]; finansai: Finansai | null; savi: Savi | null; pora?: Pora | null; /** Vieno būsto faile žmonių skaičiaus nėra: savą paliekame */ beAsmenu?: boolean }
 
 const iTeksta = (d: ArrayBuffer) => { const u = new Uint8Array(d); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
 const isTeksto = (s: string) => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; };
@@ -26,12 +27,12 @@ export function rezultatai(b: Bustas, f: Finansai, savi: Savi) {
 
 /** Vieno būsto failas gali keliauti kitam žmogui, todėl pajamų ir kitų skolų į jį nededame. */
 export async function eksportas(id?: string): Promise<string> {
-  const { bustai, finansai, savi } = dabar(), b = id ? bustai.filter((x) => x.id === id) : bustai, ids = new Set(b.map((x) => x.id));
+  const { bustai, finansai, savi, pora } = dabar(), b = id ? bustai.filter((x) => x.id === id) : bustai, ids = new Set(b.map((x) => x.id));
   const n = (await visi<Nuotrauka>('nuotraukos')).filter((x) => ids.has(x.bustas));
   const f = id ? { ...finansai, pajamos: null, kitosImokos: null, gyvenimas: null, asmenys: null } : finansai;
   return JSON.stringify({
     programa: PROGRAMA, versija: VERSIJA, sukurta: new Date().toISOString(), apimtis: id ? 'vienas' : 'visi',
-    pastaba: 'Tai ne turto vertinimas ir ne finansinė konsultacija.', bustai: b, finansai: f, savi,
+    pastaba: 'Tai ne turto vertinimas ir ne finansinė konsultacija.', bustai: b, finansai: f, savi, ...(id || !pora ? {} : { pora }),
     rezultatai: Object.fromEntries(b.map((x) => [x.id, rezultatai(x, finansai, savi)])), ikainiai: suSavais(savi),
     nuotraukos: n.map((x): FNuotrauka => ({ ...x, duomenys: iTeksta(x.duomenys) })),
   }, null, 1);
@@ -114,7 +115,7 @@ export function perskaityti(tekstas: string): Kopija {
     };
   }
   if (x.savi) { savi = {}; const s = obj(x.savi); for (const k of Object.keys(NUMATYTIEJI)) { const v = obj(s[k]), a = sk(v.nuo), z = sk(v.iki); if (a !== null && z !== null && a <= z) savi[k] = { nuo: a, iki: z }; } }
-  return { bustai: bustai as Bustas[], nuotraukos, finansai, savi, beAsmenu: x.apimtis === 'vienas' || sk(obj(x.finansai).asmenys) === null };
+  return { bustai: bustai as Bustas[], nuotraukos, finansai, savi, pora: skaitytiPora(x.pora), beAsmenu: x.apimtis === 'vienas' || sk(obj(x.finansai).asmenys) === null };
 }
 
 /** Įrašo vienu veiksmu. `esami`: ką daryti su būstais, kurie čia jau yra. */
@@ -127,7 +128,7 @@ export async function importuoti(k: Kopija, esami: 'keisti' | 'palikti', suFinan
   if (kita.size) for (const x of b) for (const r of Object.values(x.apziura)) if (r.nuotraukos) r.nuotraukos = r.nuotraukos.map((i) => kita.get(i) ?? i);
   // Vieno būsto faile pajamų nėra: savų neištriname.
   const d = dabar().finansai, f = k.finansai && { ...k.finansai, asmenys: k.beAsmenu ? d.asmenys : k.finansai.asmenys, pajamos: k.finansai.pajamos ?? d.pajamos, kitosImokos: k.finansai.kitosImokos ?? d.kitosImokos, gyvenimas: k.finansai.gyvenimas ?? d.gyvenimas };
-  await irasytiVisa(b, nuotraukos, suFinansais ? [...(f ? [['finansai', f] as [string, unknown]] : []), ...(k.savi ? [['savi', k.savi] as [string, unknown]] : [])] : [], trinti);
+  await irasytiVisa(b, nuotraukos, suFinansais ? [...(f ? [['finansai', f] as [string, unknown]] : []), ...(k.pora ? [['pora', k.pora] as [string, unknown]] : []), ...(k.savi ? [['savi', k.savi] as [string, unknown]] : [])] : [], trinti);
   await ikelti(); pranestiLangams();
   globalThis.navigator?.storage?.persist?.().catch(() => {});
   return b.length;
