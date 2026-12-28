@@ -275,12 +275,12 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Rasta:** mediniame name piešinyje parašyta „Baigtumas: 82 %, Sienos: plytos“. Skubėdamas žmogus gali palaikyti tai savo namo išrašu.
 **Ką padaryti:** ant piešinio aiškiai „Pavyzdys“, eilutę „Sienos: plytos“ išimti.
 **Kaip tikrinsiu:** pamatysiu ekrane; ekrano skaitytuvui aprašas irgi sako „pavyzdys“.
-**Svarba:** 2 · **Būsena:** PATIKRINTI – savo patikroje žodžio „Pavyzdys“ vedlio tekste neradau; jei jis nupieštas, pasižiūrėsiu 17:38
+**Svarba:** 2 · **Būsena:** ATLIKTA – ant piešinio didelis „PAVYZDYS“, aprašas irgi sako, kad tai ne šio būsto dokumentas
 
 ## 43. „Ar radiatoriai šilti?“ name su grindiniu šildymu ar vasarą
 **Ką padaryti:** patarime pridėti: jei šildo grindys – ranka patikrinkite, ar šyla visi kambariai; ne šildymo sezonu – prašykite sąskaitų ir spauskite „Nematau“.
 **Kaip tikrinsiu:** 2015 m. karkasinis su šilumos siurbliu ir 1975 m. blokinis.
-**Svarba:** 3 · **Būsena:** PATIKRINTI – pasižiūrėsiu 17:38
+**Svarba:** 3 · **Būsena:** ATLIKTA
 
 ## 46. Ataskaita tvirtina tai, ko niekas nematė
 **Kodėl svarbu:** meistras prie siūlių paspaudė tik „Blogai“, o jo vardu pasirašytame PDF klientui atsirado „Pro siūles eina vanduo ir šaltis, kampuose auga pelėsis“. Kampų jis netikrino. Už tokį sakinį meistras atsako, o pardavėjas pagrįstai supyks.
@@ -302,7 +302,7 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Rasta:** nuo gruodžio 28 d. „5 darbo dienos“ rodo sausio 4 d., o su sausio 1 d. išeina sausio 5 d.
 **Ką padaryti:** praleisti valstybines šventes (fiksuotas datas ir Velykas) arba prie datos rašyti „ne anksčiau kaip“.
 **Kaip tikrinsiu:** 2026-12-28 → 2027-01-05; 2027-06-21 → 2027-06-29 (birželio 24 d. šventė).
-**Svarba:** 3 · **Būsena:** PATIKRINTI – pasižiūrėsiu 17:38
+**Svarba:** 3 · **Būsena:** ATLIKTA – 2026-12-28 → 2027-01-05, 2027-06-21 → 2027-06-29
 
 ## 47. REGRESIJA: „Greitas atsakymas“ – rezultatas uždengia pasirinkimus
 **Kodėl svarbu:** tai pirmas mygtukas programoje. 390×844 telefone įrašius kainą ir plotą, apatinis langelis (559–844 px) uždengia VISUS būklės mygtukus. 360×640 – pusę ekrano: nuo „Butas / Namas“ iki galo. Bandant spausti „Kosmetinis“ atsidaro skaičiaus paaiškinimas. Priežastis – į lipnų langelį pridėta „Suskaičiuota iš 17 įkainių…“.
@@ -324,6 +324,7 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 
 ---
 ## Vadovo sprendimai
+- 2026-12-28 17:29: nuosprendis patikrintas su 4 000 atsitiktinių būstų (e5548c4): pavojingas radinys niekada nenutylimas, nesiūloma daugiau, nei prašo, žodžių „pirkite“ ar „nepirkite“ nėra.
 - 2026-12-28 17:27: NUO DABAR JOKIŲ NAUJŲ FUNKCIJŲ. Tik 47, 48, 49 ir 33. Paskutinis įkėlimas iki 17:37. Jei po pakeitimo patikros nepraeina, grąžinti ankstesnę versiją.
 - 2026-12-28 17:27: nuorodos siuntimą priimu: dekodavau kodą, jame nėra adreso, pavadinimo, pajamų, santaupų, pastabų ir skelbimo teksto; yra pradinis įnašas ir terminas. Sugadintos nuorodos nelūžta, išorinių užklausų 0.
 - 2026-12-28 17:05: išbandžiau „Greitą atsakymą“, „Dviese“ (du žmonės iki galo), meistro režimą su PDF, repeticiją, „Po pirkimo“ ir kito žmogaus žinutes (versija f2fa1ab): lūžių nėra, siūloma suma teisinga (59 000 − 6 250 → 52 500 €). Radiniai – 44, 45 ir 46.
