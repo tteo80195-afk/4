@@ -40,6 +40,25 @@
 - **Pastato tipas** atpažįstamas iš savų piešinių, ne nuotraukų. Neatpažinus paliekame „Nežinau“ ir siunčiame prie registro išrašo eilutės „Sienos“.
 - **„Prieš sprendžiant“** rodo iki trijų dalykų: pavojingas radinys, bankas ar įnašas, tada klausimas, kuris labiausiai platina ruožą. Pirkti ar nepirkti nesakoma.
 
+## Derybos, pora, po pirkimo (14:40 kartelė)
+- **Neaiški apimtis į pasiūlymą neįeina.** Kol žmogus neatsakė „Smulku“ ar „Keisti viską“, žinutėje tai klausimas be eurų. „Kaina“ ekrane tas pats radinys lieka ruožu nuo 0.
+- **Šešios pardavėjo frazės** yra mūsų parinktos kaip dažnos, statistikos apie jas neturime. Programoje jos vadinamos dažnomis, ne dažniausiomis.
+- **Repeticijoje rinkos teiginių nėra.** Brangiau ar pigiau už kitus sakoma tik kai žmogus pats įrašė bent tris panašius skelbimus ir skirtumas ne mažesnis kaip 3 %.
+- **Dviese: balų ir laimėtojo nerodome.** Vienas „ne“ prie būtino dalyko gali nusverti kelis „taip“. Ribos (3 kambariai, 60 m², 2000 metai, klasė C) yra mūsų pasirinkimas.
+- **Poros kode** yra tik atsakymai ir didžiausia suma, vardo nėra. Tai ne šifras: kas turi kodą, gali jį perskaityti.
+- **Po pirkimo** rodome tik terminus, kuriuos radome šaltinyje. Kur termino nėra (vanduo, šildymas, bendrija, apėjimas dar kartą), data yra mūsų patarimas. Darbo dienos skaičiuojamos be švenčių.
+- **Nerodome, nes nepatikrinta:** ar balkono stiklinimui reikia leidimo (2026-11-01 keitėsi įstatymas), ką daryti su neregistruotu gręžiniu po 2026-07-31, ar pardavėjas gali pasilikti avansą, ar smalkių jutiklis privalomas.
+- **Remonto eilė** (sauga, vanduo iš lauko, langai, vamzdžiai, šildymas, vonia, apdaila) yra bendra praktika, ne reikalavimas.
+- **Jautrumo sakinys**: parduodant po 5 metų laikome, kad remontas kainos nepakelia, o pajamų mokesčio nėra (prielaida, kad žmogus čia gyveno).
+- **Lūžio nuoma**: rinkos prielaidos vidurinės, o ruožą sudaro tik šio būsto neaiškumai (remontas, išlaidos, mokesčiai). Taip pirmas sakinys lieka naudingas, o visas ruožas matomas žemiau.
+- **Greito režimo metų grupės** imamos palankiu ir blogu galu: 1960–1992 reiškia nuo 1960 iki 1992 m. namo.
+
+## Ką radome, bet palikome
+- Energinė klasė „Nežinau“ spėjama pagal statybos metus.
+- Būklės „Nežinau“ palankus galas lieka mažas: to reikalauja vadovo kontrolinis pavyzdys.
+- Sienų šiltinimas nežinant į sumą neįeina, jis rodomas prie „Dar gali prisidėti“.
+- Dalis namo piešinių (latakai, stogas iš lauko) supaprastinti.
+
 ## Duomenys ir privatumas
 - Viso eksporto faile yra pajamos (kad rezultatai sutaptų), apie tai parašyta prie mygtuko. **Vieno būsto** faile pajamų ir kitų paskolų nėra, nes jis skirtas siųsti.
 - PDF meistrui: be kainos ir pinigų. PDF šeimai: pajamos tik pažymėjus.

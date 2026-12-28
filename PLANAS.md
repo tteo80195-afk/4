@@ -45,3 +45,11 @@ Būsto pirkėjo patikra Lietuvoje. TypeScript PWA, veikia be interneto, duomenys
 - [x] D. Piešiniai, iš kurių atpažįstamas pastato tipas
 - [x] E. Patikros su WebKit ir Firefox
 - [x] F. Kryptinis testas su 10 būstų
+
+## 7 etapas: naudotojo nauja kartelė (2026-12-28, 14:40)
+- [x] Vietinis vandentiekis ir nuotekos, bent 10 formuluočių testui
+- [x] A. Derybų repeticija
+- [x] B. Du žmonės
+- [x] C. Po pirkimo: 90 dienų planas ir remonto eiliškumas
+- [x] D. Jautrumo testas vienu sakiniu
+- [x] E. Greitas režimas: 5 laukai, iki 12 paspaudimų
