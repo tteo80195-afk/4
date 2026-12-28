@@ -33,6 +33,11 @@ describe('Trečias rinkinys, 30 (rašė atskiras autorius, nematęs skaitytuvo; 
   it('teisingai bent 95 % laukų, abejonės klausiamos', () => { expect(m.dalis, m.blogi.join('\n')).toBeGreaterThanOrEqual(0.95); expect(m.spejo).toEqual([]); expect(m.kainos).toBe(0); });
 });
 
+describe('Ketvirtas rinkinys, 30 (kitas autorius, nematęs skaitytuvo; pirmą kartą išmatuota 91,4 %)', () => {
+  const m = matuoti(failas('ketvirti30.json'));
+  it('teisingai bent 95 % laukų, abejonės klausiamos', () => { expect(m.dalis, m.blogi.join('\n')).toBeGreaterThanOrEqual(0.95); expect(m.spejo).toEqual([]); expect(m.kainos).toBe(0); });
+});
+
 describe('Sunkios vietos (vadovo 10 užduotis)', () => {
   const l = (t: string) => { const r = isnarstyti(t, 2026); return { ...Object.fromEntries(r.radimai.map((x) => [x.laukas, x.reiksme])), klausia: r.abejones.map((x) => x.laukas), r } as Record<string, any>; };
   const sig = (t: string) => isnarstyti(t, 2026).signalai.map((x) => x.id);

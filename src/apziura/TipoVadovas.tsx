@@ -42,7 +42,7 @@ export function TipoVadovas({ b }: { b: Bustas }) {
   // Bute medinio karkaso beveik nebūna, todėl jį rodome tik namui.
   const s = TIPAI.filter((x) => b.tipas === 'namas' || x.id !== 'karkasinis');
   return <>
-    <button type="button" class="nuoroda" style="text-align:left" onClick={() => nust(true)}>Kaip atpažinti pagal piešinį</button>
+    <button type="button" class="nuoroda" style="justify-self:start" onClick={() => nust(true)}>Kaip atpažinti pagal piešinį</button>
     {atv && <Lapas pav="Iš ko pastatytas namas?" uzdaryti={() => nust(false)}>
       <p>Palyginkite namą su piešiniais. Geltonai pažymėta tai, kas skiria.</p>
       <div class="tipai">{s.map((x) => (

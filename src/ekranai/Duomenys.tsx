@@ -25,7 +25,7 @@ export function Duomenys({ b }: { b: Bustas }) {
         <div class="pora">{b.tipas === 'butas' && <SkLaukas pav="Aukštas" v={b.aukstas} po={0} keisti={(aukstas) => k({ aukstas })} pvz="3" />}
           <SkLaukas pav="Aukštų name" v={b.aukstu} po={0} keisti={(aukstu) => k({ aukstu })} pvz={b.tipas === 'namas' ? '1' : '5'} klaida={b.tipas === 'butas' && b.aukstas && b.aukstu && b.aukstas > b.aukstu ? 'Mažiau nei buto aukštas.' : null} /></div>
         <TekstoLaukas pav="Miestas ar rajonas" v={b.vieta} keisti={(vieta) => k({ vieta })} pvz="Kaunas, Eiguliai" pagalba="Pagal miestą parenkama šilumos kaina ir nuoma." />
-        <TekstoLaukas pav="Kaip pavadinti šį būstą" v={b.pavadinimas} keisti={(pavadinimas) => k({ pavadinimas })} pvz="Butas prie parko" />
+        <TekstoLaukas pav="Kaip pavadinti šį būstą" v={b.pavadinimas} keisti={(pavadinimas) => k({ pavadinimas })} pvz={b.tipas === 'namas' ? 'Namas prie miško' : 'Butas prie parko'} />
       </div>
       <div class="blokas forma">
         <h2>Pastatas ir būklė</h2>
