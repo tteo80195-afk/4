@@ -227,6 +227,7 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Kodėl svarbu:** 1975 m. butas, vedlyje vienas „Gerai“, tada „Kiek siūlyti“: dideliu šriftu „0 € nuolaidos … pagrindo prašyti nuolaidos programa nemato“. Tuo pat metu apžiūra sako „Dar per anksti spręsti“, o remontas skaičiuojamas 500–23 000 €. Žmogus gali nesiderėti dėl vieno paspaudimo. Tas pats matant 6 iš 11.
 **Priežastis:** `Derybos.tsx` tikrina tik `s.riz.patikrinta === 0`.
 **Ką padaryti:** kol apžiūros išvada yra „Dar per anksti spręsti“, rodyti „Suma bus po apžiūros“ su „pamatėte X iš Y būtiniausių“. Kai pamatyta pakankamai ir trūkumų nėra – ne „0 €“, o „Argumentų nuolaidai neradote“ ir sakinys, kad derėtis galima ir dėl panašių skelbimų kainų. Patikrinti ir PDF, ir repeticiją, ir palyginimą.
+**Dar dvi vietos su ta pačia bėda:** PDF visai neapžiūrėtam butui (0 iš 11) rašo „Pagrindo nuolaidai nėra“, turi būti „Suma bus po apžiūros“; palyginime po vieno „Gerai“ iš sąrašo „Išsiaiškinkite“ dingsta „apžiūros rezultatai“. Geriausia – viena bendra funkcija „ar apžiūros užtenka išvadai“ visiems ekranams ir PDF.
 **Kaip tikrinsiu:** 1 „Gerai“, 6 iš 11, 8 iš 11, 11 iš 11: apžiūra ir derybos niekur neprieštarauja; „0 € nuolaidos“ nėra niekur.
 **Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
 
@@ -246,6 +247,11 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Rasta:** patikra ieško „iš jų 11 iš 11 būtiniausių“, o ekrane dabar „būtiniausių 11 iš 11“. Programa gera, pasenęs testas.
 **Ką padaryti:** tikrinti skaičius, ne frazę; įtraukti `stovint.mjs` ir `vienas-namas.mjs` į `visos.sh`, kad tokie dalykai nepraslystų.
 **Kaip tikrinsiu:** `sh irankiai/visos.sh` paleidžia viską, blogai 0.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
+
+## 39. PDF nerodo kaupiamosios įmokos rizikos
+**Rasta:** skiltyje „Kaina“ parašyta „Kaupiamoji įmoka gali padidėti iki 19 € per mėnesį“, o to paties buto PDF minima tik renovacijos rizika. PDF žmogus rodo šeimai ar bankui, todėl turi matyti tas pačias rizikas.
+**Kaip tikrinsiu:** Utenos 1975 m. 50 m² buto PDF abi rizikos; 2022 m. buto – nė vienos.
 **Svarba:** 2 · **Būsena:** NEATLIKTA
 
 ## 38. Varžytynės ir nuomininkai: konkretūs klausimai
