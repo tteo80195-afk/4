@@ -45,11 +45,13 @@ Namo skaičiai silpnesni nei buto: daugiausia dėl malkų ir granulių kainos, �
 - Mažiausia kaupiamoji įmoka 2026 ir 2027 m. (0,1025–0,1281 ir 0,1107–0,1383 €/m² per mėnesį). 2026 m. skaičius patikrintas `fabeta.lt`; 2027 m. suskaičiuotas pagal formulę. Į tikrąją kainą neįeina, tik į įspėjimą.
 
 ## Ko nepavyko patikrinti
-- Kad be ilgalaikio plano kaupiamoji įmoka dauginama iš 2–4, žinome iš projekto vadovo: ministerijos puslapis `am.lrv.lt` atmetė (403).
+- Antstolio varžytynių dalyvio mokestis (10 %) paimtas iš projekto vadovo: portalo ištrauka matyta tik paieškoje, datos joje nėra.
 - `bankai.lt`, `kaunas.lt`, `vert.lt`, `lb.lt`, `luminor.lt`, `e-seimas.lrs.lt` automatinį skaitymą atmetė (403), `citadele.lt` neatsidarė. Blokavimo neapeidinėjome.
 - Banko marža paremta vienu ankstesniu puslapiu. Tikrą pasako tik bankas.
 - Citadele ir Luminor sutarties mokestis (0,5 %) paimtas iš projekto vadovo paieškos ištraukų.
 - Ne visi šaltiniai nurodo, ar kaina su PVM. Tai parašyta prie įkainio.
 - Septiko ir duobės ištuštinimo dažnis paremtas viena įmone. Tikslų parodo pardavėjo kvitai.
+
+Kad be ilgalaikio plano kaupiamoji įmoka dauginama iš 2–4, ministerijos puslapyje perskaitė projekto vadovas; mums `am.lrv.lt` neatsidarė.
 
 Visi šaltiniai su nuorodomis: `data/ikainiai.json` ir programoje „Įkainiai“.

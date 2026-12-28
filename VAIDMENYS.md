@@ -32,7 +32,7 @@ Tie patys penki vaidmenys, kitas tikrintojas, kuris kodo ir šio failo neskaitė
 1. Pora su 14 000 € matė du žalius langelius, nors remontui pinigų nebūtų. Dabar yra „Ar užteks savų pinigų“, o trūkumas matomas ir prie kainos.
 2. Greitas atsakymas tyliai laikė, kad bus paskola. Dabar parašyta „su paskola“, vienu paspaudimu pakeičiama.
 3. Prie nuomos rašė, kad mažesnis skaičius palankesnis. Nuomotojui atvirkščiai, todėl pataisyta.
-4. „0 € nuolaidos“, nors pasakyta, kad vonia sena. Dabar programa primena tai pažymėti apžiūroje.
+4. „0 € nuolaidos“, nors pasakyta, kad vonia sena. Dabar programa primena tai pažymėti apžiūroje, o šio užrašo nebėra visai.
 5. Meistro ataskaitoje klientui buvo klausimai. Dabar daiktų pavadinimai: „Elektros laidai“, „Karštas vanduo“.
 6. Investuotojui trūko nuomos dalies nuo kainos: pridėta palyginime. Atskiro kelio „perku nuomai“ pradžioje nedėjome, kad ji liktų paprasta.
 7. Būstai likdavo „be pavadinimo“. Įrašant galima parašyti miestą ir gatvę.

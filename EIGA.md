@@ -1,6 +1,6 @@
 # EIGA
 
-Atnaujinta: 2026-12-28, 16:25 (Vilnius)
+Atnaujinta: 2026-12-28, 16:53 (Vilnius)
 
 ## Veikia ir patikrinta
 | Vadovo užduotis | Būsena | Kaip tikrinta |
@@ -38,6 +38,12 @@ Atnaujinta: 2026-12-28, 16:25 (Vilnius)
 | 30. Aukcionas ir nutylėti dalykai | PATIKRINTI | visi 4 jūsų tekstai ir 6 nauji testuose (`testai/vadovo4.test.ts`); nuomos suma perkeliama į „Nuoma“ |
 | 31. Ar bankas duotų 10 % | PATIKRINTI | 89 000 €: matosi 8 900 € ir 13 350 €, sakinys su LRT nuoroda |
 | 32. Prielaidos testuose | PATIKRINTI | B02 ir B03 su naujomis reikšmėmis, testas naudoja tikrus įkainius |
+| 34. „0 € nuolaidos“ | PATIKRINTI | viena riba (70 % būtiniausių vietų) apžiūrai, deryboms, repeticijai, palyginimui ir PDF: pamačius 0, 1, 6, 7 iš 11 „Suma bus po apžiūros“, 8 ir 11 iš 11 „Argumentų nuolaidai neradote“ (`testai/vadovo5.test.ts`). „0 € nuolaidos“ kode nebeliko |
+| 35. „Maža rizika“ | PATIKRINTI | „Rimtų trūkumų nematėte“, iki 3 nematytų vietų vardais ir ko nežinome iš savininko; žalia tik 11 iš 11 |
+| 36. Vedlio „Atgal“ | PATIKRINTI | patikra `irankiai/klaidos.mjs`: baigus ir atidarius iš naujo „Atgal“ nėra, įprastas tris kartus atgal veikia |
+| 37. Pasenusi patikra | PATIKRINTI | tikrina skaičių, ne frazę; `visos.sh` leidžia ir `stovint.mjs`, `vienas-namas.mjs`, o nutrūkusią patikrą laiko klaida |
+| 38. Varžytynės ir nuomininkai | PATIKRINTI | antstolis ir 41 300 €: 4 130 €; kitas aukcionas 10 % nerodo; apie nuomos sutarties galią nieko neteigiame |
+| 39. Kaupiamoji įmoka PDF | PATIKRINTI | Utena, 1975 m., 50 m²: PDF abi rizikos; 2022 m.: nė vienos |
 
 ## Naudotojo kartelė 1–5 (15:30)
 - **1. Paprastumas.** Pradžioje vienas geltonas mygtukas, kiti keliai mažesni. Penki vaidmenys, jų užstrigimai ir 10 pataisytų vietų: `VAIDMENYS.md`. Vaidino programa, ne žmonės, todėl „per 5 sekundes“ dar nepatikrinta.
@@ -73,9 +79,19 @@ Atskiras tikrintojas perėjo namo kelią, repeticiją, „Dviese“, greitą re�
 - „Dviese“: gavus kodą nebuvo kaip išsiųsti savo.
 - „Namo renovuoti nesiruošia“ buvo suprasta kaip planuojama renovacija (`85539d7`).
 
-466 testai (`npx vitest run`) ir 56 patikros Chromium, po 54 Firefox ir WebKit (`irankiai/visos.sh`) praeina. Dar 15 patikrų stovint bute (`irankiai/stovint.mjs`) visose trijose.
+507 testai (`npx vitest run`) praeina. `irankiai/visos.sh`: Chromium 100 patikrų, Firefox ir WebKit po 71, blogai 0. Į jas įeina 15 patikrų stovint bute kiekvienoje naršyklėje ir 27 vieno namo sumų sutikrinimai Chromium.
 
-Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lėtesnis procesorius, pirmas vaizdas po 1,5 s, 175 KB. axe pažeidimų nėra, puslapis neslenka į šoną nuo 320 px pločio.
+Greitis ir prieinamumas (`irankiai/prieinamumas.mjs`): lėtas 4G ir 4 kartus lėtesnis procesorius, pirmas vaizdas po 1,8 s, 197 KB. axe pažeidimų nėra, puslapis neslenka į šoną nuo 320 px pločio.
+
+## Trys nepriklausomos patikros (16:00–16:50)
+- **Skaičiavimai iš naujo Python kalba**, 2 000 atsitiktinių būstų, su mūsų rezultatais nesutapo 32. Rastos ir pataisytos klaidos:
+  - 30 % įnašas kai kurioms kainoms išeidavo 1 € per didelis, ir programa rašydavo, kad bankas neduos;
+  - bendrijos skola nuomos palyginime buvo skaičiuojama kasmet, nors ji vienkartinė;
+  - nuotėkio relė kartais dėta prie visos elektros antrą kartą;
+  - vonios sąmata nemažino blogo galo, o sunkesnis remontas galėjo išeiti pigesnis už lengvesnį;
+  - pataisius statybos metus, paslėptas atsakymas apie renovaciją likdavo sumoje.
+- **Kodo peržiūra**: penkios rimtos klaidos. Namui be servituto apžiūra atsidarydavo balta. „Nėra keista“ skelbime suprasta kaip „keista“, todėl kaina būdavo per maža. Labai ilgi tarpai tekste programą sustabdydavo. Greitai paspaudus galėjo atsisiųsti senas PDF. Sugadinta atsarginė kopija galėjo įrašyti netinkamus duomenis.
+- **Atsitiktinis spaudinėjimas** trimis naršyklėmis, apie 1 500 paspaudimų ir įrašymų: rasta viena vieta, kur milijardo eurų kaina netilpo į telefono ekraną. Pataisyta.
 
 ## Rasta ir pataisyta
 - Nenurodžius būklės, remontas buvo skaičiuojamas du kartus: kapitalinis ir dar atskirai elektra, vamzdžiai, vonia. 28 m² bute blogas galas buvo per didelis 14 460 €.

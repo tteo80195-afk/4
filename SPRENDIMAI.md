@@ -84,6 +84,10 @@
 - PDF šrifte nesant raidės (pvz., kirilicos), ji perrašoma lotyniškai arba keičiama „?“, o ne tyliai dingsta.
 - Nekilnojamojo turto mokestis 90 dienų plane rodomas už pirmus metus, kuriais jau esate savininkas.
 - „Ar užteks savų pinigų“ žalia tik tada, kai užtenka ir remontui blogu atveju.
+- Apžiūros išvadai reikia pamatyti 70 % būtiniausių vietų. Ta pati riba galioja apžiūrai, deryboms, palyginimui ir PDF; žalia spalva tik pamačius visas.
+- Triukšmo, parkavimo ir skelbimų laiptinėje meistras nepataiso, todėl sąmatos jiems neprašome.
+- Dalyvio mokestį (10 %) rodome tik prie antstolio varžytynių. Kitų aukcionų taisyklių nežinome.
+- Apie tai, ar nuomos sutartis lieka galioti pirkėjui, nieko neteigiame: šaltinio neturime.
 - Nuotėkio relė atskirai neskaičiuojama, kai skaičiuojama visa elektra.
 - Meistro sąmata darbui, kuris įeina į bendrą remontą, pakeičia mūsų ruožą, bet sunkesnis remontas niekada nepigesnis už lengvesnį su ta sąmata.
 - Bendrijos skola nuomos palyginime yra vienkartinė, kaip notaro išlaidos.

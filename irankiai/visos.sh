@@ -9,4 +9,6 @@ viena() { export NARSYKLE=$1; leisti "klaidos-$1" irankiai/klaidos.mjs; leisti "
 if [ -n "$PW_KITOS" ]; then (export PLAYWRIGHT_BROWSERS_PATH="$PW_KITOS"; (viena firefox) & (viena webkit) & wait) & fi
 wait
 R='^gerai|^       |^Visos sumos sutampa|^Viskas gerai'
-for f in "$A"/*-*.txt; do echo "$(basename "$f" .txt): gerai $(grep -c '^gerai' "$f"), blogai $(grep -Evc "$R" "$f")"; grep -Ev "$R" "$f"; done
+n=0
+for f in "$A"/*-*.txt; do echo "$(basename "$f" .txt): gerai $(grep -c '^gerai' "$f"), blogai $(grep -Evc "$R" "$f")"; grep -Ev "$R" "$f" && n=1; done
+exit $n
