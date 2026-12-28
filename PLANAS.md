@@ -37,3 +37,11 @@ Būsto pirkėjo patikra Lietuvoje. TypeScript PWA, veikia be interneto, duomenys
 ## Papildomai, jei lieka laiko
 - [x] Atsarginė kopija (eksportas ir importas į failą)
 - [x] Savi įkainiai (pvz., gautas meistro pasiūlymas vietoje intervalo)
+
+## 6 etapas: naudotojo nauja kartelė (2026-12-28, 13:50)
+- [ ] A. Nuosavo namo kelias: sklypas, pamatai, stogas, vanduo, nuotekos, rūsys, kaminas ir katilas, užbaigimas, servitutai, kelias; atskiros išlaidos, žingsniai, piešiniai, iki PDF
+- [ ] B. 40 sugalvotų skelbimų, bent 95 % laukų; abejotinus laukus paklausti
+- [ ] C. Trys klausimai, kurie labiausiai siaurina ruožą, su suma ir paspaudžiami
+- [ ] D. Piešiniai, iš kurių atpažįstamas pastato tipas
+- [ ] E. Patikros su WebKit ir Firefox
+- [ ] F. Kryptinis testas su 10 būstų

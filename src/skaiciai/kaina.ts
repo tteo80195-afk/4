@@ -154,6 +154,37 @@ function elementoKaina(el: Elementas, b: Bustas, ik: Ikainiai): { v: Intervalas;
   }
 }
 
+/** Ar šio elemento keitimas patektų į sąskaitą atskira eilute (kai bendras remontas jo neapima). */
+function reikesKeisti(b: Bustas, el: Elementas, ik: Ikainiai, siemet: number, busena: ElementoBusena): boolean {
+  if (busena === 'pakeista') return false;
+  if (el === 'katilas' && b.sildymas === 'centrinis') return false;
+  if (busena === 'sena') return true;
+  // Šiltinimas yra pasirinkimas, o ne būtinas darbas, kol niekas nepasakė, kad sienos blogos: rodome prie „gali prisidėti“.
+  if (el === 'fasadas') return false;
+  // Naujesnis už trumpiausią tarnavimo laiką ir nėra ženklų, kad blogas: išlaidų nenumatome.
+  return b.bukle !== 'naujas' && !(b.metai && Math.max(0, siemet - b.metai) < ik[`trukme_${el}`].nuo);
+}
+
+/**
+ * Bendro remonto suma. Mažame būste m² kaina gali būti mažesnė už lengvesnį remontą su atskirai keičiama vonia,
+ * todėl sunkesnis remontas niekada neskaičiuojamas pigiau už lengvesnį.
+ */
+function remontoLinija(b: Bustas, ik: Ikainiai, siemet: number, radiniai: Partial<Record<Elementas, ElementoBusena>>): Intervalas {
+  const P = b.plotas ?? 0, r = (id: string) => ({ nuo: P * ik[id].nuo, iki: P * ik[id].iki });
+  const su = (g: Intervalas, els: Elementas[]) => els.reduce((a, el) => {
+    const s = elementoBusena(b, el, radiniai); if (!reikesKeisti({ ...b, bukle: 'tvarkingas' }, el, ik, siemet, s)) return a;
+    const v = elementoKaina(el, b, ik).v; return { nuo: a.nuo + (s === 'sena' ? v.nuo : 0), iki: a.iki + v.iki };
+  }, g);
+  const ne = (g: Intervalas, m: Intervalas) => ({ nuo: Math.max(g.nuo, m.nuo), iki: Math.max(g.iki, m.iki) });
+  const vid = ne(r('remontas_vidutinis'), su(r('remontas_kosmetinis'), ['vonia'])), kap = ne(r('remontas_kapitalinis'), su(vid, ['elektra', 'vamzdynai']));
+  switch (b.bukle) {
+    case 'vidutinis': return vid;
+    case 'kapitalinis': return kap;
+    case 'nezinoma': return { nuo: P * ik.remontas_tvarkingas.nuo, iki: kap.iki };
+    default: return r(`remontas_${b.bukle}`);
+  }
+}
+
 export function remontas(b: Bustas, ik: Ikainiai, siemet: number, radiniai: Partial<Record<Elementas, ElementoBusena>> = {}): Grupe {
   const P = b.plotas ?? 0;
   const e: Eilute[] = [];
@@ -175,24 +206,23 @@ export function remontas(b: Bustas, ik: Ikainiai, siemet: number, radiniai: Part
   const viduje = b.bukle === 'nezinoma' ? APIMA.kapitalinis! : [];
   const seni = viduje.filter((el) => elementoBusena(b, el, radiniai) === 'sena'), priedas = seni.reduce((a, el) => a + elementoKaina(el, b, ik).v.nuo, 0);
   const m2 = ikId ? ik[ikId] : { nuo: ik.remontas_tvarkingas.nuo, iki: ik.remontas_kapitalinis.iki };
-  e.push({
-    id: 'bukle', pav, vnt: '€', nuo: Math.min(P * m2.nuo + priedas, P * m2.iki), iki: P * m2.iki,
-    formule: 'plotas × remonto kaina už m²',
-    zingsniai: [plotoZ, { pav: 'Kaina už m²', reiksme: intervalasTiksliai(m2, '€/m²') }, ...(seni.length ? [{ pav: `Prie palankaus atvejo pridėta: ${seni.map((x) => ELEMENTU_PAV[x].toLowerCase()).join(', ')}`, reiksme: euraiTiksliai(priedas) }] : [])],
-    ikainiai: ikId ? [ikId] : ['remontas_tvarkingas', 'remontas_kapitalinis'],
-    pastaba: b.bukle === 'nezinoma' ? 'Būklė nenurodyta, todėl ruožas labai platus. Blogu atveju čia jau yra ir elektra, vamzdžiai bei vonia. Pasirinkite būklę duomenyse.'
-      : APIMA[b.bukle]?.length ? `Į šią kainą jau įeina ${b.bukle === 'vidutinis' ? 'vonia' : 'elektra, vamzdžiai ir vonia'}, todėl atskirai jų neskaičiuojame. Baldai ir buitinė technika neįeina. Dalis rangovų kainas skelbia be PVM.` : undefined,
-  });
+  if (b.remontoSamata) {
+    e.push({ id: 'bukle', pav, vnt: '€', nuo: b.remontoSamata, iki: b.remontoSamata, formule: 'jūsų įrašyta meistro sąmata', zingsniai: [], ikainiai: [], pastaba: apima.length ? `Elektros, vamzdžių ar vonios, jei jie įeina į tokį remontą, atskirai neskaičiuojame.` : undefined });
+  } else {
+    const l = remontoLinija(b, ik, siemet, radiniai), pagrindas = { nuo: P * m2.nuo + priedas, iki: P * m2.iki }, maza = l.iki > pagrindas.iki + 1e-6 || l.nuo > P * m2.nuo + priedas + 1e-6;
+    e.push({
+      id: 'bukle', pav, vnt: '€', nuo: Math.min(l.nuo + priedas, l.iki), iki: l.iki,
+      formule: 'plotas × remonto kaina už m²',
+      zingsniai: [plotoZ, { pav: 'Kaina už m²', reiksme: intervalasTiksliai(m2, '€/m²') }, ...(maza ? [{ pav: 'Mažame būste ne mažiau nei lengvesnis remontas ir atskirai keičiama vonia, elektra ar vamzdžiai', reiksme: intervalas(l) }] : []), ...(seni.length ? [{ pav: `Prie palankaus atvejo pridėta: ${seni.map((x) => ELEMENTU_PAV[x].toLowerCase()).join(', ')}`, reiksme: euraiTiksliai(priedas) }] : [])],
+      ikainiai: ikId ? [ikId] : ['remontas_tvarkingas', 'remontas_kapitalinis'],
+      pastaba: b.bukle === 'nezinoma' ? 'Būklė nenurodyta, todėl ruožas labai platus. Blogu atveju čia jau yra ir elektra, vamzdžiai bei vonia. Pasirinkite būklę duomenyse.'
+        : apima.length ? `Į šią kainą jau įeina ${b.bukle === 'vidutinis' ? 'vonia' : 'elektra, vamzdžiai ir vonia'}, todėl atskirai jų neskaičiuojame. Baldai ir buitinė technika neįeina. Dalis rangovų kainas skelbia be PVM.` : undefined,
+    });
+  }
 
   for (const el of elementaiPagalTipa(b.tipas)) {
     const busena = elementoBusena(b, el, radiniai);
-    if (apima.includes(el) || viduje.includes(el) || busena === 'pakeista') continue;
-    if (el === 'katilas' && b.sildymas === 'centrinis') continue;
-    // Šiltinimas yra pasirinkimas, o ne būtinas darbas, kol niekas nepasakė, kad sienos blogos: rodome prie „gali prisidėti“.
-    if (el === 'fasadas' && busena !== 'sena') continue;
-    const tr = ik[`trukme_${el}`];
-    // Naujesnis už trumpiausią tarnavimo laiką ir nėra ženklų, kad blogas: išlaidų nenumatome.
-    if (busena !== 'sena' && (b.bukle === 'naujas' || (amzius !== null && amzius < tr.nuo))) continue;
+    if (apima.includes(el) || viduje.includes(el) || !reikesKeisti(b, el, ik, siemet, busena)) continue;
     const d = elementoKaina(el, b, ik);
     e.push({
       id: el, pav: ELEMENTU_PAV[el], vnt: '€', nuo: busena === 'sena' ? d.v.nuo : 0, iki: d.v.iki,
@@ -320,7 +350,7 @@ export function sildymasMetams(b: Bustas, ik: Ikainiai): Eilute {
 
 /** Kada prasideda suplanuotos renovacijos įmokos; null, jei ji nesuplanuota. */
 const planuojama = (b: Bustas, ik: Ikainiai): Intervalas | null =>
-  b.tipas === 'butas' && b.renovuotas !== 'taip' && !b.renovImoka && b.renovacijaPlanuojama === 'taip' ? ik.renovacija_pradzia : null;
+  b.tipas === 'butas' && b.renovuotas !== 'taip' && b.renovImoka === null && b.renovacijaPlanuojama === 'taip' ? ik.renovacija_pradzia : null;
 
 export function sildymas(b: Bustas, ik: Ikainiai, n: Metai): Eilute {
   const m = sildymasMetams(b, ik), g = ik.kainu_augimas;
@@ -355,13 +385,13 @@ export function sildymas(b: Bustas, ik: Ikainiai, n: Metai): Eilute {
 
 /** Ar šiam namui modernizavimas gali būti pasiūlytas. */
 export const renovacijaGalima = (b: Bustas) =>
-  b.tipas === 'butas' && b.renovuotas !== 'taip' && !b.renovImoka && b.renovacijaPlanuojama !== 'taip' && b.sienos !== 'medinis' && (b.metai ?? 1980) < 1993 && !['A++', 'A+', 'A', 'B'].includes(b.klase);
+  b.tipas === 'butas' && b.renovuotas !== 'taip' && b.renovImoka === null && b.renovacijaPlanuojama !== 'taip' && b.sienos !== 'medinis' && (b.metai ?? 1980) < 1993 && !['A++', 'A+', 'A', 'B'].includes(b.klase);
 
 /** Renovacijos įmokos, kurios tikrai arba labai tikėtinai bus. Nesuplanuota renovacija čia nepatenka. */
 export function renovacija(b: Bustas, ik: Ikainiai, n: Metai): Eilute | null {
   const P = b.plotas ?? 0, t = ik.renovacija_terminas, im = ik.renovacija_imoka;
   if (b.tipas !== 'butas') return null;
-  if (b.renovImoka) {
+  if (b.renovImoka !== null) {
     const m = b.renovMetai;
     return {
       id: 'renovacija', pav: 'Likusios renovacijos įmokos', vnt: '€', nuo: b.renovImoka * 12 * Math.min(n, m ?? 0), iki: b.renovImoka * 12 * Math.min(n, m ?? t.iki),

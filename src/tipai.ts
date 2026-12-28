@@ -51,6 +51,8 @@ export interface Bustas {
   kwhM2: number | null;
   /** Kiek atskirų registro objektų perkama (butas, sandėliukas, garažas, sklypas) */
   objektai: number | null;
+  /** Meistro sąmata bendram remontui pagal būklę, €: pakeičia m² ruožą */
+  remontoSamata: number | null;
   /** Banko vertintojo nustatyta vertė, € */
   vertinimas: number | null;
   notaras: 'per_puse' | 'pirkejas';

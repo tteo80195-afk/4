@@ -60,7 +60,7 @@ function Programa() {
       else {
         const sv = suvestine(b, s.finansai, s.ik);
         vidus = ek === 'paskola' ? <Paskola s={sv} f={s.finansai} ik={s.ik} /> : ek === 'derybos' ? <Derybos b={b} s={sv} /> : ek === 'nuoma' ? <Nuoma b={b} f={s.finansai} s={sv} ik={s.ik} />
-          : ek === 'ataskaita' ? <Ataskaita b={b} f={s.finansai} s={sv} ik={s.ik} /> : <Kaina b={b} s={sv} ik={s.ik} />;
+          : ek === 'ataskaita' ? <Ataskaita b={b} f={s.finansai} s={sv} ik={s.ik} /> : <Kaina b={b} f={s.finansai} s={sv} ik={s.ik} />;
       }
     }
   } else vidus = <Pradzia />;

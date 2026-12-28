@@ -4,9 +4,11 @@ import { numatytasTipas, TIPAI, VIETOS } from '../apziura/punktai';
 import { euraiTiksliai, eurai, apvalinti, intervalas, intervalasTiksliai, skaicius } from '../skaiciai/formatas';
 import { IKAINIU_DATA } from '../skaiciai/ikainiai';
 import { nuomosEilute, nuomosPalyginimas, skirtumoEilute } from '../skaiciai/nuoma';
+import { siaurinimai } from '../skaiciai/siaurina';
 import { neaiskumai } from '../skaiciai/palyginimas';
 import type { Suvestine } from '../skaiciai/viskas';
 import { reikiaSpecialisto } from '../ekranai/Derybos';
+import { siaures } from '../ekranai/Siaurinti';
 import { nuomosIsvada, MAKS } from '../ekranai/Nuoma';
 import { BUKLE, KLASE, pavad, SIENOS, SILDYMAS, trumpai, vardas } from '../ui/zodynas';
 
@@ -83,6 +85,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     const np = nuomosPalyginimas(b, f, ik, s.tk, MAKS), n = Math.min(MAKS, Math.max(1, f.metai)), sr = skirtumoEilute(np, n);
     e(sr); e(nuomosEilute(b, ik));
     sk('Pirkti ar nuomotis'); a.push({ t: 'pastraipa', tekstas: `${nuomosIsvada(np, n)} Pirkus turto būtų ${sr.nuo < 0 && sr.iki > 0 ? `nuo ${eurai(-sr.nuo)} mažiau iki ${eurai(sr.iki)} daugiau` : sr.nuo >= 0 ? `${intervalas(sr)} daugiau` : `${intervalas({ nuo: -sr.iki, iki: -sr.nuo })} mažiau`}. Panašaus būsto nuoma ${intervalas(nuomosEilute(b, ik))} per mėnesį.` });
+    const sr3 = siaurinimai(b, f, ik).slice(0, 3); if (sr3.length) { sk('Kas labiausiai susiaurintų ruožą'); a.push({ t: 'lentele', antraste: ['Klausimas', '', 'ruožas siaurės'], eil: sr3.map((x) => [x.klausimas, '', siaures(x)]) }); }
     const nz = neaiskumai(b, s); if (nz.length) { sk('Dar neaišku'); a.push({ t: 'sarasas', is: nz }); }
     const kl = klausimai(b); sk('Klausimai pardavėjui');
     a.push({ t: 'sarasas', langeliai: true, is: kl.map((x) => x.tekstas + (b.klausimai[x.id]?.atsakymas ? ` Atsakė: ${b.klausimai[x.id].atsakymas}` : '')) });

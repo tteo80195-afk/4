@@ -1,10 +1,11 @@
 import { useState } from 'preact/hooks';
-import type { Bustas, Eilute } from '../tipai';
+import type { Bustas, Eilute, Finansai } from '../tipai';
 import { euraiTiksliai, intervalas, skaicius, tikslus } from '../skaiciai/formatas';
 import type { Metai } from '../skaiciai/kaina';
 import type { Suvestine } from '../skaiciai/viskas';
 import { keistiIkaini } from '../duomenys/saugykla';
 import type { Ikainiai } from '../tipai';
+import { Siaurinti } from './Siaurinti';
 import { Atsakomybe, Perjungiklis, Rulete, Saskaita, Skaicius, SkLaukas } from '../ui/komponentai';
 
 export const isKartoEilute = (s: Suvestine): Eilute => ({
@@ -21,7 +22,7 @@ export const laikotarpioEilute = (s: Suvestine, n: Metai): Eilute => {
   };
 };
 
-export function Kaina({ b, s, ik }: { b: Bustas; s: Suvestine; ik: Ikainiai }) {
+export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; ik: Ikainiai }) {
   const [n, nust] = useState<Metai>(10);
   const { tk } = s, P = b.plotas!;
   const kiek = (x: number) => x - tk.kaina;
@@ -37,7 +38,8 @@ export function Kaina({ b, s, ik }: { b: Bustas; s: Suvestine; ik: Ikainiai }) {
           <p>Tai {intervalas(pokytis)} daugiau, nei parašyta skelbime.</p>
           <Rulete kaina={tk.kaina} i={tk.isKarto} />
         </section>
-        {platus && <p class="pastaba">Ruožas platus, nes daug ko nežinome. <a href={`#/b/${b.id}/duomenys`}>Patikslinkite duomenis</a> arba <a href={`#/b/${b.id}/apziura`}>atlikite apžiūrą</a>.</p>}
+        <Siaurinti b={b} f={f} ik={ik} />
+        {platus && !s.riz.patikrinta && <p class="pastaba">Dalį atsakymų rasite patys: <a href={`#/b/${b.id}/apziura`}>atlikite apžiūrą</a>.</p>}
         <section class="blokas"><h2>Pirkimo išlaidos</h2><Saskaita grupe={tk.pirkimas} viso="Iš viso" /></section>
         <section class="blokas"><h2>Remontas</h2><Saskaita grupe={tk.remontas} viso="Iš viso" />
           {s.ap.beKainos.length > 0 && <p class="pastaba blogai">Neįskaičiuota, nes kainos nežinome: {s.ap.beKainos.map((p) => p.radinys.toLowerCase()).join(', ')}. Gavę meistro sąmatą, įrašykite ją <a href={`#/b/${b.id}/apziura`}>apžiūroje</a>.</p>}

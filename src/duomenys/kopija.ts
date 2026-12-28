@@ -45,7 +45,7 @@ const tx = (x: unknown, n: number) => (typeof x === 'string' ? x.slice(0, n) : '
 const ID = /^[\w-]{1,64}$/;
 const is = <T extends string>(x: unknown, s: readonly T[], k: T): T => (s.includes(x as T) ? (x as T) : k);
 const TAIP = ['taip', 'ne', 'nezinoma'] as const, ELEM = ['langai', 'elektra', 'vamzdynai', 'vonia', 'stogas', 'katilas', 'fasadas', 'nuotekos'] as const;
-const SK_LAUKAI = ['kaina', 'plotas', 'metai', 'kambariai', 'aukstas', 'aukstu', 'renovImoka', 'renovMetai', 'bendrijosSkola', 'bendrijosMokestis', 'sildymasMetams', 'kwhM2', 'objektai', 'vertinimas', 'nuoma'] as const;
+const SK_LAUKAI = ['kaina', 'plotas', 'metai', 'kambariai', 'aukstas', 'aukstu', 'renovImoka', 'renovMetai', 'bendrijosSkola', 'bendrijosMokestis', 'sildymasMetams', 'kwhM2', 'objektai', 'vertinimas', 'remontoSamata', 'nuoma'] as const;
 
 /** Iš svetimo failo imame tik pažįstamus laukus ir leistinas reikšmes. */
 function bustas(y: unknown, yraNuotrauka: (id: string) => boolean): Bustas | null {
