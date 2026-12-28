@@ -9,6 +9,7 @@ import { Ikona, PaaiskinimoVieta, PranesimoVieta } from './ui/komponentai';
 import { vardas } from './ui/zodynas';
 import { Pradzia } from './ekranai/Pradzia';
 import { Naujas } from './ekranai/Naujas';
+import { Greitai } from './ekranai/Greitai';
 import { Duomenys } from './ekranai/Duomenys';
 import { Kaina } from './ekranai/Kaina';
 import { Paskola } from './ekranai/Paskola';
@@ -45,6 +46,7 @@ function Programa() {
   if (!s.ikelta) return null;
   let vidus, meniu = false;
   if (a === 'naujas') vidus = <Naujas />;
+  else if (a === 'greitai') vidus = <Greitai f={s.finansai} ik={s.ik} />;
   else if (a === 'ikainiai') vidus = <Ikainiai ik={s.ik} rodyti={id} />;
   else if (a === 'palyginti') vidus = <Palyginti />;
   else if (a === 'kopija') vidus = <Kopija />;

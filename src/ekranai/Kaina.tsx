@@ -7,6 +7,7 @@ import { keistiIkaini } from '../duomenys/saugykla';
 import type { Ikainiai, Intervalas } from '../tipai';
 import { priesSprendziant } from '../skaiciai/svarbiausia';
 import { Atsakyti, Siaurinti } from './Siaurinti';
+import { Jautrumas } from './Jautrumas';
 import { Atsakomybe, Perjungiklis, Rulete, Saskaita, Skaicius, SkLaukas } from '../ui/komponentai';
 
 export const isKartoEilute = (s: Suvestine): Eilute => ({
@@ -73,6 +74,7 @@ export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
           <p style="font:600 36px/1.15 var(--sf)"><Skaicius e={laikotarpioEilute(s, n)} /></p>
           <p class="pilka">{b.tipas === 'namas' ? 'Pirkimas, remontas, sklypas, šildymas, priežiūra ir palūkanos.' : 'Pirkimas, remontas, šildymas, bendrija ir palūkanos.'} Būstas po to lieka jūsų.</p>
         </section>
+        <Jautrumas b={b} f={f} s={s} ik={ik} />
         <section class="blokas"><h2>Dar gali prisidėti</h2><p class="maza pilka">Į sumą viršuje neįtraukta: priklauso nuo jūsų sprendimų ir nuo to, kiek kas dar tarnaus.</p><Saskaita grupe={tk.galimos[n]} viso="Iš viso" /></section>
         {tk.rizika && <section class="blokas"><h2>Jei namą renovuotų</h2><p>Į sumą neįtraukta. Namas senas ir nerenovuotas. {tk.rizika.pav}, įmoka būtų <Skaicius e={tk.rizika} />, o šildymas atpigtų.</p></section>}
         <section class="blokas tarpai">

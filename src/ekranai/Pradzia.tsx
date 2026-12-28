@@ -20,12 +20,13 @@ export function Pradzia() {
         <div class="krastas-tarpai">
           <h1>Kiek iš tikrųjų kainuos būstas, kurį žiūrite?</h1>
           <p>Skelbime matote tik kainą. Čia pamatysite ją kartu su notaru, remontu, šildymu ir palūkanomis, o apžiūroje telefonas pasakys, kur žiūrėti.</p>
-          <div class="eile"><a class="myg pagr" href="#/naujas">Pridėti būstą</a><button class="myg" onClick={pavyzdys}>Pažiūrėti pavyzdį</button></div>
+          <div class="eile"><a class="myg pagr" href="#/naujas">Pridėti būstą</a><a class="myg" href="#/greitai">Greitas atsakymas</a><button class="myg" onClick={pavyzdys}>Pažiūrėti pavyzdį</button></div>
           <p><a href="#/kopija">Turite atsarginę kopiją? Įkelkite ją.</a></p>
         </div>
         <div class="blokas tarpai">
           <h2>Ką gausite</h2>
           <ul class="tarpai">
+            <li><b>Greitą atsakymą</b> per minutę, kai stovite prie skelbimo: penki laukai.</li>
             <li><b>Tikrąją kainą</b> per 10 ir 20 metų, su paaiškinimu prie kiekvieno skaičiaus.</li>
             <li><b>Apžiūros vedlį</b> telefone: 12 minučių, po vieną klausimą.</li>
             <li><b>Klausimus pardavėjui</b> ir dokumentų sąrašą.</li>
@@ -39,7 +40,7 @@ export function Pradzia() {
   }
   return (
     <div class="krastas-tarpai">
-      <div class="eile" style="justify-content:space-between"><h1>Mano būstai</h1><div class="eile greta"><a class="myg pagr" href="#/naujas">Pridėti būstą</a>{bustai.length > 1 && <a class="myg" href="#/palyginti">Palyginti</a>}</div></div>
+      <div class="eile" style="justify-content:space-between"><h1>Mano būstai</h1><div class="eile greta"><a class="myg pagr" href="#/naujas">Pridėti būstą</a><a class="myg" href="#/greitai">Greitas atsakymas</a>{bustai.length > 1 && <a class="myg" href="#/palyginti">Palyginti</a>}</div></div>
       <div class="bustai">
         {bustai.map((b) => {
           const s = truksta(b).length ? null : suvestine(b, finansai, ik);

@@ -50,4 +50,13 @@ await bandyti('ryšys', async (c, p) => {
   await p.addInitScript(() => { const o = IDBFactory.prototype.open; window.rysiai = []; IDBFactory.prototype.open = function (...a) { const r = o.apply(this, a); r.addEventListener('success', () => window.rysiai.push(r.result)); return r; }; });
   await p.reload(); const id = await pavyzdys(p); await p.evaluate(() => window.rysiai.forEach((d) => d.close())); await p.goto(`${url}#/b/${id}/duomenys`); await p.getByLabel('Kaip pavadinti šį būstą').fill('Po nutrūkimo'); await p.waitForTimeout(400); const b = await bazeje(p, id); ok('nutrūkus ryšiui įrašoma toliau', b.pavadinimas === 'Po nutrūkimo' && !(await p.$('[role=alert]')));
 });
+await bandyti('greitas režimas', async (c, p) => {
+  // Skaičiuojame kiekvieną paspaudimą, įskaitant klaviatūros skaitmenis: nuo pradžios ekrano iki siauriausio atsakymo.
+  let n = 0; const t0 = Date.now(), sp = async (l) => { n++; await l.click({ force: true }); }, rasyti = async (l, t) => { await sp(l); for (const z of t) { n++; await p.keyboard.press(z); } };
+  await sp(p.locator('main a >> text=Greitas atsakymas')); await rasyti(p.getByLabel('Kaina'), '128'); await rasyti(p.getByLabel('Plotas'), '51'); await sp(p.getByLabel('1960–1992')); await sp(p.getByLabel('Kosmetinis'));
+  const r = (await p.textContent('.g-virsus .didelis')).trim(), matosi = await p.evaluate(() => { const q = document.querySelector('.g-virsus').getBoundingClientRect(); return q.top >= 0 && q.bottom <= innerHeight + 1; });
+  ok('greitas atsakymas iki 12 paspaudimų ir matosi be slinkimo', n <= 12 && matosi && /\d/.test(r), `${n} paspaudimai, ${Date.now() - t0} ms, ${r}`);
+  await p.getByLabel('Tikslūs statybos metai').fill('1978'); await p.click('text=Įrašyti būstą'); await p.waitForSelector('text=Prieš sprendžiant'); const b = await bazeje(p, p.url().match(/b\/([^/]+)/)[1]);
+  ok('greitas atsakymas virsta būstu', b.kaina === 128000 && b.plotas === 51 && b.metai === 1978 && b.bukle === 'kosmetinis');
+});
 ok('naršyklės klaidų nėra', !kl.length, kl.join('; ')); await nr.close(); process.exit(blogai ? 1 : 0);

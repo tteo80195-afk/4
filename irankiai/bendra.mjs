@@ -16,6 +16,7 @@ export const seti = (p) => p.evaluate(async () => {
 
 export const EKRANAI = {
   tuscia: ['#/', false], bustai: ['#/'], naujas: ['#/naujas', false, async (p) => p.fill('textarea', 'Skubiai parduodamas 2 kambarių butas Kaune, Eiguliuose. 51,3 m², 3/5 a., blokinis namas, statytas 1978 m. Šildymas: centrinis. Energinė klasė E. Reikalingas kosmetinis remontas. Kaina 89 000 €, derinama.')],
-  duomenys: ['#/b/ID/duomenys'], kaina: ['#/b/ID/kaina'], paaiskinimas: ['#/b/ID/kaina', true, async (p) => p.click('.didelis'), 'langas'], paaiskinimas2: ['#/b/ID/kaina', true, async (p) => p.click('text=Šildymas per 10 metų'), 'langas'],
+  duomenys: ['#/b/ID/duomenys'], kaina: ['#/b/ID/kaina'], paaiskinimas: ['#/b/ID/kaina', true, async (p) => p.click('.didelis'), 'langas'], greitai1: ['#/greitai', false, async (p) => { await p.getByLabel('Kaina').fill('89'); await p.getByLabel('Plotas').fill('51'); }, 'langas'], paaiskinimas2: ['#/b/ID/kaina', true, async (p) => p.click('text=Šildymas per 10 metų'), 'langas'],
+  greitai: ['#/greitai', false, async (p) => { await p.getByLabel('Kaina').fill('89'); await p.getByLabel('Plotas').fill('51'); await p.getByLabel('1960–1992').check(); await p.getByLabel('Kosmetinis').check(); }],
   paskola: ['#/b/ID/paskola'], ikainiai: ['#/ikainiai/langai'], apziura: ['#/b/ID/apziura'], vedlys: ['#/b/ID/vedlys/visi/langai', true, null, 'langas'], klausimai: ['#/b/ID/klausimai'], derybos: ['#/b/ID/derybos'], nuoma: ['#/b/ID/nuoma'], ataskaita: ['#/b/ID/ataskaita'], daugiau: ['#/b/ID/daugiau'], palyginti: ['#/palyginti'], kopija: ['#/kopija'],
 };

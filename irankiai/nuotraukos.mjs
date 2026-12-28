@@ -15,7 +15,7 @@ await Promise.all([[390, 844, 'tel'], [1440, 900, 'pc']].map(async ([width, heig
     const sar = Object.entries(EKRANAI).filter(([k, e]) => (!tik.length || tik.includes(k)) && (e[1] !== false) === pilnas);
     if (!sar.length) continue;
     const c = await b.newContext({ viewport: { width, height }, isMobile: v === 'tel', hasTouch: v === 'tel', serviceWorkers: 'block', deviceScaleFactor: 1 });
-    const p = await c.newPage();
+    const p = await c.newPage(); p.setDefaultTimeout(6000);
     p.on('pageerror', (e) => klaidos.push(`${v} ${p.url()}: ${e.message}`));
     p.on('console', (m) => m.type() === 'error' && klaidos.push(`${v} ${p.url()}: ${m.text()}`));
     await p.goto(url); await p.waitForSelector('main');
