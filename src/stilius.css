@@ -297,6 +297,8 @@ li + li > .punktas { border-top: 1px solid var(--linija); }
 @media (max-width: 899px) {
   .stulpeliai.greitai { display: block; } .stulpeliai.greitai > * + * { margin-top: 16px; }
   .g-virsus { position: sticky; bottom: 0; z-index: 2; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); box-shadow: 0 -6px 18px rgb(20 26 28 / .16); }
+  .g-virsus .kas { margin: 0; } .g-virsus .g-eil { margin: 2px 0 0; }
+  @media (max-height: 700px) { .g-virsus { padding: 8px 16px max(8px, env(safe-area-inset-bottom)); } .g-virsus .kas { font-size: 15px !important; } .g-virsus .didelis { font-size: 30px; } .g-virsus .g-eil { font-size: 15px; } }
   .g-virsus .du-sk { margin: 6px 0 0; padding-top: 6px; }
   .greitai .pasirinkimai { gap: 6px; } .greitai .pasirinkimai span { padding: 6px 11px; }
 }

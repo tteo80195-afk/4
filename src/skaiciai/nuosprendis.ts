@@ -122,7 +122,7 @@ export function nuosprendis(b: Bustas, f: Finansai, ik: Ikainiai, s: Suvestine, 
       if (v < K * 0.35) return nk('Sumos dar negaliu pasakyti.', `${lb.kodel === 'bankas' ? `Bankas būstą įvertino ${euraiTiksliai(b.vertinimas!)}` : `Panašūs tokio ploto pagal jūsų skelbimus prašo apie ${eurai(lb.suma)}`}, o prašo ${euraiTiksliai(K)}. Skirtumas per didelis, kad jį paaiškintų derybos.`, [{ id: 'panasus', tekstas: 'Ar vertinimas ir skelbimai tikrai apie tokį patį būstą?', nuoroda: `${u}/derybos` }]);
       return { tipas: 'siulyti', tekstas: `Už šią kainą ${lb.suma < K * 0.85 ? 'per brangu' : 'brangoka'}: siūlykite ne daugiau kaip ${eurai(v)}.`, kodel: `${lb.kodel === 'bankas' ? `Bankas būstą įvertino ${euraiTiksliai(b.vertinimas!)}` : `Panašūs tokio ploto pagal jūsų skelbimus prašo apie ${eurai(lb.suma)}`}, o ${nes}.${dar}${B}`, suzinoti: [] };
     }
-    return { tipas: 'siulyti', tekstas: `${bet.length || reikia || pan === null || pan <= -3 ? 'Galite siūlyti' : 'Galite drąsiai siūlyti'} ${intervalas(d.pasiulymas)}.`, kodel: `Nes apžiūroje ${nes}.${pan === null ? '' : pan <= -3 ? ` Kaina ir taip ${proc} mažesnė už jūsų rastų panašių.` : ' Kaina be to panaši į jūsų rastų skelbimų.'}${dar}${B}`, suzinoti: [] };
+    return { tipas: 'siulyti', tekstas: `Galite siūlyti ${intervalas(d.pasiulymas)}.`, kodel: `Nes apžiūroje ${nes}.${pan === null ? '' : pan <= -3 ? ` Kaina ir taip ${proc} mažesnė už jūsų rastų panašių.` : ' Kaina be to panaši į jūsų rastų skelbimų.'}${dar}${B}`, suzinoti: [] };
   }
   if (pan !== null) {
     const m2 = `Čia ${skaicius(K / b.plotas!)} €/m², o jūsų rastų panašių vidurys ${skaicius(d.panasus!.vidurkis)} €/m²`, rem = reikia ? ` Šiam dar reikės: ${maz(darbas)} ${intervalas(bendras)}.` : '';

@@ -38,11 +38,12 @@ export function Greitai({ f, ik }: { f: Finansai; ik: Ikainiai }) {
         <section class="rezultatas g-virsus" aria-live="polite">
           <h2 class="kas" style="font:600 17px/1.3 Barlow">Skaičiuokite ne su {euraiTiksliai(g.kaina!)}, o su</h2>
           <Skaicius e={a.viso} klase="didelis" />
-          <dl class="du-sk"><div><dt>Per mėnesį{f.suPaskola ? ' su paskola' : ' be paskolos'}</dt><dd><Skaicius e={a.menuo}>{intervalas(a.menuo)}</Skaicius></dd></div><div><dt>Savų pinigų sandoriui</dt><dd><Skaicius e={a.savi} /></dd></div></dl>
-          <button class="nuoroda" onClick={() => keistiFinansus({ suPaskola: !f.suPaskola })}>{f.suPaskola ? 'Perkate už savo pinigus?' : 'Perkate su paskola?'}</button>
-          <IsKur ids={a.ikainiai} ik={ik} />
+          <p class="g-eil">Per mėnesį{f.suPaskola ? ' su paskola' : ' be paskolos'} <b><Skaicius e={a.menuo}>{intervalas(a.menuo)}</Skaicius></b></p>
         </section>
         <section class="blokas g-apacia">
+          <p>Savų pinigų sandoriui <b><Skaicius e={a.savi} /></b></p>
+          <button class="nuoroda" onClick={() => keistiFinansus({ suPaskola: !f.suPaskola })}>{f.suPaskola ? 'Perkate už savo pinigus?' : 'Perkate su paskola?'}</button>
+          <IsKur ids={a.ikainiai} ik={ik} />
           {a.testas && !a.testas.telpa && <p class="pastaba blogai">Bankas tiek neduotų: įmokos būtų {skaicius(a.testas.dalis)} % pajamų, o riba {a.testas.riba} %.</p>}
           <Rulete kaina={g.kaina!} i={a.viso} />
           {a.klausti.length > 0 && <><h2>Ko paklausti paskambinus</h2><ol class="klausti">{a.klausti.map((x) => <li key={x}>{x}</li>)}</ol></>}
