@@ -5,7 +5,7 @@ ir savo eigą rašo į EIGA.md savo šakoje. Duomenys su šaltiniais: aplankas `
 Būsenos: NEATLIKTA · DAROMA · PATIKRINTI (Code sako, kad baigė) · ATLIKTA (patikrinau pats) · GRĄŽINTA (rasta klaida).
 Būseną ATLIKTA rašau tik aš, po savo patikros.
 
-Atnaujinta: 2026-12-28 17:04 (Vilnius), po 5 rato. Tikrinta Code versija f2fa1ab
+Atnaujinta: 2026-12-28 17:27 (Vilnius), tarpinė patikra. Tikrintos Code versijos 55ee2d4 ir e5548c4
 
 ## Bendros taisyklės (galioja visoms užduotims)
 - Kiekvienas skaičius rodomas intervalu nuo–iki, su šaltiniu ir data; jei šaltinio nėra, matoma žyma „prielaida“.
@@ -263,24 +263,24 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Kodėl svarbu:** rūsys yra būtina vieta visuose pastatuose, o patarimas sako „Jei rūsio nėra, praleiskite“. Praleidus programa rašo „Dar nematėte: rūsio drėgmė“, ir 11 iš 11 pasiekti neįmanoma. Žmogus verčiamas meluoti „Gerai“. Tas pats su kaminu, palėpe, katiline, liftu, balkonu, septiku.
 **Ką padaryti:** kur vietos gali nebūti, po mygtukais mažas „Čia to nėra“. Tokia vieta išimama iš skaičiaus (tada 10 iš 10), neklausiama pardavėjo ir nerodoma tarp nematytų; atsakymą galima pakeisti. Sakinį „jei nėra, praleiskite“ pašalinti.
 **Kaip tikrinsiu:** blokinis be rūsio: „10 iš 10“, žalia, jokio „rūsio drėgmė“; medinis be kamino ir rūsio; perkrovus lieka; PDF ir atsarginė kopija taip pat; 740×360 mygtukai telpa.
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – blokinis be rūsio: 10 iš 10, tarp nematytų rūsio nebėra
 
 ## 41. Naujame name klausiama „Ar vonia jau remontuota?“
 **Rasta:** 2026 m. statybos butas: vedlys klausia, ar elektros laidai, vamzdžiai, vonia ir langai „jau keisti“. Prie statytojo atrodo kvailai. 2015 m. name tas pats dėl stogo ir laidų.
 **Ką padaryti:** `klausiaSavininko` elementą įtraukti tik tada, kai pastatas senesnis už trumpiausią to elemento tarnavimo laiką (`trukme_*`.nuo). Metai nežinomi – klausti kaip dabar.
 **Kaip tikrinsiu:** 2026 m. butas – 0 tokių klausimų; 1975 m. – visi kaip dabar; 2000 m. – tik tie, kurių laikas atėjo.
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – 2026 m.: 0 klausimų, 2000 m.: vonia ir langai, 1975 m.: visi
 
 ## 42. Piešinys „Registro išrašas“ atrodo kaip šio būsto duomenys
 **Rasta:** mediniame name piešinyje parašyta „Baigtumas: 82 %, Sienos: plytos“. Skubėdamas žmogus gali palaikyti tai savo namo išrašu.
 **Ką padaryti:** ant piešinio aiškiai „Pavyzdys“, eilutę „Sienos: plytos“ išimti.
 **Kaip tikrinsiu:** pamatysiu ekrane; ekrano skaitytuvui aprašas irgi sako „pavyzdys“.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** PATIKRINTI – savo patikroje žodžio „Pavyzdys“ vedlio tekste neradau; jei jis nupieštas, pasižiūrėsiu 17:38
 
 ## 43. „Ar radiatoriai šilti?“ name su grindiniu šildymu ar vasarą
 **Ką padaryti:** patarime pridėti: jei šildo grindys – ranka patikrinkite, ar šyla visi kambariai; ne šildymo sezonu – prašykite sąskaitų ir spauskite „Nematau“.
 **Kaip tikrinsiu:** 2015 m. karkasinis su šilumos siurbliu ir 1975 m. blokinis.
-**Svarba:** 3 · **Būsena:** NEATLIKTA
+**Svarba:** 3 · **Būsena:** PATIKRINTI – pasižiūrėsiu 17:38
 
 ## 46. Ataskaita tvirtina tai, ko niekas nematė
 **Kodėl svarbu:** meistras prie siūlių paspaudė tik „Blogai“, o jo vardu pasirašytame PDF klientui atsirado „Pro siūles eina vanduo ir šaltis, kampuose auga pelėsis“. Kampų jis netikrino. Už tokį sakinį meistras atsako, o pardavėjas pagrįstai supyks.
@@ -289,23 +289,43 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 2. Perrašyti sakinius, kurie dabar yra teiginiai apie šį būstą: `siules`, `cokolis`, `apatinis_tasas`, `kinivarpos`, `pamatas`, `balkonas`, `lietvamzdziai`, `naujas_fasadas`, `laiptines_lubos`, `karstas_vanduo`, `po_plautuve`, `kampai`, `siules_viduje`, `sandarumas`, `rusys`, `ribos`. Pvz.: „Pro nesandarias siūles gali patekti vanduo ir šaltis, kampuose gali atsirasti pelėsis.“
 3. `siena_isgriauta`: „Neįteisintas perplanavimas“ → „Planas neatitinka tikrovės“. Ar neįteisinta, parodo tik dokumentai. Tą patį patikrinti žinutėje pardavėjui.
 **Kaip tikrinsiu:** pažymėsiu „Blogai“ visuose punktuose ir perskaitysiu abu PDF bei žinutę: nė vieno teiginio, kurio iš „Blogai“ neišplaukia. „Patikrinta 2 vietos“ → „Patikrintos 2 vietos“.
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – perskaičiau visus sakinius: visi sąlyginiai
 
 ## 44. Kito žmogaus žinutė: 👍, 👎, „+“, „-“ ir „viskas gerai“
 **Kodėl svarbu:** taip atsako dauguma žmonių telefonu. Dabar „1 👍 2 👎 3 👍“, „1)+ 2)-“ ir „Viskas gerai“ neduoda nė vieno atsakymo.
 **Kas jau gerai:** iš 11 mano žinučių nė vienas atsakymas nesuprastas priešingai, abejotini grąžinami rankai. Šito nesugadinti.
 **Ką padaryti:** 👍 ✅ + = gerai; 👎 ❌ - = blogai (minusas tik iškart po numerio ir be teksto, kitaip „2 - gerai“ virstų blogu); ❓ ? = nemačiau. „Viskas gerai“ be jokių numerių – paklausti „Pažymėti visas N vietų gerai?“, pačiam nežymėti.
 **Kaip tikrinsiu:** šios žinutės ir „1 - gerai, 2 - blogai“, „1-3 👍 4 👎“, „viskas gerai, tik 6 blogai“ (6 blogai, kitų nežymi be klausimo).
-**Svarba:** 3 (tik po 40 ir 41) · **Būsena:** NEATLIKTA
+**Svarba:** 3 (tik po 40 ir 41) · **Būsena:** ATLIKTA – 8 žinutės suprastos teisingai, nė viena atvirkščiai
 
 ## 45. „Po pirkimo“: darbo dienos per šventes
 **Rasta:** nuo gruodžio 28 d. „5 darbo dienos“ rodo sausio 4 d., o su sausio 1 d. išeina sausio 5 d.
 **Ką padaryti:** praleisti valstybines šventes (fiksuotas datas ir Velykas) arba prie datos rašyti „ne anksčiau kaip“.
 **Kaip tikrinsiu:** 2026-12-28 → 2027-01-05; 2027-06-21 → 2027-06-29 (birželio 24 d. šventė).
-**Svarba:** 3 · **Būsena:** NEATLIKTA
+**Svarba:** 3 · **Būsena:** PATIKRINTI – pasižiūrėsiu 17:38
+
+## 47. REGRESIJA: „Greitas atsakymas“ – rezultatas uždengia pasirinkimus
+**Kodėl svarbu:** tai pirmas mygtukas programoje. 390×844 telefone įrašius kainą ir plotą, apatinis langelis (559–844 px) uždengia VISUS būklės mygtukus. 360×640 – pusę ekrano: nuo „Butas / Namas“ iki galo. Bandant spausti „Kosmetinis“ atsidaro skaičiaus paaiškinimas. Priežastis – į lipnų langelį pridėta „Suskaičiuota iš 17 įkainių…“.
+**Ką padaryti:** lipniame langelyje palikti tik antraštę, ruožą ir vieną eilutę po juo. Šaltinių eilutę, „Perkate už savo pinigus?“ perkelti į paprastą bloką žemiau. Kai ekranas žemesnis nei 700 px, langelis dar mažesnis arba nelipnus.
+**Kaip tikrinsiu:** 390×844 ir 412×915 po kainos ir ploto būklės mygtukų pirma eilė neuždengta; 360×640 langelis ne aukštesnis nei 30 % ekrano ir kiekvieną mygtuką galima nuslinkti į matomą vietą.
+**Svarba:** 1 (būtina, pirma visų) · **Būsena:** NEATLIKTA
+
+## 48. Patikros nebuvo paleistos po paskutinių pakeitimų
+**Rasta:** EIGA.md rašo „Chromium 100 patikrų, blogai 0“, o mano paleistas `visos.sh` su 55ee2d4: `klaidos` sustoja ties „greitas režimas“ (47 užduotis, kiekvieną kartą), `stovint` sustojo 2 kartus iš 3 (po Escape dialogas dar atidarytas, patikra jau spaudžia `.kambarys`).
+**Ką padaryti:** 47 pataisyti programoje, ne testą. `stovint` – palaukti, kol dialogas užsidarys. Po paskutinio pakeitimo paleisti `visos.sh` tris kartus iš eilės ir tik tada rašyti į EIGA.md.
+**Kaip tikrinsiu:** 17:38 paleisiu pats, blogai 0.
+**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+
+## 49. Nuosprendis: be žodžio „drąsiai“
+**Kodėl svarbu:** nuosprendis man patinka: atsargus ir su priežastimi. Bet „Galite drąsiai siūlyti“ skamba kaip patikinimas, o mes – ne finansinė konsultacija.
+**Ką padaryti:** visur tik „Galite siūlyti“.
+**Kaip tikrinsiu:** žodžio „drąsiai“ `src` nėra.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
 
 ---
 ## Vadovo sprendimai
+- 2026-12-28 17:27: NUO DABAR JOKIŲ NAUJŲ FUNKCIJŲ. Tik 47, 48, 49 ir 33. Paskutinis įkėlimas iki 17:37. Jei po pakeitimo patikros nepraeina, grąžinti ankstesnę versiją.
+- 2026-12-28 17:27: nuorodos siuntimą priimu: dekodavau kodą, jame nėra adreso, pavadinimo, pajamų, santaupų, pastabų ir skelbimo teksto; yra pradinis įnašas ir terminas. Sugadintos nuorodos nelūžta, išorinių užklausų 0.
 - 2026-12-28 17:05: išbandžiau „Greitą atsakymą“, „Dviese“ (du žmonės iki galo), meistro režimą su PDF, repeticiją, „Po pirkimo“ ir kito žmogaus žinutes (versija f2fa1ab): lūžių nėra, siūloma suma teisinga (59 000 − 6 250 → 52 500 €). Radiniai – 44, 45 ir 46.
 - 2026-12-28 (5 ratas): eiliškumas iki 17:30 – 40, 41, 46, tada 42, 43 ir 33; 44 ir 45 tik jei lieka laiko. Jei 40 nespėjama patikimai, geriau palikti ir sąžiningai įrašyti į „neveikia“, nei įkelti pusę.
 - 2026-12-28 (5 ratas): 1 272 pavienių radinių deriniai (5 pastatų tipai × vieta × apimtis × sąmata) – prieštaravimų tarp rizikos ir derybų nerasta.
