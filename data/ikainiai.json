@@ -132,7 +132,7 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Be PVM … su 21 % PVM"
+   "pastaba": "Mažesnis skaičius be PVM, didesnis su 21 % PVM."
   },
   "notaras_pirkimas_maks": {
    "grupe": "pirkimas",
@@ -146,7 +146,7 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Be PVM … su 21 % PVM"
+   "pastaba": "Mažesnis skaičius be PVM, didesnis su 21 % PVM."
   },
   "notaras_hipoteka_min": {
    "grupe": "pirkimas",
@@ -160,7 +160,7 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Be PVM … su 21 % PVM"
+   "pastaba": "Mažesnis skaičius be PVM, didesnis su 21 % PVM."
   },
   "notaras_hipoteka_maks": {
    "grupe": "pirkimas",
@@ -174,7 +174,7 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Be PVM … su 21 % PVM"
+   "pastaba": "Mažesnis skaičius be PVM, didesnis su 21 % PVM."
   },
   "notaras_hipoteka_maks_brangus": {
    "grupe": "pirkimas",
@@ -188,7 +188,7 @@
    ],
    "patikrinta": "2026-12-28",
    "prielaida": false,
-   "pastaba": "Be PVM … su 21 % PVM"
+   "pastaba": "Mažesnis skaičius be PVM, didesnis su 21 % PVM."
   },
   "notaras_projektas": {
    "grupe": "pirkimas",
@@ -778,7 +778,8 @@
     "https://lrv.lt/media/viesa/saugykla/2023/8/XhVP1ky1OGY.pdf"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "25.1 p.; be PVM min. 76 €, maks. 5000 €; viršutinis galas su 21 % PVM (91,96–6050 €)",
+   "skaityta": "visas puslapis",
+   "pastaba": "Mažesnis skaičius be PVM, didesnis su 21 % PVM.",
    "prielaida": false
   },
   "notaras_hipoteka": {
@@ -793,7 +794,8 @@
     "https://www.infolex.lt/ta/1100945"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "28.1 p.; be PVM min. 54 €, maks. 190 € (vertė iki 220000 €) arba 360 € (daugiau). Jauna šeima, pirmas būstas iki 120000 €: 0 €",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Mažesnis skaičius be PVM, didesnis su 21 % PVM. Jauna šeima už pirmą būstą iki 120 000 € nemoka.",
    "prielaida": false
   },
   "rc_nuosavybe": {
@@ -807,7 +809,8 @@
     "https://www.registrucentras.lt/p/nt-registravimo-ikainiai"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Butas + sandėliukas + garažas kaip atskiri objektai = 3 įregistravimai",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Butas, sandėliukas ir garažas gali būti trys atskiri objektai.",
    "prielaida": false
   },
   "rc_hipoteka": {
@@ -821,6 +824,7 @@
     "https://www.registrucentras.lt/p/nt-registravimo-ikainiai"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
    "pastaba": "",
    "prielaida": false
   },
@@ -835,7 +839,8 @@
     "https://lrv.lt/media/viesa/saugykla/2023/8/XhVP1ky1OGY.pdf"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "34.13 p.",
+   "skaityta": "visas puslapis",
+   "pastaba": "Mažesnis skaičius be PVM, didesnis su 21 % PVM.",
    "prielaida": false
   },
   "vertinimas_butas": {
@@ -850,7 +855,8 @@
     "https://realta.lt/straipsniai/buto-vertinimas-2026"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Viešų kainoraščių „nuo“ kainos 110–280 €; didelis ar netipiškas iki 350 €. Dalis kainų be PVM",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Viešų kainoraščių kainos. Didelio ar netipiško buto vertinimas brangesnis. Dalis kainų be PVM.",
    "prielaida": false
   },
   "vertinimas_namas": {
@@ -864,7 +870,8 @@
     "https://kurgandrai.lt/gidas/turto-vertinimas-lietuvoje"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Viešų kainoraščių „nuo“ kainos; dalis be PVM",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Viešų kainoraščių pradinės kainos. Dalis jų be PVM.",
    "prielaida": false
   },
   "banko_mokestis": {
@@ -878,7 +885,8 @@
     "https://www.swedbank.lt/private/credit/loans/home"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Swedbank: 0,4 %, min. 180 €; akcijos ar žalioji paskola gali būti 0 €. Kitų bankų kainynų pats nepatikrinau",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Swedbank kaina. Per akcijas ar imant žaliąją paskolą mokesčio gali nebūti. Kitų bankų kainynai nesutikrinti.",
    "prielaida": false
   },
   "dsti": {
@@ -893,7 +901,8 @@
     "https://www.lb.lt/lt/duk/kas-yra-dsti-santykis"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Nauja paskola skaičiuojama su ne mažesne kaip 6 % norma; galioja nuo 2026-08-01",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Galioja nuo 2026-08-01. Naujos paskolos įmoka skaičiuojama su ne mažesnėmis kaip 6 % palūkanomis.",
    "prielaida": false
   },
   "dsti_norma": {
@@ -907,7 +916,8 @@
     "https://www.lb.lt/lt/duk/kas-yra-dsti-santykis"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Imti max(6 %, tikroji norma)",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Jei tikros palūkanos didesnės, bankas ima tikras.",
    "prielaida": false
   },
   "inasas_pirmas": {
@@ -921,6 +931,7 @@
     "https://www.lb.lt/lt/ketinate-imti-busto-paskola"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "visas puslapis",
    "pastaba": "",
    "prielaida": false
   },
@@ -935,6 +946,7 @@
     "https://www.lb.lt/lt/ketinate-imti-busto-paskola"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "visas puslapis",
    "pastaba": "",
    "prielaida": false
   },
@@ -949,7 +961,8 @@
     "https://www.lb.lt/lt/ketinate-imti-busto-paskola"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "15 %, jei grąžinta daugiau nei pusė ankstesnių paskolų",
+   "skaityta": "visas puslapis",
+   "pastaba": "15 %, jei grąžinta daugiau nei pusė ankstesnių paskolų.",
    "prielaida": false
   },
   "terminas": {
@@ -963,6 +976,7 @@
     "https://www.lb.lt/lt/ketinate-imti-busto-paskola"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "visas puslapis",
    "pastaba": "",
    "prielaida": false
   },
@@ -977,7 +991,8 @@
     "https://www.bankai.lt/paskolos/busto"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "8 bankų apklausa, 2026 m. liepa–lapkritis; dažniausiai 1,2–1,3",
+   "skaityta": "visas puslapis",
+   "pastaba": "8 bankų pasiūlymai, 2026 m. liepa–lapkritis. Dažniausiai 1,2–1,3 %.",
    "prielaida": false
   },
   "siluma_vilnius": {
@@ -993,7 +1008,8 @@
     "https://www.lrt.lt/naujienos/verslas/4/2743226/pvm-lengvatos-era-baigiasi-sildymo-saskaitos-nuo-sausio-pinigines-paplonins-labiau"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Nuo: tikras 2025–2026 sezono vidurkis 7.44 ct be PVM. Iki: tas pats × 1,2613 (VERT blogiausias šio sezono scenarijus). Abu × 1,21 PVM",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Mažesnis skaičius: praėjusio sezono vidurkis. Didesnis: blogiausia šio sezono prognozė (VERT). Abu su 21 % PVM.",
    "prielaida": true
   },
   "siluma_kaunas": {
@@ -1009,7 +1025,8 @@
     "https://www.lrt.lt/naujienos/verslas/4/2743226/pvm-lengvatos-era-baigiasi-sildymo-saskaitos-nuo-sausio-pinigines-paplonins-labiau"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Nuo: tikras 2025–2026 sezono vidurkis 8.54 ct be PVM. Iki: tas pats × 1,2613 (VERT blogiausias šio sezono scenarijus). Abu × 1,21 PVM",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Mažesnis skaičius: praėjusio sezono vidurkis. Didesnis: blogiausia šio sezono prognozė (VERT). Abu su 21 % PVM.",
    "prielaida": true
   },
   "siluma_klaipeda": {
@@ -1025,7 +1042,8 @@
     "https://www.lrt.lt/naujienos/verslas/4/2743226/pvm-lengvatos-era-baigiasi-sildymo-saskaitos-nuo-sausio-pinigines-paplonins-labiau"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Nuo: tikras 2025–2026 sezono vidurkis 6.8 ct be PVM. Iki: tas pats × 1,2613 (VERT blogiausias šio sezono scenarijus). Abu × 1,21 PVM",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Mažesnis skaičius: praėjusio sezono vidurkis. Didesnis: blogiausia šio sezono prognozė (VERT). Abu su 21 % PVM.",
    "prielaida": true
   },
   "siluma_siauliai": {
@@ -1041,7 +1059,8 @@
     "https://www.lrt.lt/naujienos/verslas/4/2743226/pvm-lengvatos-era-baigiasi-sildymo-saskaitos-nuo-sausio-pinigines-paplonins-labiau"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Nuo: tikras 2025–2026 sezono vidurkis 6.38 ct be PVM. Iki: tas pats × 1,2613 (VERT blogiausias šio sezono scenarijus). Abu × 1,21 PVM",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Mažesnis skaičius: praėjusio sezono vidurkis. Didesnis: blogiausia šio sezono prognozė (VERT). Abu su 21 % PVM.",
    "prielaida": true
   },
   "siluma_panevezys": {
@@ -1057,7 +1076,8 @@
     "https://www.lrt.lt/naujienos/verslas/4/2743226/pvm-lengvatos-era-baigiasi-sildymo-saskaitos-nuo-sausio-pinigines-paplonins-labiau"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Nuo: tikras 2025–2026 sezono vidurkis 7.14 ct be PVM. Iki: tas pats × 1,2613 (VERT blogiausias šio sezono scenarijus). Abu × 1,21 PVM",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Mažesnis skaičius: praėjusio sezono vidurkis. Didesnis: blogiausia šio sezono prognozė (VERT). Abu su 21 % PVM.",
    "prielaida": true
   },
   "siluma_salis": {
@@ -1072,7 +1092,8 @@
     "https://www.lrt.lt/naujienos/verslas/4/2743226/pvm-lengvatos-era-baigiasi-sildymo-saskaitos-nuo-sausio-pinigines-paplonins-labiau"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "VERT šalies vidurkis: praėjęs sezonas ~7,87, blogiausias scenarijus 9,93 ct be PVM. Mažuose miestuose gali būti iki 14,99 ct be PVM (LEA, 2026-09)",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Šalies vidurkis: nuo praėjusio sezono iki blogiausios šio sezono prognozės, su 21 % PVM. Mažuose miestuose gali būti iki 18 ct.",
    "prielaida": true
   },
   "kwh_naujas": {
@@ -1088,7 +1109,8 @@
     "https://lsta.lt/aktualijos/silumos-taupymas-namuose-kaip-sumazinti-sildymo-islaidas/"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Mėnesio sąnaudos × 5 (tik pilni šildymo mėnesiai) … × 6 (su spalio ir balandžio dalimi): daugyba – mano prielaida. 8–11,2 kWh/m² per mėn.",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Skaičiuojama iš mėnesio sąnaudų: nuo 5 pilnų šildymo mėnesių iki 6 (su spaliu ir balandžiu). Mėnesių skaičius yra prielaida.",
    "prielaida": true
   },
   "kwh_vidutinis": {
@@ -1102,7 +1124,8 @@
     "https://lsta.lt/files/Leidiniai/SILUMOS_vartotojo_vadovas/Silumos_vadovo_Priedas%20koreg.pdf"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Mėnesio sąnaudos × 5 (tik pilni šildymo mėnesiai) … × 6 (su spalio ir balandžio dalimi): daugyba – mano prielaida. 15–17 kWh/m² per mėn.",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Skaičiuojama iš mėnesio sąnaudų: nuo 5 pilnų šildymo mėnesių iki 6 (su spaliu ir balandžiu). Mėnesių skaičius yra prielaida.",
    "prielaida": true
   },
   "kwh_senas": {
@@ -1118,7 +1141,8 @@
     "https://lsta.lt/aktualijos/silumos-taupymas-namuose-kaip-sumazinti-sildymo-islaidas/"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Mėnesio sąnaudos × 5 (tik pilni šildymo mėnesiai) … × 6 (su spalio ir balandžio dalimi): daugyba – mano prielaida. 17–25 kWh/m² per mėn.",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Skaičiuojama iš mėnesio sąnaudų: nuo 5 pilnų šildymo mėnesių iki 6 (su spaliu ir balandžiu). Mėnesių skaičius yra prielaida.",
    "prielaida": true
   },
   "kwh_prastas": {
@@ -1132,7 +1156,8 @@
     "https://lsta.lt/files/Leidiniai/SILUMOS_vartotojo_vadovas/Silumos_vadovo_Priedas%20koreg.pdf"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Mėnesio sąnaudos × 5 (tik pilni šildymo mėnesiai) … × 6 (su spalio ir balandžio dalimi): daugyba – mano prielaida. ~35 kWh/m² per mėn.; Lazdijuose blogiausias namas 2025–2026 sezoną – 194",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Skaičiuojama iš mėnesio sąnaudų: nuo 5 pilnų šildymo mėnesių iki 6 (su spaliu ir balandžiu). Mėnesių skaičius yra prielaida. Blogiausias namas Lazdijuose 2025–2026 metų sezoną suvartojo 194 kWh/m².",
    "prielaida": true
   },
   "renovacija_m2": {
@@ -1147,7 +1172,8 @@
     "https://welovelithuania.com/siaulieciams-palankiausias-metas-renovuoti-daugiabucius-namus/"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "APVA 2026 m. projektų vidurkis (584 – tik rangos darbai)",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "APVA 2026 m. projektų vidurkis. Mažesnis skaičius: tik statybos darbai.",
    "prielaida": false
   },
   "renovacija_parama": {
@@ -1161,7 +1187,8 @@
     "https://welovelithuania.com/siaulieciams-palankiausias-metas-renovuoti-daugiabucius-namus/"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Orientacinė; tikroji skaičiuojama fiksuotais įkainiais",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Orientacinė. Tikroji skaičiuojama pagal fiksuotus įkainius.",
    "prielaida": false
   },
   "remontas_kosmetinis": {
@@ -1176,6 +1203,7 @@
     "https://statykprotingai.lt/blog/buto-renovacijos-kaina-lietuva-2026"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
    "pastaba": "",
    "prielaida": false
   },
@@ -1191,6 +1219,7 @@
     "https://statykprotingai.lt/blog/buto-renovacijos-kaina-lietuva-2026"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
    "pastaba": "",
    "prielaida": false
   },
@@ -1206,7 +1235,8 @@
     "https://statykprotingai.lt/blog/buto-renovacijos-kaina-lietuva-2026"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Vieno rangovo „nuo“ kaina senai statybai Vilniuje 399 €/m²",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Vienas rangovas senai statybai Vilniuje skelbia nuo 399 €/m².",
    "prielaida": false
   },
   "elektra": {
@@ -1221,7 +1251,8 @@
     "https://meba.lt/blogas/remonto-kainos-vilniuje-2026"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Su medžiagomis; viršutinis galas gali būti be PVM",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Su medžiagomis. Didesnė kaina gali būti be PVM.",
    "prielaida": false
   },
   "elektra_m2": {
@@ -1236,7 +1267,8 @@
     "https://darom365.lt/blog/elektros-instaliacijos-kaina"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "28–42 vieno rangovo kaina; viršus – iš viso buto kainų padalijus iš ploto",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Mažesnis skaičius: vieno rangovo kaina už m². Didesnis: viso buto kaina, padalyta iš ploto.",
    "prielaida": true
   },
   "vamzdynai": {
@@ -1251,6 +1283,7 @@
     "https://meba.lt/blogas/remonto-kainos-vilniuje-2026"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
    "pastaba": "",
    "prielaida": false
   },
@@ -1266,7 +1299,8 @@
     "https://meba.lt/blogas/remonto-kainos-vilniuje-2026"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Viršutinis galas be PVM",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Didesnė kaina be PVM.",
    "prielaida": false
   },
   "stogas_m2": {
@@ -1281,7 +1315,8 @@
     "https://skaiciuokle24.lt/stogo-kainos-skaiciuokle"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Gegnių keitimas atskirai. Šiferis gali turėti asbesto: šalina tik licencijuoti vežėjai",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Gegnių keitimas atskirai. Šiferyje gali būti asbesto: jį šalina tik licencijuoti vežėjai.",
    "prielaida": false
   },
   "latakai": {
@@ -1296,6 +1331,7 @@
     "https://statykprotingai.lt/blog/stogo-dengimas-kaina-2026"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
    "pastaba": "",
    "prielaida": false
   },
@@ -1311,6 +1347,7 @@
     "https://77.lt/namo-siltinimas"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
    "pastaba": "",
    "prielaida": false
   },
@@ -1326,6 +1363,7 @@
     "https://77.lt/namo-siltinimas"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
    "pastaba": "",
    "prielaida": false
   },
@@ -1341,6 +1379,7 @@
     "https://77.lt/namo-siltinimas"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
    "pastaba": "",
    "prielaida": false
   },
@@ -1355,6 +1394,7 @@
     "https://77.lt/namo-siltinimas"
    ],
    "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
    "pastaba": "",
    "prielaida": false
   },
@@ -1363,13 +1403,14 @@
    "pavadinimas": "NT mokestis: pagrindinis būstas",
    "nuo": 0,
    "iki": 0.1,
-   "vienetas": "% vertės virš 450000 €",
+   "vienetas": "% vertės virš 450 000 €",
    "tipas": "apklausa",
    "saltiniai": [
     "https://brokerisvilniuje.lt/lt/nekilnojamo-turto-mokestis-2026"
    ],
    "patikrinta": "2026-12-28",
-   "pastaba": "Iki 450000 € – 0. Gyvenamoji vieta turi būti deklaruota; savivaldybė gali taikyti iki 1 %. Šaltinis – NT brokerio puslapis, tikrinsiu VMI",
+   "skaityta": "visas puslapis",
+   "pastaba": "Iki 450 000 € vertės mokesčio nėra, jei būste deklaravote gyvenamąją vietą. Savivaldybė gali taikyti iki 1 %. Su VMI nesutikrinta.",
    "prielaida": false
   }
  }

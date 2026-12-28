@@ -2,8 +2,9 @@
  * Kiekvienas laukiamas skaičius suskaičiuotas ranka (veiksmai komentaruose), ne nukopijuotas iš programos.
  * Įkainiai čia fiksuoti, kad testai nelūžtų atnaujinus data/ikainiai.json.
  */
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { NUMATYTIEJI } from '../src/skaiciai/ikainiai';
+import { NUMATYTIEJI, TIK_ZINIAI } from '../src/skaiciai/ikainiai';
 import { augantiSuma, anuitetas, bendrija, galiPrisideti, pirkimoIslaidos, remontas, renovacija, renovacijosRizika, sildymas, sildymasMetams, tikrojiKaina } from '../src/skaiciai/kaina';
 import { bankoTestas, bustoMenuo, imokosEilute, liekaGyventi, likutis, linijinis, maksPaskola, pagrindas, palukanosPer } from '../src/skaiciai/paskola';
 import { kiekSiulyti } from '../src/skaiciai/derybos';
@@ -183,5 +184,14 @@ describe('Vadovo pavyzdžiai centų tikslumu', () => {
       [a.nuo, a.iki, c.nuo, c.iki].forEach((y, i) => expect(y, `${id} ${i}`).toBeCloseTo(x[i], 1));
     }
     const rem = s.tk.remontas; expect(l[10].viso.nuo - rem.nuo - b.kaina!).toBeCloseTo(Object.values(laukiama).reduce((a, x) => a + x[0], 0), 1); expect(l[20].viso.iki - rem.iki - b.kaina!).toBeCloseTo(Object.values(laukiama).reduce((a, x) => a + x[3], 0), 1);
+  });
+});
+
+describe('Įkainių lentelė', () => {
+  const kodas = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('skaiciai/ikainiai.ts')).map((f) => readFileSync(`src/${f}`, 'utf8')).join('\n');
+  const naudojamas = (id: string) => new RegExp(`(ik\\.|')${id}\\b`).test(kodas) || (id.startsWith('trukme_') && kodas.includes('trukme_${'));
+  it('kiekvienas keičiamas įkainis tikrai naudojamas', () => expect(Object.keys(NUMATYTIEJI).filter((i) => !TIK_ZINIAI.has(i) && !naudojamas(i))).toEqual([]));
+  it('kiekvienas turi datą, tvarkingą ruožą ir šaltinį arba žymą „prielaida“', () => {
+    for (const [id, x] of Object.entries(NUMATYTIEJI)) { expect(x.patikrinta, id).toMatch(/^20\d\d-\d\d-\d\d$/); expect(x.nuo, id).toBeLessThanOrEqual(x.iki); expect(x.prielaida || x.saltiniai.length > 0, id).toBe(true); }
   });
 });

@@ -32,7 +32,7 @@
 - Importas tikrina kiekvieną lauką ir įrašo viena operacija: arba viskas, arba nieko.
 
 ## Abejonės, kurias verta patikrinti žmogui
-- Dalis oficialių svetainių (LB, Registrų centras, Vyriausybė) automatinį skaitymą atmetė, todėl kai kurie įkainiai paremti antriniais šaltiniais. Prieš viešą paleidimą verta sutikrinti su originalu.
+- Dalis oficialių svetainių (LB, Registrų centras, Vyriausybė) automatinį skaitymą atmetė, todėl kai kurie įkainiai paremti antriniais šaltiniais ar paieškos ištrauka (laukas `skaityta` faile `data/ikainiai.json`). Prieš viešą paleidimą verta sutikrinti su originalu.
 - NT mokestis nerodomas: patikimo šaltinio neradome.
 - Dokumentų kainos (registro išrašas apie 2,64 €, kadastro lapas 1,45–2,90 €) ir apžiūros patarimai yra tekste, ne įkainių lentelėje.
 - Apžiūros patarimai yra bendra praktika. Statybų specialistas jų neperžiūrėjo.
