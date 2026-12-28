@@ -5,7 +5,7 @@ ir savo eigą rašo į EIGA.md savo šakoje. Duomenys su šaltiniais: aplankas `
 Būsenos: NEATLIKTA · DAROMA · PATIKRINTI (Code sako, kad baigė) · ATLIKTA (patikrinau pats) · GRĄŽINTA (rasta klaida).
 Būseną ATLIKTA rašau tik aš, po savo patikros.
 
-Atnaujinta: 2026-12-28 16:41 (Vilnius), po 5 rato pirmos dalies. Tikrinta Code versija d2c265c
+Atnaujinta: 2026-12-28 17:01 (Vilnius), po 5 rato. Tikrinta Code versija 2cc1e80
 
 ## Bendros taisyklės (galioja visoms užduotims)
 - Kiekvienas skaičius rodomas intervalu nuo–iki, su šaltiniu ir data; jei šaltinio nėra, matoma žyma „prielaida“.
@@ -229,38 +229,63 @@ Formulės ir trys pavyzdžiai su atsakymais: `DUOMENYS/05-skaiciavimo-taisykles.
 **Ką padaryti:** kol apžiūros išvada yra „Dar per anksti spręsti“, rodyti „Suma bus po apžiūros“ su „pamatėte X iš Y būtiniausių“. Kai pamatyta pakankamai ir trūkumų nėra – ne „0 €“, o „Argumentų nuolaidai neradote“ ir sakinys, kad derėtis galima ir dėl panašių skelbimų kainų. Patikrinti ir PDF, ir repeticiją, ir palyginimą.
 **Dar dvi vietos su ta pačia bėda:** PDF visai neapžiūrėtam butui (0 iš 11) rašo „Pagrindo nuolaidai nėra“, turi būti „Suma bus po apžiūros“; palyginime po vieno „Gerai“ iš sąrašo „Išsiaiškinkite“ dingsta „apžiūros rezultatai“. Geriausia – viena bendra funkcija „ar apžiūros užtenka išvadai“ visiems ekranams ir PDF.
 **Kaip tikrinsiu:** 1 „Gerai“, 6 iš 11, 8 iš 11, 11 iš 11: apžiūra ir derybos niekur neprieštarauja; „0 € nuolaidos“ nėra niekur.
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – 0, 1, 6, 8 ir 11 iš 11: apžiūra, derybos, PDF ir palyginimas sako tą patį
 
 ## 35. „Maža rizika“ pažada per daug
 **Kodėl svarbu:** 1975 m. bute pamatyta 8 iš 28 vietų, tarp nematytų 3 būtiniausios, o ekranas žalias: „Maža rizika“. Programa nežino nei elektros, nei vamzdžių amžiaus.
 **Ką padaryti:** antraštė pagal tai, kas matyta: „Rimtų trūkumų nematėte“. Po ja – kas liko nematyta (iki 3 vietų vardais) ir ko dar nežinome iš savininko. Žalia tik tada, kai matytos visos būtiniausios.
 **Kaip tikrinsiu:** 8 iš 11 – ne žalia, trys nematytos vietos įvardytos; 11 iš 11 – žalia, bet be žodžių „maža rizika“; PDF tas pats žodis.
-**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+**Svarba:** 1 (būtina) · **Būsena:** ATLIKTA – 8 iš 11 vardija tris nematytas vietas, „Maža rizika“ nebėra
 
 ## 36. Vedlio „Atgal“ po baigtos apžiūros veda į seną kelią
 **Rasta:** baigus trumpą apžiūrą ir atidarius vedlį iš naujo, pirmame klausime („Ar siūlės sandarios?“) matosi „Atgal“ ir nuveda į paskutinį praeitos apžiūros klausimą („Ar rūsyje sausa?“).
 **Ką padaryti:** baigus ar išėjus iš vedlio nuvalyti `takas`.
 **Kaip tikrinsiu:** pakartosiu tą patį kelią; tuomet „Atgal“ pirmame klausime nėra. Įprastas „Atgal“ (3 žingsniai) veikia kaip dabar.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA – pakartojau tą patį kelią, „Atgal“ pirmame klausime nebėra
 
 ## 37. `stovint.mjs` nebepraeina, nes pakeistas sakinys
 **Rasta:** patikra ieško „iš jų 11 iš 11 būtiniausių“, o ekrane dabar „būtiniausių 11 iš 11“. Programa gera, pasenęs testas.
 **Ką padaryti:** tikrinti skaičius, ne frazę; įtraukti `stovint.mjs` ir `vienas-namas.mjs` į `visos.sh`, kad tokie dalykai nepraslystų.
 **Kaip tikrinsiu:** `sh irankiai/visos.sh` paleidžia viską, blogai 0.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA – `visos.sh` paleidžia viską: 100 gerai, 0 blogai
 
 ## 39. PDF nerodo kaupiamosios įmokos rizikos
 **Rasta:** skiltyje „Kaina“ parašyta „Kaupiamoji įmoka gali padidėti iki 19 € per mėnesį“, o to paties buto PDF minima tik renovacijos rizika. PDF žmogus rodo šeimai ar bankui, todėl turi matyti tas pačias rizikas.
 **Kaip tikrinsiu:** Utenos 1975 m. 50 m² buto PDF abi rizikos; 2022 m. buto – nė vienos.
-**Svarba:** 2 · **Būsena:** NEATLIKTA
+**Svarba:** 2 · **Būsena:** ATLIKTA – abi rizikos yra PDF
 
 ## 38. Varžytynės ir nuomininkai: konkretūs klausimai
 **Ką padaryti:** duomenys – `DUOMENYS/08-varzytynes-ir-nuomininkai.md`. Prie varžytynių signalo: dalyvio mokestis paprastai 10 % pradinės kainos, bute gali likti gyventojų, kaina kils. Prie nuomininkų: ar sutartis įregistruota, iki kada galioja, kas perduos depozitą. Nieko neteigti apie tai, ar sutartis privaloma pirkėjui: šaltinio neturiu.
 **Kaip tikrinsiu:** „Antstolis parduoda iš varžytynių… 41 300“ rodo 4 130 €; „aukcionas“ be antstolio 10 % nerodo.
-**Svarba:** 3 (tik jei 34–37 baigtos iki 17:15) · **Būsena:** NEATLIKTA
+**Svarba:** 3 (tik jei 34–37 baigtos iki 17:15) · **Būsena:** ATLIKTA – 41 300 € rodo mokestį 4 130 €, apie nuomos sutarties galią nieko neteigia
+
+## 40. Vedlyje trūksta atsakymo „Čia to nėra“
+**Kodėl svarbu:** rūsys yra būtina vieta visuose pastatuose, o patarimas sako „Jei rūsio nėra, praleiskite“. Praleidus programa rašo „Dar nematėte: rūsio drėgmė“, ir 11 iš 11 pasiekti neįmanoma. Žmogus verčiamas meluoti „Gerai“. Tas pats su kaminu, palėpe, katiline, liftu, balkonu, septiku.
+**Ką padaryti:** kur vietos gali nebūti, po mygtukais mažas „Čia to nėra“. Tokia vieta išimama iš skaičiaus (tada 10 iš 10), neklausiama pardavėjo ir nerodoma tarp nematytų; atsakymą galima pakeisti. Sakinį „jei nėra, praleiskite“ pašalinti.
+**Kaip tikrinsiu:** blokinis be rūsio: „10 iš 10“, žalia, jokio „rūsio drėgmė“; medinis be kamino ir rūsio; perkrovus lieka; PDF ir atsarginė kopija taip pat; 740×360 mygtukai telpa.
+**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+
+## 41. Naujame name klausiama „Ar vonia jau remontuota?“
+**Rasta:** 2026 m. statybos butas: vedlys klausia, ar elektros laidai, vamzdžiai, vonia ir langai „jau keisti“. Prie statytojo atrodo kvailai. 2015 m. name tas pats dėl stogo ir laidų.
+**Ką padaryti:** `klausiaSavininko` elementą įtraukti tik tada, kai pastatas senesnis už trumpiausią to elemento tarnavimo laiką (`trukme_*`.nuo). Metai nežinomi – klausti kaip dabar.
+**Kaip tikrinsiu:** 2026 m. butas – 0 tokių klausimų; 1975 m. – visi kaip dabar; 2000 m. – tik tie, kurių laikas atėjo.
+**Svarba:** 1 (būtina) · **Būsena:** NEATLIKTA
+
+## 42. Piešinys „Registro išrašas“ atrodo kaip šio būsto duomenys
+**Rasta:** mediniame name piešinyje parašyta „Baigtumas: 82 %, Sienos: plytos“. Skubėdamas žmogus gali palaikyti tai savo namo išrašu.
+**Ką padaryti:** ant piešinio aiškiai „Pavyzdys“, eilutę „Sienos: plytos“ išimti.
+**Kaip tikrinsiu:** pamatysiu ekrane; ekrano skaitytuvui aprašas irgi sako „pavyzdys“.
+**Svarba:** 2 · **Būsena:** NEATLIKTA
+
+## 43. „Ar radiatoriai šilti?“ name su grindiniu šildymu ar vasarą
+**Ką padaryti:** patarime pridėti: jei šildo grindys – ranka patikrinkite, ar šyla visi kambariai; ne šildymo sezonu – prašykite sąskaitų ir spauskite „Nematau“.
+**Kaip tikrinsiu:** 2015 m. karkasinis su šilumos siurbliu ir 1975 m. blokinis.
+**Svarba:** 3 · **Būsena:** NEATLIKTA
 
 ---
 ## Vadovo sprendimai
+- 2026-12-28 (5 ratas): eiliškumas iki 17:30 – 40, 41, tada 42, 43 ir 33. Jei 40 nespėjama patikimai, geriau palikti ir sąžiningai įrašyti į „neveikia“, nei įkelti pusę.
+- 2026-12-28 (5 ratas): 1 272 pavienių radinių deriniai (5 pastatų tipai × vieta × apimtis × sąmata) – prieštaravimų tarp rizikos ir derybų nerasta.
 - 2026-12-28 (5 ratas): naujas medinis namas (nuo 2014 m.) šildomas kaip naujas – pritariu. Seną ir naują versiją palyginau su 3 000 atsitiktinių būstų: 2 965 sutampa iki euro, kiti 35 skiriasi tik dėl šio pataisymo.
 - 2026-12-28 (5 ratas): nuomos ribą perskaičiavau atskirai: 268, 190 ir 576 € – sutampa. Kaupiamosios įmokos dauginimą patvirtinu: Aplinkos ministerijos puslapį perskaičiau pats, galima išbraukti iš „Ko nepavyko patikrinti“.
 - 2026-12-28 (5 ratas), klaida mano darbe: `git fetch` man atnaujindavo tik `main`, todėl 4 rato pabaigoje Code įkėlimų nemačiau. Sutvarkyta.
