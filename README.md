@@ -45,6 +45,12 @@ node irankiai/vienas-namas.mjs namas-tmp
 node irankiai/stovint.mjs stovint-tmp
 ```
 
+Visi 5 000 atsitiktinių būstų (kelios minutės; įprastai tikrinama 60):
+
+```bash
+BUSTU=5000 npx vitest run testai/grandine.test.ts
+```
+
 `npm run build` sukuria aplanką `dist`: tai paprasti failai, tinka bet kuriam HTTPS serveriui. PDF testams reikia `pdftotext`, naršyklės patikroms Playwright. `visos.sh` tikrina ir Firefox bei WebKit, jei `PW_KITOS` rodo į jų aplanką.
 
 ## Kas kur
