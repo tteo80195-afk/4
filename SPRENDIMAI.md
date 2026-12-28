@@ -78,6 +78,14 @@
 - Nuotraukos sumažinamos iki 1400 px, kartu dingsta vietos (GPS) duomenys.
 - Importas tikrina kiekvieną lauką ir įrašo viena operacija: arba viskas, arba nieko.
 
+## Vėlesni sprendimai (po 16:00)
+- Neaiškaus kito žmogaus atsakymo („11 rūsy drėgna“) nespėjame: rodome ir prašome pažymėti ranka.
+- Vieno būsto faile lieka pradinis įnašas (nuo jo priklauso sumos), bet nėra pajamų, kitų paskolų ir santaupų. Kliento būsto faile finansų nėra visai.
+- PDF šrifte nesant raidės (pvz., kirilicos), ji perrašoma lotyniškai arba keičiama „?“, o ne tyliai dingsta.
+- Nekilnojamojo turto mokestis 90 dienų plane rodomas už pirmus metus, kuriais jau esate savininkas.
+- „Ar užteks savų pinigų“ žalia tik tada, kai užtenka ir remontui blogu atveju.
+- Kaupiamosios įmokos didėjimo į sumą nededame, nes namo būklės nežinome.
+
 ## Abejonės, kurias verta patikrinti žmogui
 - Dalis oficialių svetainių (LB, Registrų centras, Vyriausybė) automatinį skaitymą atmetė, todėl kai kurie įkainiai paremti antriniais šaltiniais ar paieškos ištrauka (laukas `skaityta` faile `data/ikainiai.json`). Prieš viešą paleidimą verta sutikrinti su originalu.
 - Dokumentų kainos (registro išrašas apie 2,64 €, kadastro lapas 1,45–2,90 €) ir apžiūros patarimai yra tekste, ne įkainių lentelėje.

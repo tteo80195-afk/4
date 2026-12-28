@@ -699,6 +699,37 @@
    "pastaba": "Sudėta: kaupimas 0,10–0,41 €/m² (Kauno savivaldybė, sa.lt), administravimas 0,01–0,08 €/m²; valymas ir priežiūra prielaida.",
    "auditas": "2026-12-28"
   },
+  "kaupimas_min_2026": {
+   "grupe": "namas",
+   "pavadinimas": "Mažiausia kaupiamoji įmoka 2026 m.",
+   "nuo": 0.1025,
+   "iki": 0.1281,
+   "vienetas": "€/m² per mėnesį",
+   "tipas": "faktas",
+   "saltiniai": [
+    "https://am.lrv.lt/lt/naujienos/aplinkos-ministerija-primena-nuo-liepos-1-d-daugiabuciu-namu-savininku-laukia-svarbus-pokyciai-ngB4/",
+    "https://www.fabeta.lt/kaupiamosios-lesos-pagal-nauja-tvarka/"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Mažesnė, kai namas didesnis nei 3 000 m². Be ilgalaikio plano prastesnės būklės name dauginama iš 2–4; pačios ministerijos puslapio atverti nepavyko.",
+   "prielaida": false
+  },
+  "kaupimas_min_2027": {
+   "grupe": "namas",
+   "pavadinimas": "Mažiausia kaupiamoji įmoka nuo 2027 m.",
+   "nuo": 0.1107,
+   "iki": 0.1383,
+   "vienetas": "€/m² per mėnesį",
+   "tipas": "prielaida",
+   "saltiniai": [
+    "https://www.fabeta.lt/kaupiamosios-lesos-pagal-nauja-tvarka/"
+   ],
+   "patikrinta": "2026-12-28",
+   "skaityta": "paieškos ištrauka",
+   "pastaba": "Suskaičiuota pagal formulę: 0,004 arba 0,005 × minimali alga ÷ 45, kai alga 1 245 €. Be ilgalaikio plano dauginama iš 2–4.",
+   "prielaida": true
+  },
   "namo_prieziura": {
    "grupe": "namas",
    "pavadinimas": "Namo smulki priežiūra",
@@ -1049,11 +1080,12 @@
    "vienetas": "%",
    "tipas": "faktas",
    "saltiniai": [
-    "https://www.lb.lt/lt/ketinate-imti-busto-paskola"
+    "https://www.lb.lt/lt/ketinate-imti-busto-paskola",
+    "https://www.lrt.lt/naujienos/verslas/4/3111248/net-pirmajam-bustui-10-proc-pradinis-inasas-negarantuotas-svarbu-ka-ir-uz-kiek-perkate"
    ],
    "patikrinta": "2026-12-28",
    "skaityta": "visas puslapis",
-   "pastaba": "",
+   "pastaba": "Bankas gali prašyti daugiau: žiūri į būsto metus, klasę, baigtumą, vietą ir būklę (LRT, 2026-11-17).",
    "prielaida": false
   },
   "inasas_nepirmas": {

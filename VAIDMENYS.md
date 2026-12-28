@@ -27,7 +27,21 @@ Visi penki pirmame ekrane paspaudė „Pridėti būstą“, o „Greito atsakymo
 
 Dar pataisyta: vienodi vardai palyginime, nuoma atėmus įmoką, skelbimo žodžiai „jau pakeisti langai“, šildymas per mėnesį, žodžių „kadastriniai“ ir „baigtumas“ paaiškinimai, po suma parašyta, kad joje nėra, pavyzdžiui, pamato remonto.
 
+## Antras ratas (16:15)
+Tie patys penki vaidmenys, kitas tikrintojas, kuris kodo ir šio failo neskaitė. Klaidų, dėl kurių programa sustotų, nerado. Dešimt jo pastabų ir kas padaryta:
+1. Pora su 14 000 € matė du žalius langelius, nors remontui pinigų nebūtų. Dabar yra „Ar užteks savų pinigų“, o trūkumas matomas ir prie kainos.
+2. Greitas atsakymas tyliai laikė, kad bus paskola. Dabar parašyta „su paskola“, vienu paspaudimu pakeičiama.
+3. Prie nuomos rašė, kad mažesnis skaičius palankesnis. Nuomotojui atvirkščiai, todėl pataisyta.
+4. „0 € nuolaidos“, nors pasakyta, kad vonia sena. Dabar programa primena tai pažymėti apžiūroje.
+5. Meistro ataskaitoje klientui buvo klausimai. Dabar daiktų pavadinimai: „Elektros laidai“, „Karštas vanduo“.
+6. Investuotojui trūko nuomos dalies nuo kainos: pridėta palyginime. Atskiro kelio „perku nuomai“ pradžioje nedėjome, kad ji liktų paprasta.
+7. Būstai likdavo „be pavadinimo“. Įrašant galima parašyti miestą ir gatvę.
+8. Nežinomas pastatas tyliai tapdavo mūriniu. Dabar prieš apžiūrą klausiama, koks pastatas.
+9. Įrašius miestą nuomos ruožas išsiplėsdavo. Kambariai spėjami pagal plotą, ties riba imami abu atvejai.
+10. Skyrybos ženklai naujoje eilutėje, nukirptas pavyzdys, vidinės pastabos prie įkainių: pataisyta.
+
+Kartu perskaityti visi tekstai: pataisyta apie 60 neaiškių ar netaisyklingų vietų.
+
 ## Kas liko
 - Namui be duomenų ruožas labai platus. Tai sąžininga, bet žmogui nepatogu: siaurėja tik atsakius.
-- Nėra įspėjimo, kai įnašas suvalgo visas santaupas: parašyta tik, kiek reikės sandoriui ir kiek remontui.
 - Meniu „Daugiau“ tebėra ilgas.

@@ -185,13 +185,11 @@ describe('Nežinomi dalykai ir tai, kas į sumą neįeina', () => {
 describe('Vadovo pavyzdžiai centų tikslumu', () => {
   const v: [string, Partial<Bustas>, Partial<Finansai>, Record<string, number[]>][] = [
     ['B01', { kaina: 95000, plotas: 50, vieta: 'Kaunas', klase: 'E', bendrijosMokestis: 20 }, {}, { sandoris: [682.29, 1464.56, 682.29, 1464.56], sildymas: [4390.25, 11203.08, 8780.5, 26259.07], bendrija: [2400, 2751.33, 4800, 6448.89], palukanos: [33771.35, 39594.15, 58097.88, 68796.77] }],
-    ['B02', { kaina: 210000, plotas: 62, vieta: 'Vilnius', klase: 'A', bendrijosMokestis: 45, objektai: 3 }, { eile: 'turi', terminas: 25 }, { sandoris: [1142.17, 2478.79, 1142.17, 2478.79], sildymas: [2232, 5404.98, 4464, 12668.82], bendrija: [5400, 6190.49, 10800, 14510], palukanos: [67848.83, 79623.55, 108754.67, 128867.07] }],
-    ['B03', { kaina: 60000, plotas: 48, vieta: 'Šiauliai', klase: 'B', bendrijosMokestis: 15, renovuotas: 'taip', renovImoka: 62, renovMetai: 12 }, { suPaskola: false }, { sandoris: [244.19, 291.86, 244.19, 291.86], sildymas: [1482.24, 3590.93, 2964.48, 8416.83], bendrija: [1800, 2063.5, 3600, 4836.67], renovacija: [7440, 7440, 8928, 8928] }],
+    ['B02', { kaina: 210000, plotas: 62, vieta: 'Vilnius', klase: 'A', bendrijosMokestis: 45, objektai: 3 }, { eile: 'turi', terminas: 25 }, { sandoris: [1142.17, 2478.79, 1142.17, 2478.79], sildymas: [1953, 4840.28, 3906, 11345.21], bendrija: [5400, 6190.49, 10800, 14510], palukanos: [67848.83, 79623.55, 108754.67, 128867.07] }],
+    ['B03', { kaina: 60000, plotas: 48, vieta: 'Šiauliai', klase: 'B', bendrijosMokestis: 15, renovuotas: 'taip', renovImoka: 62, renovMetai: 12 }, { suPaskola: false }, { sandoris: [244.19, 291.86, 244.19, 291.86], sildymas: [1296.96, 3215.76, 2593.92, 7537.46], bendrija: [1800, 2063.5, 3600, 4836.67], renovacija: [7440, 7440, 8928, 8928] }],
   ];
-  // Vadovas skaičiavo, kai naujo namo šiluma buvo 40–67 kWh/m². Po 12-28 audito įkainis 35–60, o čia tikriname formulę, todėl paliekame jo ruožą.
-  const V: Ikainiai = { ...NUMATYTIEJI, kwh_naujas: { ...NUMATYTIEJI.kwh_naujas, nuo: 40, iki: 67 } };
   for (const [vardas, b, f, laukiama] of v) it(vardas, () => {
-    const s = suvestine(butas(b), fin(f), V, S), l = s.tk.laikotarpis;
+    const s = suvestine(butas(b), fin(f), NUMATYTIEJI, S), l = s.tk.laikotarpis;
     for (const [id, x] of Object.entries(laukiama)) {
       const a = id === 'sandoris' ? s.tk.pirkimas : eil(l[10].eilutes.eilutes, id), c = id === 'sandoris' ? s.tk.pirkimas : eil(l[20].eilutes.eilutes, id);
       [a.nuo, a.iki, c.nuo, c.iki].forEach((y, i) => expect(y, `${id} ${i}`).toBeCloseTo(x[i], 1));

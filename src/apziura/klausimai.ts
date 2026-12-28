@@ -28,6 +28,7 @@ export function klausimai(b: Bustas): Klausimas[] {
   if (!b.sildymasMetams) d(P, 'saskaitos', 'Ar galite atsiųsti praėjusios žiemos (lapkričio–kovo) šildymo sąskaitas?', 'Tai tiksliau už energinę klasę.');
   if (b.tipas === 'butas') {
     if (b.bendrijosMokestis === null) d(P, 'mokestis', 'Kiek per mėnesį mokate bendrijai ar administratoriui, įskaitant kaupimą?');
+    if (!b.metai || b.metai < 1993) d(P, 'planas', 'Ar namas turi patvirtintą ilgalaikį darbų planą ir kokia nustatyta jo techninė būklė?', 'Be plano prastos būklės name kaupiamoji įmoka dauginama iš 2–4.');
     if (b.bendrijosSkola === null) d(P, 'skola', 'Ar namas ir butas neturi skolų bendrijai, ar bendrija turi paskolų?');
     if (b.renovuotas === 'taip' && !b.renovMetai) d(P, 'renov_liko', 'Kokia renovacijos įmoka per mėnesį ir kiek metų liko mokėti?', 'Įmokas po pirkimo mokėsite jūs.');
     if (renovacijaGalima(b)) d(P, 'renov_plan', 'Ar butų savininkai svarstė renovaciją, kada buvo balsuota?');

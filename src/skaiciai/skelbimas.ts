@@ -65,7 +65,8 @@ interface Vieta { v: number; i: number; g: number; m: RegExpExecArray }
 const lt = (n: number) => String(n).replace('.', ',');
 
 export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): Isnarstyta {
-  const t = tekstas.replace(/\r/g, ''), f = beKitu(suvienodinti(t), t);
+  const t = tekstas.replace(/\r/g, ''), f = beKitu(suvienodinti(t), t).replace(/(?<=\d\s*)\(\s*(?:gyv\w*\.?\s*(?:plot\w*\s*)?)?\d{1,3}(?:[.,]\d{1,2})?\s*\)(?=\s*(?:m2|m²|kv))/g, (x) => ' '.repeat(x.length)) // „bendras 71,20 (gyv. 44,1) m²“
+    .replace(/\bpradin\w*(?=\s+(?:pardavimo\s+)?kaina)/g, (x, i: number, v: string) => (/\baukcion|\bvarzytyn/.test(v) ? ' '.repeat(x.length) : x)); // aukcione pradinė kaina nėra sena kaina
   const radimai: Radimas[] = [], abejones: Abejone[] = [];
   const cit = (i: number, g: number) => t.slice(i, g).replace(/\s+/g, ' ').trim();
   const c = (m: RegExpExecArray) => cit(m.index, m.index + m[0].length);
@@ -325,6 +326,8 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
     if (rm && (ri || /renov|paskol/.test(f)) && +rm[1] <= 30) deti('renovMetai', 'Renovacijos liko mokėti', +rm[1], `${rm[1]} m.`, c(rm));
     const bm = visi(String.raw`\b(?:mokes\w*|bendrij\w*|administrav\w*|eksploatac\w*)[^.\n€]{0,40}?(?<![\d.,])(${SK})${men}`).find((m) => !/renov|sild|komunal/.test(pries(m.index, 28).split(/[.\n]/).pop() + m[0]) && !/komunal\w*\s*$/.test(pries(m.index)));
     if (!bm) { const x = visi(String.raw`\bmenesin\w*\s+(?:\w+\s+){0,2}mokest\w*\s*[:\-]?\s*(${SK})\s*${EUR}`).find((m) => !/renov|sild|komunal/.test(m[0])); if (x) deti('bendrijosMokestis', 'Mokestis bendrijai', skaiciuoti(x[1]), `${x[1]} €/mėn.`, c(x)); }
+    const bn = !bm && !radimai.some((x) => x.laukas === 'bendrijosMokestis') && visi(String.raw`\b(?:bendrij\w*\s+mokes\w*|mokes\w*\s+bendrij\w*|(?:administrav|eksploatav|eksploatac)\w*\s+mokes\w*)\s*[:\-]?\s*(?:apie\s+|~\s*)?(${SK})\s*${EUR}(?!\s*\/?\s*(?:m2|m²|kv|per\s+met))`).find((m) => skaiciuoti(m[1]) <= 400);
+    if (bn) deti('bendrijosMokestis', 'Mokestis bendrijai', skaiciuoti(bn[1]), `${bn[1]} €/mėn.`, c(bn));
     if (bm) deti('bendrijosMokestis', 'Mokestis bendrijai', skaiciuoti(bm[1]), `${bm[1]} €/mėn.`, c(bm));
   }
 
@@ -404,6 +407,8 @@ export function isnarstyti(tekstas: string, siemet = new Date().getFullYear()): 
   zyme('kaina_nuo', kand.find((x) => x.nuo)?.m, 'Kaina nurodyta „nuo“: jūsų būstas gali kainuoti daugiau.', 2);
   if (!dvi_) zyme('kaina_atskirai', kitos.find((m) => !/\b(?:ieina|iskaiciuot|iskaitant|imtinai|verte)\w*[^.;\n]{0,40}$/.test(pries(m.index, 60)) && /parkavim|garaz|sandeliuk|stovejim|aikstel/.test(pries(m.index, 60) + po(m.index, 60))), 'Ši suma mokama atskirai, į kainą jos neįtraukėme.', 2);
   zyme('kaina_mazinta', kv.find((x) => x.sena)?.m ?? yra(/\bkain\w*\s+(?:sumazin|nupigin|nuleist)\w*|\b(?:sumazint|nupigint)\w*\s+kain\w*/), 'Kaina jau mažinta. Paklauskite, kiek laiko skelbiama: tai argumentas derybose.', 1);
+  const nuomosM = visi(String.raw`\b(?:nuom(?:a|os)|nuomojam\w*|isnuomot\w*|nuominink\w*|pajamos)\b[^.\n\d]{0,30}(${SK})\s*${EUR}\s*(?:\/|per)?\s*men`).find((m) => skaiciuoti(m[1]) >= 50 && skaiciuoti(m[1]) <= 5000);
+  if (nuomosM && (kand.length || /\bparduo/.test(f))) deti('nuoma', 'Nuoma', skaiciuoti(nuomosM[1]), `${nuomosM[1]} €/mėn.`, c(nuomosM));
   // Nuomos skelbimo kaina būtų mėnesio nuoma, o ne pirkimo kaina.
   const nuoma = yra(/\b(?:is)?nuomoj(?:am|u|a)\w*|\bnuomai\b/);
   if (nuoma && !/\bparduo|\bpirk/.test(f) && !kand.length) return { radimai: [], abejones: [], signalai: [], perspejimas: { id: 'nuoma', tekstas: 'Tai nuomos skelbimas. Ši programa skaičiuoja, kiek kainuoja pirkti, todėl iš jo nieko neperkeliame.' } };
@@ -452,7 +457,8 @@ const SIGNALAI: [string, RegExp, string, 1 | 2 | 3][] = [
   ['dalis', /\d\s*\/\s*\d+\s*(?:dal\w*|nam[oa]\b|but[oa]\b)|\bpuse\s+(?:\w+\s+)?nam\w*|\b(?:namo|buto|sklypo)\s+dal(?:is|i)\b|\bidealioj\w*\s+dal\w*/, 'Parduodama dalis, ne visas turtas. Paklauskite apie naudojimosi tvarką ir kitų savininkų pirmumo teisę.', 3],
   ['arestas', /\barest\w*|\bantstol\w*|\bvarzytyn\w*|\bikeist\w*|\bhipotek\w*/, 'Minimas įkeitimas, areštas ar varžytynės. Būtinas naujas Registrų centro išrašas.', 3],
   ['neiregistruota', /\bneiregistruot\w*|\bneiteisint\w*|\bnelegal\w*|(?<!100\s*(?:%|proc\w*\.?)\s*)\bbaigtum\w*\b(?!\s*(?:yra\s*)?[:\-]?\s*100)|\bnebaigt\w*\s+(?:\w+\s+)?(?:statyb|statyt|nam)\w*|\bneprid(?:uot|avim)\w*/, 'Statyba gali būti nebaigta arba neįteisinta. Bankas gali neduoti paskolos.', 3],
-  ['nuomininkai', /\bnuominink\w*|\bisnuomot\w*|\bsu\s+nuomos\s+sutart\w*/, 'Čia gyvena nuomininkai. Sutarkite, kada jie išsikels, ir pažiūrėkite nuomos sutartį.', 2],
+  ['aukcionas', /\baukcion\w*|\bvarzytyn\w*/, 'Parduodama aukcione. Kaina gali kilti, galioja kitos taisyklės ir terminai, todėl pirma perskaitykite sąlygas.', 3],
+  ['nuomininkai', /\bnuominink\w*|\bnuomojam(?:as|a)\s+(?:\w+\s+)?(?:but|nam)\w*|\bisnuomot\w*|\bsu\s+nuomos\s+sutart\w*/, 'Čia gyvena nuomininkai. Sutarkite, kada jie išsikels, ir pažiūrėkite nuomos sutartį.', 2],
   ['sodai', /\bsodu\s+(?:bendrij|g\.|gatv)\w*|\bsodo\s+nam\w*|\bsod[oa]s?\s+su\s+nam\w*|\bsb\s+"/, 'Sodų bendrija: pasitikrinkite kelio priežiūrą, vandenį, nuotekas ir ar pastatas įregistruotas gyvenamuoju.', 2],
   ['patalpos', /\bkurybin\w*\s+dirbtuv\w*|\bnegyvenam\w*|\badministracin\w*\s+patalp\w*|\bloft\w*|\bapartament\w*/, 'Paskirtis gali būti negyvenamoji: kitokie mokesčiai, deklaravimas ir paskolos sąlygos.', 3],
   ['pirmas', /\bpirm(?:as|ame)\s+aukst(?:as|e)\b|(?<!\d)1\s*(?:-?as|-?ame)?\s*aukst(?:as|e)\b|(?<![\d.,/])1\s*\/\s*\d{1,2}\s*(?:a\b|aukst)/, 'Pirmas aukštas: patikrinkite rūsį po butu, drėgmę ir triukšmą.', 1],

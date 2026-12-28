@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Bustas, Eilute, Finansai } from '../tipai';
-import { apvalinti, euraiTiksliai, intervalas, skaicius, tikslus } from '../skaiciai/formatas';
+import { apvalinti, eurai, euraiTiksliai, intervalas, skaicius, tikslus } from '../skaiciai/formatas';
 import type { Metai } from '../skaiciai/kaina';
 import { kasPlatina, saviSandoriui, type Suvestine } from '../skaiciai/viskas';
 import { keistiIkaini } from '../duomenys/saugykla';
@@ -79,7 +79,7 @@ export function Kaina({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
           <p class="pilka">{b.tipas === 'namas' ? `Pirkimas, remontas, sklypas, šildymas${f.suPaskola ? ', priežiūra ir palūkanos' : ' ir priežiūra'}.` : `Pirkimas, remontas, šildymas${f.suPaskola ? ', bendrija ir palūkanos' : ' ir bendrija'}.`} Būstas po to lieka jūsų.</p>
         </section>
         <Jautrumas b={b} f={f} s={s} ik={ik} />
-        <section class="blokas"><h2>Dar gali prisidėti</h2><p class="maza pilka">Į sumą viršuje neįtraukta: priklauso nuo jūsų sprendimų ir nuo to, kiek kas dar tarnaus.</p><Saskaita grupe={tk.galimos[n]} viso="Iš viso" /></section>
+        <section class="blokas"><h2>Dar gali prisidėti</h2><p class="maza pilka">Į sumą viršuje neįtraukta: priklauso nuo jūsų sprendimų ir nuo to, kiek kas dar tarnaus.</p><Saskaita grupe={tk.galimos[n]} viso="Iš viso" />{tk.kaupimas && <p style="margin-top:12px">Kaupiamoji įmoka gali padidėti <span class="nl"><Skaicius e={tk.kaupimas}>iki {eurai(tk.kaupimas.iki)} per mėnesį</Skaicius>,</span> jei namas neturi ilgalaikio darbų plano ir jo būklė prasta.</p>}</section>
         {tk.rizika && <section class="blokas"><h2>Jei namą renovuotų</h2><p>Į sumą neįtraukta. Namas senas ir nerenovuotas. {tk.rizika.pav}, įmoka būtų <Skaicius e={tk.rizika} />, o šildymas atpigtų.</p></section>}
         <section class="blokas tarpai">
           <h2>Skelbimo kaina už m²</h2>

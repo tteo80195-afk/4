@@ -489,6 +489,17 @@ export function renovacija(b: Bustas, ik: Ikainiai, n: Metai): Eilute | null {
   };
 }
 
+/** Nuo 2026-07-01 prastos būklės name be ilgalaikio plano mažiausia kaupiamoji įmoka dauginama iki 4 kartų. Į sumą nededame: būklės nežinome. */
+export function kaupimoRizika(b: Bustas, ik: Ikainiai, siemet: number): Eilute | null {
+  if (b.tipas !== 'butas' || b.bendrijosMokestis !== null || !b.metai || b.metai >= 1993 || !b.plotas) return null;
+  const id = siemet >= 2027 ? 'kaupimas_min_2027' : 'kaupimas_min_2026', m = ik[id].iki, P = b.plotas;
+  return {
+    id: 'kaupimo_rizika', pav: 'Kiek gali padidėti kaupiamoji įmoka', vnt: '€/mėn.', nuo: 0, iki: P * m * 3, formule: 'plotas × mažiausia įmoka × 4 − plotas × mažiausia įmoka',
+    zingsniai: [{ pav: 'Plotas', reiksme: `${tikslus(P)} m²` }, { pav: 'Mažiausia įmoka', reiksme: `${tikslus(m, 4)} €/m²` }, { pav: 'Su ilgalaikiu planu', reiksme: `${tikslus(P * m)} €/mėn.` }, { pav: 'Be plano, kai būklė labai bloga', reiksme: `${tikslus(P * m * 4)} €/mėn.` }],
+    ikainiai: [id], pastaba: 'Į tikrąją kainą neįtraukta: nežinome nei namo būklės, nei ar yra planas. Paklauskite pardavėjo.',
+  };
+}
+
 /** Rizika, kuri į sumą neįtraukta: jei būtų nuspręsta renovuoti. */
 export function renovacijosRizika(b: Bustas, ik: Ikainiai): Eilute | null {
   if (!renovacijaGalima(b)) return null;
@@ -539,6 +550,7 @@ export interface TikrojiKaina {
   laikotarpis: Record<Metai, { eilutes: Grupe; viso: Intervalas }>;
   /** Neįtraukta į sumą */
   rizika: Eilute | null;
+  kaupimas: Eilute | null;
   galimos: Record<Metai, Grupe>;
 }
 
@@ -560,5 +572,5 @@ export function tikrojiKaina(
     const g = grupe('gyvenimas', `Gyvenimas per ${n} metų`, e);
     return { eilutes: g, viso: suma([isKarto, g]) };
   };
-  return { kaina, pirkimas: p, remontas: r, sklypas: skl, isKarto, laikotarpis: { 10: laik(10), 20: laik(20) }, rizika: renovacijosRizika(b, ik), galimos: { 10: galiPrisideti(b, ik, siemet, paskola, 10, radiniai), 20: galiPrisideti(b, ik, siemet, paskola, 20, radiniai) } };
+  return { kaina, pirkimas: p, remontas: r, sklypas: skl, isKarto, laikotarpis: { 10: laik(10), 20: laik(20) }, rizika: renovacijosRizika(b, ik), kaupimas: kaupimoRizika(b, ik, siemet), galimos: { 10: galiPrisideti(b, ik, siemet, paskola, 10, radiniai), 20: galiPrisideti(b, ik, siemet, paskola, 20, radiniai) } };
 }

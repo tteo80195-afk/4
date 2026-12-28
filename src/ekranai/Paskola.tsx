@@ -36,6 +36,7 @@ export function FinansuForma({ f, minimalus }: { f: Finansai; minimalus?: number
   );
 }
 
+const LRT = 'https://www.lrt.lt/naujienos/verslas/4/3111248/net-pirmajam-bustui-10-proc-pradinis-inasas-negarantuotas-svarbu-ka-ir-uz-kiek-perkate';
 /** Banko riba tikrina tik pajamas. Ar liks pinigų remontui, matyti tik čia. */
 const Uzteks = ({ s, f }: { s: Suvestine; f: Finansai }) => { const a = arUzteks(s, f.turiu); return (
   <section class="blokas tarpai"><h2>Ar užteks savų pinigų</h2>
@@ -44,7 +45,7 @@ const Uzteks = ({ s, f }: { s: Suvestine; f: Finansai }) => { const a = arUzteks
   </section>); };
 
 export function Paskola({ s, f, ik }: { s: Suvestine; f: Finansai; ik: Ikainiai }) {
-  const { pg, testas: t, lieka, busto } = s;
+  const { pg, testas: t, lieka, busto, tk } = s;
   const eil = [0, 1, 2, 3].map((p) => imokosEilute(pg, f.budas, p, f));
   const gyv = gyvenimoIslaidos(f, ik);
   const po = (e: Eilute): Eilute | null => (f.pajamos ? {
@@ -63,6 +64,7 @@ export function Paskola({ s, f, ik }: { s: Suvestine; f: Finansai; ik: Ikainiai 
             <p>Paskola {euraiTiksliai(pg.suma)}, įnašas {euraiTiksliai(pg.pradinis)}{pg.pradinisNumatytas ? ` (mažiausias galimas, ${pg.minProc}\u00a0%${pg.vertinimasMazesnis ? ' banko vertinimo ir skirtumas iki kainos' : ''})` : ''}, {tikslus(pg.menesiu / 12)} m., palūkanos {tikslus(pg.proc.nuo)}–{tikslus(pg.proc.iki)}{'\u00a0'}%.</p>
             <p>Savų pinigų sandoriui reikės <span class="nl"><Skaicius e={saviSandoriui(s)} />:</span> tai įnašas, notaras ir bankas. Remontui dar {intervalas(s.tk.remontas)}.</p>
             {pg.pradinis < pg.minimalus && <p class="pastaba blogai">Tokios paskolos bankas neduos: įnašas turi būti bent {euraiTiksliai(pg.minimalus)} ({pg.vertinimasMazesnis ? <>{pg.minProc}&nbsp;% banko vertinimo ir visas skirtumas iki kainos</> : <>{pg.minProc}&nbsp;%</>}).</p>}
+            {pg.pradinis < tk.kaina * 0.15 && pg.pradinis >= pg.minimalus && <p class="pastaba" style="margin-top:12px">Bankas gali prašyti didesnio įnašo, jei būstas senas, atokus ar prastos būklės. Su 15&nbsp;% reikėtų {euraiTiksliai(tk.kaina * 0.15)}. <a href={LRT} target="_blank" rel="noopener noreferrer">Šaltinis: LRT</a></p>}
             {f.budas === 'linijinis' && <p class="pilka">Paskutinė įmoka bus {intervalas({ nuo: lin(pg.proc.nuo).paskutine, iki: lin(pg.proc.iki).paskutine })}.</p>}
           </section>
           <section class="blokas">
