@@ -105,7 +105,8 @@
 - **Garantija** 5, 10 ir 20 metų skaičiuojama nuo darbų perdavimo užsakovui, ne nuo jūsų pirkimo (Civilinio kodekso 6.698 str.). Treji metai yra tik statytojo finansinis užtikrinimas (Statybos įstatymo 41 str.).
 - **Viena taisyklė visiems ekranams.** Derybos, žinutė pardavėjui, repeticija ir PDF siūlomą sumą ima tik per nuosprendį (`leistina`). Jei sakinys sako „nesiūlykite“, sumos nėra niekur.
 - **Pavojingam radiniui sąmatos neužtenka.** Reikia dar pažymėti, kad specialistas raštu patvirtino, jog sutvarkius bus saugu. Programa to rašto netikrina.
-- **Pardavėjo atsakymas** „taip, areštuota“ palieka stabdį, „panaikinta“ jį nuima tik turint registro išrašą ir vis tiek primena. Žodžius suprantame apytiksliai.
+- **Pardavėjo žodžių nespėliojame.** Stabdantį pavojų (areštas, bankrotas, uzufruktas ir kt.) nuima tik paties žmogaus pasirinkimas „Išspręsta“, o registro dalykams dar ir pažymėtas gautas išrašas. Bandėme suprasti atsakymo tekstą, bet „arešto nėra, bet hipoteka yra“ stabdį nuimdavo, todėl to atsisakėme.
+- **Įprasta hipoteka** nėra aklavietė: pasirinkus „Tik banko hipoteka“ ir pažymėjus išrašą bei pardavėjo banko sutikimą, siūlyti galima, bet sakinys primena mokėti tik notaro sutartyje aprašyta tvarka. Šią taisyklę turi peržiūrėti teisininkas.
 - **Banko vertinimas** yra viršutinė riba, trūkumų iš jo antrą kartą neatimame, nes vertintojas būstą matė. Jei riba mažesnė nei 35 % kainos, sumos nesakome.
 - **Nuorodoje nėra:** pavadinimo ir gatvės (jei nepažymėta), pajamų, santaupų, pastabų, nuotraukų, skelbimo teksto. Pavojaus ženklai keliauja vardais, kad gavėjui nuosprendis nesušvelnėtų. Įnašas ir paskolos sąlygos yra, nes be jų sumos nesutaptų. Siunčiame ir tai, kurie pavojai jau išsiaiškinti, bet ne pačius atsakymus.
 - **Kainos istorija:** taisymas per 10 minučių laikomas tikslinimu, vėlesnis – pasikeitusia kaina. Rodome 14 dienų.

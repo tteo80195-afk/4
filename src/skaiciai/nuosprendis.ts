@@ -1,7 +1,8 @@
 import type { Bustas, Eilute, Finansai, Ikainiai } from '../tipai';
 import { dokumentinis, neDarbas, punktaiBustui } from '../apziura/punktai';
 import { daiktas } from '../apziura/vardai';
-import { apvalintiZemyn, eurai, euraiTiksliai, ikiArba, intervalas, linksnis, skaicius } from './formatas';
+import { gyvenimoIslaidos } from './paskola';
+import { apvalinti, apvalintiZemyn, eurai, euraiTiksliai, ikiArba, intervalas, linksnis, skaicius } from './formatas';
 import { miestas } from './ikainiai';
 import { naujasButas, PRIEDAI, priedaiBeKainos } from './kaina';
 import { siaurinimai } from './siaurina';
@@ -70,6 +71,9 @@ export function nuosprendis(b: Bustas, f: Finansai, ik: Ikainiai, s: Suvestine, 
   if (s.testas && !s.testas.telpa) return pinigai('Su tokia paskola dar nieko nesiūlykite.', `Bankas tiek neduotų: įmokos būtų ${skaicius(s.testas.dalis)} % jūsų pajamų, o riba ${s.testas.riba} %.`);
   if (f.suPaskola && s.pg.pradinis < s.pg.minimalus) return pinigai('Dar nieko nesiūlykite: per mažas įnašas.', `Įnašui trūksta ${euraiTiksliai(s.pg.minimalus - s.pg.pradinis)}.`);
   const pin = arUzteks(s, f.turiu); if (pin?.lygis === 'blogai') return pinigai('Šiam būstui jums dar trūksta pinigų.', `${pin.trumpai}.`);
+  // Tas pats matas kaip „Paskolos“ ekrane: kiek lieka gyventi sumokėjus įmoką ir būsto išlaidas.
+  const gyv = gyvenimoIslaidos(f, ik), lk = f.pajamos ? s.lieka : null, saltinis = f.gyvenimas !== null ? 'jūsų įrašytos išlaidos' : 'mūsų prielaida';
+  if (lk && apvalinti(lk.iki) < apvalinti(gyv.nuo)) return pinigai('Dar nieko nesiūlykite: neliktų iš ko gyventi.', `Sumokėjus už būstą per mėnesį liktų ${lk.iki <= 0 ? '0 € arba mažiau' : lk.nuo < 0 ? `daugiausia ${eurai(lk.iki)}` : intervalas(lk)}, o gyvenimui reikia bent ${eurai(gyv.nuo)} (${saltinis}).`);
 
   // 3. Naujame bute defektus nemokamai taiso statytojas: tai ne nuolaida, o sąlyga prieš parašą.
   if (naujas && r.blogi.some((p) => !neDarbas(p))) { const x = r.blogi.filter((p) => !neDarbas(p)); return { tipas: 'stop', tekstas: 'Perdavimo akto dar nepasirašykite.', kodel: `Radote: ${ir(x.slice(0, 3).map((p) => maz(p.radinys)))}${x.length > 3 ? ` ir dar ${x.length - 3}` : ''}. Tai taiso statytojas, todėl kiekvieną defektą įrašykite į aktą su data, iki kada sutvarkys.`, suzinoti: [], kol: true }; }
@@ -95,6 +99,7 @@ export function nuosprendis(b: Bustas, f: Finansai, ik: Ikainiai, s: Suvestine, 
 
   // Kas nežinoma ar dar pridės, pasakome tame pačiame atsakyme.
   const renov = (b.renovImoka ?? 0) * (b.renovMetai ?? 0) * 12, bet: string[] = signalai.filter((q) => q.svoris === 3).slice(0, 1).map((q) => (hipoteka(b, q.id) ? 'hipoteka dar nenuimta, todėl mokėkite tik notaro sutartyje aprašyta tvarka' : `skelbime buvo: ${sakinys(q.tekstas)}, todėl ${TIK_REGISTRAS.has(q.id) ? 'pasirašymo dieną dar kartą patikrinkite registro išrašą' : 'pardavėjo atsakymą turėkite raštu'}`)), pried = s.tk.pirkimas.eilutes.filter((e) => e.id === 'parkavimas' || e.id === 'sandeliukas');
+  if (lk && apvalinti(lk.nuo) < apvalinti(gyv.nuo)) bet.push(`blogu atveju per mėnesį gyventi liktų ${lk.nuo <= 0 ? '0 € arba mažiau' : `tik ${eurai(lk.nuo)}`}`);
   if (b.bendrijosSkola) bet.push(`perimtumėte ${euraiTiksliai(b.bendrijosSkola)} skolą`);
   if (renov) bet.push(`už renovaciją liktų mokėti apie ${eurai(renov)}`);
   for (const x of signalai.filter((q) => q.svoris === 2 && !gauta(b, `s_${q.id}`)).slice(0, 1)) bet.push(`skelbimas įspėja: ${sakinys(x.tekstas).split(':')[0]}`);
