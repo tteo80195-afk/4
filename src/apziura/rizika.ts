@@ -1,6 +1,6 @@
 import type { Apimtis, Bustas, Eilute, ElementoBusena, Elementas, Ikainiai } from '../tipai';
 import { APIMA, elementaiPagalTipa } from '../skaiciai/kaina';
-import { dokumentinis, punktaiBustui, type Punktas } from './punktai';
+import { dokumentinis, neDarbas, punktaiBustui, type Punktas } from './punktai';
 
 /** Darbo apimtis svarbi tik ten, kur turime viso elemento kainą. */
 export const apimtis = (b: Bustas, p: Punktas): Apimtis => b.apziura[p.id]?.apimtis ?? 'nezinau';
@@ -56,7 +56,7 @@ export function apziurosPoveikis(b: Bustas, ik: Ikainiai): { elementai: Partial<
       if (a === 'smulku') { if (!blogi.some((x) => x !== p && !x.darbas && x.elementas === el && (b.apziura[x.id]?.samata || apimtis(b, x) === 'viskas'))) beKainos.push(p); }
       else if (a === 'viskas') elementai[el] = 'sena';
       else elementai[el] ??= b.elementai[el] === 'sena' ? 'sena' : 'gali'; // radinys negali atpiginti to, ką pats pavadinote senu
-    } else beKainos.push(p);
+    } else if (!neDarbas(p)) beKainos.push(p);
   }
   for (const el of sum) elementai[el] = 'pakeista';
   // Patys pamatėte, kad tvarkinga: keisti dabar nereikia. Žmogaus įrašas duomenyse svarbiau.

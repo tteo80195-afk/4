@@ -61,7 +61,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     sk('Pirkimo išlaidos'); a.push(lent(s.tk.pirkimas, 'Iš viso'), { t: 'maza', tekstas: 'Visi skaičiai suapvalinti, todėl eilučių suma gali šiek tiek skirtis nuo „Iš viso“.' });
     sk('Remontas'); a.push(lent(s.tk.remontas, 'Iš viso'));
     if (s.tk.sklypas) { sk('Namas ir sklypas'); a.push(lent(s.tk.sklypas, 'Iš viso')); }
-    if (s.ap.beKainos.length) a.push({ t: 'svarbu', tekstas: `Neįskaičiuota, nes kainos nežinome: ${s.ap.beKainos.map((p) => p.radinys.toLowerCase()).join(', ')}.` });
+    if (s.ap.beKainos.length) a.push({ t: 'svarbu', tekstas: `Neįskaičiuota, nes kainos nežinome: ${s.ap.beKainos.map((p) => p.radinys.toLowerCase()).join('; ')}.` });
     sk('Gyvenimas jame');
     const l10 = s.tk.laikotarpis[10], l20 = s.tk.laikotarpis[20];
     const v = (x: { nuo: number; iki: number }) => intervalas(x, '').trim();

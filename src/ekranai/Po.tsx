@@ -52,7 +52,7 @@ export function Po({ b, f, ik, s }: { b: Bustas; f: Finansai; ik: Ikainiai; s: S
           <ol class="eile-darbu">{er.etapai.map((e) => <li key={e.id}><div class="v"><b>{e.pav}</b>{e.eilutes.length === 1 ? <Skaicius e={e.eilutes[0]}>{ikiArba(e)}</Skaicius> : <Skaicius e={grupesEilute(e)}>{ikiArba(e)}</Skaicius>}</div>
             {!(e.eilutes.length === 1 && e.eilutes[0].pav === e.pav) && <p class="maza">{e.eilutes.map((x) => x.pav.toLowerCase()).join(', ')}</p>}<p class="maza pilka">{e.kodel}</p></li>)}</ol>
           <div class="v visoeil"><b>Iš viso</b><Skaicius e={grupesEilute({ id: 'eiliskumas', pav: 'Visi darbai', nuo: er.nuo, iki: er.iki, eilutes: er.etapai.flatMap((e) => e.eilutes) })}>{ikiArba(er)}</Skaicius></div>
-          <p class="maza pilka">Tos pačios sumos kaip skiltyje „Kaina“{b.tipas === 'namas' ? ', tik be patikrų prieš perkant' : ''}.{er.beKainos.length > 0 && ` Be kainos dar liko: ${er.beKainos.map((x) => x.toLowerCase()).join(', ')}.`}</p>
+          <p class="maza pilka">Tos pačios sumos kaip skiltyje „Kaina“{b.tipas === 'namas' ? ', tik be patikrų prieš perkant' : ''}.{er.beKainos.length > 0 && ` Be kainos dar liko: ${er.beKainos.map((x) => x.toLowerCase()).join('; ')}.`}</p>
           <p class="maza pilka">Laikančiai sienai, fasadui ir bendriems vamzdžiams reikia projekto ar kaimynų pritarimo. <a href={NUORODOS.darbai} target="_blank" rel="noopener noreferrer">Statybos įstatymas</a></p></section>
       </div>
       <Atsakomybe papildomai="Tai ne teisinė konsultacija. Terminai tikrinti 2026-12-28, elektros ir dujų pagal „Ignitis“ sąlygas: kitas tiekėjas gali turėti kitus." />

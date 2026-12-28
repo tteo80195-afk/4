@@ -257,3 +257,5 @@ export function punktaiBustui(b: Bustas): Punktas[] {
     // Židinys gali būti ir elektra šildomame name, bet tada tai nebe būtiniausia vieta.
     .map((p) => (p.id === 'kaminas' && BE_DEGIMO.has(b.sildymas) ? { ...p, butina: false } : p));
 }
+/** Triukšmo, parkavimo ar skelbimų laiptinėje meistras nepataiso: sąmatos jiems neprašome. */
+export const neDarbas = (p: Punktas) => p.vieta === 'aplinka' || ['skelbimai', 'kas_priklauso'].includes(p.id);
