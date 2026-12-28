@@ -1,3 +1,4 @@
+import { intervalas } from '../src/skaiciai/formatas';
 import { vienodiRaktai } from '../src/duomenys/saugykla';
 import { perskaityti, PROGRAMA, VERSIJA } from '../src/duomenys/kopija';
 import { repeticija } from '../src/skaiciai/repeticija';
@@ -74,6 +75,7 @@ describe('skeptiko 12 atvejų: sakinys nepakenkia pirkėjui', () => {
     it('„išspręsta“ ir „saugu“ išlieka perkrovus ir atsarginėje kopijoje', () => { const b = { ...viskas(bt, { balkonas: { samata: 3000, saugu: true } }), klausimai: { s_arestas: { gauta: true, isvada: 'hipoteka' } } } as Bustas; expect(vienodiRaktai(b.klausimai)).toEqual({ s_arestas: { gauta: true, atsakymas: undefined, isvada: 'hipoteka' } }); const k = perskaityti(JSON.stringify({ programa: PROGRAMA, versija: VERSIJA, finansai: F, bustai: [b] })).bustai[0]; expect(k.klausimai.s_arestas.isvada).toBe('hipoteka'); expect(k.apziura.balkonas.saugu).toBe(true); });
     it('išsprendus lieka priminimas, o hipotekai – mokėjimo tvarka', () => { const q = (isvada: string, skelbimas = 'Turtas areštuotas.', id = 's_arestas') => t({ ...viskas({ ...bt, skelbimas }, L), klausimai: { [id]: { gauta: true, isvada }, d_ntr: { gauta: true }, d_bankas_d: { gauta: true } } } as Bustas); expect(q('taip')).toMatch(/Galite siūlyti.*registro išrašą/); expect(q('hipoteka')).toMatch(/hipoteka dar nenuimta.*notaro/); expect(q('taip', 'Tik grynais.', 's_tik_grynais')).toMatch(/raštu/); });
     it('kai nelieka iš ko gyventi, siūlyti neleidžia', () => { const x = (pajamos: number) => N(viskas(bt, L), { ...FF, pajamos, suPaskola: true, pradinis: 20000, terminas: 30, asmenys: 3, gyvenimas: 900 }); expect(x(1300)).toMatchObject({ tipas: 'pinigai', kol: true, tekstas: expect.stringMatching(/iš ko gyventi/) }); expect(x(6000).tipas).toBe('siulyti'); });
+    it('suma sakinyje ir derybose suapvalinta vienodai', () => { const b = viskas({ ...bt, kaina: 64803, vertinimas: 55731 }, { kampai: { samata: 5653 }, rasa: { samata: 3888 } }), s = suvestine(b, FF, ik); expect(N(b, FF).tekstas).toContain(intervalas({ nuo: leistina(b, FF, ik, s).siulyti.pasiulymas!.iki, iki: leistina(b, FF, ik, s).siulyti.pasiulymas!.iki })); });
     it('senam butui statytojas defektų netaiso', () => expect(t(viskas({ ...bt, bukle: 'daline' }, L))).not.toMatch(/statytojas/));
     it('aklaviečių nėra: balkonas su išvada, namo dalis, neužbaigtas namas', () => {
       const b = viskas(bt, { ...L, balkonas: { samata: 3000 } }); expect(N(b, FF).suzinoti[0].tekstas).toMatch(/raštu patvirtino/); b.apziura.balkonas.saugu = true; expect(N(b, FF).tipas).toBe('siulyti');

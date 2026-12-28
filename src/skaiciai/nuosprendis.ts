@@ -118,7 +118,7 @@ export function nuosprendis(b: Bustas, f: Finansai, ik: Ikainiai, s: Suvestine, 
     const sum = d.argumentai.filter((a) => a.verte), ka = sum.slice(0, 2).map((a) => maz(a.tekstas)), nes = `rasti trūkumai kainuotų ${ikiArba(d.suma)}: ${sum.length > 2 ? `${ka.join('; ')}; dar ${sum.length - 2}` : ka.join('; ')}`;
     const dar = reikia ? ` ${darbas} be jų dar ${intervalas(bendras)}.` : '';
     if (lb) {
-      const v = Math.min(apvalintiZemyn(d.pasiulymas.iki), lb.iki);
+      const v = Math.min(apvalinti(d.pasiulymas.iki), lb.iki);
       if (v < K * 0.35) return nk('Sumos dar negaliu pasakyti.', `${lb.kodel === 'bankas' ? `Bankas būstą įvertino ${euraiTiksliai(b.vertinimas!)}` : `Panašūs tokio ploto pagal jūsų skelbimus prašo apie ${eurai(lb.suma)}`}, o prašo ${euraiTiksliai(K)}. Skirtumas per didelis, kad jį paaiškintų derybos.`, [{ id: 'panasus', tekstas: 'Ar vertinimas ir skelbimai tikrai apie tokį patį būstą?', nuoroda: `${u}/derybos` }]);
       return { tipas: 'siulyti', tekstas: `Už šią kainą ${lb.suma < K * 0.85 ? 'per brangu' : 'brangoka'}: siūlykite ne daugiau kaip ${eurai(v)}.`, kodel: `${lb.kodel === 'bankas' ? `Bankas būstą įvertino ${euraiTiksliai(b.vertinimas!)}` : `Panašūs tokio ploto pagal jūsų skelbimus prašo apie ${eurai(lb.suma)}`}, o ${nes}.${dar}${B}`, suzinoti: [] };
     }

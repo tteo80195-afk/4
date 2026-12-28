@@ -12,7 +12,7 @@ const eiti = async (k) => { await p.evaluate((h) => { location.hash = h; }, `#/b
 const did = async () => svarus(await p.innerText('.rezultatas .didelis >> nth=0'));
 // 1. Greitas atsakymas
 let id = ''; await p.goto(url); await p.click('main a.didysis'); await p.getByLabel('Kaina').fill('85000'); await p.getByLabel('Plotas').fill('110'); await p.getByLabel('Namas', { exact: true }).check(); await p.getByLabel('1960–1992').check(); await p.getByLabel('Kosmetinis').check(); await p.getByLabel('Tikslūs statybos metai').fill('1978');
-await skaityti('1-greitas'); const g = svarus(await p.innerText('.g-virsus .didelis')), gs = svarus(await p.innerText('.g-virsus .du-sk')); await p.click('text=Įrašyti būstą'); await p.waitForSelector('text=Prieš sprendžiant'); id = p.url().match(/b\/([^/]+)/)[1];
+await skaityti('1-greitas'); const g = svarus(await p.innerText('.g-virsus .didelis')), gs = svarus(await p.innerText('.greitai')); await p.click('text=Įrašyti būstą'); await p.waitForSelector('text=Prieš sprendžiant'); id = p.url().match(/b\/([^/]+)/)[1];
 // 2. Tikroji kaina iš karto po greito atsakymo, tada su duomenimis
 await skaityti('2-kaina-is-greito'); ok('greitas atsakymas ir įrašytas būstas: ta pati pirkimo kaina', g === await did(), `${g} ir ${await did()}`);
 const savi = (t) => t.match(/Savų pinigų sandoriui[^\d]*([\d –]+ €)/)?.[1]?.trim(), men = (t) => t.match(/Per mėnesį(?: su paskola| be paskolos)?\s*([\d –]+ €)/)?.[1];
