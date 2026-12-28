@@ -1,7 +1,7 @@
 import type { Bustas, Eilute, Finansai, Ikainiai, Intervalas } from '../tipai';
 import { likutis, pagrindas, pirmaImoka, linijinis } from './paskola';
 import { MIESTAI, miestas } from './ikainiai';
-import { eurai, intervalas, intervalasTiksliai, tikslus } from './formatas';
+import { eurai, intervalas, intervalasTiksliai, linksnis, skaicius, tikslus } from './formatas';
 import { bendrija, renovacija, sildymasMetams, sklypoPrieziura, type TikrojiKaina } from './kaina';
 
 export interface NuomosMetai { metai: number; pirkti: number; nuomotis: number }
@@ -71,8 +71,39 @@ export function nuomosPalyginimas(b: Bustas, f: Finansai, ik: Ikainiai, tk: Tikr
     pradzia: pradzia('iki'), savininko: savin('iki'), pardavimas: ik.pardavimo_islaidos.iki,
   };
   const vid = Object.fromEntries((Object.keys(palankus) as (keyof NuomosPrielaidos)[]).map((k) => [k, (palankus[k] + blogas[k]) / 2])) as unknown as NuomosPrielaidos;
+  // Žmogaus pasirinkta reikšmė keičia vidurį; ruožo galai ją visada apima.
+  for (const k of ['bustoAug', 'nuomosAug', 'graza'] as const) { const v = f.spejimai[k]; if (v === undefined) continue; vid[k] = v; const g = k === 'graza' ? [Math.min, Math.max] : [Math.max, Math.min]; palankus[k] = g[0](palankus[k], v); blogas[k] = g[1](blogas[k], v); }
   const sk = (p: NuomosPrielaidos) => nuomaPriesPirkima(pg.kaina, pg.suma, men, f.budas, p, metai);
-  return { palankus: sk(palankus), vidutinis: sk(vid), blogas: sk(blogas), prielaidos: { palankus, vidutinis: vid, blogas }, sildymas: sildymasMetams(b, ik), pagrindas: pg };
+  return { palankus: sk(palankus), vidutinis: sk(vid), blogas: sk(blogas), prielaidos: { palankus, vidutinis: vid, blogas }, sildymas: sildymasMetams(b, ik), pagrindas: pg, budas: f.budas };
+}
+
+/**
+ * Lūžio nuoma: nuo kokios mėnesio nuomos po n metų pirkti geriau. Prielaidos vidurinės, o ruožą sudaro tik šio būsto
+ * neaiškumai: remontas, pirkimo išlaidos ir mokesčiai. 0: pirkti apsimoka prie bet kokios nuomos.
+ */
+export function luzioNuoma(p: NuomosPalyginimas, n: number): Intervalas & { vidurys: number } {
+  const { palankus, vidutinis, blogas } = p.prielaidos, pg = p.pagrindas;
+  const luzis = (x: NuomosPrielaidos) => {
+    const d = (nuoma: number) => { const e = nuomaPriesPirkima(pg.kaina, pg.suma, pg.menesiu, p.budas, { ...x, nuoma }, n).eile[n - 1]; return e.pirkti - e.nuomotis; };
+    let a = 0, z = 1000; if (d(0) >= 0) return 0;
+    while (d(z) < 0 && z < 1e6) z *= 2;
+    for (let i = 0; i < 40; i++) { const m = (a + z) / 2; if (d(m) < 0) a = m; else z = m; }
+    return (a + z) / 2;
+  };
+  const su = (g: NuomosPrielaidos) => luzis({ ...vidutinis, pradzia: g.pradzia, savininko: g.savininko });
+  return { nuo: su(palankus), iki: su(blogas), vidurys: luzis(vidutinis) };
+}
+export function luzioEilute(p: NuomosPalyginimas, n: number): Eilute {
+  const l = luzioNuoma(p, n), v = p.prielaidos.vidutinis, { palankus, blogas } = p.prielaidos;
+  return { id: 'luzio_nuoma', pav: `Nuo kokios nuomos pirkti geriau po ${n} metų`, vnt: '€/mėn.', nuo: l.nuo, iki: l.iki, formule: 'nuoma, su kuria pirkusiojo ir nuomininko turtas susilygina',
+    zingsniai: [{ pav: 'Viduryje', reiksme: `${skaicius(l.vidurys)} €` }, { pav: 'Pradžiai reikia', reiksme: intervalas({ nuo: palankus.pradzia, iki: blogas.pradzia }) }, { pav: 'Savininko mokesčiai per metus', reiksme: intervalas({ nuo: palankus.savininko, iki: blogas.savininko }) }, { pav: 'Būstas brangsta per metus', reiksme: `${tikslus(v.bustoAug)} %` }, { pav: 'Nuoma brangsta per metus', reiksme: `${tikslus(v.nuomosAug)} %` }, { pav: 'Santaupos uždirba per metus', reiksme: `${tikslus(v.graza)} %` }, { pav: 'Paskolos palūkanos', reiksme: `${tikslus(v.proc)} %` }, { pav: 'Pardavimo išlaidos', reiksme: `${tikslus(v.pardavimas)} %` }],
+    ikainiai: ['busto_augimas', 'nuomos_augimas', 'kapitalo_graza', 'pardavimo_islaidos'], pastaba: 'Kainų ir palūkanų prielaidos čia vidurinės. Ruožas atsiranda tik dėl šio būsto: kiek kainuos remontas, pirkimas ir mokesčiai.' };
+}
+export function luzioSakinys(p: NuomosPalyginimas, n: number): string {
+  const e = luzioEilute(p, n), k = `Jei gyvensite ${n} ${linksnis(n, 'metus', 'metus', 'metų')}, `;
+  if (e.iki === 0) return `${k}pirkti apsimoka prie bet kokios nuomos.`;
+  if (e.nuo === 0) return `${k}pirkti apsimoka, jei panašus būstas nuomojamas brangiau nei ${eurai(e.iki)} per mėnesį, o palankiu atveju ir pigiau.`;
+  return `${k}pirkti apsimoka, kai panašus būstas nuomojamas brangiau nei ${intervalas(e)} per mėnesį.`;
 }
 
 export type NuomosPalyginimas = ReturnType<typeof nuomosPalyginimas>;

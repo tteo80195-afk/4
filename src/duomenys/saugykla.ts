@@ -9,7 +9,7 @@ interface Busena { ikelta: boolean; klaida: string | null; bustai: Bustas[]; fin
 
 export const TUSCI_FINANSAI: Finansai = {
   pradinis: null, terminas: 30, euribor: null, marza: null, budas: 'anuitetas', eile: 'pirmas', jaunaSeima: false, pajamos: null,
-  kitosImokos: null, gyvenimas: null, asmenys: 2, suPaskola: true, metai: 10,
+  kitosImokos: null, gyvenimas: null, asmenys: 2, suPaskola: true, metai: 10, spejimai: {},
 };
 
 export const naujasId = () => crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2);

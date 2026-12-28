@@ -108,6 +108,8 @@ export interface Finansai {
   suPaskola: boolean;
   /** Kiek metų planuojama gyventi (nuomos palyginimui) */
   metai: number;
+  /** Žmogaus pasirinktos vidurinės nuomos palyginimo prielaidos, % per metus */
+  spejimai: Partial<Record<'bustoAug' | 'nuomosAug' | 'graza', number>>;
 }
 
 export interface Ikainis {

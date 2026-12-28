@@ -3,7 +3,7 @@ import { dokumentai, klausimai } from '../apziura/klausimai';
 import { numatytasTipas, TIPAI, VIETOS } from '../apziura/punktai';
 import { euraiTiksliai, eurai, apvalinti, intervalas, intervalasTiksliai, skaicius } from '../skaiciai/formatas';
 import { IKAINIU_DATA } from '../skaiciai/ikainiai';
-import { nuomosEilute, nuomosPalyginimas, skirtumoEilute } from '../skaiciai/nuoma';
+import { luzioSakinys, nuomosEilute, nuomosPalyginimas, skirtumoEilute } from '../skaiciai/nuoma';
 import { siaurinimai } from '../skaiciai/siaurina';
 import { neaiskumai } from '../skaiciai/palyginimas';
 import type { Suvestine } from '../skaiciai/viskas';
@@ -88,7 +88,7 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
     if (d.pasiulymas) a.push({ t: 'lentele', antraste: ['Argumentas, eurais', 'palankiai', 'blogai'], eil: d.argumentai.filter((x) => x.verte).map((x) => [x.tekstas, skaicius(apvalinti(x.verte!.nuo)), skaicius(apvalinti(x.verte!.iki))]), suma: ['Iš viso', skaicius(apvalinti(d.suma.nuo)), skaicius(apvalinti(d.suma.iki))] });
     const np = nuomosPalyginimas(b, f, ik, s.tk, MAKS), n = Math.min(MAKS, Math.max(1, f.metai)), sr = skirtumoEilute(np, n);
     e(sr); e(nuomosEilute(b, ik));
-    sk('Pirkti ar nuomotis'); a.push({ t: 'pastraipa', tekstas: `${nuomosIsvada(np, n)} Pirkus turto būtų ${sr.nuo < 0 && sr.iki > 0 ? `nuo ${eurai(-sr.nuo)} mažiau iki ${eurai(sr.iki)} daugiau` : sr.nuo >= 0 ? `${intervalas(sr)} daugiau` : `${intervalas({ nuo: -sr.iki, iki: -sr.nuo })} mažiau`}. Panašaus būsto nuoma ${intervalas(nuomosEilute(b, ik))} per mėnesį.` });
+    sk('Pirkti ar nuomotis'); a.push({ t: 'pastraipa', tekstas: `${luzioSakinys(np, n)} ${nuomosIsvada(np, n)} Pirkus turto būtų ${sr.nuo < 0 && sr.iki > 0 ? `nuo ${eurai(-sr.nuo)} mažiau iki ${eurai(sr.iki)} daugiau` : sr.nuo >= 0 ? `${intervalas(sr)} daugiau` : `${intervalas({ nuo: -sr.iki, iki: -sr.nuo })} mažiau`}. Panašaus būsto nuoma ${intervalas(nuomosEilute(b, ik))} per mėnesį.` });
     const sr3 = siaurinimai(b, f, ik).slice(0, 3); if (sr3.length) { sk('Kas labiausiai susiaurintų ruožą'); a.push({ t: 'lentele', antraste: ['Klausimas', '', 'ruožas siaurės'], eil: sr3.map((x) => [x.klausimas, '', siaures(x)]) }); }
     const nz = neaiskumai(b, s); if (nz.length) { sk('Dar neaišku'); a.push({ t: 'sarasas', is: nz }); }
     const kl = klausimai(b); sk('Klausimai pardavėjui');

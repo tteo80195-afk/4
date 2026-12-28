@@ -112,6 +112,7 @@ export function perskaityti(tekstas: string): Kopija {
     finansai = {
       pradinis: n('pradinis'), terminas: Math.min(30, Math.max(1, n('terminas') ?? 30)), euribor: n('euribor'), marza: n('marza'), budas: is(f.budas, ['anuitetas', 'linijinis'], 'anuitetas'), eile: is(f.eile, ['pirmas', 'turi', 'antra'], 'pirmas'), jaunaSeima: f.jaunaSeima === true,
       pajamos: n('pajamos'), kitosImokos: n('kitosImokos'), gyvenimas: n('gyvenimas'), asmenys: Math.min(12, Math.max(1, n('asmenys') ?? 2)), suPaskola: f.suPaskola !== false, metai: Math.min(25, Math.max(1, n('metai') ?? 10)),
+      spejimai: Object.fromEntries((['bustoAug', 'nuomosAug', 'graza'] as const).flatMap((k) => { const v = obj(f.spejimai)[k]; return typeof v === 'number' && v >= -5 && v <= 15 ? [[k, v]] : []; })),
     };
   }
   if (x.savi) { savi = {}; const s = obj(x.savi); for (const k of Object.keys(NUMATYTIEJI)) { const v = obj(s[k]), a = sk(v.nuo), z = sk(v.iki); if (a !== null && z !== null && a <= z) savi[k] = { nuo: a, iki: z }; } }

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { Bustas, Finansai, Ikainiai } from '../tipai';
-import { eurai, intervalas, linksnis, skaicius } from '../skaiciai/formatas';
+import { eurai, euraiTiksliai, intervalas, linksnis, skaicius, tikslus } from '../skaiciai/formatas';
 import type { Suvestine } from '../skaiciai/viskas';
-import { nuomosEilute, nuomosPalyginimas, skirtumoEilute, type NuomosPalyginimas } from '../skaiciai/nuoma';
+import { luzioEilute, luzioNuoma, luzioSakinys, nuomosEilute, nuomosKaina, nuomosPalyginimas, skirtumoEilute, type NuomosPalyginimas } from '../skaiciai/nuoma';
 import { keistiBusta, keistiFinansus } from '../duomenys/saugykla';
 import { Atsakomybe, Skaicius, SkLaukas } from '../ui/komponentai';
 
@@ -38,20 +38,36 @@ function Grafikas({ p, n, rinktis }: { p: NuomosPalyginimas; n: number; rinktis:
   );
 }
 
+const SPEJIMAI = [['bustoAug', 'Būstas brangs per metus', -2, 8], ['nuomosAug', 'Nuoma brangs per metus', 0, 8], ['graza', 'Santaupos kitur uždirbtų per metus', 0, 10]] as const;
+/** Ar šių dienų nuoma jau virš lūžio. */
+function palygintiSuNuoma(n: { nuo: number; iki: number }, l: { nuo: number; iki: number }): string {
+  if (n.nuo > l.iki) return 'Nuoma didesnė, todėl su šiomis prielaidomis pirkti geriau.';
+  if (n.iki < l.nuo) return 'Nuoma mažesnė, todėl su šiomis prielaidomis geriau nuomotis.';
+  return 'Tai patenka į tą patį ruožą, todėl aiškaus atsakymo nėra.';
+}
+
 export function Nuoma({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; ik: Ikainiai }) {
   const p = useMemo(() => nuomosPalyginimas(b, f, ik, s.tk, MAKS), [b, f, ik]);
   const [n, nust] = useState(Math.min(MAKS, Math.max(1, f.metai)));
   const rinktis = (x: number) => { nust(x); if (x !== f.metai) keistiFinansus({ metai: x }); };
-  const e = skirtumoEilute(p, n), g = p.palankus.luzis, bl = p.blogas.luzis;
+  const l = luzioEilute(p, n), lv = luzioNuoma(p, n).vidurys, v = p.prielaidos.vidutinis, sava = Object.keys(f.spejimai).length > 0;
+  const e = skirtumoEilute(p, n), g = p.palankus.luzis, vl = p.vidutinis.luzis, bl = p.blogas.luzis;
   return (
     <div class="stulpeliai du">
       <div class="krastas">
         <section class="blokas tarpai">
           <h1>Pirkti ar nuomotis?</h1>
-          <p style="font:600 21px/1.3 var(--sf)">{nuomosIsvada(p, n)}</p>
-          <div class="laukas"><label for="metai">Gyvensiu čia <b class="sk">{n}</b> {linksnis(n, 'metus', 'metus', 'metų')}</label><input id="metai" type="range" min={1} max={MAKS} value={n} onInput={(ev) => rinktis(+ev.currentTarget.value)} style="width:100%;height:48px;accent-color:#171a1c" /></div>
-          <p>Pirkę po {n} metų turėtumėte tiek daugiau arba mažiau (su minusu) turto nei nuomodamiesi: <b><Skaicius e={e} /></b></p>
+          <p class="luzis">{luzioSakinys(p, n)}</p>
+          <p>Panašus būstas dabar nuomojamas už <b><Skaicius e={nuomosEilute(b, ik)}>{intervalas(nuomosKaina(b, ik))} per mėnesį</Skaicius></b>. {palygintiSuNuoma(nuomosKaina(b, ik), l)}</p>
+          <div class="laukas"><label for="metai">Gyvensiu čia <b class="sk">{n}</b> {linksnis(n, 'metus', 'metus', 'metų')}</label><input id="metai" type="range" min={1} max={MAKS} value={n} onInput={(ev) => rinktis(+ev.currentTarget.value)} class="slankiklis" /></div>
+          <p class="maza pilka">Lūžis viduryje: <Skaicius e={l}>{euraiTiksliai(lv)} per mėnesį</Skaicius>. Ruožą lemia remontas, pirkimo išlaidos ir mokesčiai.</p>
         </section>
+        <section class="blokas tarpai"><h2>Trys spėjimai, kurie lemia daugiausia</h2><p class="maza pilka">Ateities nežino niekas. Pastumkite ir žiūrėkite, kaip keičiasi atsakymas viršuje.</p>
+          {SPEJIMAI.map(([k, pav, min, maks]) => <div class="laukas" key={k}><label for={`sp-${k}`}>{pav} <b class="sk">{tikslus(v[k])} %</b></label><input id={`sp-${k}`} type="range" min={min} max={maks} step={0.25} value={v[k]} onInput={(ev) => keistiFinansus({ spejimai: { ...f.spejimai, [k]: +ev.currentTarget.value } })} class="slankiklis" /></div>)}
+          {sava && <button class="nuoroda" onClick={() => keistiFinansus({ spejimai: {} })}>Grąžinti mūsų prielaidas</button>}
+        </section>
+        <section class="blokas tarpai"><h2>Kiek turto liktų</h2><p>{nuomosIsvada(p, n)}</p>
+          <p>Pirkę po {n} metų turėtumėte tiek daugiau arba mažiau (su minusu) turto nei nuomodamiesi: <b><Skaicius e={e} /></b></p></section>
         <section class="blokas"><h2>Kaip tai keičiasi laikui bėgant</h2>
           <p class="maza pilka">Tūkst. €. Virš nulio geriau pirkti, žemiau nuomotis. Geltona: nuo nepalankaus iki palankaus atvejo, juoda linija: vidurys.</p>
           <Grafikas p={p} n={n} rinktis={rinktis} /><p class="maza pilka" style="text-align:center">metai</p>
@@ -60,13 +76,12 @@ export function Nuoma({ b, f, s, ik }: { b: Bustas; f: Finansai; s: Suvestine; i
       </div>
       <div class="krastas">
         <section class="blokas tarpai"><h2>Nuoma</h2>
-          <p>Panašus būstas nuomojamas už <b><Skaicius e={nuomosEilute(b, ik)} /></b></p>
           <SkLaukas pav="Kiek mokėtumėte jūs?" vnt="€/mėn." v={b.nuoma} keisti={(nuoma) => keistiBusta(b.id, { nuoma })} pagalba="Įrašius savo sumą, skaičiuosime pagal ją." />
         </section>
         <section class="blokas tarpai"><h2>Nuo kada pirkti geriau</h2>
-          <p>{g === null ? `Net palankiu atveju per ${m(MAKS)} pirkimas nuomos nepralenkia.` : bl === null ? `Palankiu atveju nuo ${g} metų. Nepalankiu per ${m(MAKS)} nepralenkia.` : g === bl ? `Nuo ${g} metų.` : `Nuo ${g} iki ${bl} metų, žiūrint, kaip klostysis.`}</p>
+          <p>{g === null ? `Net palankiu atveju per ${m(MAKS)} pirkimas nuomos nepralenkia.` : `${vl === null ? `Su vidurinėmis prielaidomis per ${m(MAKS)} nepralenkia.` : `Su vidurinėmis prielaidomis nuo ${vl} metų.`} ${bl === null ? 'Nepalankiu atveju gali ir niekada neapsimokėti.' : bl === vl ? '' : `Nepalankiu atveju tik nuo ${bl} metų.`}`}</p>
           <p class="pilka">Pradžiai pirkimui reikia {intervalas({ nuo: p.prielaidos.palankus.pradzia, iki: p.prielaidos.blogas.pradzia })}: įnašas, išlaidos, remontas. Nuomininkas šiuos pinigus investuotų.</p>
-          <a class="nuoroda" href="#/ikainiai/busto_augimas">Keisti prielaidas</a>
+          <a class="nuoroda" href="#/ikainiai/busto_augimas">Įkainiai ir šaltiniai</a>
         </section>
       </div>
       <Atsakomybe papildomai="Ateities kainų ir palūkanų nežino niekas, todėl rodome ruožą." />

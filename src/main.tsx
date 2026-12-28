@@ -39,7 +39,9 @@ function Atnaujinimas() {
 
 function useKelias() {
   const [k, nust] = useState(location.hash);
-  useEffect(() => { const f = () => { nust(location.hash); scrollTo(0, 0); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { const f = () => { nust(location.hash); scrollTo(0, 0); }; addEventListener('hashchange', f);
+    // Adresas galėjo pasikeisti dar prieš mums pradedant klausytis.
+    nust(location.hash); return () => removeEventListener('hashchange', f); }, []);
   return k.replace(/^#\/?/, '').split('/').filter(Boolean);
 }
 
