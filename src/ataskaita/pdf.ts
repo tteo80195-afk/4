@@ -78,7 +78,9 @@ export async function pdf(a: Ataskaita, p: Priemones): Promise<jsPDF> {
       tekstas(b.pav, 11.5, 'bold', R, K, W - zw - 4); y += 0.6; if (b.tekstas) tekstas(b.tekstas, 10.5); if (b.samata) tekstas(`Sąmata: ${b.samata}`, 10.5, 'bold');
       y += 1.5; let x = K, eilH = 0;
       for (const f of foto) {
-        const s = b64(f.duomenys), pr = d.getImageProperties(s), k = Math.min(56 / pr.width, 48 / pr.height), w = pr.width * k, h = pr.height * k;
+        // Viena sugadinta nuotrauka neturi sustabdyti visos ataskaitos.
+        let s: string, pr: ReturnType<typeof d.getImageProperties>; try { s = b64(f.duomenys); pr = d.getImageProperties(s); if (!(pr.width > 0 && pr.height > 0)) continue; } catch { continue; }
+        const k = Math.min(56 / pr.width, 48 / pr.height), w = pr.width * k, h = pr.height * k;
         if (x + w > K + W + 0.1) { x = K; y += eilH + 3; eilH = 0; }
         if (y + h > APACIA) { d.addPage(); y = 20; x = K; eilH = 0; }
         d.addImage(s, pr.fileType, x, y, w, h, f.id, 'FAST'); x += w + 3; eilH = Math.max(eilH, h);

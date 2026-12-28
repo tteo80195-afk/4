@@ -196,7 +196,7 @@ export function Apziura({ b, riz }: { b: Bustas; riz: Rizika }) {
             <p>{p.blogai}</p>
             <PatarimoSaltinis p={p} />
             <ApimtiesKlausimas b={b} p={p} />
-            <details><summary>Nuotraukos, pastaba, sąmata{b.apziura[p.id].nuotraukos?.length ? ` (${b.apziura[p.id].nuotraukos!.length})` : ''}</summary><Irodymai b={b} p={p} /></details>
+            <details><summary>Nuotraukos, pastaba, sąmata{b.apziura[p.id]?.nuotraukos?.length ? ` (${b.apziura[p.id].nuotraukos!.length})` : ''}</summary><Irodymai b={b} p={p} /></details>
           </div>)}
         </section>}
         {riz.nematyti.length > 0 && <section class="blokas"><h2>Nepavyko pamatyti</h2><p class="pilka">Tai nereiškia „gerai“. Įtraukėme į klausimus pardavėjui.</p>

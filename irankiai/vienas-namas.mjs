@@ -15,7 +15,7 @@ let id = ''; await p.goto(url); await p.click('main a.didysis'); await p.getByLa
 await skaityti('1-greitas'); const g = svarus(await p.innerText('.g-virsus .didelis')), gs = svarus(await p.innerText('.g-virsus .du-sk')); await p.click('text=Įrašyti būstą'); await p.waitForSelector('text=Prieš sprendžiant'); id = p.url().match(/b\/([^/]+)/)[1];
 // 2. Tikroji kaina iš karto po greito atsakymo, tada su duomenimis
 await skaityti('2-kaina-is-greito'); ok('greitas atsakymas ir įrašytas būstas: ta pati pirkimo kaina', g === await did(), `${g} ir ${await did()}`);
-const savi = (t) => t.match(/Savų pinigų sandoriui[^\d]*([\d –]+ €)/)?.[1]?.trim(), men = (t) => t.match(/Per mėnesį\s*([\d –]+ €)/)?.[1];
+const savi = (t) => t.match(/Savų pinigų sandoriui[^\d]*([\d –]+ €)/)?.[1]?.trim(), men = (t) => t.match(/Per mėnesį(?: su paskola| be paskolos)?\s*([\d –]+ €)/)?.[1];
 ok('savi pinigai tie patys', savi(gs) === savi(T['2-kaina-is-greito']), `${savi(gs)} ir ${savi(T['2-kaina-is-greito'])}`); ok('mėnesio suma ta pati', men(gs) === men(T['2-kaina-is-greito']), `${men(gs)} ir ${men(T['2-kaina-is-greito'])}`);
 await eiti('duomenys'); const rink = async (gr, v) => p.getByRole('group', { name: new RegExp(`^${gr}`) }).getByLabel(v, { exact: true }).check();
 await p.getByLabel('Miestas ar rajonas').fill('Kauno r.'); await p.getByLabel('Sklypas', { exact: true }).fill('14');

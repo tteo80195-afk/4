@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Bustas, Finansai, Ikainiai } from '../tipai';
 import type { Suvestine } from '../skaiciai/viskas';
 import { ataskaita, type Ataskaita as Dok, type Blokas, type Kam } from '../ataskaita/modelis';
@@ -31,6 +31,7 @@ function B({ b }: { b: Blokas }) {
 /** Atsisiuntimas ir siuntimas: vienas kelias šeimos, meistro ir kliento ataskaitoms. */
 export function PdfMygtukai({ a, failoVardas }: { a: Dok; failoVardas: string }) {
   const [dirba, nustD] = useState(false), [paruostas, nustPar] = useState<File | null>(null);
+  const dabar = useRef(a); dabar.current = a;
   // Safari leidžia dalintis tik iš karto po paspaudimo: jei PDF ruošėsi per ilgai, prašome paspausti dar kartą.
   const siusti = async (failas: File) => { try { await navigator.share({ files: [failas] }); nustPar(null); } catch (e) { if ((e as Error).name === 'NotAllowedError') nustPar(failas); else if ((e as Error).name !== 'AbortError') { atsisiusti(failas, failas.name); pranesti('PDF atsisiųstas.'); } } };
   useEffect(() => nustPar(null), [a]);
@@ -40,6 +41,8 @@ export function PdfMygtukai({ a, failoVardas }: { a: Dok; failoVardas: string })
       const { pdf, iBase64 } = await import('../ataskaita/pdf');
       const sriftai = await Promise.all(SRIFTAI.map(async (u) => sriftas(u) ?? iBase64(await (await fetch(u)).arrayBuffer()))) as [string, string];
       const blob = (await pdf(a, { sriftai, nuotrauka })).output('blob');
+      // Kol ruošėme, žmogus galėjo pakeisti išvadą: seno failo neišduodame.
+      if (dabar.current !== a) { pranesti('Ataskaita ką tik pasikeitė. Paspauskite dar kartą.'); nustD(false); return; }
       const failas = new File([blob], failoVardas, { type: 'application/pdf' });
       if (dalintis && navigator.canShare?.({ files: [failas] })) await siusti(failas);
       else { atsisiusti(blob, failoVardas); pranesti('PDF atsisiųstas.'); }

@@ -38,9 +38,9 @@ export function ataskaita(b: Bustas, f: Finansai, s: Suvestine, ik: Ikainiai, ka
   const lent = (g: Grupe, viso: string): Blokas => ({ t: 'lentele', antraste: ['Eurais', 'palankiai', 'blogai'], eil: g.eilutes.map(e), suma: [viso, skaicius(apvalinti(g.nuo)), skaicius(apvalinti(g.iki))] });
   const radiniai = () => {
     for (const p of s.riz.blogi) {
-      const r = b.apziura[p.id];
+      const r = b.apziura[p.id] ?? {}; // servituto nebuvimas žinomas iš duomenų, o ne iš apžiūros
       a.push({ t: 'radinys', pav: p.radinys, zyma: kam === 'meistrui' ? VIETOS.find((v) => v.id === p.vieta)!.pav : p.svoris === 3 ? (dokumentinis(p) ? 'reikia dokumentų' : 'reikia specialisto') : p.svoris === 2 ? 'kainuos' : 'žinoti',
-        tekstas: [r.apimtis === 'smulku' ? 'Darbo apimtis: smulku.' : r.apimtis === 'viskas' ? 'Darbo apimtis: keisti viską.' : '', r.pastaba ? `Pastaba: ${r.pastaba}` : '', kam === 'seimai' ? p.blogai : ''].filter(Boolean).join('\n'), nuotraukos: r.nuotraukos ?? [], samata: r.samata ? euraiTiksliai(r.samata) : undefined });
+        tekstas: [r.apimtis === 'smulku' ? 'Darbo apimtis: smulku.' : r.apimtis === 'viskas' ? 'Darbo apimtis: keisti viską.' : '', r.pastaba ? `Pastaba: ${r.pastaba}` : '', kam === 'seimai' ? p.blogai : ''].filter(Boolean).join('\n'), nuotraukos: r.nuotraukos ?? [], samata: r.samata && kam === 'seimai' ? euraiTiksliai(r.samata) : undefined });
     }
   };
   const bendra: [string, string][] = [

@@ -34,7 +34,7 @@ export function Kopija() {
       {location.protocol === 'file:' && <p class="pastaba">Programa atidaryta iš failo. Perkėlę arba pervadinę jį, kai kuriose naršyklėse duomenų neberasite, todėl prieš tai atsisiųskite kopiją.</p>}
       <section class="blokas tarpai"><h2>Atsisiųsti</h2>
         <p class="pilka">Faile bus būstai, apžiūros, nuotraukos, paskolos duomenys su pajamomis, poros atsakymai ir visi rezultatai. Laikykite jį sau.</p>
-        <button class="myg pagr plotis" disabled={!bustai.length} onClick={() => atsisiustiKopija()}>Atsisiųsti viską ({bustu(bustai.length)})</button>
+        <button class="myg pagr plotis" onClick={() => atsisiustiKopija()}>Atsisiųsti viską ({bustu(bustai.length)})</button>
         {bustai.length > 0 && <details><summary>Tik vieną būstą</summary><p class="maza pilka">Tinka siųsti kitam žmogui: be pajamų ir kitų paskolų, bet su jūsų įnašu.</p>{bustai.map((b) => <button class="nuoroda" style="display:block" onClick={() => atsisiustiKopija(b.id, vardas(b))}>{vardas(b)}</button>)}</details>}
       </section>
       <section class="blokas tarpai"><h2>Įkelti</h2>

@@ -103,14 +103,15 @@ function Programa() {
 ikelti();
 render(<Programa />, document.getElementById('app')!);
 if (location.protocol !== 'file:' && 'serviceWorker' in navigator && import.meta.env.PROD) {
-  const buvo = !!navigator.serviceWorker.controller;
+  const buvo = !!navigator.serviceWorker.controller; let paspausta = false;
   navigator.serviceWorker.register('./sw.js').then((r) => {
-    const siulyti = (n: ServiceWorker) => naujaVersija(() => n.postMessage('atnaujinti'));
+    const siulyti = (n: ServiceWorker) => naujaVersija(() => { paspausta = true; n.postMessage('atnaujinti'); });
     if (r.waiting && buvo) siulyti(r.waiting);
     r.addEventListener('updatefound', () => {
       const n = r.installing;
       n?.addEventListener('statechange', () => { if (n.state === 'installed' && buvo) siulyti(n); });
     });
   }).catch(() => {});
-  if (buvo) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+  // Kitame lange gali būti neįrašytas tekstas: ten tik pasiūlome perkrauti.
+  if (buvo) navigator.serviceWorker.addEventListener('controllerchange', () => (paspausta ? location.reload() : naujaVersija(() => location.reload())), { once: true });
 }
